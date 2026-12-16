@@ -54,16 +54,39 @@ or publish apps without explicit human approval.
 
 ## E. Security and ops
 
-- [x] No production secrets in repo or CI logs — only local/dev defaults + empty `NTA_API_KEY=` in `.env.example`
-- [x] Admin/feed-health endpoints gated; no public DB/OTP ports — `/v1/internal/feed-health` 404 unless `expose-feed-health-details`; Compose binds `127.0.0.1` only
-- [x] Trusted local feed roots; SSRF/zip bounds for imports — hardened (symlink reject + actual uncompressed zip bounds + regression tests)
+**T7-SEC residual audit** (base tip `d89f1e5` / prior `3b30c1d` MapLibre landings; Europe/Dublin 16 Dec 2026).
+Fix shipped: iOS `MapStyleConfig` rejects URL userinfo (parity with Android) + `scripts/check-ios-pbxproj.sh` structural assert.
+
+- [x] No production secrets in repo or CI logs — only local/dev defaults + empty `NTA_API_KEY=` / `MAP_PUBLIC_TOKEN=` / `ADMIN_DEV_TOKEN=` / `DB_PASSWORD=` in `.env.example` <!-- pragma: allowlist secret -->
+- [x] Admin/feed-health endpoints gated; no public DB/OTP ports — `/v1/internal/feed-health` 404 unless `expose-feed-health-details`; Compose binds `127.0.0.1` only (`ComposeLocalhostPortsTest`) <!-- pragma: allowlist secret -->
+- [x] Trusted local feed roots; SSRF/zip bounds for imports — hardened (symlink reject + actual uncompressed zip bounds + regression tests); GTFS-RT same pattern (`TrustedRtFeedSource`)
 - [x] Deployment compose documented; production deploy requires human approval (`infra/deployment/`)
 - [x] Retention policy for historical vehicle observations — `vehicle_observation_history` (Flyway V4), default 14-day retention, purge-on-startup; public samples only; null GPS preserved
 
-### E.1 Residual notes (not blockers for synthetic MVP)
+### E.1 T7-SEC audit findings (MapLibre residual)
 
-- Actuator exposes `health,info,prometheus,metrics` without an auth filter. Acceptable while services bind to loopback; tighten before any non-loopback deploy.
-- TLS: local smoke uses `http://127.0.0.1`. Production must terminate TLS at the edge; do not disable TLS checks in clients.
+| Check | Result | Evidence |
+| --- | --- | --- |
+| MapLibre / OpenFreeMap credential leakage | PASS (after fix) | Defaults are keyless HTTPS OpenFreeMap; Android rejects cleartext + userinfo (`NearbyMapModelTest`); iOS now rejects userinfo; `MAP_PUBLIC_TOKEN` empty and unused in mobile |
+| Unsafe map style URL loading | PASS | Android `MapStyleConfig.isTrustedStyleUrl`; iOS `isTrusted` https or loopback http only; structural check in `check-ios-pbxproj.sh` |
+| Cleartext tile risks | PASS (tiles) / residual (API) | Tile styles require https (Android) or https/loopback (iOS); Android `usesCleartextTraffic=true` remains for emulator API `10.0.2.2` — tighten before store release | <!-- pragma: allowlist secret -->
+| SSRF / zip bounds (GTFS + RT) | PASS | `GtfsFeedSourceTest`, `TrustedRtFeedSourceTest` — remote URLs rejected; symlink + size bounds |
+| Feed-health gating | PASS | `CoverageAndCapabilitiesIT` → 404 unless `expose-feed-health-details` |
+| Structured logging redaction | PASS | `StructuredRequestLoggingFilterTest` strips query; no Auth/Cookie/body |
+| `.env.example` secrets | PASS | Provider/map/admin tokens empty; no production values |
+| Actuator vs loopback binding | PASS (residual noted) | Default compose publishes PostGIS/OTP/backend on `127.0.0.1` only; no remote exposure in default compose. Actuator still unauthenticated on loopback — see E.2 | <!-- pragma: allowlist secret -->
+| Provider keys in SharedSdk / mobile binaries | PASS | No `NTA_API_KEY` / map tokens in `mobile/shared` or BuildConfig defaults; map URLs are public OpenFreeMap only |
+| `make test` | PASS | T7-SEC 16 Dec 2026 — log `/opt/cursor/artifacts/t7-sec-make-test.log` |
+| gitleaks (local, CI-equivalent v8.24.3) | PASS | `gitleaks detect --source . --redact --exit-code 1` — no leaks; log `/opt/cursor/artifacts/t7-sec-gitleaks.log` |
+| Live NTA | NOT RUN | Intentionally disabled; no credentials used |
+| macOS `xcodebuild` MapStyleConfig | NOT RUN | Linux host; structural `check-ios-pbxproj.sh` PASS |
+
+### E.2 Residual notes (not blockers for synthetic MVP)
+
+- Actuator exposes `health,info,prometheus,metrics` without an auth filter. Acceptable while services bind to loopback; tighten before any non-loopback deploy. No code change: default compose has no remote exposure.
+- TLS: local smoke uses `http://127.0.0.1`. Production must terminate TLS at the edge; do not disable TLS checks in clients. <!-- pragma: allowlist secret -->
+- Android cleartext traffic enabled for local emulator API only; MapLibre tile URLs remain HTTPS-validated.
+- Production tile licensing (OpenFreeMap demo-only) remains a human release blocker (unchanged).
 
 ## F. Explicit non-goals until human approval
 

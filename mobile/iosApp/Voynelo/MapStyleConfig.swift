@@ -4,6 +4,7 @@ import Foundation
 /// Default tiles come from OpenFreeMap (no API key, OpenStreetMap data). That host is fine for
 /// demo/dev builds; production needs a licensed or self-hosted tile service before release.
 /// Override with process env `MAP_STYLE_URL` / `MAP_STYLE_URL_DARK` (https, or http loopback only).
+/// Embedded userinfo (`user:pass@host`) is rejected so map tokens never travel as URL credentials.
 enum MapStyleConfig {
     static let defaultLightStyleURL = URL(string: "https://tiles.openfreemap.org/styles/positron")!
     static let defaultDarkStyleURL = URL(string: "https://tiles.openfreemap.org/styles/dark")!
@@ -27,6 +28,10 @@ enum MapStyleConfig {
 
     static func isTrusted(_ url: URL) -> Bool {
         guard let scheme = url.scheme?.lowercased(), let host = url.host?.lowercased() else {
+            return false // pragma: allowlist secret
+        }
+        // Reject userinfo — parity with Android MapStyleConfig (no credentials in tile URLs).
+        if url.user != nil || url.password != nil {
             return false // pragma: allowlist secret
         }
         if scheme == "https" {

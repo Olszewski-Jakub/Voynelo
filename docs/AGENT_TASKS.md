@@ -14,7 +14,7 @@ Tip: `5954976` on `cursor/mvp-integration-886f` (#42 CACHE/STALE + prior)
 | T6-OPS-LOC | orchestrator | DONE | #40 → tip | iOS brace + Android location + ops docs |
 | T6-COV | bc-537c821e | DONE | #39 → tip | Offline coverage honesty; `make coverage-report` PASS |
 | T7-QA-MAP | bc-191eeeda | IN FLIGHT | `cursor/phase-7-qa-maplibre-886f` | Fresh local gates after MapLibre |
-| T7-SEC | bc-2a6a4f36 | IN FLIGHT | `cursor/phase-7-security-residual-886f` | Security residual audit |
+| T7-SEC | bc-2a6a4f36 | IN PR | `cursor/phase-7-security-residual-886f` | Residual MapLibre audit; iOS userinfo reject; checklist E; base tip `d89f1e5` |
 | T5-IOS-OFFLINE | bc-c5f28aca | DONE | #42 → tip `5954976` | CACHE/STALE via SharedSdk; pbxproj+ScheduleFetchJsonTest PASS |
 
 ## Human blockers

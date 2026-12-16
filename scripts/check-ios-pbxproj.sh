@@ -95,6 +95,20 @@ if ! grep -q "^import MapLibre$" "${SWIFT_DIR}/NearbyStopsMapView.swift"; then
   echo "NearbyStopsMapView.swift must import MapLibre" >&2
   missing=1
 fi
+# Map style URL trust: reject embedded credentials (parity with Android MapStyleConfig).
+MAP_STYLE="${SWIFT_DIR}/MapStyleConfig.swift"
+if ! grep -qF 'url.user != nil || url.password != nil' "$MAP_STYLE"; then
+  echo "MapStyleConfig.swift must reject URL userinfo (url.user / url.password)" >&2
+  missing=1
+fi
+if ! grep -qF 'tiles.openfreemap.org/styles/positron' "$MAP_STYLE"; then
+  echo "MapStyleConfig.swift must default to OpenFreeMap https positron style" >&2
+  missing=1
+fi
+if ! grep -qF 'https://tiles.openfreemap.org/styles/' "$MAP_STYLE"; then
+  echo "MapStyleConfig.swift defaults must use https OpenFreeMap styles" >&2
+  missing=1
+fi
 if ! grep -q "NSLocationWhenInUseUsageDescription" "${SWIFT_DIR}/Info.plist"; then
   echo "Info.plist missing NSLocationWhenInUseUsageDescription (location opt-in)" >&2
   missing=1

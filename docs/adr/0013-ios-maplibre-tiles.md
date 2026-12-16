@@ -18,7 +18,7 @@ tile servers are not a production tile service.
 | Distribution | SPM `maplibre-gl-native-distribution`, `exactVersion` 7.1.0, revision `51a47dd173ffa4218826e1631b560bb1143f528a` | Pinned in `project.pbxproj` + `Package.resolved`; `scripts/check-ios-pbxproj.sh` fails on drift |
 | Tiles (demo/dev) | OpenFreeMap `positron` (light) / `dark` (dark mode) styles | No key or account; OpenStreetMap data, OpenMapTiles schema; neutral basemap per MVP_SPEC |
 | Attribution | Always-visible bar under the map + MapLibre "i" button + Settings › Map | "OpenFreeMap © OpenMapTiles · Data © OpenStreetMap contributors" with OSM copyright link |
-| Override | Process env `MAP_STYLE_URL` / `MAP_STYLE_URL_DARK` | Accepts `https` or loopback `http` only; anything else falls back to defaults |
+| Override | Process env `MAP_STYLE_URL` / `MAP_STYLE_URL_DARK` | Accepts `https` or loopback `http` only; rejects URL userinfo (`user:pass@host`); anything else falls back to defaults |
 
 Map markers are limited to stop coordinates published by `GET /v1/stops/nearby` (finite,
 in range) plus the query origin. No vehicles, device-GPS puck or ETAs are drawn on the map.
