@@ -1,4 +1,6 @@
-.PHONY: bootstrap dev test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs pack-aurora-gtfsrt validate-aurora-gtfsrt
+.PHONY: bootstrap dev test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs \
+	pack-aurora-gtfsrt validate-aurora-gtfsrt \
+	build-otp-graph-aurora serve-otp-aurora smoke-otp
 
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export JAVA_HOME ?= /usr/lib/jvm/java-21-openjdk-amd64
@@ -7,7 +9,7 @@ export ANDROID_SDK_ROOT ?= $(ANDROID_HOME)
 export GRADLE_USER_HOME ?= /opt/caches/gradle
 
 help:
-	@echo "Voynelo Phase 0 / Phase 1 fixture targets:" # pragma: allowlist secret
+	@echo "Voynelo Phase 0-3 local targets:" # pragma: allowlist secret
 	@echo "  make bootstrap  - toolchain checks + gradle wrapper warm + compose pull"
 	@echo "  make dev        - start PostGIS (fixture mode); OTP not started" # pragma: allowlist secret
 	@echo "  make test       - backend + shared KMP + Android unit tests"
@@ -18,6 +20,9 @@ help:
 	@echo "  make validate-aurora-gtfs - referential integrity for aurora GTFS" # pragma: allowlist secret
 	@echo "  make pack-aurora-gtfsrt   - deterministic synthetic GTFS-RT protobufs" # pragma: allowlist secret
 	@echo "  make validate-aurora-gtfsrt - decode/check aurora GTFS-RT packs" # pragma: allowlist secret
+	@echo "  make build-otp-graph-aurora - build OTP tiny graph (GTFS+synthetic OSM)"
+	@echo "  make serve-otp-aurora       - serve tiny graph GraphQL on :8081"
+	@echo "  make smoke-otp              - OTP health + GraphQL plan smoke"
 
 pack-aurora-gtfs:
 	bash "$(ROOT)/scripts/pack-aurora-gtfs.sh"
@@ -30,6 +35,15 @@ pack-aurora-gtfsrt:
 
 validate-aurora-gtfsrt:
 	python3 "$(ROOT)/scripts/validate-aurora-gtfsrt.py"
+
+build-otp-graph-aurora:
+	bash "$(ROOT)/scripts/build-otp-graph-aurora.sh"
+
+serve-otp-aurora:
+	bash "$(ROOT)/scripts/serve-otp-aurora.sh"
+
+smoke-otp:
+	bash "$(ROOT)/scripts/smoke-otp.sh"
 
 bootstrap:
 	bash "$(ROOT)/scripts/bootstrap.sh"

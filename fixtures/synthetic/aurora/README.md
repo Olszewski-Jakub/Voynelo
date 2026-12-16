@@ -60,7 +60,7 @@ fixtures/synthetic/aurora/ <!-- pragma: allowlist secret -->
   LICENCE.md                 # synthetic / not NTA
   README.md                  # this file
   gtfs/                      # source tables (canonical)
-  osm/README.md              # Phase 3 tiny OSM notes (no download)
+  osm/aurora-tiny.osm[.pbf]  # Phase 3 synthetic streets (OTP PBF)
   gtfsrt/                    # Phase 2 synthetic GTFS-RT protobufs
 ```
 
@@ -97,7 +97,7 @@ sequences, or invalid lat/lon.
 ## What this pack does **not** include
 
 - Live NTA / TFI URLs or credentials
-- Full Ireland (or any) OSM extract — see `osm/README.md` for size notes only
+- Full Ireland (or any) OSM extract — tiny synthetic PBF committed; see `osm/README.md`
 
 ## GTFS-Realtime (Phase 2)
 

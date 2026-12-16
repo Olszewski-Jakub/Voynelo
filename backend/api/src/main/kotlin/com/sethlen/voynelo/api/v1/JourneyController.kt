@@ -1,0 +1,131 @@
+package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
+
+import com.sethlen.voynelo.routing.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.routing.JourneyLeg // pragma: allowlist secret
+import com.sethlen.voynelo.routing.JourneyPlanRequest // pragma: allowlist secret
+import com.sethlen.voynelo.routing.JourneyPlanResult // pragma: allowlist secret
+import com.sethlen.voynelo.routing.RoutingEngine // pragma: allowlist secret
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.validation.Valid
+import jakarta.validation.constraints.DecimalMax
+import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.NotNull
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import java.time.Instant
+
+@RestController
+@RequestMapping("/v1")
+@Tag(name = "Journeys")
+class JourneyController(
+    private val routingEngine: RoutingEngine,
+) {
+    @PostMapping("/journeys/plan")
+    @Operation(
+        summary = "Plan a journey via OpenTripPlanner",
+        description =
+            "Returns real OTP itinerary legs when the routing engine is enabled and reachable. " +
+                "Never fabricates itineraries: empty OTP results become NO_ROUTE; disabled/down OTP becomes UNAVAILABLE.",
+    )
+    fun plan(
+        @Valid @RequestBody body: JourneyPlanHttpRequest,
+    ): ResponseEntity<JourneyPlanHttpResponse> {
+        if (body.departAt != null && body.arriveBy != null) {
+            throw IllegalArgumentException("Provide at most one of departAt or arriveBy")
+        }
+
+        val result =
+            routingEngine.plan(
+                JourneyPlanRequest(
+                    fromLat = body.fromLat,
+                    fromLon = body.fromLon,
+                    toLat = body.toLat,
+                    toLon = body.toLon,
+                    departAt = body.departAt,
+                    arriveBy = body.arriveBy,
+                ),
+            )
+
+        return when (result) {
+            is JourneyPlanResult.Itineraries ->
+                ResponseEntity.ok(
+                    JourneyPlanHttpResponse(
+                        status = "ITINERARIES",
+                        itineraries = result.itineraries.map { it.toHttp() },
+                    ),
+                )
+            is JourneyPlanResult.NoRoute ->
+                ResponseEntity.ok(
+                    JourneyPlanHttpResponse(
+                        status = "NO_ROUTE",
+                        reason = result.reason,
+                    ),
+                )
+            is JourneyPlanResult.Unavailable ->
+                ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(
+                    JourneyPlanHttpResponse(
+                        status = "UNAVAILABLE",
+                        reason = result.reason,
+                    ),
+                )
+        }
+    }
+
+    private fun JourneyItinerary.toHttp() =
+        JourneyItineraryHttp(
+            durationSeconds = durationSeconds,
+            legs = legs.map { it.toHttp() },
+        )
+
+    private fun JourneyLeg.toHttp() =
+        JourneyLegHttp(
+            mode = mode,
+            fromName = fromName,
+            toName = toName,
+            durationSeconds = durationSeconds,
+        )
+}
+
+data class JourneyPlanHttpRequest(
+    @field:NotNull
+    @field:DecimalMin("-90.0")
+    @field:DecimalMax("90.0")
+    val fromLat: Double,
+    @field:NotNull
+    @field:DecimalMin("-180.0")
+    @field:DecimalMax("180.0")
+    val fromLon: Double,
+    @field:NotNull
+    @field:DecimalMin("-90.0")
+    @field:DecimalMax("90.0")
+    val toLat: Double,
+    @field:NotNull
+    @field:DecimalMin("-180.0")
+    @field:DecimalMax("180.0")
+    val toLon: Double,
+    val departAt: Instant? = null,
+    val arriveBy: Instant? = null,
+)
+
+data class JourneyPlanHttpResponse(
+    val status: String,
+    val itineraries: List<JourneyItineraryHttp> = emptyList(),
+    val reason: String? = null,
+)
+
+data class JourneyItineraryHttp(
+    val durationSeconds: Long,
+    val legs: List<JourneyLegHttp>,
+)
+
+data class JourneyLegHttp(
+    val mode: String,
+    val fromName: String?,
+    val toName: String?,
+    val durationSeconds: Long,
+)
