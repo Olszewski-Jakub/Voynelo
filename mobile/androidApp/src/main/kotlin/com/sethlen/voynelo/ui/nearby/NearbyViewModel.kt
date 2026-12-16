@@ -50,6 +50,7 @@ sealed interface NearbyUiState {
         val fromCache: Boolean,
         val stale: Boolean = false, // pragma: allowlist secret
         val offline: Boolean = false, // pragma: allowlist secret
+        val usingDeviceOrigin: Boolean = false, // pragma: allowlist secret
         val vehicles: NearbyVehiclesState = NearbyVehiclesState.NotRequested,
     ) : NearbyUiState {
         val stopMarkers: List<StopMarker> get() = nearbyStopMarkers(stops)
@@ -61,10 +62,9 @@ class NearbyViewModel(
     private val favouritesRepository: FavouritesRepository,
     private val getVehiclePositions: GetVehiclePositionsUseCase,
 ) : ViewModel() {
-    private val pin = DemoPins.CollegeGreen
+    private var pin: DemoPins.Pin = DemoPins.CollegeGreen
+    private var usingDeviceOrigin: Boolean = false // pragma: allowlist secret
     private val vehicleFeed = DemoRealtimeFeeds.vehicles
-    private val query =
-        NearbyQuery(lat = pin.lat, lon = pin.lon, radiusM = 2000, limit = 50)
 
     private val _state = MutableStateFlow<NearbyUiState>(NearbyUiState.Loading)
     val state: StateFlow<NearbyUiState> = _state.asStateFlow()
@@ -77,7 +77,19 @@ class NearbyViewModel(
         refresh()
     }
 
+    /** Update the nearby query origin. Device fixes must be finite and are never invented. */
+    fun setOrigin(
+        next: DemoPins.Pin,
+        usingDevice: Boolean,
+    ) {
+        require(next.lat.isFinite() && next.lon.isFinite()) { "Origin coordinates must be finite" }
+        pin = next
+        usingDeviceOrigin = usingDevice
+        refresh()
+    }
+
     fun refresh() {
+        val query = NearbyQuery(lat = pin.lat, lon = pin.lon, radiusM = 2000, limit = 50)
         viewModelScope.launch {
             _state.value = NearbyUiState.Loading
             vehicles = NearbyVehiclesState.NotRequested
@@ -105,6 +117,7 @@ class NearbyViewModel(
                                 mode = mode,
                                 fromCache = fetch.source == ScheduleDataSource.CACHE,
                                 stale = fetch.source == ScheduleDataSource.STALE,
+                                usingDeviceOrigin = usingDeviceOrigin,
                             )
                         if (mode == NearbyViewMode.MAP) loadVehicles()
                     }

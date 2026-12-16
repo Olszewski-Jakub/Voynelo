@@ -90,6 +90,11 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     onOpenStop = { stopId, stopName ->
                         navController.navigate(departuresRoute(stopId, stopName))
                     },
+                    onOpenSearch = {
+                        navController.navigate(TopDest.Search.route) {
+                            launchSingleTop = true
+                        }
+                    },
                 )
             }
             composable(TopDest.Favourites.route) {
