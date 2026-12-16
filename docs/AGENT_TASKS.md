@@ -20,6 +20,7 @@ Active specialist slots: integrating T1-ING onto integration (T1-REG + GTFS-RT f
 | T1-ING | 1 | `bc-b98accac-818b-55ea-aa76-f92e540bf01c` | `cursor/phase-1-gtfs-ingestion-886f` | INTEGRATING | T0-FOUND + T1-GTFS | Parser, atomic import, PostGIS, schedule APIs <!-- pragma: allowlist secret --> |
 | T0-IOS | 0/5 | `bc-5c404bbd-6956-5382-b892-fd018b78fb30` | `cursor/phase-0-ios-ci-886f` | RUNNING (PR #5 merged); concurrency fixed | T0-FOUND | INTEGRATING Swift bridge fix (PR #11)|
 | T3-OTP | 3 | `bc-5a3f1c29-a120-57ed-8b96-d9d944c38f39` | `cursor/phase-3-otp-tiny-graph-886f` | RUNNING | T1-GTFS | Tiny OTP graph + GraphQL plan smoke; no fabricated legs |
+| T4-KMP | 4 | phase-4 KMP specialist | `cursor/phase-4-kmp-nearby-886f` | PR OPEN | T1-ING schedule APIs | Shared nearby/search/routes/departures clients + tests; Android compiles |
 
 ## Wave 1 notes
 
@@ -55,3 +56,9 @@ Active specialist slots: integrating T1-ING onto integration (T1-REG + GTFS-RT f
 
 - Module `backend/ingestion`, Flyway `V3__gtfs_schedule.sql`, schedule REST APIs
 - Must coexist with REG feed-health properties and existing GTFS-RT fixtures (no RT ingestion yet) <!-- pragma: allowlist secret -->
+
+## T4-KMP notes (PR)
+
+- Owns `mobile/shared` schedule surface + light Android wiring only
+- In-memory last-fetched cache for nearby/departures; Room stubs for follow-up
+- T5-AND should switch Android-local Ktor TODO onto `SharedSdk` / schedule use cases
