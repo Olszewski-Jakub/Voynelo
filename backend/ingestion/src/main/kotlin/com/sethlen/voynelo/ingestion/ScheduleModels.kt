@@ -1,5 +1,6 @@
 package com.sethlen.voynelo.ingestion // pragma: allowlist secret
 
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -67,6 +68,14 @@ data class StopDeparturesResponse(
     val timeZone: String,
     val freshness: String,
     val departures: List<ScheduledDeparture>,
+    /** GTFS-RT feed header timestamp when trip updates were applied; null for schedule-only. */
+    val sourceTimestamp: Instant? = null,
+    /** When the RT feed was read from disk / received. */
+    val receivedAt: Instant? = null,
+    /** True when at least one LIVE_OPERATOR trip update was merged. */
+    val realtimeApplied: Boolean = false, // pragma: allowlist secret
+    /** True when RT was present but rejected as STALE (schedule fallback kept). */
+    val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
 )
 
 data class ScheduledDeparture(
@@ -82,4 +91,13 @@ data class ScheduledDeparture(
     val stopSequence: Int,
     val serviceId: String,
     val freshness: String = "SCHEDULED",
+    /** Official GTFS-RT delay in seconds when applied; null for schedule-only rows. */
+    val delaySeconds: Int? = null,
+    /** Original schedule departure before RT delay (set when delay applied). */
+    val scheduledDepartureTime: String? = null,
+    val scheduledDepartureTimeSeconds: Int? = null,
+    val sourceTimestamp: Instant? = null,
+    val receivedAt: Instant? = null,
+    /** `gtfs-schedule` or `gtfs-rt-trip-update`. */
+    val provenance: String? = "gtfs-schedule",
 )

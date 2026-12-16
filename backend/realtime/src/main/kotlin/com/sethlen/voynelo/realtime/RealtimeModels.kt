@@ -1,0 +1,120 @@
+package com.sethlen.voynelo.realtime // pragma: allowlist secret
+
+import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
+import java.time.Instant
+import java.time.LocalDate
+
+data class ParsedRtFeed(
+    val providerId: String,
+    val feedId: String,
+    val entityType: String?,
+    val staticFeedRef: String?,
+    val sourceUri: String,
+    val headerTimestamp: Instant?,
+    val receivedAt: Instant,
+    val maxAgeSeconds: Int?,
+    val freshness: FreshnessState,
+    val tripUpdates: List<TripUpdateObservation>,
+    val vehicles: List<VehicleObservation>,
+    val alerts: List<AlertObservation>,
+)
+
+data class TripUpdateObservation(
+    val entityId: String,
+    val tripExternalId: String,
+    val routeExternalId: String?,
+    val startDate: LocalDate?,
+    val scheduleRelationship: String,
+    val stopTimeUpdates: List<StopTimeUpdateObservation>,
+    val entityTimestamp: Instant?,
+)
+
+data class StopTimeUpdateObservation(
+    val stopExternalId: String?,
+    val stopSequence: Int?,
+    val arrivalDelaySeconds: Int?,
+    val departureDelaySeconds: Int?,
+    val scheduleRelationship: String?,
+)
+
+data class VehicleObservation(
+    val entityId: String,
+    val tripExternalId: String?,
+    val routeExternalId: String?,
+    val startDate: LocalDate?,
+    val vehicleId: String?,
+    val vehicleLabel: String?,
+    /** Null when the feed omitted GPS — never invent coordinates. */
+    val position: VehiclePositionObservation?,
+    val bearing: Float?,
+    val currentStopSequence: Int?,
+    val stopExternalId: String?,
+    val currentStatus: String?,
+    val entityTimestamp: Instant?,
+)
+
+data class VehiclePositionObservation(
+    val latitude: Double,
+    val longitude: Double,
+)
+
+data class AlertObservation(
+    val entityId: String,
+    val cause: String?,
+    val effect: String?,
+    val headerText: String?,
+    val descriptionText: String?,
+    val informedRouteExternalIds: List<String>,
+    val informedStopExternalIds: List<String>,
+    val activeStart: Instant?,
+    val activeEnd: Instant?,
+)
+
+data class VehiclePositionsResponse(
+    val providerId: String,
+    val feedId: String,
+    val freshness: String,
+    val sourceTimestamp: Instant?,
+    val receivedAt: Instant?,
+    val vehicles: List<VehiclePositionDto>,
+    val notes: List<String>,
+)
+
+data class VehiclePositionDto(
+    val entityId: String,
+    val tripId: String?,
+    val routeId: String?,
+    val vehicleId: String?,
+    val vehicleLabel: String?,
+    val lat: Double,
+    val lon: Double,
+    val bearing: Float?,
+    val currentStopSequence: Int?,
+    val stopId: String?,
+    val currentStatus: String?,
+    val freshness: String,
+    val sourceTimestamp: Instant?,
+)
+
+data class ServiceAlertsResponse(
+    val providerId: String,
+    val feedId: String,
+    val freshness: String,
+    val sourceTimestamp: Instant?,
+    val receivedAt: Instant?,
+    val alerts: List<ServiceAlertDto>,
+    val notes: List<String>,
+)
+
+data class ServiceAlertDto(
+    val entityId: String,
+    val cause: String?,
+    val effect: String?,
+    val headerText: String?,
+    val descriptionText: String?,
+    val routeIds: List<String>,
+    val stopIds: List<String>,
+    val activeStart: Instant?,
+    val activeEnd: Instant?,
+    val freshness: String,
+)

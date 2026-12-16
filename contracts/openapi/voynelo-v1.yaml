@@ -1,13 +1,15 @@
 openapi: 3.0.3
 info:
   title: Voynelo API  # pragma: allowlist secret
-  version: 1.2.0-phase1-schedule
+  version: 1.3.0-phase2-realtime
   description: >
-    Phase 1 contract — coverage (with attribution), capabilities, local feed-health
-    diagnostics, routing status, nearby stops, search, routes, and schedule-only
-    stop departures from published GTFS snapshots.
+    Phase 2 contract — coverage (with attribution), capabilities, local feed-health
+    diagnostics, routing status, nearby stops, search, routes, stop departures that
+    merge published GTFS schedules with trusted local GTFS-RT trip updates, plus
+    vehicle positions and service alerts from local protobuf packs. Live NTA polling
+    remains disabled; synthetic packs are demo-only.
 servers:
-  - url: http://localhost:8080  # pragma: allowlist secret
+  - url: http://127.0.0.1:8080  # pragma: allowlist secret
 
 paths:
   /v1/coverage:
@@ -115,11 +117,14 @@ paths:
           description: Unknown route
   /v1/stops/{providerId}/{feedId}/{externalId}/departures:
     get:
-      summary: Schedule-only stop departures
+      summary: Stop departures (schedule + official GTFS-RT trip updates)
       operationId: getStopDepartures
       description: >
-        Canonical stop id is providerId/feedId/externalId. Returns SCHEDULED
-        departures only (no GTFS-RT). Supports GTFS times beyond 24:00.
+        Canonical stop id is providerId/feedId/externalId. Merges published schedule
+        rows with trusted local GTFS-RT trip updates when the feed is fresh against
+        proposedMaxAgeSeconds. STALE feeds are rejected (schedule fallback).
+        Cancellations are marked CANCELLED. Does not invent ETAs. Supports GTFS times
+        beyond 24:00. Live NTA polling is disabled.
       parameters:
         - name: providerId
           in: path
@@ -144,9 +149,48 @@ paths:
           schema: { type: integer, default: 50 }
       responses:
         "200":
-          description: Departures for the service date in the agency timezone
+          description: Departures for the service date with honest freshness/provenance
         "404":
           description: Unknown stop
+  /v1/vehicles/{providerId}/{feedId}:
+    get:
+      summary: Vehicle positions from trusted local GTFS-RT
+      operationId: getVehiclePositions
+      description: >
+        Returns only entities that include GPS coordinates. Missing position means
+        no marker (never invented). STALE feeds yield an empty list. Synthetic/local
+        packs only; live coverage is not claimed.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Vehicle positions with freshness and notes
+  /v1/alerts/{providerId}/{feedId}:
+    get:
+      summary: Service alerts from trusted local GTFS-RT
+      operationId: getServiceAlerts
+      description: >
+        Local protobuf packs only. STALE feeds withhold alerts. Live NTA polling
+        is disabled.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Service alerts with freshness and notes
   /actuator/health:
     get:
       summary: Health probe

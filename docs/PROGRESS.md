@@ -12,12 +12,23 @@ Updated: 16 December 2026 (Europe/Dublin)
 ## In flight
 
 - T3-OTP PR #10 (rebased) — need graph smoke before integrate
-- T2-RT adapter specialist + T4-KMP nearby clients launched
+- T2-RT adapter PR (`cursor/phase-2-gtfsrt-adapter-886f`) — unit tests PASS; integrate after review
+- T4-KMP nearby clients launched
 - iOS CI awaiting green on Swift bridge fix
+
+## T2-RT (this specialist)
+
+Branch: `cursor/phase-2-gtfsrt-adapter-886f` → `cursor/mvp-integration-886f`
+
+- Module `backend/realtime`: local GTFS-RT parse/match/stale, departures merge, vehicles, alerts
+- ADR 0012; OpenAPI `1.3.0-phase2-realtime`
+- Aurora RT `start_date` aligned to 2026 calendar (`20260316` / `20260321`)
+- Commands: `cd backend && ./gradlew :realtime:test :registry:test` → BUILD SUCCESSFUL (realtime 8/0)
+- Live NTA not enabled; no fabricated ETAs/GPS
 
 ## Next
 
-1. Land PR #11 code on integration (this merge)
+1. Integrate T2-RT PR after review
 2. OTP smoke → integrate
-3. RT adapter + KMP PRs
+3. KMP PRs
 4. Android/iOS product UI, ops, QA

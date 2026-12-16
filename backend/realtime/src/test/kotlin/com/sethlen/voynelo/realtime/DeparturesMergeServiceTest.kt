@@ -1,0 +1,141 @@
+package com.sethlen.voynelo.realtime // pragma: allowlist secret
+
+import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
+import io.mockk.every
+import io.mockk.mockk
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import java.nio.file.Path
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+class DeparturesMergeServiceTest {
+    private val repoRoot: Path =
+        Path.of("").toAbsolutePath().let { start ->
+            generateSequence(start) { it.parent }.first { candidate ->
+                candidate.resolve("config/regions").toFile().isDirectory
+            }
+        }
+
+    private val gtfsrtDir = repoRoot.resolve("fixtures/synthetic/aurora/gtfsrt") // pragma: allowlist secret
+    private val clock = Clock.fixed(Instant.parse("2024-12-16T12:00:30Z"), ZoneOffset.UTC)
+
+    @Test
+    fun `applies delay cancel and rejects stale`() {
+        val schedule = mockk<ScheduleQueryService>()
+        val store = RealtimeFeedStore()
+        val parser = GtfsRtFeedParser(clock)
+        val source = TrustedRtFeedSource(TrustedRtFeedSource.defaultTrustedRoots(repoRoot))
+
+        fun load(
+            feedId: String,
+            file: String,
+            maxAge: Int,
+        ): ParsedRtFeed {
+            val (path, bytes) = source.readBytes(gtfsrtDir.resolve(file).toString())
+            return parser.parse(
+                bytes = bytes,
+                providerId = "xx-aurora.transit",
+                feedId = feedId,
+                entityType = "trip-update",
+                staticFeedRef = "schedules",
+                sourceUri = path.toUri().toString(),
+                maxAgeSeconds = maxAge,
+                receivedAt = clock.instant(),
+            )
+        }
+
+        val fresh = load("trip-updates", "trip_updates.pb", 120)
+        assertThat(fresh.freshness).isEqualTo(FreshnessState.LIVE_OPERATOR) // pragma: allowlist secret
+        store.put(fresh)
+
+        every {
+            schedule.stopDepartures(any(), any(), any(), any())
+        } answers {
+            val date = secondArg<LocalDate?>() ?: LocalDate.of(2026, 3, 16)
+            StopDeparturesResponse(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                stopName = "Aurora Trinity",
+                serviceDate = date,
+                timeZone = "Europe/Dublin",
+                freshness = "SCHEDULED",
+                departures =
+                    listOf(
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            routeLongName = "Loop",
+                            headsign = "Harbour",
+                            departureTime = "08:05:00",
+                            departureTimeSeconds = 8 * 3600 + 5 * 60,
+                            arrivalTime = "08:05:00",
+                            arrivalTimeSeconds = 8 * 3600 + 5 * 60,
+                            stopSequence = 2,
+                            serviceId = "weekday",
+                        ),
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            routeLongName = "Loop",
+                            headsign = "Harbour",
+                            departureTime = "09:00:00",
+                            departureTimeSeconds = 9 * 3600,
+                            arrivalTime = "09:00:00",
+                            arrivalTimeSeconds = 9 * 3600,
+                            stopSequence = 2,
+                            serviceId = "saturday",
+                        ),
+                    ),
+            )
+        }
+
+        val merge = DeparturesMergeService(schedule, store)
+
+        val delayedDay =
+            merge.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                serviceDate = LocalDate.of(2026, 3, 16),
+            )
+        assertThat(delayedDay.realtimeApplied).isTrue()
+        val delayed = delayedDay.departures.single { it.tripId.endsWith("aurora:bus1:wd:out") }
+        assertThat(delayed.delaySeconds).isEqualTo(180)
+        assertThat(delayed.departureTimeSeconds).isEqualTo(8 * 3600 + 5 * 60 + 180)
+        assertThat(delayed.freshness).isEqualTo("LIVE_OPERATOR") // pragma: allowlist secret
+        assertThat(delayed.provenance).isEqualTo("gtfs-rt-trip-update")
+        assertThat(delayed.scheduledDepartureTime).isEqualTo("08:05:00")
+
+        val saturday =
+            merge.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                serviceDate = LocalDate.of(2026, 3, 21),
+            )
+        val cancelled = saturday.departures.single { it.tripId.endsWith("aurora:bus1:sa:out") }
+        assertThat(cancelled.freshness).isEqualTo("CANCELLED")
+
+        // Replace with stale pack — delays must not apply.
+        store.clear()
+        val stale = load("trip-updates", "trip_updates_stale.pb", 120)
+        assertThat(stale.freshness).isEqualTo(FreshnessState.STALE)
+        store.put(stale)
+
+        val rejected =
+            merge.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                serviceDate = LocalDate.of(2026, 3, 16),
+            )
+        assertThat(rejected.realtimeApplied).isFalse() // pragma: allowlist secret
+        assertThat(rejected.realtimeStaleRejected).isTrue()
+        assertThat(rejected.freshness).isEqualTo("STALE")
+        val scheduleOnly = rejected.departures.single { it.tripId.endsWith("aurora:bus1:wd:out") }
+        assertThat(scheduleOnly.delaySeconds).isNull()
+        assertThat(scheduleOnly.departureTime).isEqualTo("08:05:00")
+        assertThat(scheduleOnly.freshness).isEqualTo("SCHEDULED")
+    }
+}

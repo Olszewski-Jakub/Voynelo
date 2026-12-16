@@ -227,14 +227,22 @@ object ImplementedCapabilities {
             Capability.DEPARTURES,
         )
 
+    /** Phase 2 local GTFS-RT merge (synthetic packs); not live NTA verification. */
+    val phase2Realtime: Set<Capability> =
+        phase1Schedule +
+            setOf(
+                Capability.LIVE_VEHICLES,
+                Capability.DISRUPTIONS,
+            )
+
     fun forRegion(region: RegisteredRegion?): Map<String, Any?> {
-        val implemented = phase1Schedule.map { it.name.lowercase() }
+        val implemented = phase2Realtime.map { it.name.lowercase() }
         return mapOf(
             "region" to region?.id?.value,
             "implemented" to implemented,
             "planned" to
                 Capability.entries
-                    .filterNot { it in phase1Schedule }
+                    .filterNot { it in phase2Realtime }
                     .map { it.name.lowercase() },
             "attributions" to region?.providers?.mapNotNull { it.attribution }?.distinct().orEmpty(),
             "licenseStatuses" to
@@ -253,11 +261,13 @@ object ImplementedCapabilities {
                 }.orEmpty(),
             "notes" to
                 listOf(
-                    "Nearby, search, routes and stop departures use published GTFS schedule snapshots only.",
-                    "Live vehicles, disruptions and journey planning are not implemented yet.",
-                    "Live provider polling is disabled by default.",
-                    "Licence/attribution strings are config metadata; live feeds are unverified until validated.",
+                    "Nearby, search and routes use published GTFS schedule snapshots.",
+                    "Departures merge schedule with trusted local GTFS-RT trip updates when fresh.",
+                    "Vehicle positions and service alerts use local GTFS-RT only; missing GPS omits markers.",
+                    "Live provider polling is disabled; live feeds remain unverified.",
+                    "Licence/attribution strings are config metadata; synthetic packs are demo-only.",
                     "Favourites are local-only on mobile clients; no server-side account store.",
+                    "Journey planning is not implemented yet.",
                 ),
         )
     }

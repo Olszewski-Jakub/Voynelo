@@ -1,0 +1,211 @@
+package com.sethlen.voynelo.realtime // pragma: allowlist secret
+
+import com.sethlen.voynelo.TestSupport // pragma: allowlist secret
+import com.sethlen.voynelo.TestSupport.registerDatasource // pragma: allowlist secret
+import com.sethlen.voynelo.TestSupport.registerRegionConfig // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.GtfsImportRequest // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.GtfsSnapshotImporter // pragma: allowlist secret
+import org.assertj.core.api.Assertions.assertThat
+import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.hasItem
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.http.MediaType
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.get
+import org.testcontainers.junit.jupiter.Container
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.LocalDate
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Testcontainers(disabledWithoutDocker = true)
+class GtfsRtDeparturesIT {
+    @Autowired
+    lateinit var mockMvc: MockMvc
+
+    @Autowired
+    lateinit var importer: GtfsSnapshotImporter
+
+    @Autowired
+    lateinit var loader: RealtimeFeedLoader
+
+    @Autowired
+    lateinit var store: RealtimeFeedStore
+
+    @Autowired
+    lateinit var mergeService: DeparturesMergeService
+
+    private val auroraZip =
+        TestSupport.repoRoot.resolve("fixtures/synthetic/aurora/dist/aurora-gtfs.zip").toAbsolutePath() // pragma: allowlist secret
+
+    private val gtfsrtDir =
+        TestSupport.repoRoot.resolve("fixtures/synthetic/aurora/gtfsrt").toAbsolutePath() // pragma: allowlist secret
+
+    @BeforeEach
+    fun importFixtures() { // pragma: allowlist secret
+        store.clear()
+        importer.importSnapshot(
+            GtfsImportRequest(
+                providerId = "xx-aurora.transit",
+                feedId = "schedules",
+                sourceUriOrPath = auroraZip.toString(),
+                versionLabel = "it-aurora-rt",
+            ),
+        )
+        loader.load(
+            RealtimeLoadRequest(
+                providerId = "xx-aurora.transit",
+                feedId = "trip-updates",
+                entityType = "trip-update",
+                staticFeedRef = "schedules",
+                sourceUriOrPath = gtfsrtDir.resolve("trip_updates.pb").toString(),
+                maxAgeSeconds = 120,
+            ),
+        )
+        loader.load(
+            RealtimeLoadRequest(
+                providerId = "xx-aurora.transit",
+                feedId = "vehicle-positions",
+                entityType = "vehicle-position",
+                staticFeedRef = "schedules",
+                sourceUriOrPath = gtfsrtDir.resolve("vehicle_positions.pb").toString(),
+                maxAgeSeconds = 90,
+            ),
+        )
+        loader.load(
+            RealtimeLoadRequest(
+                providerId = "xx-aurora.transit",
+                feedId = "service-alerts",
+                entityType = "alert",
+                staticFeedRef = "schedules",
+                sourceUriOrPath = gtfsrtDir.resolve("service_alerts.pb").toString(),
+                maxAgeSeconds = 600,
+            ),
+        )
+    }
+
+    @Test
+    fun `departures merge delay and surface cancel`() {
+        val weekday =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                serviceDate = LocalDate.of(2026, 3, 16),
+            )
+        assertThat(weekday.realtimeApplied).isTrue()
+        val delayed =
+            weekday.departures.single { it.tripId.endsWith("aurora:bus1:wd:out") }
+        assertThat(delayed.delaySeconds).isEqualTo(180)
+        assertThat(delayed.freshness).isEqualTo("LIVE_OPERATOR")
+        assertThat(delayed.departureTimeSeconds)
+            .isEqualTo(delayed.scheduledDepartureTimeSeconds!! + 180)
+
+        val saturday =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                serviceDate = LocalDate.of(2026, 3, 21),
+            )
+        val cancelled =
+            saturday.departures.single { it.tripId.endsWith("aurora:bus1:sa:out") }
+        assertThat(cancelled.freshness).isEqualTo("CANCELLED")
+
+        mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:trinity/departures") {
+                param("serviceDate", "2026-03-16")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.realtimeApplied") { value(true) }
+                jsonPath("$.departures[?(@.tripId=~/.*bus1:wd:out/)].delaySeconds") {
+                    value(hasItem(180))
+                }
+            }
+    }
+
+    @Test
+    fun `stale trip updates are rejected`() {
+        store.clear()
+        loader.load(
+            RealtimeLoadRequest(
+                providerId = "xx-aurora.transit",
+                feedId = "trip-updates",
+                entityType = "trip-update",
+                staticFeedRef = "schedules",
+                sourceUriOrPath = gtfsrtDir.resolve("trip_updates_stale.pb").toString(),
+                maxAgeSeconds = 120,
+            ),
+        )
+
+        val rejected =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                serviceDate = LocalDate.of(2026, 3, 16),
+            )
+        assertThat(rejected.realtimeApplied).isFalse() // pragma: allowlist secret
+        assertThat(rejected.realtimeStaleRejected).isTrue()
+        assertThat(rejected.freshness).isEqualTo("STALE")
+        val row = rejected.departures.single { it.tripId.endsWith("aurora:bus1:wd:out") }
+        assertThat(row.delaySeconds).isNull()
+        assertThat(row.freshness).isEqualTo("SCHEDULED")
+    }
+
+    @Test
+    fun `vehicles omit no-gps and alerts surface harbour works`() {
+        mockMvc
+            .get("/v1/vehicles/xx-aurora.transit/vehicle-positions") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.vehicles.length()") { value(1) }
+                jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
+                jsonPath("$.freshness") { value("LIVE_OPERATOR") }
+            }
+
+        mockMvc
+            .get("/v1/alerts/xx-aurora.transit/service-alerts") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.alerts.length()") { value(1) }
+                jsonPath("$.alerts[0].effect") { value("STOP_MOVED") }
+                jsonPath("$.alerts[0].cause") { value("CONSTRUCTION") }
+            }
+    }
+
+    @Test
+    fun `capabilities list live vehicles and disruptions without claiming live NTA`() {
+        mockMvc
+            .get("/v1/capabilities") {
+                param("region", "xx-aurora")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.implemented") { value(hasItem("live_vehicles")) }
+                jsonPath("$.implemented") { value(hasItem("disruptions")) }
+                jsonPath("$.implemented") { value(hasItem("departures")) }
+                jsonPath("$.notes") { value(hasItem(containsString("unverified"))) }
+            }
+    }
+
+    companion object {
+        @Container
+        @JvmStatic
+        val postgres = TestSupport.postgisContainer()
+
+        @JvmStatic
+        @DynamicPropertySource
+        fun props(registry: DynamicPropertyRegistry) {
+            registry.registerDatasource(postgres)
+            registry.registerRegionConfig()
+            registry.add("voynelo.realtime.evaluation-instant") { "2024-12-16T12:00:30Z" } // pragma: allowlist secret
+            registry.add("voynelo.realtime.on-startup") { "false" } // pragma: allowlist secret
+        }
+    }
+}

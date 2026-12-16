@@ -38,7 +38,8 @@ def trip_updates() -> rt.FeedMessage:
     tu.trip.trip_id = "aurora:bus1:wd:out"
     tu.trip.route_id = "aurora:bus1"
     tu.trip.direction_id = 0
-    tu.trip.start_date = "20241216"
+    # Align with Aurora static calendar (2026 service year); 2026-03-16 is a Monday.
+    tu.trip.start_date = "20260316"
     tu.trip.schedule_relationship = rt.TripDescriptor.SCHEDULED
     tu.timestamp = HEADER_TS
     for stop_id, seq, delay in (
@@ -58,7 +59,8 @@ def trip_updates() -> rt.FeedMessage:
     ctu = cancelled.trip_update
     ctu.trip.trip_id = "aurora:bus1:sa:out"
     ctu.trip.route_id = "aurora:bus1"
-    ctu.trip.start_date = "20241221"
+    # 2026-03-21 is a Saturday in the Aurora calendar window.
+    ctu.trip.start_date = "20260321"
     ctu.trip.schedule_relationship = rt.TripDescriptor.CANCELED
     ctu.timestamp = HEADER_TS
 
@@ -87,7 +89,7 @@ def vehicle_positions() -> rt.FeedMessage:
     vp = with_gps.vehicle
     vp.trip.trip_id = "aurora:bus1:wd:out"
     vp.trip.route_id = "aurora:bus1"
-    vp.trip.start_date = "20241216"
+    vp.trip.start_date = "20260316"
     vp.trip.schedule_relationship = rt.TripDescriptor.SCHEDULED
     vp.vehicle.id = "aurora:vehicle:1001"
     vp.vehicle.label = "SYNTH-1001"
@@ -106,7 +108,7 @@ def vehicle_positions() -> rt.FeedMessage:
     vp2 = no_gps.vehicle
     vp2.trip.trip_id = "aurora:tram1:wd:out"
     vp2.trip.route_id = "aurora:tram1"
-    vp2.trip.start_date = "20241216"
+    vp2.trip.start_date = "20260316"
     vp2.vehicle.id = "aurora:vehicle:2002"
     vp2.vehicle.label = "SYNTH-2002"
     vp2.current_stop_sequence = 1
