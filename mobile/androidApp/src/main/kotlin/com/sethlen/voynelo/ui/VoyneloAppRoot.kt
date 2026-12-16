@@ -15,7 +15,10 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
         modifier = modifier,
     ) {
         composable("coverage") {
-            CoverageScreen()
+            CoverageScreen(onOpenNearby = { navController.navigate("nearby") })
+        }
+        composable("nearby") {
+            NearbyScreen(onBack = { navController.popBackStack() })
         }
     }
 }

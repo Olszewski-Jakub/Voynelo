@@ -10,5 +10,9 @@ sealed class AppError {
 
     data class Serialization(val message: String) : AppError()
 
+    data class NotFound(val message: String) : AppError()
+
+    data class Offline(val message: String) : AppError()
+
     data class Unknown(val message: String) : AppError()
 }

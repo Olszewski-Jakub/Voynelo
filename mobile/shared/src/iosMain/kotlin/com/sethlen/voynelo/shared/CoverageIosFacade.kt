@@ -28,6 +28,11 @@ class CoverageIosFacade {
                                 is com.sethlen.voynelo.shared.domain.AppError.Network -> err.message // pragma: allowlist secret
                                 is com.sethlen.voynelo.shared.domain.AppError.Http -> "HTTP ${err.status}" // pragma: allowlist secret
                                 is com.sethlen.voynelo.shared.domain.AppError.Serialization -> err.message // pragma: allowlist secret
+                                is com.sethlen.voynelo.shared.domain.AppError.NotFound -> err.message // pragma: allowlist secret
+                                is com.sethlen.voynelo.shared.domain.AppError.Offline -> err.message // pragma: allowlist secret
+                                is com.sethlen.voynelo.shared.domain.AppError.Unknown -> err.message // pragma: allowlist secret
+                            }" // pragma: allowlist secret
+                                is com.sethlen.voynelo.shared.domain.AppError.Serialization -> err.message // pragma: allowlist secret
                                 is com.sethlen.voynelo.shared.domain.AppError.Unknown -> err.message // pragma: allowlist secret
                             }
                         } ?: (throwable.message ?: "Coverage request failed")
