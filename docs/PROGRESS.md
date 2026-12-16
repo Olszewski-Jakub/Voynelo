@@ -80,17 +80,28 @@ docker --version  # 29.10.2
 | `ios` | cancelled — annotation: configuration `macos-14-arm64-us-default` is not supported (runner never assigned) |
 | Dependabot update jobs | failure — dependency snapshot mismatch / allow-rules (non-blocking for MVP gates; track separately) |
 
-### PR #4 `cursor/mvp-integration-886f` @ `8b39fd1`
+### PR #4 `cursor/mvp-integration-886f`
 
-| Check | Result |
-| --- | --- |
-| backend `test` | success |
-| `gitleaks` | success |
-| `dependency-scan` | success |
-| `android-and-shared` / `submit-gradle` | in progress at last check |
-| `ios` | cancelled (same runner-config issue) |
+Backend/Android/security checks green on earlier heads; iOS cancelled under `macos-14`.
 
-Wave-1 specialists still implementing; no specialist branches pushed yet at this checkpoint.
+## T0-IOS (integrated from PR #5)
+
+**Finding:** main ios run [49819938009](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49819938009) <!-- pragma: allowlist secret -->
+job `153499251389` cancelled in ~1s with empty steps. Annotation:
+
+> The configuration 'macos-14-arm64-us-default' is not supported
+
+**Fixes merged from `cursor/phase-0-ios-ci-886f`:**
+
+- `runs-on: macos-latest` (was `macos-14`)
+- Removed `# pragma` comments after `xcodebuild` `\` continuations (bash bug)
+- Stage `VoyneloShared.framework` into `shared/build/xcode-frameworks/Debug/...` <!-- pragma: allowlist secret -->
+- Xcode `FRAMEWORK_SEARCH_PATHS` + `OTHER_LDFLAGS=-framework VoyneloShared` <!-- pragma: allowlist secret -->
+- Android SDK setup so `:shared` configures under KMP
+- Destination `generic/platform=iOS Simulator`
+
+Awaiting Actions conclusion on integration PR after this merge.
+
 
 ## Next work
 

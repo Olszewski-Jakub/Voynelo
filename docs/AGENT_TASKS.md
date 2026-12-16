@@ -18,7 +18,7 @@ Active specialist slots: **4 / 4** (wave 1 running)
 | T1-GTFS | 1 | `bc-ceed9552-56a5-5b70-a3ac-db5c5b35ef2a` | `cursor/phase-1-synthetic-gtfs-886f` | RUNNING | T0-FOUND | Complete labelled synthetic GTFS (+ tiny OSM notes) <!-- pragma: allowlist secret --> |
 | T1-ING | 1 | `bc-b98accac-818b-55ea-aa76-f92e540bf01c` | `cursor/phase-1-gtfs-ingestion-886f` | RUNNING | T0-FOUND (demo GTFS parallel) | Parser, atomic import, PostGIS, schedule APIs <!-- pragma: allowlist secret --> |
 | T1-REG | 1 | `bc-167f672f-a28c-5ac2-a4f9-ec50e27b0f5e` | `cursor/phase-1-registry-health-886f` | RUNNING | T0-FOUND | Manifest hardening, attribution, feed health metrics |
-| T0-IOS | 0/5 | `bc-5c404bbd-6956-5382-b892-fd018b78fb30` | `cursor/phase-0-ios-ci-886f` | RUNNING | T0-FOUND | Real macOS CI green or honest failure + fix |
+| T0-IOS | 0/5 | `bc-5c404bbd-6956-5382-b892-fd018b78fb30` | `cursor/phase-0-ios-ci-886f` | INTEGRATING (PR #5 merged locally) | T0-FOUND | Real macOS CI green or honest failure + fix |
 
 ## Wave 1 notes
 
