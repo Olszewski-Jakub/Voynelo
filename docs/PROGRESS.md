@@ -38,6 +38,7 @@ Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish 
 | T6-COV `:registry:test` honesty | PASS |
 | Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) | <!-- pragma: allowlist secret -->
 | Live NTA | NOT VERIFIED — human-gated; `make nta-dry-run` NOT RUN without key |
+| tip `make test` @ 0b8c53c lineage | PASS (backend + shared + androidApp unit) | <!-- pragma: allowlist secret -->
 | Android Google Maps unit/assemble | PASS (`:androidApp:testDebugUnitTest` + `assembleDebug`) |
 
 ## Human blockers

@@ -1,6 +1,5 @@
 package com.sethlen.voynelo.ui.live // pragma: allowlist secret
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -169,8 +168,11 @@ private fun LiveHubRow(
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(subtitle) },
+        onClick = onClick,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .semantics { this.contentDescription = contentDescription },
         leadingContent = {
             Icon(
                 imageVector = icon,
@@ -185,14 +187,12 @@ private fun LiveHubRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },
+        supportingContent = { Text(subtitle) },
         colors =
             ListItemDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .semantics { this.contentDescription = contentDescription },
-    )
+    ) {
+        Text(title)
+    }
 }
