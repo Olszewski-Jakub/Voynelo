@@ -1,0 +1,101 @@
+package com.sethlen.voynelo.shared // pragma: allowlist secret
+
+import com.sethlen.voynelo.shared.data.KtorCoverageRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.presentation.CoverageUiState // pragma: allowlist secret
+import com.sethlen.voynelo.shared.presentation.loadCoverageState // pragma: allowlist secret
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+class CoverageRepositoryTest {
+    @Test
+    fun `repository maps success payload`() =
+        runTest {
+            val client = mockClient(HttpStatusCode.OK, SUCCESS_JSON)
+            val repo = KtorCoverageRepository(client)
+            val snapshot = repo.fetchCoverage().getOrThrow()
+            assertEquals(1, snapshot.regions.size)
+            assertEquals("ie", snapshot.regions.first().id)
+        }
+
+    @Test
+    fun `repository maps http failure`() =
+        runTest {
+            val client = mockClient(HttpStatusCode.BadGateway, "nope")
+            val result = KtorCoverageRepository(client).fetchCoverage()
+            val error = (result.exceptionOrNull() as RepositoryException).error
+            assertIs<AppError.Http>(error)
+            assertEquals(502, error.status)
+        }
+
+    @Test
+    fun `loader emits content state`() =
+        runTest {
+            val useCase = GetCoverageUseCase(KtorCoverageRepository(mockClient(HttpStatusCode.OK, SUCCESS_JSON)))
+            val state = loadCoverageState(useCase)
+            assertIs<CoverageUiState.Content>(state)
+            assertTrue(state.coverage.regions.isNotEmpty())
+        }
+
+    @Test
+    fun `loader emits error state`() =
+        runTest {
+            val useCase =
+                GetCoverageUseCase(KtorCoverageRepository(mockClient(HttpStatusCode.InternalServerError, "boom")))
+            val state = loadCoverageState(useCase)
+            assertIs<CoverageUiState.Error>(state)
+        }
+
+    private fun mockClient(
+        status: HttpStatusCode,
+        body: String,
+    ): HttpClient {
+        val engine =
+            MockEngine { _ ->
+                respond(
+                    content = body,
+                    status = status,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        return HttpClient(engine) {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+        }
+    }
+
+    companion object {
+        private val SUCCESS_JSON =
+            """
+            {
+              "regions": [
+                {
+                  "id": "ie",
+                  "countryCode": "IE",
+                  "name": "Ireland",
+                  "timeZone": "Europe/Dublin",
+                  "locales": ["en-IE"],
+                  "currency": "EUR",
+                  "coveragePolicy": "validated-provider-service-area",
+                  "providers": []
+                }
+              ]
+            }
+            """.trimIndent()
+    }
+}

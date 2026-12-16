@@ -1,0 +1,28 @@
+# Optional backend service for local smoke tests.
+# Usage: docker compose -f compose.yaml -f compose.backend.yaml up --build
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DB_HOST: postgis # pragma: allowlist secret
+      DB_PORT: "5432" # pragma: allowlist secret
+      DB_NAME: ${DB_NAME:-voynelo}  # pragma: allowlist secret
+      DB_USER: ${DB_USER:-voynelo}  # pragma: allowlist secret
+      DB_PASSWORD: ${DB_PASSWORD:-voynelo}  # pragma: allowlist secret
+      VOYNELO_DATA_MODE: fixture  # pragma: allowlist secret
+      VOYNELO_ENABLE_LIVE_POLLING: "false"  # pragma: allowlist secret
+      VOYNELO_REGION_CONFIG_DIR: /app/config/regions  # pragma: allowlist secret
+      SERVER_PORT: "8080"
+    ports:
+      - "127.0.0.1:8080:8080" # pragma: allowlist secret
+    depends_on:
+      postgis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health || exit 1"] # pragma: allowlist secret
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s

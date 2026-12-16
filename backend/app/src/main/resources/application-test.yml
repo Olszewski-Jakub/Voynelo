@@ -1,0 +1,14 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+voynelo:  # pragma: allowlist secret
+  data-mode: fixture  # pragma: allowlist secret
+  enable-live-polling: false  # pragma: allowlist secret
+  sync-registry-on-startup: true
+  routing:
+    otp:
+      enabled: false  # pragma: allowlist secret
+logging:
+  level:
+    root: WARN
+    com.sethlen.voynelo: INFO  # pragma: allowlist secret

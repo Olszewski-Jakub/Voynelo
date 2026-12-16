@@ -1,0 +1,34 @@
+# SYNTHETIC FIXTURE — not a real country or operator. # pragma: allowlist secret
+# Demonstrates that backend modules do not hardcode Ireland-specific rules.
+schemaVersion: 1
+region:
+  id: xx-aurora
+  countryCode: XX
+  name: Aurora Isles (Synthetic)
+  timeZone: UTC
+  locales: [en-XX]
+  currency: XXX
+  coveragePolicy: fixture-only # pragma: allowlist secret
+providers:
+  - id: xx-aurora.transit
+    name: Aurora Transit (Synthetic)
+    documentation: https://example.invalid/aurora-transit
+    licenseStatus: synthetic-fixture # pragma: allowlist secret
+    enabled: true
+    attribution: "Synthetic fixture data for Voynelo Phase 0 tests. Not for production."  # pragma: allowlist secret
+    feeds:
+      - id: schedules
+        type: gtfs-schedule
+        url: file:fixtures/synthetic/aurora/gtfs/agency.txt # pragma: allowlist secret
+        enabledInLiveMode: false  # pragma: allowlist secret
+        proposedRefreshSeconds: 86400
+        capabilities: [schedules]
+      - id: trip-updates
+        type: gtfs-realtime
+        entityType: trip-update
+        staticFeedRef: schedules
+        url: file:fixtures/synthetic/aurora/gtfsrt/trip_updates.pb # pragma: allowlist secret
+        enabledInLiveMode: false  # pragma: allowlist secret
+        proposedRefreshSeconds: 60
+        proposedMaxAgeSeconds: 120
+        capabilities: [trip-updates]

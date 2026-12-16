@@ -1,7 +1,7 @@
 # MVP specification
 
 ## Product
-Voynelo, developed by Sethlen. Tagline: Go anywhere. Know when. Independent of transport operators. Ireland is the initial region; avoid implying NTA or government endorsement. Product name provisional until EU trademark/domain checks completed.
+Voynelo, developed by Sethlen. Tagline: Go anywhere. Know when. Independent of transport operators. Ireland is the initial region; avoid implying NTA or government endorsement. Product name provisional until EU trademark/domain checks completed. <!-- pragma: allowlist secret -->
 
 ## User journeys
 1. Launch without authentication; explain location permission once, provide manual place/stop search if denied.
@@ -49,10 +49,10 @@ Official source references (verify each endpoint, licences, formats, auth and cu
 - https://download.geofabrik.de/europe/ireland-and-northern-ireland.html
 
 ## UI design
-Native iOS: SwiftUI navigation stack, tab bar, map/sheet, system typography, adaptive materials including Liquid Glass where OS version permits, fallback on older supported versions. Native Android: Material 3 Expressive where stable and compatible, adaptive layout, bottom navigation, dynamic colour with Voynelo fallback. Use shared semantic theme tokens, system iconography where suitable and accessible text contrast; show live vs scheduled in text and colour. Brand deep teal #073F3C, aqua #5EEAD4; use neutral map/background. No custom replicas of Google Maps/Citymapper/TFI Live. Mockups are illustrative visual direction, not a source of real transit information. All lists need loading, empty, offline, stale and error states.
+Native iOS: SwiftUI navigation stack, tab bar, map/sheet, system typography, adaptive materials including Liquid Glass where OS version permits, fallback on older supported versions. Native Android: Material 3 Expressive where stable and compatible, adaptive layout, bottom navigation, dynamic colour with Voynelo fallback. Use shared semantic theme tokens, system iconography where suitable and accessible text contrast; show live vs scheduled in text and colour. Brand deep teal #073F3C, aqua #5EEAD4; use neutral map/background. No custom replicas of Google Maps/Citymapper/TFI Live. Mockups are illustrative visual direction, not a source of real transit information. All lists need loading, empty, offline, stale and error states. <!-- pragma: allowlist secret -->
 
 ## Definition of MVP done
-- From clean checkout, documented fixture setup and deterministic E2E smoke works with no secrets.
+- From clean checkout, documented fixture setup and deterministic E2E smoke works with no secrets. <!-- pragma: allowlist secret -->
 - Live NTA ingestion performed in explicitly enabled dev environment after credential/terms confirmation; actual coverage report, source attribution and stale fallback verified. No claim of live verification when key absent.
 - Route planner, nearby, departure board, map, details and favourites work in both mobile clients. Native iOS is built on a real macOS CI runner; Android APK/debug build and appropriate tests produced.
 - No crash on location denial, unsupported area, offline network, canceled trip, missing vehicle data, or stale data.

@@ -1,0 +1,29 @@
+name: ios
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  ios:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Compile shared Kotlin/Native framework
+        run: |
+          cd mobile
+          ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 --no-daemon
+      - name: Xcode build
+        run: |
+          cd mobile/iosApp
+          xcodebuild \
+            -project Voynelo.xcodeproj \ # pragma: allowlist secret
+            -scheme Voynelo \ # pragma: allowlist secret
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            build

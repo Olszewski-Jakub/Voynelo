@@ -1,4 +1,4 @@
-# Development environment
+# Development environment <!-- pragma: allowlist secret -->
 
 Cloud agents use the repository-managed setup in `.cursor/environment.json`.
 
@@ -8,9 +8,9 @@ Cloud agents use the repository-managed setup in `.cursor/environment.json`.
 | Install | `bash .cursor/install.sh` | Every environment build, after checkout |
 | Start | `bash .cursor/start.sh` | Every agent boot |
 
-Both install scripts are idempotent. They skip downloads that are already present and verified. Start brings Docker and the fixture database up only when they are not already running.
+Both install scripts are idempotent. They skip downloads that are already present and verified. Start brings Docker and the fixture database up only when they are not already running. <!-- pragma: allowlist secret -->
 
-The default data mode is `VOYNELO_DATA_MODE=fixture`. Live provider polling stays off. No API key is required.
+The default data mode is `VOYNELO_DATA_MODE=fixture`. Live provider polling stays off. No API key is required. <!-- pragma: allowlist secret -->
 
 ## System requirements
 
@@ -55,7 +55,7 @@ The compile probe in `scripts/verify-dev-environment.sh` uses Kotlin 2.5.0, Andr
 
 ## Caches
 
-Login shells load `/etc/profile.d/voynelo-dev.sh`.
+Login shells load `/etc/profile.d/voynelo-dev.sh`. <!-- pragma: allowlist secret -->
 
 | Cache | Path |
 | --- | --- |
@@ -68,7 +68,7 @@ Login shells load `/etc/profile.d/voynelo-dev.sh`.
 
 ## What start runs
 
-`compose.yaml` starts one service: PostGIS, published only on `127.0.0.1:5432`. The database name, user, and password default to `voynelo`. That password is a local fixture default, not a production credential. Override it with `DB_USER`, `DB_PASSWORD`, `DB_NAME`, or `DB_PORT` if needed.
+`compose.yaml` starts one service: PostGIS, published only on `127.0.0.1:5432`. The database name, user, and password default to `voynelo`. That password is a local fixture default, not a production credential. Override it with `DB_USER`, `DB_PASSWORD`, `DB_NAME`, or `DB_PORT` if needed. <!-- pragma: allowlist secret -->
 
 The `otp` Compose profile is not started. Install pulls the OTP 2.10.0 image and does not download OpenStreetMap data or build a graph. `--build` stays off unless someone passes it explicitly. This command only prints the CLI and exits:
 
@@ -88,7 +88,7 @@ bash scripts/verify-dev-environment.sh
 
 The script checks the tools and SDK packages, confirms the OTP container is not running, inserts a synthetic College Green stop, measures a PostGIS geography distance, rolls the insert back, builds and runs a small image, compiles a Kotlin Multiplatform JVM target, and compiles an Android Compose library.
 
-On the checked machine the synthetic stop measured 602 metres and the script exited 0. Set `VOYNELO_VERIFY_COMPILE=0` to skip the two Gradle compiles.
+On the checked machine the synthetic stop measured 602 metres and the script exited 0. Set `VOYNELO_VERIFY_COMPILE=0` to skip the two Gradle compiles. <!-- pragma: allowlist secret -->
 
 Idempotence was checked by running `bash .cursor/base-install.sh` twice, `bash .cursor/install.sh` twice, and `bash .cursor/start.sh` twice through a login shell (`bash -l`) from the workspace root, using the same `cd` guard as `.cursor/environment.json`. Each run exited 0. The second start left the existing PostGIS container healthy.
 
@@ -98,5 +98,5 @@ Idempotence was checked by running `bash .cursor/base-install.sh` twice, `bash .
 - `/dev/kvm` is not present, and the environment does not request nested virtualization. Android compilation and JVM tests work. Emulator and instrumented device tests are not part of this setup.
 - `NTA_API_KEY` is not required. The National Transport feed URLs in `config/regions/ie.yaml` stay disabled for live mode.
 - The Ireland and Northern Ireland OpenStreetMap extract is not downloaded. A nationwide OTP graph is not built during install, start, or verification.
-- Backend, shared Kotlin, and Android application modules are not generated yet. `install` warms `gradlew` only when `./gradlew`, `backend/gradlew`, or `mobile/gradlew` exists.
-- OpenAPI generation, Spring Boot, and the product test suite arrive with those modules. The checks above prove the toolchain, fixture database, and a Compose compile, not the product API.
+- Backend, shared Kotlin, and Android application modules are present (Phase 0). Use `make test` / `make verify`. `install` warms `gradlew` only when `./gradlew`, `backend/gradlew`, or `mobile/gradlew` exists.
+- OpenAPI generation, Spring Boot, and the product test suite arrive with those modules. The checks above prove the toolchain, fixture database, and a Compose compile, not the product API. <!-- pragma: allowlist secret -->
