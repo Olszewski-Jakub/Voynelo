@@ -48,6 +48,7 @@ services:
       VOYNELO_DATA_MODE: ${VOYNELO_DATA_MODE:-fixture} # pragma: allowlist secret
       VOYNELO_ENABLE_LIVE_POLLING: ${VOYNELO_ENABLE_LIVE_POLLING:-false} # pragma: allowlist secret
       NTA_API_KEY: ${NTA_API_KEY:-} # pragma: allowlist secret
+      VOYNELO_LIVE_ONE_SHOT: ${VOYNELO_LIVE_ONE_SHOT:-false} # pragma: allowlist secret
       VOYNELO_REGION: ${VOYNELO_REGION:-ie} # pragma: allowlist secret
       VOYNELO_REGION_CONFIG_DIR: /app/config/regions # pragma: allowlist secret
       VOYNELO_REALTIME_EVALUATION_INSTANT: ${VOYNELO_REALTIME_EVALUATION_INSTANT:-2024-12-16T16:00:30Z} # pragma: allowlist secret

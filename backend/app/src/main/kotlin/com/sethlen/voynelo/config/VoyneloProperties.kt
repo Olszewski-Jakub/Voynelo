@@ -50,6 +50,11 @@ data class RealtimeProperties(
      * timestamp 2024-12-16T12:00:00Z — pin near that for deterministic STALE checks.
      */
     val evaluationInstant: Instant? = null, // pragma: allowlist secret
+    /**
+     * When true with enableLivePolling and NTA_API_KEY, fetch allowlisted HTTPS
+     * GTFS-RT feeds once at startup into the in-memory store. Not a continuous poller.
+     */
+    val liveOneShot: Boolean = false, // pragma: allowlist secret
 )
 
 data class VehicleHistoryProperties(

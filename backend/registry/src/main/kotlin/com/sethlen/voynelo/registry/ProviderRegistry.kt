@@ -39,6 +39,7 @@ data class RegisteredFeed(
     val refreshSeconds: Int?,
     val maxAgeSeconds: Int?,
     val secretEnv: String?,
+    val authHeader: String? = null,
     val overlaps: List<String>,
     val capabilities: List<String>,
 ) {
@@ -198,6 +199,7 @@ class ProviderRegistry(
                                                 refreshSeconds = feed.proposedRefreshSeconds,
                                                 maxAgeSeconds = feed.proposedMaxAgeSeconds,
                                                 secretEnv = feed.authentication?.secretEnv,
+                                                authHeader = feed.authentication?.header,
                                                 overlaps = feed.overlaps,
                                                 capabilities = feed.capabilities,
                                             )

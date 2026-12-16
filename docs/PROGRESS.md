@@ -1,21 +1,22 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — UX 5-tab Live hub + NTA compose env on tip
+Updated: 16 December 2026 (Europe/Dublin) — UX 5-tab Live hub + NTA compose env on tip <!-- pragma: allowlist secret -->
 
 ## Landed
 
-- **NTA opt-in fetch:** `LiveRtHttpFetcher` (host allowlist, size/timeout caps) + `make nta-fetch-rt`; continuous poller still not started; keyless path honest
-- **UX:** Android/iOS bottom nav reduced to 5 (Live hub for vehicles/alerts/coverage); Material icons replace letter glyphs and star characters; `docs/design/UX_REFINEMENT.md`
-- **Compose NTA:** `api` service receives `NTA_API_KEY` from the host env when set (live polling still default-off)
+- **NTA one-shot import:** `LiveRtOneShotRunner` + `VOYNELO_LIVE_ONE_SHOT` loads HTTPS GTFS-RT into the store when live polling + key are set <!-- pragma: allowlist secret -->
+- **NTA opt-in fetch:** `LiveRtHttpFetcher` (host allowlist, size/timeout caps) + `make nta-fetch-rt`; continuous poller still not started; keyless path honest <!-- pragma: allowlist secret -->
+- **UX:** Android/iOS bottom nav reduced to 5 (Live hub for vehicles/alerts/coverage); Material icons replace letter glyphs and star characters; `docs/design/UX_REFINEMENT.md` <!-- pragma: allowlist secret -->
+- **Compose NTA:** `api` service receives `NTA_API_KEY` from the host env when set (live polling still default-off) <!-- pragma: allowlist secret -->
 - **Android Google Maps:** `maps-compose` 10.0.0; MapLibre removed; ADR 0016; keyless empty state; `assembleDebug` + unit tests PASS
-- **NTA dry-run:** `make nta-dry-run` (needs `NTA_API_KEY` + `NTA_DRY_RUN_CONFIRM=1`); default path unchanged / NOT VERIFIED without key
+- **NTA dry-run:** `make nta-dry-run` (needs `NTA_API_KEY` + `NTA_DRY_RUN_CONFIRM=1`); default path unchanged / NOT VERIFIED without key <!-- pragma: allowlist secret -->
 - **iOS Apple Maps:** MapKit Nearby map; MapLibre SPM removed; ADR 0015; materials on tab/attribution (tip)
 - **iOS local build:** Stage VoyneloShared Xcode script + versioned SDK search paths; `ScheduleFetchEnvelope` `Payload: Decodable & Sendable` <!-- pragma: allowlist secret -->
 - **Compose stack:** `api` service in `compose.yaml` (`make stack`); host networking so API reaches loopback-published PostGIS; health UP + `/v1/coverage` smoked
 - **Local DX docs:** `docs/ENVIRONMENT.md` mobile endpoints table; iOS README; Android `-PapiBaseUrl` <!-- pragma: allowlist secret -->
 - iOS MapLibre nearby map/list (#36); a11y (#37); Android MapLibre (#38)
 - Tip `8df1476`: iOS NearbyStopsScreen brace fix, Android location denial fallback, backup/privacy/secrets + OTP rollback docs, ios cancel-in-progress disabled
-- T6-COV Phase 6 coverage honesty (#39): `docs/IRELAND_COVERAGE.md`, `make coverage-report`, registry honesty tests — no live NTA HTTP
+- T6-COV Phase 6 coverage honesty (#39): `docs/IRELAND_COVERAGE.md`, `make coverage-report`, registry honesty tests — no live NTA HTTP <!-- pragma: allowlist secret -->
 - Tip merge `5a8046c` includes #39 on `cursor/mvp-integration-886f`
 
 ## Verification

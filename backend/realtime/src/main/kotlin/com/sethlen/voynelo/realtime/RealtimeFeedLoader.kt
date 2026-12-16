@@ -73,4 +73,58 @@ class RealtimeFeedLoader(
     }
 
     fun loadAll(requests: List<RealtimeLoadRequest>): List<ParsedRtFeed> = requests.map { load(it) }
+
+    /**
+     * Parse and store already-fetched bytes (e.g. opt-in live one-shot).
+     * [sourceUri] is recorded for provenance — must not invent GPS or freshness.
+     */
+    fun loadBytes(
+        request: RealtimeLoadRequest,
+        bytes: ByteArray,
+        sourceUri: String,
+    ): ParsedRtFeed {
+        reporter.recordStarted(request.providerId, request.feedId)
+        val receivedAt = clock.instant()
+        return try {
+            val parsed =
+                parser.parse(
+                    bytes = bytes,
+                    providerId = request.providerId,
+                    feedId = request.feedId,
+                    entityType = request.entityType,
+                    staticFeedRef = request.staticFeedRef,
+                    sourceUri = sourceUri,
+                    maxAgeSeconds = request.maxAgeSeconds,
+                    receivedAt = receivedAt,
+                )
+            store.put(parsed)
+            vehicleHistory.record(parsed.toHistorySamples())
+            reporter.recordSucceeded(
+                providerId = request.providerId,
+                feedId = request.feedId,
+                sourceTimestamp = parsed.headerTimestamp,
+                receivedAt = receivedAt,
+            )
+            log.info(
+                "Loaded GTFS-RT bytes {}/{} freshness={} headerTs={} tripUpdates={} vehicles={} alerts={} source={}",
+                request.providerId,
+                request.feedId,
+                parsed.freshness,
+                parsed.headerTimestamp,
+                parsed.tripUpdates.size,
+                parsed.vehicles.size,
+                parsed.alerts.size,
+                sourceUri,
+            )
+            parsed
+        } catch (ex: Exception) {
+            reporter.recordFailed(
+                providerId = request.providerId,
+                feedId = request.feedId,
+                errorMessage = ex.message ?: ex.javaClass.simpleName,
+                receivedAt = receivedAt,
+            )
+            throw ex
+        }
+    }
 }

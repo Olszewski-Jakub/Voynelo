@@ -60,6 +60,7 @@ voynelo:  # pragma: allowlist secret
     on-startup: true  # pragma: allowlist secret
     sources: []
   realtime:
+    live-one-shot: ${VOYNELO_LIVE_ONE_SHOT:false} # pragma: allowlist secret
     on-startup: true
   vehicle-history:
     enabled: true
