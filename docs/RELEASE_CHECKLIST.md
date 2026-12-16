@@ -41,7 +41,8 @@ or publish apps without explicit human approval.
 - [x] Live vehicles + disruptions/alerts product surfaces on both apps — iOS SwiftUI Live tab (#25); Android Compose (#27)
 - [x] Settings / About / Attribution on both apps — #28 iOS, #29 Android
 - [x] Native Android Compose + SwiftUI UIs (not shared UI kits) for nearby/search/departures/route/journey/coverage/favourites/live/settings
-- [ ] MapLibre map/list toggle on nearby (both platforms) — specialists in flight (T5-AND-MAP / T5-IOS-MAP); list-first placeholders today; never invent map GPS
+- [x] MapLibre nearby map/list on **iOS** (#36) — MapLibre 7.1.0 + OpenFreeMap; API stop markers only; macOS xcodebuild pending billing
+- [ ] MapLibre nearby map/list on **Android** — T5-AND-MAP in flight; never invent map GPS
 
 ## D. Data provenance and Ireland coverage
 
