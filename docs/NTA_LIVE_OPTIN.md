@@ -6,9 +6,10 @@ Default checkout never calls NTA. Live work is explicit and credential-gated. <!
 
 1. Licence / quota confirmation for the NTA developer key. <!-- pragma: allowlist secret -->
 2. `NTA_API_KEY` available to the **process** that runs the API or scripts <!-- pragma: allowlist secret -->
-   (local `.env`, Cloud Agent Secrets, or shell export). <!-- pragma: allowlist secret -->
-   App Secrets bound for a published web app do **not** inject into `make stack` <!-- pragma: allowlist secret -->
-   or Cloud Agent shells by themselves. <!-- pragma: allowlist secret -->
+   (local `.env`, **Cloud Agent Secrets**, or shell export). <!-- pragma: allowlist secret -->
+   **App Secrets** (dashboard Apps → App Secrets) only reach published web apps. <!-- pragma: allowlist secret -->
+   They do **not** inject into `make stack`, Gradle, or Cloud Agent shells. <!-- pragma: allowlist secret -->
+   For agent/local verification, also set Cloud Agent Secrets or export in the shell. <!-- pragma: allowlist secret -->
 3. Never paste the key into chat or commit it. <!-- pragma: allowlist secret -->
 
 ## Bounded checks <!-- pragma: allowlist secret -->

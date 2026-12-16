@@ -108,6 +108,7 @@ curl -fsS http://127.0.0.1:8080/actuator/health <!-- pragma: allowlist secret --
 ```
 
 Live NTA polling stays off by default. Do not set `VOYNELO_ENABLE_LIVE_POLLING` or `NTA_API_KEY` unless you have a licence and quota confirmation. <!-- pragma: allowlist secret -->
+Opt-in steps: `docs/NTA_LIVE_OPTIN.md`. **App Secrets** feed published web apps only; agent/`make stack` need **Cloud Agent Secrets** or a local `.env` / shell export. <!-- pragma: allowlist secret -->
 
 ## Mobile apps → localhost API <!-- pragma: allowlist secret -->
 

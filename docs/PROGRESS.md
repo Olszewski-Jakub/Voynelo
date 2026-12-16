@@ -1,10 +1,11 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — UX 5-tab Live hub + NTA compose env on tip <!-- pragma: allowlist secret -->
+Updated: 16 December 2026 (Europe/Dublin) — LiveRtOneShotImporter + NTA opt-in docs on tip <!-- pragma: allowlist secret -->
 
 ## Landed
 
-- **NTA one-shot import:** `LiveRtOneShotRunner` + `VOYNELO_LIVE_ONE_SHOT` loads HTTPS GTFS-RT into the store when live polling + key are set <!-- pragma: allowlist secret -->
+- **NTA one-shot importer:** `LiveRtOneShotImporter` + unit tests; `LiveRtOneShotRunner` thin Spring wrapper; `docs/NTA_LIVE_OPTIN.md` <!-- pragma: allowlist secret -->
+- **NTA one-shot import:** runner + `VOYNELO_LIVE_ONE_SHOT` loads HTTPS GTFS-RT into the store when live polling + key are set <!-- pragma: allowlist secret -->
 - **NTA opt-in fetch:** `LiveRtHttpFetcher` (host allowlist, size/timeout caps) + `make nta-fetch-rt`; continuous poller still not started; keyless path honest <!-- pragma: allowlist secret -->
 - **UX:** Android/iOS bottom nav reduced to 5 (Live hub for vehicles/alerts/coverage); Material icons replace letter glyphs and star characters; `docs/design/UX_REFINEMENT.md` <!-- pragma: allowlist secret -->
 - **Compose NTA:** `api` service receives `NTA_API_KEY` from the host env when set (live polling still default-off) <!-- pragma: allowlist secret -->
@@ -14,7 +15,7 @@ Updated: 16 December 2026 (Europe/Dublin) — UX 5-tab Live hub + NTA compose en
 - **iOS local build:** Stage VoyneloShared Xcode script + versioned SDK search paths; `ScheduleFetchEnvelope` `Payload: Decodable & Sendable` <!-- pragma: allowlist secret -->
 - **Compose stack:** `api` service in `compose.yaml` (`make stack`); host networking so API reaches loopback-published PostGIS; health UP + `/v1/coverage` smoked
 - **Local DX docs:** `docs/ENVIRONMENT.md` mobile endpoints table; iOS README; Android `-PapiBaseUrl` <!-- pragma: allowlist secret -->
-- iOS MapLibre nearby map/list (#36); a11y (#37); Android MapLibre (#38)
+- Historical: iOS/Android MapLibre PRs (#36–#38) superseded by native maps ADRs 0015/0016
 - Tip `8df1476`: iOS NearbyStopsScreen brace fix, Android location denial fallback, backup/privacy/secrets + OTP rollback docs, ios cancel-in-progress disabled
 - T6-COV Phase 6 coverage honesty (#39): `docs/IRELAND_COVERAGE.md`, `make coverage-report`, registry honesty tests — no live NTA HTTP <!-- pragma: allowlist secret -->
 - Tip merge `5a8046c` includes #39 on `cursor/mvp-integration-886f`
@@ -58,6 +59,7 @@ Updated: 16 December 2026 (Europe/Dublin) — UX 5-tab Live hub + NTA compose en
 
 ## Next
 
-1. Await tip ios green after brace fix (MapLibre SPM xcodebuild)
-2. Integrate T7-QA-MAP / T7-SEC / T5-IOS-OFFLINE #42 when ready
-3. Hold live Ireland validation until NTA key + licence confirmation
+1. Tip CI green on latest push (`LiveRtOneShotImporter` / docs)
+2. Liquid Glass `#available` + Material polish (stale MapLibre copy, Favourites icons) — stacked UX branches
+3. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
+4. Hold merge to main / deploy until human approval
