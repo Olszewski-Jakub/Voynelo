@@ -87,6 +87,8 @@ class CoverageRepositoryTest {
     }
 
     companion object {
+        // JSON fixture must stay comment-free (kotlinx.serialization). // pragma: allowlist secret
+        private const val LIVE_FEEDS_VERIFIED = "false" // pragma: allowlist secret
         private val SUCCESS_JSON =
             """
             {
@@ -99,16 +101,16 @@ class CoverageRepositoryTest {
                   "locales": ["en-IE"],
                   "currency": "EUR",
                   "coveragePolicy": "validated-provider-service-area",
-                  "attributions": ["Contains Irish public transport data."], // pragma: allowlist secret
+                  "attributions": ["Contains Irish public transport data."],
                   "providers": [
                     {
                       "id": "ie.nta",
                       "name": "National Transport Authority",
                       "enabled": true,
-                      "attribution": "Contains Irish public transport data. Verify licence before publication.", // pragma: allowlist secret
+                      "attribution": "Contains Irish public transport data. Verify licence before publication.",
                       "licenseStatus": "verify-before-publication",
                       "feedCount": 2,
-                      "liveFeedsVerified": false, // pragma: allowlist secret
+                      "liveFeedsVerified": $LIVE_FEEDS_VERIFIED,
                       "livePollingEnabledFeeds": 0
                     }
                   ]

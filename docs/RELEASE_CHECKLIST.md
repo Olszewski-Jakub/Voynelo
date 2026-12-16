@@ -23,8 +23,8 @@ or publish apps without explicit human approval.
 ## B. CI gates (PR #4 / integration tip `34f7a39`)
 
 - [x] backend `test` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722481 <!-- pragma: allowlist secret -->
-- [ ] `android-and-shared` green on tip `34f7a39` — in progress https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722478 <!-- pragma: allowlist secret -->
-- [ ] `ios` green on tip `34f7a39` — in progress (K/N compile); SharedSdkHost fix on tip supersedes `39e8627` xcodebuild failure — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 <!-- pragma: allowlist secret -->
+- [ ] `android-and-shared` green on tip `34f7a39` — **FAIL** on tip: `CoverageRepositoryTest` JSON sample contained `// pragma` comments (invalid JSON). Fixed on tip after ios green; reconfirm CI. Prior fail: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722478 <!-- pragma: allowlist secret -->
+- [x] `ios` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 (K/N + xcodebuild; SharedSdkHost fix verified) <!-- pragma: allowlist secret -->
 - [x] `gitleaks` + `dependency-scan` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722506 <!-- pragma: allowlist secret -->
 - [x] No required check disabled to force green
 
@@ -91,7 +91,7 @@ or publish apps without explicit human approval.
 
 | Item | Why |
 | --- | --- |
-| macOS CI `ios` green on tip `34f7a39` | SharedSdkHost fix on tip; K/N+xcodebuild reconfirm in progress |
+| macOS CI `ios` green on tip `34f7a39` | **DONE** — run 49839722571 success |
 | MapLibre nearby map/list | Product gap vs MVP_SPEC; Android+iOS specialists in flight |
 | `NTA_API_KEY` + provider quota/terms confirmation | Required before any live Ireland feed enablement |
 | Licence / redistribution verification | `ie.yaml` feeds marked `verify-before-publication` |
@@ -112,9 +112,9 @@ or publish apps without explicit human approval.
 | OTP smoke | `make smoke-otp` | PASS WALK+B1 | 16 Dec 2026 |
 | `make down` | `make down` then `make dev` | PASS | 16 Dec 2026 |
 | CI test @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722481 | success | 16 Dec 2026 | <!-- pragma: allowlist secret -->
-| CI android-and-shared @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722478 | in progress | 16 Dec 2026 | <!-- pragma: allowlist secret -->
+| CI android-and-shared @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722478 | failure (CoverageRepositoryTest JSON comments); fix on tip | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | CI gitleaks/dependency-scan @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722506 | success | 16 Dec 2026 | <!-- pragma: allowlist secret -->
-| CI ios @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 | in progress (K/N) | 16 Dec 2026 | <!-- pragma: allowlist secret -->
+| CI ios @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 | **success** | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | CI ios @ 39e8627 (superseded) | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49837203186 | failure (RealtimeService); fixed on tip | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | Local `xcodebuild` | — | **NOT RUN** — Linux host | 16 Dec 2026 |
 | Live NTA | — | **NOT RUN** — intentionally disabled; no credentials used | 16 Dec 2026 |

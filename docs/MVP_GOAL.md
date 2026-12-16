@@ -4,13 +4,13 @@
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin) — tip `b582b44`
+**Updated:** 16 December 2026 (Europe/Dublin) — tip after `34f7a39` (ios green; CoverageRepositoryTest + #33)
 
 ## Latest checkpoint
 
-- P0 native UI complete on tip `b582b44`: Favourites (#24/#26), Vehicles+Alerts (#27/#25)
-- JourneyPlanIT, nearby STALE, vehicle history, OTP, ops/QA on tip
-- Remaining: tip CI green (esp. ios); P1 settings/map/a11y; human licence/NTA; no main merge
+- ios CI GREEN on `34f7a39`; Settings #28/#29; SharedSdkHost fix verified
+- Hub-429 verify (#33) + RELEASE refresh landed; CoverageRepositoryTest JSON sample fixed
+- Remaining: android CI reconfirm; MapLibre nearby; a11y polish; human licence/NTA; no main merge
 
 ## Objective
 
@@ -42,9 +42,9 @@ licensing, irreversible decisions, or genuine blockers.
 | 2 | GTFS-RT, departures, vehicles, freshness, history | DONE (synthetic + local RT; history V4) |
 | 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + smoke) <!-- pragma: allowlist secret --> |
 | 4 | KMP shared architecture depth | DONE on tip (#20 favourites + #21 journey/vehicles; reconfirm CI) |
-| 5 | Native Android + iOS product UI | DONE on tip (P0 surfaces; a11y/map/settings P1 remain) |
+| 5 | Native Android + iOS product UI | P0+Settings DONE; MapLibre+a11y specialists in flight |
 | 6 | Irish provider validation, ops, security, observability | PARTIAL (ops #22 done; live NTA human-gated) |
-| 7 | Full QA / regression / a11y / security audit | IN PROGRESS (tip CI + RELEASE checklist honesty) |
+| 7 | Full QA / regression / a11y / security audit | IN PROGRESS (ios green; android reconfirm; RELEASE updated) |
 
 ## Orchestration rules
 
