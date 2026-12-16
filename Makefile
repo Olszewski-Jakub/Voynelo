@@ -1,4 +1,4 @@
-.PHONY: bootstrap dev test verify smoke down help
+.PHONY: bootstrap dev test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs
 
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export JAVA_HOME ?= /usr/lib/jvm/java-21-openjdk-amd64
@@ -7,13 +7,21 @@ export ANDROID_SDK_ROOT ?= $(ANDROID_HOME)
 export GRADLE_USER_HOME ?= /opt/caches/gradle
 
 help:
-	@echo "Voynelo Phase 0 targets:" # pragma: allowlist secret
+	@echo "Voynelo Phase 0 / Phase 1 fixture targets:" # pragma: allowlist secret
 	@echo "  make bootstrap  - toolchain checks + gradle wrapper warm + compose pull"
 	@echo "  make dev        - start PostGIS (fixture mode); OTP not started" # pragma: allowlist secret
 	@echo "  make test       - backend + shared KMP + Android unit tests"
 	@echo "  make verify     - test + Android assembleDebug + migration/API checks"
 	@echo "  make smoke      - start deps, run backend, hit /v1/coverage"
 	@echo "  make down       - stop Compose services"
+	@echo "  make pack-aurora-gtfs     - deterministic synthetic GTFS zip" # pragma: allowlist secret
+	@echo "  make validate-aurora-gtfs - referential integrity for aurora GTFS" # pragma: allowlist secret
+
+pack-aurora-gtfs:
+	bash "$(ROOT)/scripts/pack-aurora-gtfs.sh"
+
+validate-aurora-gtfs:
+	python3 "$(ROOT)/scripts/validate-aurora-gtfs.py"
 
 bootstrap:
 	bash "$(ROOT)/scripts/bootstrap.sh"

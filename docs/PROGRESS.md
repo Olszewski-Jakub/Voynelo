@@ -60,7 +60,7 @@ docker --version  # 29.10.2
 
 ## Known limitations (carry forward)
 
-- Synthetic GTFS incomplete (only `agency.txt` + `stops.txt`)
+- Synthetic GTFS for `xx-aurora` complete (`fixtures/synthetic/aurora/`); schedule ingest still open (T1-ING) <!-- pragma: allowlist secret -->
 - No GTFS import / nearby / departures / journeys yet
 - Room DAO/KSP not fully wired; in-memory favourites only
 - iOS shared framework linking unverified on macOS CI
@@ -103,10 +103,49 @@ job `153499251389` cancelled in ~1s with empty steps. Annotation:
 **Live CI (run [49821363346](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49821363346)):** <!-- pragma: allowlist secret -->
 `macos-latest` **assigned a runner** (unlike prior ~1s cancels). Steps through "Show runner and Xcode" succeeded; "Compile shared Kotlin/Native framework" in progress at last orchestrator check.
 
+## T1-GTFS — synthetic Aurora GTFS pack (this specialist)
+
+Branch: `cursor/phase-1-synthetic-gtfs-886f` → PR into `cursor/mvp-integration-886f`
+
+### Delivered
+
+- Complete labelled SYNTHETIC/DEMO GTFS tables under `fixtures/synthetic/aurora/gtfs/`: <!-- pragma: allowlist secret -->
+  `agency`, `stops`, `routes`, `trips`, `stop_times`, `calendar`, `calendar_dates`,
+  `shapes`, `feed_info`
+- Modes: bus (`route_type=3`) + tram (`route_type=0`)
+- Overnight times on trip `aurora:bus1:owl:out` (`25:15:00`)
+- DST/calendar bridge on `20260328` documented in pack README
+- Stops near College Green–style bbox; `LICENCE.md` states not NTA data
+- Tiny OSM notes only (`fixtures/synthetic/aurora/osm/README.md`) — no download <!-- pragma: allowlist secret -->
+- No GTFS-RT protobuf (Phase 2); no live NTA URLs enabled
+
+### Commands run (Europe/Dublin session)
+
+```bash
+make validate-aurora-gtfs
+# PASS  required tables present
+# PASS  agencies=1 stops=5 routes=2 trips=7
+# PASS  stop_times=22 shapes=20 calendar_dates=3
+# PASS  referential integrity + overnight times + DST bridge row
+
+make pack-aurora-gtfs
+# Packed fixtures/synthetic/aurora/dist/aurora-gtfs.zip (2549 bytes) <!-- pragma: allowlist secret -->
+# sha256 a864261f774804a73c60e8ca64d3109268a720c8fe232063836ae2c9c49506c1
+
+# Determinism: second pack produced identical sha256
+# Negative check: injected broken stop_id → validator exited non-zero, then restored
+```
+
+### Known limitations (T1-GTFS)
+
+- Region YAML still points at a single `agency.txt` path (registry/ingest agents should switch to `dist/aurora-gtfs.zip`)
+- No OSM binary extract committed (sizes documented only)
+- Live coverage: none claimed
+
 
 
 ## Next work
 
-1. Wave 1 specialists: synthetic GTFS pack, GTFS ingestion+schedule APIs, registry/health, iOS CI <!-- pragma: allowlist secret -->
+1. Wave 1: T1-GTFS pack ready for integrate; remaining — GTFS ingestion+schedule APIs, registry/health, iOS CI <!-- pragma: allowlist secret -->
 2. Integrate validated PRs into `cursor/mvp-integration-886f`
 3. Phase 2 (realtime) once Phase 1 schedule APIs + import are green

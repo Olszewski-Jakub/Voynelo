@@ -19,7 +19,7 @@ providers:
     feeds:
       - id: schedules
         type: gtfs-schedule
-        url: file:fixtures/synthetic/aurora/gtfs/agency.txt # pragma: allowlist secret
+        url: file:fixtures/synthetic/aurora/dist/aurora-gtfs.zip # pragma: allowlist secret
         enabledInLiveMode: false  # pragma: allowlist secret
         proposedRefreshSeconds: 86400
         capabilities: [schedules]
