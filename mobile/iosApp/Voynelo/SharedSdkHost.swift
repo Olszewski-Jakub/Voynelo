@@ -23,5 +23,13 @@ enum SharedSdkHost {
     static func planJourneyUseCase() -> PlanJourneyUseCase {
         SharedSdkIos.shared.planJourneyUseCase(apiBaseUrl: apiBaseUrl)
     }
+
+    static func vehiclePositionsUseCase() -> GetVehiclePositionsUseCase {
+        SharedSdkIos.shared.vehiclePositionsUseCase(apiBaseUrl: apiBaseUrl)
+    }
+
+    static func serviceAlertsUseCase() -> GetServiceAlertsUseCase {
+        SharedSdkIos.shared.serviceAlertsUseCase(apiBaseUrl: apiBaseUrl)
+    }
     #endif
 }
