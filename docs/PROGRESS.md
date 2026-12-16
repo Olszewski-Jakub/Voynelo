@@ -100,8 +100,13 @@ job `153499251389` cancelled in ~1s with empty steps. Annotation:
 - Android SDK setup so `:shared` configures under KMP
 - Destination `generic/platform=iOS Simulator`
 
-**Live CI (run [49821363346](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49821363346)):** <!-- pragma: allowlist secret -->
-`macos-latest` **assigned a runner** (unlike prior ~1s cancels). Steps through "Show runner and Xcode" succeeded; "Compile shared Kotlin/Native framework" in progress at last orchestrator check.
+**Live CI:** run [49821363346](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49821363346) <!-- pragma: allowlist secret -->
+got a real `macos-latest` runner; steps through "Show runner and Xcode" succeeded, then
+**cancelled** mid Kotlin/Native compile when an integrate push hit cancel-in-progress on.
+Same pattern on sibling run [49821741328](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49821741328). <!-- pragma: allowlist secret -->
+
+**Fix (orchestrator):** `.github/workflows/ios.yml` now leaves in-progress macOS jobs running
+so long builds are not killed by every integration push.
 
 ## T1-GTFS — synthetic Aurora GTFS pack (this specialist)
 
@@ -144,8 +149,14 @@ make pack-aurora-gtfs
 
 
 
+## Orchestrator checkpoint (Europe/Dublin)
+
+- T1-GTFS integrated @ `9f0c23e`; `xx-aurora` schedule URL points at the packed Aurora zip under the synthetic aurora dist tree <!-- pragma: allowlist secret -->
+- T3-OTP specialist launched: `bc-5a3f1c29-a120-57ed-8b96-d9d944c38f39`
+- Active: T1-ING, T1-REG, T0-IOS, T3-OTP (4/4)
+
 ## Next work
 
-1. Wave 1: T1-GTFS pack ready for integrate; remaining — GTFS ingestion+schedule APIs, registry/health, iOS CI <!-- pragma: allowlist secret -->
-2. Integrate validated PRs into `cursor/mvp-integration-886f`
+1. Await / integrate T1-ING + T1-REG PRs; keep iOS CI to green or honest blocker
+2. Review T3-OTP tiny graph when ready
 3. Phase 2 (realtime) once Phase 1 schedule APIs + import are green
