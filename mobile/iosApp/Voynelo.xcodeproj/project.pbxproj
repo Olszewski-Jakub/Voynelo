@@ -29,6 +29,7 @@
 		C10000000000000000000013 /* LiveHubScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* LiveHubScreen.swift */; };
 		C10000000000000000000014 /* VehiclesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* VehiclesScreen.swift */; };
 		C10000000000000000000015 /* ServiceAlertsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* ServiceAlertsScreen.swift */; };
+		C10000000000000000000017 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* SettingsScreen.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +56,7 @@
 		B10000000000000000000013 /* LiveHubScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHubScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* VehiclesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclesScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000015 /* ServiceAlertsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceAlertsScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000017 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -92,6 +94,7 @@
 				B10000000000000000000014 /* VehiclesScreen.swift */,
 				B10000000000000000000015 /* ServiceAlertsScreen.swift */,
 				B10000000000000000000002 /* CoverageScreen.swift */,
+				B10000000000000000000017 /* SettingsScreen.swift */,
 				B10000000000000000000003 /* CoverageService.swift */,
 				B10000000000000000000011 /* JourneyService.swift */,
 				B10000000000000000000012 /* RealtimeService.swift */,
@@ -190,6 +193,7 @@
 				C10000000000000000000014 /* VehiclesScreen.swift in Sources */,
 				C10000000000000000000015 /* ServiceAlertsScreen.swift in Sources */,
 				C10000000000000000000002 /* CoverageScreen.swift in Sources */,
+				C10000000000000000000017 /* SettingsScreen.swift in Sources */,
 				C10000000000000000000003 /* CoverageService.swift in Sources */,
 				C10000000000000000000011 /* JourneyService.swift in Sources */,
 				C10000000000000000000012 /* RealtimeService.swift in Sources */,

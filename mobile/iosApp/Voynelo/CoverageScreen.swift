@@ -59,6 +59,16 @@ struct CoverageScreen: View {
             }
             .navigationTitle("Coverage")
             .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        SettingsScreen()
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Settings, About and Attribution")
+                }
+            }
             .task { await refresh() }
         }
     }
