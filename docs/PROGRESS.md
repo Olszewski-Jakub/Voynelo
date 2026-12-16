@@ -11,6 +11,9 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 ## Verification
 
+| tip `make smoke` / `smoke-otp` @ 4333596 lineage | PASS (1 GPS LIVE_OPERATOR; OTP WALK+B1) |
+
+
 | Gate | Result |
 | --- | --- |
 | tip ios @ 34f7a39 | PASS (pre-MapLibre SharedSdkHost) |

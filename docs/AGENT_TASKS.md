@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `87698db` on `cursor/mvp-integration-886f` — ios MapLibre GREEN @ 8df1476
+Tip: `4333596` on `cursor/mvp-integration-886f` — ios MapLibre GREEN; smoke/smoke-otp PASS
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
