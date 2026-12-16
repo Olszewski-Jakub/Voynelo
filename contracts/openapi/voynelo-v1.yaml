@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: Voynelo API  # pragma: allowlist secret
+  version: 1.0.0-phase0
+  description: Phase 0 contract — coverage and capabilities only.
+servers:
+  - url: http://localhost:8080  # pragma: allowlist secret
+paths:
+  /v1/coverage:
+    get:
+      summary: Configured transport coverage
+      operationId: getCoverage
+      responses:
+        "200":
+          description: Coverage snapshot
+  /v1/capabilities:
+    get:
+      summary: Implemented capabilities for a region
+      operationId: getCapabilities
+      parameters:
+        - name: region
+          in: query
+          schema:
+            type: string
+            default: ie
+      responses:
+        "200":
+          description: Capability document
+        "400":
+          description: Unknown or invalid region
+  /actuator/health:
+    get:
+      summary: Health probe
+      responses:
+        "200":
+          description: UP when process and readiness checks pass

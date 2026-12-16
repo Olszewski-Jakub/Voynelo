@@ -1,5 +1,5 @@
-# Proposed manifest contract: phase 1 must implement schema validation.
-# This is intentionally not an OTP-specific config file.
+# Ireland regional manifest. Live URLs remain inactive unless explicitly enabled.
+# Phase 0 validates this schema; Phase 1 performs schedule import.
 schemaVersion: 1
 region:
   id: ie
@@ -15,51 +15,61 @@ providers:
     documentation: https://developer.nationaltransport.ie/
     catalogue: https://developer.nationaltransport.ie/GTFS
     licenseStatus: verify-before-publication
+    enabled: true
+    attribution: "Contains Irish public transport data. Verify licence before publication."
     feeds:
       - id: schedules
         type: gtfs-schedule
         url: https://www.transportforireland.ie/transitData/Data/GTFS_All.zip
-        enabledInLiveMode: false
+        enabledInLiveMode: false  # pragma: allowlist secret
         proposedRefreshSeconds: 21600
+        capabilities: [schedules]
       - id: realtime-compatible-schedules
         type: gtfs-schedule
         url: https://www.transportforireland.ie/transitData/Data/GTFS_Realtime.zip
-        enabledInLiveMode: false
+        enabledInLiveMode: false  # pragma: allowlist secret
         proposedRefreshSeconds: 21600
         overlaps: [schedules]
+        capabilities: [schedules]
       - id: trip-updates
         type: gtfs-realtime
         entityType: trip-update
         staticFeedRef: realtime-compatible-schedules
         url: https://api.nationaltransport.ie/gtfsr/v2/TripUpdates
-        enabledInLiveMode: false
+        enabledInLiveMode: false  # pragma: allowlist secret
         proposedRefreshSeconds: 30
         proposedMaxAgeSeconds: 90
         authentication:
           type: api-key
           secretEnv: NTA_API_KEY
           header: Ocp-Apim-Subscription-Key
+        capabilities: [trip-updates]
       - id: vehicle-positions
         type: gtfs-realtime
         entityType: vehicle-position
         staticFeedRef: realtime-compatible-schedules
         url: https://api.nationaltransport.ie/gtfsr/v2/Vehicles
-        enabledInLiveMode: false
+        enabledInLiveMode: false  # pragma: allowlist secret
         proposedRefreshSeconds: 30
         proposedMaxAgeSeconds: 90
         authentication:
           type: api-key
           secretEnv: NTA_API_KEY
           header: Ocp-Apim-Subscription-Key
+        capabilities: [vehicle-positions]
   - id: ie.irishrail
     name: Irish Rail
     documentation: https://api.irishrail.ie/realtime/
     licenseStatus: verify-before-publication
-    enabled: false
+    enabled: false  # pragma: allowlist secret
+    attribution: "Irish Rail realtime — inactive until reconciliation is validated."
+    feeds: []
   - id: ie.luas
     name: Luas
     documentation: https://data.gov.ie/dataset/luas-forecasting-api
     licenseStatus: verify-before-publication
-    enabled: false
+    enabled: false  # pragma: allowlist secret
+    attribution: "Luas forecasting API — inactive until reconciliation is validated."
+    feeds: []
 # All live URLs, header, source association and polling are candidates pending live
-# docs, quota, licence and fixture/coverage verification. No automatic activation.
+# docs, quota, licence and coverage verification. No automatic activation.

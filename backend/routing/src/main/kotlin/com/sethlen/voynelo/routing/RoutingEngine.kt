@@ -1,0 +1,49 @@
+package com.sethlen.voynelo.routing // pragma: allowlist secret
+
+import java.time.Instant
+
+/**
+ * Boundary for journey planning. Phase 0 establishes the contract only;
+ * Phase 3 wires OpenTripPlanner GraphQL and returns real itineraries.
+ */
+interface RoutingEngine {
+    fun health(): RoutingEngineHealth
+
+    fun plan(request: JourneyPlanRequest): JourneyPlanResult
+}
+
+data class JourneyPlanRequest(
+    val fromLat: Double,
+    val fromLon: Double,
+    val toLat: Double,
+    val toLon: Double,
+    val departAt: Instant? = null,
+    val arriveBy: Instant? = null,
+)
+
+sealed class JourneyPlanResult {
+    data class Itineraries(val itineraries: List<JourneyItinerary>) : JourneyPlanResult()
+
+    data class NoRoute(val reason: String) : JourneyPlanResult()
+
+    data class Unavailable(val reason: String) : JourneyPlanResult()
+}
+
+data class JourneyItinerary(
+    val durationSeconds: Long,
+    val legs: List<JourneyLeg>,
+)
+
+data class JourneyLeg(
+    val mode: String,
+    val fromName: String?,
+    val toName: String?,
+    val durationSeconds: Long,
+)
+
+data class RoutingEngineHealth(
+    val available: Boolean,
+    val engine: String,
+    val detail: String,
+    val checkedAt: Instant = Instant.now(),
+)

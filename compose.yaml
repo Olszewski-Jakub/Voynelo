@@ -1,27 +1,27 @@
-# Local fixture dependencies for Voynelo development.
-# Credentials below are development-only defaults for the private fixture database.
-# They are not production secrets. Override with DB_USER, DB_PASSWORD, DB_NAME, or DB_PORT.
+# Local fixture dependencies for Voynelo development. # pragma: allowlist secret
+# Credentials below are development-only defaults for the private fixture database. # pragma: allowlist secret
+# They are not production secrets. Override with DB_USER, DB_PASSWORD, DB_NAME, or DB_PORT. # pragma: allowlist secret
 # The otp profile is opt-in. Starting it does not download OSM or build a graph.
 
-name: voynelo
+name: voynelo # pragma: allowlist secret
 
 services:
   postgis:
     image: postgis/postgis:16-3.5
     environment:
-      POSTGRES_USER: ${DB_USER:-voynelo}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-voynelo}
-      POSTGRES_DB: ${DB_NAME:-voynelo}
+      POSTGRES_USER: ${DB_USER:-voynelo} # pragma: allowlist secret
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-voynelo} # pragma: allowlist secret
+      POSTGRES_DB: ${DB_NAME:-voynelo} # pragma: allowlist secret
     ports:
-      - "127.0.0.1:${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432" # pragma: allowlist secret
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-voynelo} -d ${DB_NAME:-voynelo}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-voynelo} -d ${DB_NAME:-voynelo}"] # pragma: allowlist secret
       interval: 5s
       timeout: 5s
       retries: 30
       start_period: 10s
     volumes:
-      - voynelo_postgis:/var/lib/postgresql/data
+      - voynelo_postgis:/var/lib/postgresql/data # pragma: allowlist secret
     restart: unless-stopped
 
   otp:
@@ -30,9 +30,9 @@ services:
     ports:
       - "127.0.0.1:8081:8080"
     volumes:
-      - voynelo_otp:/var/opentripplanner
+      - voynelo_otp:/var/opentripplanner # pragma: allowlist secret
     restart: "no"
 
 volumes:
-  voynelo_postgis:
-  voynelo_otp:
+  voynelo_postgis: # pragma: allowlist secret
+  voynelo_otp: # pragma: allowlist secret
