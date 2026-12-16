@@ -3,9 +3,15 @@ import SwiftUI
 struct RootTabView: View {
     var body: some View {
         TabView {
+            // Order matches Android TopDest / UX_REFINEMENT: Nearby · Favourites · Search · Plan · Live
             NearbyStopsScreen()
                 .tabItem {
                     Label("Nearby", systemImage: "mappin.and.ellipse")
+                }
+
+            FavouritesScreen()
+                .tabItem {
+                    Label("Favourites", systemImage: "star.fill")
                 }
 
             SearchScreen()
@@ -15,12 +21,7 @@ struct RootTabView: View {
 
             JourneyPlannerScreen()
                 .tabItem {
-                    Label("Planner", systemImage: "arrow.triangle.swap")
-                }
-
-            FavouritesScreen()
-                .tabItem {
-                    Label("Favourites", systemImage: "star.fill")
+                    Label("Plan", systemImage: "arrow.triangle.swap")
                 }
 
             LiveHubScreen()
