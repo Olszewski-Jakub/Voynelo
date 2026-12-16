@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `5a8046c` on `cursor/mvp-integration-886f` (brace + location + ops + T6-COV #39)
+Tip: `5954976` on `cursor/mvp-integration-886f` (#42 CACHE/STALE + prior)
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Tip: `5a8046c` on `cursor/mvp-integration-886f` (brace + location + ops + T6-COV
 | T6-COV | bc-537c821e | DONE | #39 → tip | Offline coverage honesty; `make coverage-report` PASS |
 | T7-QA-MAP | bc-191eeeda | IN FLIGHT | `cursor/phase-7-qa-maplibre-886f` | Fresh local gates after MapLibre |
 | T7-SEC | bc-2a6a4f36 | IN FLIGHT | `cursor/phase-7-security-residual-886f` | Security residual audit |
-| T5-IOS-OFFLINE | bc-c5f28aca | IN REVIEW | #42 → tip | CACHE/STALE via SharedSdk; rebased onto `5a8046c`; xcodebuild NOT RUN |
+| T5-IOS-OFFLINE | bc-c5f28aca | DONE | #42 → tip `5954976` | CACHE/STALE via SharedSdk; pbxproj+ScheduleFetchJsonTest PASS |
 
 ## Human blockers
 
