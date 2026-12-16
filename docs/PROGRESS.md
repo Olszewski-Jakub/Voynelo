@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — UX / DX / compose stack in progress on tip
+Updated: 16 December 2026 (Europe/Dublin) — Android Gradle `# pragma` syntax fix for tip CI
 
 ## Landed
 
+- **Android Gradle pragma fix (T5-AND):** tip `0ee7bf3`/`eb46edf` still broke `:androidApp` configure — `# pragma: allowlist secret` is not Kotlin; mid-call `#` also truncated `buildConfigField(` args. Replaced with `// pragma` on complete statements only. Local `./gradlew :androidApp:assembleDebug :androidApp:testDebugUnitTest` PASS (33 unit tests).
 - **iOS Apple Maps:** MapKit Nearby map; MapLibre SPM removed; ADR 0015; materials on tab/attribution (tip)
 - **iOS local build:** Stage VoyneloShared Xcode script + versioned SDK search paths; `ScheduleFetchEnvelope` `Payload: Decodable & Sendable` <!-- pragma: allowlist secret -->
 - **Compose stack:** `api` service in `compose.yaml` (`make stack`); host networking so API reaches loopback-published PostGIS; health UP + `/v1/coverage` smoked
@@ -25,6 +26,8 @@ Updated: 16 December 2026 (Europe/Dublin) — UX / DX / compose stack in progres
 | tip CI @ 3b30c1d | backend/mobile/security PASS; ios FAIL (brace — fixed on tip) |
 | tip ios @ 8df1476 | **PASS** MapLibre xcodebuild (run 49846080054) |
 | tip mobile @ d89f1e5 | PASS |
+| tip android @ eb46edf / 86a62b5 | FAIL — `# pragma` broke Kotlin DSL in `androidApp/build.gradle.kts` (this PR) |
+| tip dependency-scan @ eb46edf | PASS — `.trivyignore` DS-0011 |
 | tip CI @ 87698db | IN FLIGHT (docs/SEC) |
 | T6-COV `make coverage-report` | PASS offline (exit 0; networkCalls=0) |
 | T6-COV `:registry:test` honesty | PASS |

@@ -10,6 +10,7 @@ Tip: `a78aa45` on `cursor/mvp-integration-886f` — synthetic MVP gates PASS; hu
 | Tip ios @ 8df1476 | Actions | DONE | PR #4 | MapLibre xcodebuild PASS 49846080054 |
 | T5-IOS-MAP | bc-1e4141fd | DONE | #36 → tip | MapLibre 7.1.0 nearby |
 | T5-AND-MAP | bc-a7dafc88 | DONE | #38 → tip | MapLibre Android 13.8.0 |
+| T5-AND-GRADLE-PRAGMA | T5-AND | IN PR | `cursor/fix-android-gradle-pragma-e65a` | Fix `# pragma` Kotlin DSL break on tip `0ee7bf3` |
 | T5-A11Y | bc-a2cb0abe | DONE | #37 → tip | contrast/a11y polish |
 | T6-OPS-LOC | orchestrator | DONE | #40 → tip | iOS brace + Android location + ops docs |
 | T6-COV | bc-537c821e | DONE | #39 → tip | Offline coverage honesty; `make coverage-report` PASS |
