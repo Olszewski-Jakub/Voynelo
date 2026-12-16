@@ -4,26 +4,30 @@ Pinned image: `opentripplanner/opentripplanner:2.10.0`
 
 ## Conventions
 
-- Graphs live under `data/graphs/` (gitignored) or Compose volume `voynelo_otp` <!-- pragma: allowlist secret -->
-- Fixture graphs may be placed under `fixtures/otp/` when synthesised <!-- pragma: allowlist secret -->
+- Graphs live under `data/graphs/` (gitignored)
+- Aurora tiny-graph configs: `infra/otp/aurora/`
+- Synthetic OSM: `fixtures/synthetic/aurora/osm/aurora-tiny.osm` (~4 KiB, not Geofabrik) <!-- pragma: allowlist secret -->
 - Routine `make dev` / `.cursor/start.sh` does **not** start OTP or download OSM
-- Enable with Compose profile: `docker compose --profile otp up otp`
+- Enable with Compose profile **after** building a graph:
+  `make build-otp-graph-aurora && docker compose --profile otp up otp`
 
-## Local commands
+## Aurora tiny graph (Phase 3 / T3-OTP)
 
 ```bash
-# Help / version only (no graph build)
-docker compose --profile otp run --rm --no-deps otp --help
-
-# Serve an existing graph directory (must already contain graph.obj)
-docker compose --profile otp run --rm -p 127.0.0.1:8081:8080 otp --load --serve
+make build-otp-graph-aurora   # → data/graphs/aurora/graph.obj
+make serve-otp-aurora         # or: docker compose --profile otp up otp
+make smoke-otp                # health + GraphQL plan; artifacts under /opt/cursor/artifacts
 ```
+
+GraphQL endpoint: `http://127.0.0.1:8081/otp/gtfs/v1`
+
+This is a **demo canvas** around College Green coordinates for synthetic stops.
+It is **not** a nationwide Ireland graph and does **not** enable live NTA.
 
 ## Backend adapter
 
 - Interface: `RoutingEngine`
 - Adapter: `OpenTripPlannerRoutingEngine` (disabled by default)
-- Property: `voynelo.routing.otp.enabled=false` <!-- pragma: allowlist secret -->
+- Property: `voynelo.routing.otp.enabled=false` (env `VOYNELO_OTP_ENABLED`) <!-- pragma: allowlist secret -->
 - When disabled or unreachable, journey planning returns `Unavailable` — never fabricated itineraries
-
-Journey GraphQL planning is Phase 3.
+- When enabled and OTP is up, `POST /v1/journeys/plan` maps GraphQL itineraries or returns clear `NO_ROUTE` / `UNAVAILABLE`

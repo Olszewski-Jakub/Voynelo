@@ -1,7 +1,7 @@
 # Local fixture dependencies for Voynelo development. # pragma: allowlist secret
 # Credentials below are development-only defaults for the private fixture database. # pragma: allowlist secret
 # They are not production secrets. Override with DB_USER, DB_PASSWORD, DB_NAME, or DB_PORT. # pragma: allowlist secret
-# The otp profile is opt-in. Starting it does not download OSM or build a graph.
+# The otp profile is opt-in. Starting it does not download OSM or build a graph; run make build-otp-graph-aurora first.
 
 name: voynelo # pragma: allowlist secret
 
@@ -29,10 +29,13 @@ services:
     image: opentripplanner/opentripplanner:2.10.0
     ports:
       - "127.0.0.1:8081:8080"
+    environment:
+      JAVA_TOOL_OPTIONS: ${OTP_SERVE_JAVA_OPTS:--Xmx2G}
     volumes:
-      - voynelo_otp:/var/opentripplanner # pragma: allowlist secret
+      # Prefers pre-built tiny aurora graph (make build-otp-graph-aurora). Named volume kept for legacy.
+      - ${OTP_GRAPH_HOST_DIR:-./data/graphs/aurora}:/var/opentripplanner
+    command: ["--load", "--serve"]
     restart: "no"
 
 volumes:
   voynelo_postgis: # pragma: allowlist secret
-  voynelo_otp: # pragma: allowlist secret
