@@ -10,7 +10,7 @@ Tip: `95a777e`
 | CoverageRepositoryTest | orchestrator | FIXED | tip `95a777e` | local unit PASS; CI reconfirm blocked by billing |
 | Tip CI @ 95a777e | Actions | BLOCKED | PR #4 | GitHub billing/spending limit — HUMAN |
 | T5-AND-MAP | bc-a7dafc88 | RUNNING | MapLibre Android | continue offline of CI |
-| T5-IOS-MAP | bc-1e4141fd | PR OPEN | `cursor/phase-5-ios-maplibre-886f` | MapLibre 7.1.0 nearby map/list; Linux pbxproj+parse PASS; xcodebuild NOT RUN (billing block) |
+| T5-IOS-MAP | bc-1e4141fd | PR OPEN | #36 `cursor/phase-5-ios-maplibre-886f` | MapLibre 7.1.0 nearby map/list; Linux pbxproj+parse PASS; xcodebuild NOT RUN (billing block) |
 | T5-A11Y | bc-a2cb0abe | RUNNING | a11y polish | continue offline of CI |
 | ios docs #34 | bc-5c404bbd | CLOSED | #34 | duplicate; tip docs already updated |
 
