@@ -47,6 +47,16 @@ struct LiveHubScreen: View {
                 }
             }
             .navigationTitle("Live")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        SettingsScreen()
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Open settings")
+                }
+            }
             .voyneloScreenBackground() // pragma: allowlist secret
         }
     }

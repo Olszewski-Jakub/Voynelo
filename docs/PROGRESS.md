@@ -4,6 +4,7 @@ Updated: 16 December 2026 (Europe/Dublin) — iOS Favourites reorder + glass on 
 
 ## Landed
 
+- **UX polish (tip):** iOS Live hub Settings toolbar (Android parity)
 - **UX polish (tip):** iOS Favourites reorder + route favourites; Liquid Glass on Favourites/Search/Plan; Android Favourites tonal `surfaceContainerLow` rows <!-- pragma: allowlist secret -->
 - **UX polish:** iOS Liquid Glass (`LiquidGlass.swift`, iOS 26 SDK gate + material fallback); Android Live hub tonal surfaces, Favourites Material arrows, Vehicles MapLibre copy removed <!-- pragma: allowlist secret -->
 - **Compose stack runtime:** `compose.yaml` `api` + PostGIS healthy; readiness UP (trusted local GTFS-RT; live NTA still off) <!-- pragma: allowlist secret -->
