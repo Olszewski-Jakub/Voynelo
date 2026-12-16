@@ -31,6 +31,16 @@ class MigrationIT {
 
         val feedCount = jdbcTemplate.queryForObject("SELECT count(*) FROM feed_definitions", Long::class.java)!!
         assertThat(feedCount).isGreaterThanOrEqualTo(1)
+
+        val healthCount = jdbcTemplate.queryForObject("SELECT count(*) FROM feed_health", Long::class.java)!!
+        assertThat(healthCount).isEqualTo(feedCount)
+
+        val disabled =
+            jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM feed_health WHERE status = 'DISABLED'",
+                Long::class.java,
+            )!!
+        assertThat(disabled).isEqualTo(feedCount)
     }
 
     companion object {

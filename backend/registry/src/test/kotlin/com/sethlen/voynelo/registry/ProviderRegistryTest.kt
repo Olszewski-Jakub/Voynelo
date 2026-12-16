@@ -22,4 +22,30 @@ class ProviderRegistryTest {
             .contains("coverage")
             .doesNotContain("journey_planning")
     }
+
+    @Test
+    fun `coverage surfaces attribution and honest live verification`() {
+        val registry = ProviderRegistry.loadFromDirectory(repoRoot.resolve("config/regions"))
+        val coverage = registry.coverage()
+        val ireland = coverage.regions.single { it.id == "ie" }
+        assertThat(ireland.attributions).isNotEmpty
+        assertThat(ireland.providers).allMatch { it.attribution != null && it.licenseStatus != null }
+        assertThat(ireland.providers).allMatch { !it.liveFeedsVerified }
+        assertThat(ireland.providers.flatMap { it.feeds }).isNotEmpty
+        assertThat(ireland.providers.flatMap { it.feeds })
+            .allMatch { it.liveVerification == "live-disabled" || it.liveVerification == "unverified" }
+
+        val aurora = coverage.regions.single { it.id == "xx-aurora" }
+        assertThat(aurora.attributions.single()).contains("Synthetic")
+        assertThat(coverage.notes).anyMatch { it.contains("unverified") }
+    }
+
+    @Test
+    fun `capabilities include attribution metadata`() {
+        val registry = ProviderRegistry.loadFromDirectory(repoRoot.resolve("config/regions"))
+        val region = registry.allRegions().single { it.id.value == "ie" }
+        val caps = ImplementedCapabilities.forRegion(region)
+        assertThat(caps["attributions"] as List<*>).isNotEmpty
+        assertThat(caps["licenseStatuses"] as List<*>).isNotEmpty
+    }
 }

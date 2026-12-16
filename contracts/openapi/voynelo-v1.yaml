@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: Voynelo API  # pragma: allowlist secret
-  version: 1.0.0-phase0
-  description: Phase 0 contract — coverage and capabilities only.
+  version: 1.0.0-phase1-registry
+  description: Phase 1 contract — coverage (with attribution), capabilities, local feed-health diagnostics.
 servers:
   - url: http://localhost:8080  # pragma: allowlist secret
 paths:
@@ -28,6 +28,16 @@ paths:
           description: Capability document
         "400":
           description: Unknown or invalid region
+
+  /v1/internal/feed-health:
+    get:
+      summary: Local/dev feed health diagnostics (not public admin)
+      operationId: getFeedHealth
+      responses:
+        "200":
+          description: Feed health summary when voynelo.expose-feed-health-details=true  # pragma: allowlist secret
+        "404":
+          description: Hidden unless explicitly exposed
   /actuator/health:
     get:
       summary: Health probe

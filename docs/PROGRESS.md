@@ -5,60 +5,49 @@ Updated: 16 December 2026 (Europe/Dublin)
 ## Milestone
 
 Phase 0 **complete and merged** (#1 environment, #2 engineering foundation,
-#3 CI hardening). Orchestrator goal armed for full MVP delivery. Phase 1 wave 1
-launching on `cursor/mvp-integration-886f`.
+#3 CI hardening). Phase 1 wave 1 in progress on `cursor/mvp-integration-886f`.
 
 See also: `docs/MVP_GOAL.md`, `docs/AGENT_TASKS.md`.
 
-## Verified baseline (Phase 0 on `main` @ `72242af`)
+## T1-REG (this branch: `cursor/phase-1-registry-health-886f`)
 
-### What exists
+### Scope completed
 
-- Monorepo: `backend/`, `mobile/{shared,androidApp,iosApp}/`, `contracts/openapi/`,
-  `config/regions/`, demo GTFS tree, `infra/{otp,deployment}/`, `scripts/`, `docs/adr/`, <!-- pragma: allowlist secret -->
-  `.github/workflows/`
-- Backend modular monolith: coverage, capabilities, routing-status APIs
-- Flyway registry foundation migrations (GTFS schedule schema = Phase 1)
-- Region manifests: `ie` + synthetic `xx-aurora`
-- OTP adapter scaffold (disabled by default)
-- KMP shared networking/DI/Control/coverage + tests
-- Android Compose + SwiftUI coverage foundations
-- Makefile: `bootstrap`, `dev`, `test`, `verify`, `smoke`, `down`
+- Hardened `RegionManifestValidator`: HTTPS/file URL rules, `secretEnv` naming,
+  realtime `staticFeedRef` + `proposedMaxAgeSeconds`, refresh/maxAge bounds,
+  overlap live-mode precedence, required attribution/licenseStatus for enabled
+  providers.
+- Coverage + capabilities APIs surface attribution, `licenseStatus`, feed-level
+  `liveVerification`, and honest `liveFeedsVerified` (false until verified live). <!-- pragma: allowlist secret -->
+- `FeedImportStatusReporter` / `FeedHealthQuery` hooks; JDBC `FeedHealthService`
+  with Micrometer counters/gauges; local-only `/v1/internal/feed-health`.
+- Startup sync marks feeds `DISABLED` when live polling is inactive.
+- ADR `docs/adr/0010-registry-health-and-attribution.md`.
 
-### Orchestrator verification this session
+### Commands / results
 
 ```bash
-bash scripts/verify-dev-environment.sh
-# Toolchain + PostGIS geography PASS
-# Docker Hub alpine pull hit 429 (rate limit) during image-build probe — non-blocking for app work
-java -version   # OpenJDK 21.0.13.1
-docker --version  # 29.10.2
+cd backend && ./gradlew :region-config:test :registry:test :persistence:test :api:test :app:test
+# BUILD SUCCESSFUL — 27 tests, 0 failures (region-config 15, registry 3, app 9)
 ```
 
-### Prior agent-reported results (Phase 0 PR)
+### Acceptance checklist
 
-| Check | Result |
+| Criterion | Status |
 | --- | --- |
-| Backend unit + Testcontainers ITs | PASS (reported) |
-| Shared KMP + Android assembleDebug | PASS (reported) |
-| `make smoke` | PASS (reported) |
-| Local gitleaks / Trivy (CI harden) | PASS (reported) |
-| iOS macOS CI | NOT YET GREEN (cancelled / unverified) |
-| Live NTA | NOT ENABLED |
-| OTP graph | NOT BUILT |
+| Invalid manifests fail loudly in unit tests | YES |
+| `ie.yaml` live-disabled; aurora synthetic enabled for demo | YES (unchanged manifests) |
+| Attribution visible in API responses | YES (`/v1/coverage`, `/v1/capabilities`) |
+| Health/readiness green when live polling disabled | YES (`/actuator/health`) |
+| No ingestion/mobile/iOS edits | YES |
 
-### Main CI after #3 (in flight at orchestrator start)
+### Known limitations
 
-| Check | Status at start |
-| --- | --- |
-| gitleaks | success |
-| dependency-scan | success |
-| android-and-shared | in_progress |
-| backend test | in_progress |
-| submit-gradle | in_progress |
-| ios | cancelled |
+- No GTFS import yet (T1-ING); health rows stay DISABLED/UNKNOWN until reporter calls.
+- Live NTA still unverified; licence strings are config metadata only.
+- `/v1/internal/feed-health` must stay off outside local/dev.
 
-## Known limitations (carry forward)
+## Verified baseline (Phase 0 on `main`)
 
 - Synthetic GTFS for `xx-aurora` complete (`fixtures/synthetic/aurora/`); schedule ingest still open (T1-ING) <!-- pragma: allowlist secret -->
 - No GTFS import / nearby / departures / journeys yet
@@ -147,8 +136,6 @@ make pack-aurora-gtfs
 - No OSM binary extract committed (sizes documented only)
 - Live coverage: none claimed
 
-
-
 ## Orchestrator checkpoint (Europe/Dublin)
 
 - T1-GTFS integrated @ `9f0c23e`; `xx-aurora` schedule URL points at the packed Aurora zip under the synthetic aurora dist tree <!-- pragma: allowlist secret -->
@@ -157,6 +144,6 @@ make pack-aurora-gtfs
 
 ## Next work
 
-1. Await / integrate T1-ING + T1-REG PRs; keep iOS CI to green or honest blocker
-2. Review T3-OTP tiny graph when ready
+1. Integrate T1-REG into `cursor/mvp-integration-886f` after review; T1-ING should call `FeedImportStatusReporter`
+2. Review T3-OTP tiny graph when ready; keep iOS CI to green or honest blocker
 3. Phase 2 (realtime) once Phase 1 schedule APIs + import are green
