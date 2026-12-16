@@ -6,7 +6,8 @@ Native SwiftUI application (`com.sethlen.voynelo`). <!-- pragma: allowlist secre
 
 - Tab shell: Nearby · Search · Planner · Favourites · Live · Coverage (no Settings tab — gear on Coverage)
 - Settings / About / Attribution (privacy-first notes, synthetic demo labelling, coverage API licence strings)
-- Nearby stops (list-first; MapLibre not wired — no fake GPS / vehicle markers)
+- Nearby stops: Map/List toggle. Map = MapLibre Native iOS 7.1.0 (SPM) with markers only for API stop coordinates + query origin; no vehicle markers, GPS puck or ETAs. Tiles: OpenFreeMap positron/dark (demo only, ADR 0013), attribution always visible
+- Optional one-shot "Use my location"; denied/restricted/failed falls back to the synthetic demo origin
 - Live hub → vehicles (GPS-only rows) + service alerts/disruptions
 - Stop departures board with freshness badges + STALE/CANCELLED banners
 - Search → stop departures / route detail
@@ -21,7 +22,7 @@ Coverage, journey, vehicles, alerts and Settings attributions use the shared KMP
 
 ## Verified
 
-- **Linux:** pbxproj ↔ Swift sources coherence (`scripts/check-ios-pbxproj.sh`); no Xcode / no swiftformat / no swiftlint on agent
+- **Linux:** pbxproj ↔ Swift sources coherence + MapLibre SPM pin/lockfile (`scripts/check-ios-pbxproj.sh`); no Xcode / no swiftformat / no swiftlint on agent
 - **macOS GitHub Actions:** full `xcodebuild` via `.github/workflows/ios.yml` (required for compile acceptance)
 - Prior green baseline: T0-IOS run `49825021727` on integration (Swift NSError bridge)
 
