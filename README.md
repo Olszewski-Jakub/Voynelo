@@ -18,6 +18,8 @@ Cursor references:
 - https://cursor.com/blog/builds
 - https://cursor.com/dashboard
 
+Pinned tool versions, cache locations, verification commands and limits are in `docs/ENVIRONMENT.md`. The cloud environment installs JDK 21, Gradle, the Android SDK, Docker Compose and a fixture PostGIS database. It does not download the Ireland OpenStreetMap extract or build a nationwide routing graph. Live NTA access stays off unless `NTA_API_KEY` is added later.
+
 ## 2. External data and platform accounts
 
 Required for fixtures: GitHub + Cursor Cloud Agents. No paid map or transport account necessary for initial deterministic tests.

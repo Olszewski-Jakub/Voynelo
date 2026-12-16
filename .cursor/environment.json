@@ -1,4 +1,5 @@
 {
-  "install": "bash .cursor/install.sh",
-  "start": "bash .cursor/start.sh"
+  "baseInstall": "[ ! -d '/agent/repos/Voynelo' ] || cd '/agent/repos/Voynelo' || exit $?\nbash .cursor/base-install.sh",
+  "install": "[ ! -d '/agent/repos/Voynelo' ] || cd '/agent/repos/Voynelo' || exit $?\nbash .cursor/install.sh",
+  "start": "[ ! -d '/agent/repos/Voynelo' ] || cd '/agent/repos/Voynelo' || exit $?\nbash .cursor/start.sh"
 }

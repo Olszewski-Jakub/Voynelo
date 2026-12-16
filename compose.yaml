@@ -1,0 +1,38 @@
+# Local fixture dependencies for Voynelo development.
+# Credentials below are development-only defaults for the private fixture database.
+# They are not production secrets. Override with DB_USER, DB_PASSWORD, DB_NAME, or DB_PORT.
+# The otp profile is opt-in. Starting it does not download OSM or build a graph.
+
+name: voynelo
+
+services:
+  postgis:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_USER: ${DB_USER:-voynelo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-voynelo}
+      POSTGRES_DB: ${DB_NAME:-voynelo}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-voynelo} -d ${DB_NAME:-voynelo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    volumes:
+      - voynelo_postgis:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  otp:
+    profiles: ["otp"]
+    image: opentripplanner/opentripplanner:2.10.0
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - voynelo_otp:/var/opentripplanner
+    restart: "no"
+
+volumes:
+  voynelo_postgis:
+  voynelo_otp:
