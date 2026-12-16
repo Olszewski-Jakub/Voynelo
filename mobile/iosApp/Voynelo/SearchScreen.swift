@@ -26,6 +26,7 @@ struct SearchScreen: View {
         HStack {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             TextField("Stops or routes", text: $query)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -87,6 +88,7 @@ struct SearchScreen: View {
                                 }
                             }
                             .accessibilityLabel("Stop \(stop.name)")
+                            .accessibilityHint("Opens departures")
                         }
                     }
                 }
@@ -102,10 +104,11 @@ struct SearchScreen: View {
                                         .lineLimit(1)
                                     Text(routeTypeLabel(route.routeType))
                                         .font(.caption2)
-                                        .foregroundStyle(.tertiary)
+                                        .foregroundStyle(.secondary)
                                 }
                             }
-                            .accessibilityLabel("Route \(routeTitle(route))")
+                            .accessibilityLabel("Route \(routeTitle(route)), \(routeTypeLabel(route.routeType))")
+                            .accessibilityHint("Opens route detail")
                         }
                     }
                 }

@@ -7,7 +7,6 @@ struct RootTabView: View {
                 .tabItem {
                     Label("Nearby", systemImage: "mappin.and.ellipse")
                 }
-                .accessibilityLabel("Nearby stops")
 
             SearchScreen()
                 .tabItem {
@@ -28,13 +27,12 @@ struct RootTabView: View {
                 .tabItem {
                     Label("Live", systemImage: "location.viewfinder")
                 }
-                .accessibilityLabel("Live vehicles and service alerts")
 
             CoverageScreen()
                 .tabItem {
                     Label("Coverage", systemImage: "globe.europe.africa")
                 }
         }
-        .tint(VoyneloColors.teal) // pragma: allowlist secret
+        .tint(VoyneloColors.accent) // pragma: allowlist secret
     }
 }

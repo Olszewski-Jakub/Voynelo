@@ -40,7 +40,7 @@ struct NearbyStopsScreen: View {
                 .foregroundStyle(.secondary)
             Text("Device GPS not used unless a future permission flow is enabled. No vehicle markers.")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
@@ -82,7 +82,7 @@ struct NearbyStopsScreen: View {
                             favourites.toggle(id: stop.id, name: stop.name)
                         } label: {
                             Image(systemName: favourites.contains(stop.id) ? "star.fill" : "star")
-                                .foregroundStyle(VoyneloColors.teal) // pragma: allowlist secret
+                                .foregroundStyle(VoyneloColors.accent) // pragma: allowlist secret
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel(
@@ -94,6 +94,13 @@ struct NearbyStopsScreen: View {
                     .padding(.vertical, 4)
                 }
                 .accessibilityLabel("\(stop.name), \(Int(stop.distanceM)) metres away")
+                .accessibilityHint("Opens departures")
+                // The inline star is hard to reach inside a combined row; expose it as an action too.
+                .accessibilityAction(
+                    named: favourites.contains(stop.id) ? "Remove from favourites" : "Add to favourites"
+                ) {
+                    favourites.toggle(id: stop.id, name: stop.name)
+                }
             }
             .listStyle(.plain)
             .navigationDestination(for: NearbyStop.self) { stop in

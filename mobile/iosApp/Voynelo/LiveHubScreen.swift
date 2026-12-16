@@ -12,7 +12,6 @@ struct LiveHubScreen: View {
                         Text("Synthetic / local GTFS-RT only. Live NTA polling is disabled.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                            .accessibilityLabel("Synthetic realtime only")
                     }
                     Section("Realtime") {
                         NavigationLink {

@@ -37,7 +37,7 @@ struct ServiceAlertsScreen: View {
                 .textSelection(.enabled)
             Text("Structured alerts from trusted local packs only. Live NTA polling is off.")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
@@ -102,7 +102,6 @@ struct ServiceAlertsScreen: View {
                     )
                     .font(.body)
                     .foregroundStyle(.secondary)
-                    .accessibilityLabel("No service alerts in response")
                 } else {
                     ForEach(response.alerts) { alert in
                         AlertRow(alert: alert)
@@ -187,7 +186,7 @@ private struct AlertRow: View {
             if let start = alert.activeStart {
                 Text(activeWindow(start: start, end: alert.activeEnd))
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
