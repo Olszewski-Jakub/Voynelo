@@ -8,9 +8,15 @@ RUN ./gradlew :app:bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-COPY --from=build /workspace/backend/app/build/libs/voynelo-backend-*.jar /app/app.jar  # pragma: allowlist secret
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system app \
+    && useradd --system --gid app --home-dir /app --shell /usr/sbin/nologin app
+COPY --from=build /workspace/backend/app/build/libs/app.jar /app/app.jar
 COPY config /app/config
-ENV VOYNELO_REGION_CONFIG_DIR=/app/config/regions  # pragma: allowlist secret
+RUN chown -R app:app /app
+# Default region-config-dir is relative config/regions under WORKDIR=/app.
+USER app
 EXPOSE 8080
 ENTRYPOINT ["java","-jar","/app/app.jar"]

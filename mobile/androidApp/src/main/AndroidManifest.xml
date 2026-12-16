@@ -2,11 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:name=".VoyneloApp" <!-- pragma: allowlist secret -->
-        android:allowBackup="false" <!-- pragma: allowlist secret -->
-        android:label="Voynelo" <!-- pragma: allowlist secret -->
+        android:name="${applicationName}"
+        android:allowBackup="@bool/allow_backup"
+        android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Voynelo" <!-- pragma: allowlist secret -->
+        android:theme="@style/Theme.App"
         android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"

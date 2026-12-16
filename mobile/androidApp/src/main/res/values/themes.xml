@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Voynelo" parent="android:Theme.Material.Light.NoActionBar" /> <!-- pragma: allowlist secret -->
+    <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Product-branded alias retained for clarity in docs/screenshots. -->
+    <style name="Theme.Voynelo" parent="Theme.App" /> <!-- pragma: allowlist secret -->
 </resources>
