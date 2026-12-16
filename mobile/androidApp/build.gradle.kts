@@ -22,7 +22,7 @@ fun mapProperty(
     default: String,
 ): String {
     val local = localProperties()
-    // Prefer -P, then local.properties (camelCase or SCREAMING_SNAKE), then default.
+    // Prefer -P, then local.properties, then process env (MAPS_API_KEY / GOOGLE_MAPS_API_KEY), then default.
     val fromGradle = providers.gradleProperty(name).orNull
     val snake =
         buildString {
@@ -32,7 +32,14 @@ fun mapProperty(
             }
         }
     val fromLocal = local.getProperty(name) ?: local.getProperty(snake)
-    return (fromGradle ?: fromLocal ?: default).replace("\"", "")
+    val fromEnv =
+        when (name) {
+            "mapsApiKey" ->
+                System.getenv("MAPS_API_KEY")
+                    ?: System.getenv("GOOGLE_MAPS_API_KEY")
+            else -> System.getenv(snake)
+        }?.takeIf { it.isNotBlank() }
+    return (fromGradle ?: fromLocal ?: fromEnv ?: default).replace("\"", "")
 }
 
 android {
