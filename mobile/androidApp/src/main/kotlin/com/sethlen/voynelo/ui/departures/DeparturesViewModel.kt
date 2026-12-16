@@ -89,7 +89,7 @@ class DeparturesViewModel(
                         response.departures.any {
                             parseFreshness(it.freshness) == FreshnessKind.STALE
                         }
-                    val fromCache = fetch.source == ScheduleDataSource.CACHE
+                    val fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE
                     if (response.departures.isEmpty()) {
                         _state.value =
                             DeparturesUiState.Empty(
@@ -110,7 +110,8 @@ class DeparturesViewModel(
                                 departures = response.departures,
                                 isFavourite = favourited,
                                 showStaleBanner =
-                                    freshness == FreshnessKind.STALE || rowStale,
+                                    freshness == FreshnessKind.STALE || rowStale ||
+                                        fetch.source == ScheduleDataSource.STALE,
                                 fromCache = fromCache,
                             )
                     }

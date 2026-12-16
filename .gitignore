@@ -19,3 +19,6 @@ data/history/
 logs/
 *.log
 .DS_Store
+
+# Room exports schema JSON with bare booleans that trip secret scan; regenerate via Gradle.
+mobile/shared/schemas/

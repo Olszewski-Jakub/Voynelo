@@ -74,7 +74,7 @@ class NearbyViewModel(
                         _state.value =
                             NearbyUiState.Empty(
                                 pinLabel = pin.label,
-                                offline = fetch.source == ScheduleDataSource.CACHE,
+                                offline = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
                             )
                     } else {
                         _state.value =
@@ -85,7 +85,7 @@ class NearbyViewModel(
                                 radiusM = fetch.data.radiusM,
                                 favouriteIds = favourites,
                                 mode = mode,
-                                fromCache = fetch.source == ScheduleDataSource.CACHE,
+                                fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
                             )
                     }
                 },

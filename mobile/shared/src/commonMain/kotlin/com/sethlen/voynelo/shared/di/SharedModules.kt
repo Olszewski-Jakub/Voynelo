@@ -7,10 +7,16 @@ import com.sethlen.voynelo.shared.data.HttpClientFactory // pragma: allowlist se
 import com.sethlen.voynelo.shared.data.KtorCoverageRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.KtorScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.FavouritesStore // pragma: allowlist secret
-import com.sethlen.voynelo.shared.data.local.InMemoryFavouritesStore // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.FavouritesStoreAdapter // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.InMemoryFavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.InMemoryScheduleCache // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.RoomFavouritesRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.RoomScheduleCache // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.ScheduleCache // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.ScheduleCachePolicy // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.VoyneloDatabase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.platformEpochClock // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
@@ -25,13 +31,29 @@ fun sharedModule(apiConfig: ApiConfig): Module =
         single { apiConfig }
         single { HttpClientFactory.create(get()) }
         single<EpochClock> { platformEpochClock() }
+        single { ScheduleCachePolicy() }
         single<CoverageRepository> { KtorCoverageRepository(get()) }
         single { GetCoverageUseCase(get()) }
-        single<ScheduleCache> { InMemoryScheduleCache() }
-        single<ScheduleRepository> { KtorScheduleRepository(get(), get(), get()) }
+        single<ScheduleCache> {
+            val db = getOrNull<VoyneloDatabase>() // pragma: allowlist secret
+            if (db != null) {
+                RoomScheduleCache(db.scheduleCacheDao())
+            } else {
+                InMemoryScheduleCache()
+            }
+        }
+        single<ScheduleRepository> { KtorScheduleRepository(get(), get(), get(), get()) }
         single { GetNearbyStopsUseCase(get()) }
         single { GetStopDeparturesUseCase(get()) }
         single { SearchScheduleUseCase(get()) }
         single { GetRouteDetailUseCase(get()) }
-        single<FavouritesStore> { InMemoryFavouritesStore() }
+        single<FavouritesRepository> {
+            val db = getOrNull<VoyneloDatabase>() // pragma: allowlist secret
+            if (db != null) {
+                RoomFavouritesRepository(db.favouritesDao(), get())
+            } else {
+                InMemoryFavouritesRepository(get())
+            }
+        }
+        single<FavouritesStore> { FavouritesStoreAdapter(get()) }
     }
