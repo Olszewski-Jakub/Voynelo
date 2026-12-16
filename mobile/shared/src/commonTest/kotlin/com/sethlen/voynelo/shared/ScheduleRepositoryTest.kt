@@ -4,6 +4,7 @@ import com.sethlen.voynelo.shared.data.EpochClock // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.KtorScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.InMemoryScheduleCache // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.ScheduleCachePolicy // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
@@ -148,6 +149,63 @@ class ScheduleRepositoryTest {
                     DEMO_DEPARTURES_QUERY,
                 )
             assertIs<DeparturesUiState.Content>(state)
+        }
+
+
+    @Test
+    fun `nearby offline cache is marked stale after soft ttl`() =
+        runTest {
+            val cache = InMemoryScheduleCache()
+            val policy =
+                ScheduleCachePolicy(
+                    nearbySoftTtlMs = 1_000,
+                    nearbyHardTtlMs = 60_000,
+                    departuresSoftTtlMs = 1_000,
+                    departuresHardTtlMs = 60_000,
+                )
+            val seedClock = EpochClock { 1_000L }
+            KtorScheduleRepository(mockClient(HttpStatusCode.OK, NEARBY_JSON), cache, seedClock, policy)
+                .nearbyStops(DEMO_NEARBY_QUERY)
+                .getOrThrow()
+
+            val staleClock = EpochClock { 3_000L }
+            val cached =
+                KtorScheduleRepository(
+                    mockClient(HttpStatusCode.BadGateway, "down"),
+                    cache,
+                    staleClock,
+                    policy,
+                ).nearbyStops(DEMO_NEARBY_QUERY).getOrThrow()
+            assertEquals(ScheduleDataSource.STALE, cached.source)
+            assertEquals("Aurora College Green", cached.data.stops.first().name)
+        }
+
+    @Test
+    fun `departures expired hard ttl does not invent fallback`() =
+        runTest {
+            val cache = InMemoryScheduleCache()
+            val policy =
+                ScheduleCachePolicy(
+                    nearbySoftTtlMs = 1_000,
+                    nearbyHardTtlMs = 2_000,
+                    departuresSoftTtlMs = 1_000,
+                    departuresHardTtlMs = 2_000,
+                )
+            KtorScheduleRepository(
+                mockClient(HttpStatusCode.OK, DEPARTURES_JSON),
+                cache,
+                EpochClock { 1_000L },
+                policy,
+            ).stopDepartures(DEMO_DEPARTURES_QUERY).getOrThrow()
+
+            val result =
+                KtorScheduleRepository(
+                    mockClient(HttpStatusCode.ServiceUnavailable, "down"),
+                    cache,
+                    EpochClock { 5_000L },
+                    policy,
+                ).stopDepartures(DEMO_DEPARTURES_QUERY)
+            assertTrue(result.isFailure)
         }
 
     private fun repository(

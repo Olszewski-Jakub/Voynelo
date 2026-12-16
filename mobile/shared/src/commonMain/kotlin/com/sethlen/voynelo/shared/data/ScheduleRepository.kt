@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.shared.data // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.local.ScheduleCache // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.ScheduleCachePolicy // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
@@ -39,6 +40,7 @@ class KtorScheduleRepository(
     private val client: HttpClient,
     private val cache: ScheduleCache,
     private val clock: EpochClock = platformEpochClock(),
+    private val cachePolicy: ScheduleCachePolicy = ScheduleCachePolicy(),
 ) : ScheduleRepository {
     override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
         try {
@@ -158,24 +160,20 @@ class KtorScheduleRepository(
         query: NearbyQuery,
         error: RepositoryException,
     ): Result<ScheduleFetch<NearbyStopsResponse>> {
-        val cached = cache.getNearby(query)
-        return if (cached != null) {
-            Result.success(cached)
-        } else {
-            Result.failure(error)
-        }
+        val cached = cache.getNearby(query) ?: return Result.failure(error)
+        val source = cachePolicy.classifyNearby(cached.fetchedAtEpochMs, clock.now())
+            ?: return Result.failure(error)
+        return Result.success(cached.copy(source = source))
     }
 
     private suspend fun failureOrCacheDepartures(
         query: DeparturesQuery,
         error: RepositoryException,
     ): Result<ScheduleFetch<StopDeparturesResponse>> {
-        val cached = cache.getDepartures(query)
-        return if (cached != null) {
-            Result.success(cached)
-        } else {
-            Result.failure(error)
-        }
+        val cached = cache.getDepartures(query) ?: return Result.failure(error)
+        val source = cachePolicy.classifyDepartures(cached.fetchedAtEpochMs, clock.now())
+            ?: return Result.failure(error)
+        return Result.success(cached.copy(source = source))
     }
 
     private fun httpError(

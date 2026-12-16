@@ -10,9 +10,10 @@ import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allow
 /**
  * Last-fetched offline cache for nearby stops and stop departures.
  *
- * Phase 4 ships an in-memory implementation. Room Multiplatform persistence is
- * reserved in [ScheduleCacheEntities] once KSP DAO codegen is verified on all
- * targets — see docs/PROGRESS.md T4-KMP follow-up.
+ * [InMemoryScheduleCache] is the default when no Room database is provided.
+ * [RoomScheduleCache] persists payloads when [VoyneloDatabase] is wired by the host. // pragma: allowlist secret
+ * Freshness is classified by [ScheduleCachePolicy] (CACHE vs STALE); expired entries
+ * are not served and GPS/ETAs are never invented.
  */
 interface ScheduleCache {
     suspend fun getNearby(query: NearbyQuery): ScheduleFetch<NearbyStopsResponse>?

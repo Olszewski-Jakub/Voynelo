@@ -44,6 +44,8 @@ android {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.room.runtime.android)
+    implementation(libs.sqlite.bundled)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
