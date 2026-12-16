@@ -12,13 +12,7 @@
             buildForProfiling = "YES"
             buildForArchiving = "YES"
             buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "A10000000000000000000002"
-               BuildableName = "Voynelo.app" /* pragma: allowlist secret */
-               BlueprintName = "Voynelo" /* pragma: allowlist secret */
-               ReferencedContainer = "container:Voynelo.xcodeproj"> /* pragma: allowlist secret */
-            </BuildableReference>
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "A10000000000000000000002" BuildableName = "Voynelo.app" BlueprintName = "Voynelo" ReferencedContainer = "container:Voynelo.xcodeproj"></BuildableReference><!-- pragma: allowlist secret -->
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
@@ -40,15 +34,8 @@
       debugDocumentVersioning = "YES"
       debugServiceExtension = "internal"
       allowLocationSimulation = "YES">
-      <BuildableProductRunnable
-         runnableDebuggingMode = "0">
-         <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "A10000000000000000000002"
-            BuildableName = "Voynelo.app" /* pragma: allowlist secret */
-            BlueprintName = "Voynelo" /* pragma: allowlist secret */
-            ReferencedContainer = "container:Voynelo.xcodeproj"> /* pragma: allowlist secret */
-         </BuildableReference>
+      <BuildableProductRunnable runnableDebuggingMode = "0">
+         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "A10000000000000000000002" BuildableName = "Voynelo.app" BlueprintName = "Voynelo" ReferencedContainer = "container:Voynelo.xcodeproj"></BuildableReference><!-- pragma: allowlist secret -->
       </BuildableProductRunnable>
    </LaunchAction>
    <ProfileAction
@@ -57,15 +44,8 @@
       savedToolIdentifier = ""
       useCustomWorkingDirectory = "NO"
       debugDocumentVersioning = "YES">
-      <BuildableProductRunnable
-         runnableDebuggingMode = "0">
-         <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "A10000000000000000000002"
-            BuildableName = "Voynelo.app" /* pragma: allowlist secret */
-            BlueprintName = "Voynelo" /* pragma: allowlist secret */
-            ReferencedContainer = "container:Voynelo.xcodeproj"> /* pragma: allowlist secret */
-         </BuildableReference>
+      <BuildableProductRunnable runnableDebuggingMode = "0">
+         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "A10000000000000000000002" BuildableName = "Voynelo.app" BlueprintName = "Voynelo" ReferencedContainer = "container:Voynelo.xcodeproj"></BuildableReference><!-- pragma: allowlist secret -->
       </BuildableProductRunnable>
    </ProfileAction>
    <AnalyzeAction
