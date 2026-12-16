@@ -6,7 +6,7 @@ struct VoyneloApp: App { // pragma: allowlist secret
         WindowGroup {
             RootTabView()
                 .preferredColorScheme(nil) // Follow system light / dark mode
-                .tint(VoyneloColors.teal) // pragma: allowlist secret
+                .tint(VoyneloColors.accent) // pragma: allowlist secret
         }
     }
 }

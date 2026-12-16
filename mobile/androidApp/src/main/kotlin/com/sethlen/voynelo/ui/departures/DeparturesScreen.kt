@@ -22,13 +22,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
@@ -60,6 +64,7 @@ fun DeparturesScreen(
                             is DeparturesUiState.Empty -> ui.stopName
                             else -> stopName ?: "Departures"
                         },
+                        modifier = Modifier.semantics { heading() },
                     )
                 },
                 navigationIcon = {
@@ -75,12 +80,22 @@ fun DeparturesScreen(
                             is DeparturesUiState.Empty -> ui.isFavourite
                             else -> false // pragma: allowlist secret
                         }
+                    val favouriteName =
+                        when (val ui = state) {
+                            is DeparturesUiState.Content -> ui.stopName
+                            is DeparturesUiState.Empty -> ui.stopName
+                            else -> stopName ?: "stop"
+                        }
                     IconButton(
                         onClick = viewModel::toggleFavourite,
                         modifier =
                             Modifier.semantics {
                                 contentDescription =
-                                    if (favourited) "Remove stop from favourites" else "Add stop to favourites"
+                                    if (favourited) {
+                                        "Remove $favouriteName from favourites"
+                                    } else {
+                                        "Add $favouriteName to favourites"
+                                    }
                             },
                     ) {
                         Text(if (favourited) "★" else "☆", style = MaterialTheme.typography.titleLarge)
@@ -153,29 +168,36 @@ private fun DepartureRow(
         listOfNotNull(departure.routeShortName, departure.headsign)
             .joinToString(" · ")
             .ifBlank { departure.routeLongName ?: departure.routeId }
+    val freshness = parseFreshness(departure.freshness)
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable { onOpenRoute(departure.routeId) }
-                .semantics {
+                .clickable(onClickLabel = "open route detail") { onOpenRoute(departure.routeId) }
+                .clearAndSetSemantics {
                     contentDescription =
-                        "$title departs at ${departure.departureTime}, freshness ${departure.freshness}"
+                        "$title, departs ${departure.departureTime}, ${freshness.userLabel()}"
                 },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                "${departure.freshness} · trip ${departure.tripId}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 2.dp),
+            ) {
+                FreshnessBadge(freshness)
+                Text(
+                    "trip ${departure.tripId}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Text(
             departure.departureTime,
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { contentDescription = "Departure time ${departure.departureTime}" },
         )
     }
 }

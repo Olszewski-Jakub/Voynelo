@@ -8,8 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -67,13 +66,11 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                                     restoreState = true
                                 }
                             },
+                            // Placeholder glyph is decorative; the visible label is the accessible name.
                             icon = {
                                 Text(
                                     dest.label.take(1),
-                                    modifier =
-                                        Modifier.semantics {
-                                            contentDescription = dest.label
-                                        },
+                                    modifier = Modifier.clearAndSetSemantics {},
                                 )
                             },
                             label = { Text(dest.label) },

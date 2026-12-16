@@ -27,8 +27,9 @@ struct JourneyPlannerScreen: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-            .tint(VoyneloColors.teal) // pragma: allowlist secret
-            .accessibilityHint("Calls POST /v1/journeys/plan on the demo API")
+            .tint(VoyneloColors.accent) // pragma: allowlist secret
+            .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
+            .accessibilityHint("Requests itineraries from \(from.label) to \(to.label)")
             Text("Uses real OTP itineraries when the backend routing engine is available. Never invents legs.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -108,7 +109,7 @@ struct JourneyPlannerScreen: View {
                                         .foregroundStyle(.secondary)
                                     Text(formatDuration(leg.durationSeconds))
                                         .font(.caption)
-                                        .foregroundStyle(.tertiary)
+                                        .foregroundStyle(.secondary)
                                 }
                                 .accessibilityElement(children: .combine)
                                 .accessibilityLabel(

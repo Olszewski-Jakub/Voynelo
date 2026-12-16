@@ -123,7 +123,7 @@ struct NearbyStopsScreen: View {
         case .notRequested:
             Text("Location is optional. Stops are queried around the synthetic demo origin. No vehicle markers.")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         case .requesting, .locating:
             Text("Getting a single location fix…")
                 .font(.caption2)
@@ -186,6 +186,7 @@ struct NearbyStopsScreen: View {
                 mapContent(stops)
             case .list:
                 stopList(stops)
+            }
             }
         }
     }
@@ -295,6 +296,12 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel("\(stop.name), \(Int(stop.distanceM)) metres away")
+            .accessibilityHint("Opens departures")
+            .accessibilityAction(
+                named: favourites.contains(stop.id) ? "Remove from favourites" : "Add to favourites"
+            ) {
+                favourites.toggle(id: stop.id, name: stop.name)
+            }
         }
         .listStyle(.plain)
     }

@@ -19,6 +19,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -41,10 +43,10 @@ fun SettingsScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .semantics { contentDescription = "Settings and attribution" },
+                .semantics { paneTitle = "Settings and attribution" },
         topBar = {
             TopAppBar(
-                title = { Text("Settings & attribution") },
+                title = { Text("Settings & attribution", modifier = Modifier.semantics { heading() }) },
                 navigationIcon = {
                     TextButton(
                         onClick = onBack,
@@ -167,9 +169,9 @@ private fun PrivacySection(note: String) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Privacy: $note" },
+                .semantics(mergeDescendants = true) {},
     ) {
-        Text("Privacy", style = MaterialTheme.typography.titleMedium)
+        Text("Privacy", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(
             note,
             style = MaterialTheme.typography.bodyMedium,
@@ -184,7 +186,7 @@ private fun SectionHeading(
     body: String?,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         if (body != null) {
             Text(
                 body,
@@ -197,17 +199,18 @@ private fun SectionHeading(
 
 @Composable
 private fun RegionAttributionCard(region: SettingsRegionSection) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .semantics {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            region.name,
+            style = MaterialTheme.typography.titleSmall,
+            modifier =
+                Modifier.semantics {
                     contentDescription =
                         "Region ${region.name}" +
                             if (region.syntheticLabelled) ", synthetic" else ""
+                    heading()
                 },
-    ) {
-        Text(region.name, style = MaterialTheme.typography.titleSmall)
+        )
         Text(
             "${region.regionId} · ${region.countryCode} · policy ${region.coveragePolicy}",
             style = MaterialTheme.typography.bodySmall,

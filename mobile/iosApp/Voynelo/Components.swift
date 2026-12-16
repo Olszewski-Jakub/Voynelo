@@ -5,7 +5,7 @@ struct LoadingView: View {
     var body: some View {
         VStack(spacing: 16) {
             ProgressView()
-                .accessibilityLabel("Loading")
+                .accessibilityHidden(true)
             Text(message)
                 .font(.body)
                 .foregroundStyle(.secondary)
@@ -22,6 +22,8 @@ struct EmptyStateView: View {
         VStack(spacing: 8) {
             Text(title)
                 .font(.title3.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             Text(detail)
                 .font(.body)
                 .foregroundStyle(.secondary)
@@ -39,14 +41,21 @@ struct ErrorStateView: View {
     let retry: () -> Void
     var body: some View {
         VStack(spacing: 12) {
-            Text(title).font(.title3.weight(.semibold))
-            Text(message)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            VStack(spacing: 12) {
+                Text(title)
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                Text(message)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .accessibilityElement(children: .combine)
             Button("Retry", action: retry)
                 .buttonStyle(.borderedProminent)
-                .tint(VoyneloColors.teal) // pragma: allowlist secret
+                .tint(VoyneloColors.accent) // pragma: allowlist secret
+                .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
                 .accessibilityHint("Attempts to load the data again")
         }
         .padding()
@@ -85,32 +94,16 @@ struct FreshnessBadge: View {
     let freshness: ObservationFreshness
 
     var body: some View {
-        Text(freshness.rawValue)
+        let colors = VoyneloColors.freshnessColors(freshness) // pragma: allowlist secret
+        Text(freshness.displayLabel)
             .font(.caption2.weight(.semibold))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(background)
-            .foregroundStyle(foreground)
+            .background(colors.fill)
+            .foregroundStyle(colors.text)
             .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-            .accessibilityLabel(freshness.accessibilityLabel)
-    }
-
-    private var background: Color {
-        switch freshness {
-        case .scheduled: return Color.secondary.opacity(0.18)
-        case .liveOperator, .predicted: return VoyneloColors.aqua.opacity(0.35) // pragma: allowlist secret
-        case .stale: return Color.orange.opacity(0.28)
-        case .cancelled: return Color.red.opacity(0.28)
-        case .unknown: return Color.secondary.opacity(0.12)
-        }
-    }
-
-    private var foreground: Color {
-        switch freshness {
-        case .cancelled: return .red
-        case .stale: return .orange
-        default: return .primary
-        }
+            .fixedSize()
+            .accessibilityLabel("Freshness: \(freshness.displayLabel)")
     }
 }
 
@@ -118,21 +111,17 @@ struct StaleBannerView: View {
     let freshness: ObservationFreshness
     var body: some View {
         if freshness.isStaleOrCancelled {
-            Text(
-                freshness == .cancelled
-                    ? "Board marked CANCELLED by the feed. Do not treat times as live."
-                    : "Board freshness is STALE. Times may be outdated; no live ETA invented."
-            )
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(freshness == .cancelled ? Color.red : Color.orange)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
-            .background((freshness == .cancelled ? Color.red : Color.orange).opacity(0.12))
-            .accessibilityLabel(
-                freshness == .cancelled
-                    ? "Cancelled board"
-                    : "Stale board warning"
-            )
+            let colors = VoyneloColors.freshnessColors(freshness) // pragma: allowlist secret
+            let message = freshness == .cancelled
+                ? "Board marked CANCELLED by the feed. Do not treat times as live."
+                : "Board freshness is STALE. Times may be outdated; no live ETA invented."
+            Text(message)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(colors.text)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+                .background(colors.fill)
+                .accessibilityLabel("Warning: \(message)")
         }
     }
 }

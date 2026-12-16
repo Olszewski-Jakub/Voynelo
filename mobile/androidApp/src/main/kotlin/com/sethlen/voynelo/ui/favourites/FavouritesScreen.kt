@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
@@ -43,7 +44,7 @@ fun FavouritesScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text("Favourites") }) },
+        topBar = { TopAppBar(title = { Text("Favourites", modifier = Modifier.semantics { heading() }) }) },
     ) { padding ->
         when (val ui = state) {
             FavouritesUiState.Loading ->
@@ -111,7 +112,7 @@ private fun FavouritesContent(
                 Text(
                     "Stops",
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
             }
             itemsIndexed(ui.stops, key = { _, stop -> "s-${stop.stopId}" }) { index, stop ->
@@ -131,7 +132,7 @@ private fun FavouritesContent(
                 Text(
                     "Routes",
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
             }
             itemsIndexed(ui.routes, key = { _, route -> "r-${route.routeId}" }) { index, route ->
@@ -163,10 +164,10 @@ private fun FavouriteStopRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onOpen)
+                .clickable(onClickLabel = "open departures", onClick = onOpen)
                 .padding(vertical = 4.dp)
                 .semantics {
-                    contentDescription = "Favourite stop ${stop.name}. Opens departures."
+                    contentDescription = "Favourite stop ${stop.name}"
                 },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -221,10 +222,10 @@ private fun FavouriteRouteRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onOpen)
+                .clickable(onClickLabel = "open route detail", onClick = onOpen)
                 .padding(vertical = 4.dp)
                 .semantics {
-                    contentDescription = "Favourite route $label. Opens route detail."
+                    contentDescription = "Favourite route $label"
                 },
         verticalAlignment = Alignment.CenterVertically,
     ) {

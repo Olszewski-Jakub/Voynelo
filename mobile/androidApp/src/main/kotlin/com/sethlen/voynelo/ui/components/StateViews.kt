@@ -13,8 +13,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -26,7 +32,10 @@ fun LoadingView(
         modifier =
             modifier
                 .fillMaxSize()
-                .semantics { contentDescription = message },
+                .clearAndSetSemantics {
+                    contentDescription = message
+                    liveRegion = LiveRegionMode.Polite
+                },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -49,17 +58,11 @@ fun EmptyView(
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(24.dp)
-                .semantics { contentDescription = "$title. $body" },
+                .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(
-            body,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 8.dp),
-        )
+        StateMessage(title = title, body = body)
     }
 }
 
@@ -74,24 +77,47 @@ fun ErrorView(
         modifier =
             modifier
                 .fillMaxSize()
-                .padding(24.dp)
-                .semantics { contentDescription = "$title. $message" },
+                .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(message, modifier = Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+        StateMessage(title = title, body = message)
         if (onRetry != null) {
             Button(
                 onClick = onRetry,
-                modifier =
-                    Modifier
-                        .padding(top = 16.dp)
-                        .semantics { contentDescription = "Retry" },
+                modifier = Modifier.padding(top = 16.dp),
             ) {
                 Text("Retry")
             }
         }
+    }
+}
+
+/** Title + body read as one TalkBack stop, announced politely when the state appears. */
+@Composable
+private fun StateMessage(
+    title: String,
+    body: String,
+) {
+    Column(
+        modifier =
+            Modifier.semantics(mergeDescendants = true) {
+                liveRegion = LiveRegionMode.Polite
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            body,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 
@@ -100,20 +126,12 @@ fun OfflineBanner(
     message: String = "Offline — showing cached UI only. Connect to the synthetic API to load schedule data.",
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier =
-                Modifier
-                    .padding(12.dp)
-                    .semantics { contentDescription = message },
-        )
-    }
+    NoticeBanner(
+        message = message,
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -121,18 +139,35 @@ fun StaleBanner(
     message: String = "Stale observations — times may be outdated. No invented live ETAs.",
     modifier: Modifier = Modifier,
 ) {
+    NoticeBanner(
+        message = message,
+        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun NoticeBanner(
+    message: String,
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+) {
     Surface(
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        modifier = modifier.fillMaxWidth(),
+        color = containerColor,
+        contentColor = contentColor,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) {
+                    liveRegion = LiveRegionMode.Polite
+                },
     ) {
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onTertiaryContainer,
-            modifier =
-                Modifier
-                    .padding(12.dp)
-                    .semantics { contentDescription = message },
+            modifier = Modifier.padding(12.dp),
         )
     }
 }
