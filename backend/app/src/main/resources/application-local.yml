@@ -1,3 +1,4 @@
 voynelo:  # pragma: allowlist secret
   data-mode: fixture  # pragma: allowlist secret
   enable-live-polling: false  # pragma: allowlist secret
+  expose-feed-health-details: true

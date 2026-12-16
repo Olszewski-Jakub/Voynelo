@@ -13,4 +13,9 @@ data class VoyneloProperties( // pragma: allowlist secret
     @field:NotBlank val defaultRegion: String = "ie",
     val regionConfigDir: String = "config/regions",
     val syncRegistryOnStartup: Boolean = true,
+    /**
+     * When true, exposes `/v1/internal/feed-health` with per-feed diagnostics.
+     * Defaults to true only for local env via application-local.yml; never enable in public prod.
+     */
+    val exposeFeedHealthDetails: Boolean = false, // pragma: allowlist secret
 )
