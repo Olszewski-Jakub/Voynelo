@@ -2,12 +2,26 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 
-## Recent
+## Landed
 
-- Tip ios xcodebuild fail on `39e8627` fixed via SharedSdkHost realtime (`fa40e0b`)
-- Integrating #28 iOS Settings/About/Attribution (Coverage gear; pbx id …17)
-- Next: #29 Android Settings; tip ios CI reconfirm
+- ios RealtimeService → SharedSdkHost (`fa40e0b`) after tip xcodebuild fail on `39e8627`
+- #28 iOS Settings/About/Attribution (Coverage gear)
+- #29 Android Settings/About/Attribution
+- P0 native UI: Favourites + Vehicles/Alerts both platforms
 
-## P0 native UI
+## Verification
 
-Favourites #24/#26, Vehicles+Alerts #27/#25
+| Gate | Result |
+| --- | --- |
+| tip backend test @ 39e8627 | PASS |
+| tip android-and-shared @ 39e8627 | PASS |
+| tip ios @ 39e8627 | FAIL xcodebuild (fixed on tip; reconfirm) |
+| shared+android after Settings merge | PASS locally |
+| make smoke | PASS (LIVE vehicle+alert) |
+| pbxproj check | PASS 23 Swift sources |
+
+## Next
+
+1. Tip ios CI green on tip after fix+settings
+2. Integrate T7-QA RELEASE update
+3. Humans: licence/NTA; no merge to main

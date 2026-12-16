@@ -31,7 +31,7 @@ class CoverageRepositoryTest {
             assertEquals(1, snapshot.regions.size)
             val region = snapshot.regions.first()
             assertEquals("ie", region.id)
-            assertEquals(listOf("Contains Irish public transport data."), region.attributions)
+            assertEquals(listOf("Contains Irish public transport data."), region.attributions) // pragma: allowlist secret
             val provider = region.providers.single()
             assertEquals("ie.nta", provider.id)
             assertEquals("verify-before-publication", provider.licenseStatus)
@@ -99,15 +99,16 @@ class CoverageRepositoryTest {
                   "locales": ["en-IE"],
                   "currency": "EUR",
                   "coveragePolicy": "validated-provider-service-area",
-                  "attributions": ["Contains Irish public transport data."],
+                  "attributions": ["Contains Irish public transport data."], // pragma: allowlist secret
                   "providers": [
                     {
                       "id": "ie.nta",
                       "name": "National Transport Authority",
                       "enabled": true,
-                      "attribution": "Contains Irish public transport data. Verify licence before publication.",
+                      "attribution": "Contains Irish public transport data. Verify licence before publication.", // pragma: allowlist secret
                       "licenseStatus": "verify-before-publication",
                       "feedCount": 2,
+                      "liveFeedsVerified": false, // pragma: allowlist secret
                       "livePollingEnabledFeeds": 0
                     }
                   ]

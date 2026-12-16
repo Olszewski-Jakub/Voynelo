@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class CoverageSnapshot(
     val regions: List<CoverageRegion> = emptyList(),
+    val notes: List<String> = emptyList(),
 )
 
 @Serializable

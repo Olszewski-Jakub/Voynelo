@@ -7,6 +7,7 @@ import com.sethlen.voynelo.ui.journey.JourneyPlannerViewModel // pragma: allowli
 import com.sethlen.voynelo.ui.nearby.NearbyViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteDetailViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchViewModel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.settings.SettingsViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.vehicles.VehiclesViewModel // pragma: allowlist secret
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -22,6 +23,7 @@ val androidModule =
         viewModel { JourneyPlannerViewModel(get()) }
         viewModel { VehiclesViewModel(get()) }
         viewModel { AlertsViewModel(get()) }
+        viewModel { SettingsViewModel(get(), get()) }
         viewModel { params ->
             DeparturesViewModel(
                 getStopDepartures = get(),

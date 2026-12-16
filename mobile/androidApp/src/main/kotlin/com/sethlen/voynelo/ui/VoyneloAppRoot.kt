@@ -24,6 +24,7 @@ import com.sethlen.voynelo.ui.journey.JourneyPlannerScreen // pragma: allowlist 
 import com.sethlen.voynelo.ui.nearby.NearbyScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteDetailScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchScreen // pragma: allowlist secret
+import com.sethlen.voynelo.ui.settings.SettingsScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.vehicles.VehiclesScreen // pragma: allowlist secret
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -135,6 +136,14 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                             launchSingleTop = true
                         }
                     },
+                    onOpenSettings = {
+                        navController.navigate("settings")
+                    },
+                )
+            }
+            composable("settings") {
+                SettingsScreen(
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(

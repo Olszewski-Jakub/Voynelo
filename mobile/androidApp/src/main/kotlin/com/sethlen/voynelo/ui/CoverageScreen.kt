@@ -39,6 +39,7 @@ import org.koin.core.Koin
 fun CoverageScreen(
     onOpenVehicles: (() -> Unit)? = null,
     onOpenAlerts: (() -> Unit)? = null,
+    onOpenSettings: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val koin: Koin = koinInject()
@@ -55,6 +56,22 @@ fun CoverageScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Coverage") },
+                actions = {
+                    if (onOpenSettings != null) {
+                        TextButton(
+                            onClick = onOpenSettings,
+                            modifier =
+                                Modifier.semantics {
+                                    contentDescription = "Open settings and attribution"
+                                },
+                        ) {
+                            Text(
+                                "About",
+                                color = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        }
+                    }
+                },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -157,10 +174,22 @@ private fun CoverageContent(
                 )
                 region.providers.forEach { provider ->
                     Text(
-                        "• ${provider.name} (${provider.id}) — feeds=${provider.feedCount} liveEnabled=${provider.livePollingEnabledFeeds}",
+                        buildString {
+                            append("• ${provider.name} (${provider.id})")
+                            provider.licenseStatus?.let { append(" — licence=$it") }
+                            append(" — feeds=${provider.feedCount}")
+                            append(" liveEnabled=${provider.livePollingEnabledFeeds}")
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
                     )
+                    provider.attribution?.takeIf { it.isNotBlank() }?.let { attribution ->
+                        Text(
+                            attribution,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 12.dp, top = 2.dp),
+                        )
+                    }
                 }
             }
         }
