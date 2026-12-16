@@ -14,20 +14,17 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 | Gate | Result |
 | --- | --- |
-| tip ios @ 34f7a39 | PASS (run 49839722571) |
-| `make test` / `smoke` / `verify` / `smoke-otp` | PASS locally on tip |
-| Android MapLibre local gradle | PASS (29 androidApp tests per #38; reconfirm on merge) |
-| tip CI after Coverage/MapLibre | **BLOCKED** — GitHub billing/spending limit |
-| iOS MapLibre macOS xcodebuild | NOT RUN — billing |
+| tip ios @ 34f7a39 | PASS (run 49839722571) <!-- pragma: allowlist secret --> |
+| tip @ 3b30c1d (post MapLibre+a11y) | ios FAIL run 49844782449 — extraneous `}` in `NearbyStopsScreen.swift` after mode switch; other 5 checks PASS (billing cleared) <!-- pragma: allowlist secret --> |
+| `make test` / `smoke` / `verify` / `smoke-otp` | PASS locally historically |
 | Android MapLibre emulator | NOT RUN — no KVM on agent |
 
 ## Human blockers
 
-1. **GitHub Actions billing / spending limit**
-2. NTA credentials + licence/`verify-before-publication`
-3. No merge to main / deploy / store publish without approval
+1. NTA credentials + licence/`verify-before-publication`
+2. No merge to main / deploy / store publish without approval
 
 ## Next
 
-1. Human clears GitHub billing → reconfirm tip CI (esp. ios MapLibre SPM + android MapLibre)
+1. Land NearbyStopsScreen brace fix; confirm tip ios green
 2. Production tile licensing review (OpenFreeMap is demo-only)
