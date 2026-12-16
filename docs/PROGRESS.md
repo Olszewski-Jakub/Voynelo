@@ -18,6 +18,8 @@ Updated: 16 December 2026 (Europe/Dublin)
 | tip android-and-shared @ 34f7a39 | FAIL CoverageRepositoryTest — fixed on `95a777e` |
 | `make test` @ `91619ed` | PASS locally (log `/opt/cursor/artifacts/tip-make-test-91619ed.log`) |
 | `make smoke` @ `91619ed` | PASS locally (LIVE vehicle+alert; journey 503 UNAVAILABLE) |
+| `make verify` @ `6c09bbf` | PASS locally (Hub-429 envcheck + KMP/Android compile) |
+| `make smoke-otp` @ `6c09bbf` | PASS locally WALK+B1 |
 | tip CI @ 95a777e+ | **BLOCKED** — GitHub billing/spending limit |
 
 ## Human blockers
