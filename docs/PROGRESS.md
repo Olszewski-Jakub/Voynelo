@@ -40,6 +40,7 @@ Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish 
 | Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) | <!-- pragma: allowlist secret -->
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets | <!-- pragma: allowlist secret -->
 | NTA HTTPS reachability (no key) | HTTP 401 from `api.nationaltransport.ie` — egress/DNS/TLS OK; auth not claimed | <!-- pragma: allowlist secret -->
+| tip CI @ d194fb5 | **PASS** backend + mobile + security + **ios** (stage + xcodebuild; Bash 3.2-safe staging) |
 | tip mobile+backend @ 0b8c53c | PASS (CI) |
 | tip `make test` @ 0b8c53c lineage | PASS (backend + shared + androidApp unit) | <!-- pragma: allowlist secret -->
 | `LiveRtOneShotHttpIT` | PASS (loopback NTA-style auth + Aurora GTFS-RT → store) |
@@ -65,6 +66,5 @@ Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish 
 
 ## Next
 
-1. Tip CI green on latest UX + NTA importer push
-2. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-3. Hold merge to main / deploy until human approval
+1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
+2. Hold merge to main / deploy until human approval
