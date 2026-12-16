@@ -30,7 +30,8 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 ## In flight
 
-- T5-AND-MAP / T5-IOS-MAP MapLibre nearby (implementing; open PRs on local evidence)
+- T5-AND-MAP MapLibre nearby (implementing; open PR on local evidence)
+- T5-IOS-MAP (`cursor/phase-5-ios-maplibre-886f`): MapLibre Native iOS 7.1.0 (SPM exact pin + `Package.resolved`), Nearby Map/List toggle, markers only for finite API stop coordinates + query origin, opt-in one-shot location (denial → demo origin), OpenFreeMap tiles with visible attribution (ADR 0013). Linux: `scripts/check-ios-pbxproj.sh` PASS (26 sources), OpenStep pbxproj parse PASS, `swiftc -parse` 26/26 PASS. macOS `xcodebuild` NOT RUN — Actions billing block. Limitations: no vehicles on map; demo tile host only; no simulator screenshots
 - T5-A11Y polish (implementing)
 
 ## Next

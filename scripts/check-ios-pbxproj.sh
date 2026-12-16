@@ -56,6 +56,50 @@ fi
 require_id "B10000000000000000000017" "SettingsScreen.swift"
 require_id "C10000000000000000000017" "SettingsScreen.swift in Sources"
 
+# MapLibre nearby map sources (…18–…1A).
+require_id "B10000000000000000000018" "MapStyleConfig.swift"
+require_id "C10000000000000000000018" "MapStyleConfig.swift in Sources"
+require_id "B10000000000000000000019" "NearbyStopsMapView.swift"
+require_id "C10000000000000000000019" "NearbyStopsMapView.swift in Sources"
+require_id "B1000000000000000000001A" "LocationPermissionModel.swift"
+require_id "C1000000000000000000001A" "LocationPermissionModel.swift in Sources"
+
+# MapLibre Native iOS via SPM: pinned exact version, linked product, lockfile in sync.
+MAPLIBRE_VERSION="7.1.0"
+MAPLIBRE_REPO="https://github.com/maplibre/maplibre-gl-native-distribution"
+RESOLVED="${ROOT}/mobile/iosApp/Voynelo.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved" # pragma: allowlist secret
+require_text() {
+  local needle="$1" what="$2"
+  if ! grep -qF -- "$needle" "$PBX"; then
+    echo "MISSING ${what}" >&2
+    missing=1
+  fi
+}
+require_text "repositoryURL = \"${MAPLIBRE_REPO}\";" "MapLibre XCRemoteSwiftPackageReference"
+require_text "kind = exactVersion;" "MapLibre exactVersion requirement"
+require_text "version = ${MAPLIBRE_VERSION};" "MapLibre version ${MAPLIBRE_VERSION}"
+require_text "productName = MapLibre;" "MapLibre XCSwiftPackageProductDependency"
+require_text "D10000000000000000000001 /* MapLibre in Frameworks */," "MapLibre in Frameworks build phase"
+require_text "E10000000000000000000001 /* MapLibre */," "MapLibre packageProductDependencies entry"
+require_text "F10000000000000000000001 /* XCRemoteSwiftPackageReference \"maplibre-gl-native-distribution\" */," \
+  "MapLibre packageReferences entry"
+if [[ ! -f "$RESOLVED" ]]; then
+  echo "MISSING Package.resolved at ${RESOLVED}" >&2
+  missing=1
+elif ! grep -qF "\"version\" : \"${MAPLIBRE_VERSION}\"" "$RESOLVED" \
+  || ! grep -qF "\"location\" : \"${MAPLIBRE_REPO}\"" "$RESOLVED"; then
+  echo "Package.resolved does not pin ${MAPLIBRE_REPO} @ ${MAPLIBRE_VERSION}" >&2
+  missing=1
+fi
+if ! grep -q "^import MapLibre$" "${SWIFT_DIR}/NearbyStopsMapView.swift"; then
+  echo "NearbyStopsMapView.swift must import MapLibre" >&2
+  missing=1
+fi
+if ! grep -q "NSLocationWhenInUseUsageDescription" "${SWIFT_DIR}/Info.plist"; then
+  echo "Info.plist missing NSLocationWhenInUseUsageDescription (location opt-in)" >&2
+  missing=1
+fi
+
 if [[ "$missing" -ne 0 ]]; then
   echo "pbxproj coherence FAILED (${#SWIFT_FILES[@]} swift files checked)" >&2
   exit 1

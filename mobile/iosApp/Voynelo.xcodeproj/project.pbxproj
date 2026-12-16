@@ -30,6 +30,10 @@
 		C10000000000000000000014 /* VehiclesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* VehiclesScreen.swift */; };
 		C10000000000000000000015 /* ServiceAlertsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* ServiceAlertsScreen.swift */; };
 		C10000000000000000000017 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* SettingsScreen.swift */; };
+		C10000000000000000000018 /* MapStyleConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* MapStyleConfig.swift */; };
+		C10000000000000000000019 /* NearbyStopsMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* NearbyStopsMapView.swift */; };
+		C1000000000000000000001A /* LocationPermissionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001A /* LocationPermissionModel.swift */; };
+		D10000000000000000000001 /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = E10000000000000000000001 /* MapLibre */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -57,6 +61,9 @@
 		B10000000000000000000014 /* VehiclesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclesScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000015 /* ServiceAlertsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceAlertsScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000017 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000018 /* MapStyleConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapStyleConfig.swift; sourceTree = "<group>"; };
+		B10000000000000000000019 /* NearbyStopsMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyStopsMapView.swift; sourceTree = "<group>"; };
+		B1000000000000000000001A /* LocationPermissionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPermissionModel.swift; sourceTree = "<group>"; };
 		B10000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -65,6 +72,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D10000000000000000000001 /* MapLibre in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -85,6 +93,8 @@
 				B10000000000000000000001 /* VoyneloApp.swift */, /* pragma: allowlist secret */
 				B10000000000000000000010 /* RootTabView.swift */,
 				B1000000000000000000000A /* NearbyStopsScreen.swift */,
+				B10000000000000000000019 /* NearbyStopsMapView.swift */,
+				B1000000000000000000001A /* LocationPermissionModel.swift */,
 				B1000000000000000000000B /* StopDeparturesScreen.swift */,
 				B1000000000000000000000C /* SearchScreen.swift */,
 				B1000000000000000000000D /* RouteDetailScreen.swift */,
@@ -95,6 +105,7 @@
 				B10000000000000000000015 /* ServiceAlertsScreen.swift */,
 				B10000000000000000000002 /* CoverageScreen.swift */,
 				B10000000000000000000017 /* SettingsScreen.swift */,
+				B10000000000000000000018 /* MapStyleConfig.swift */,
 				B10000000000000000000003 /* CoverageService.swift */,
 				B10000000000000000000011 /* JourneyService.swift */,
 				B10000000000000000000012 /* RealtimeService.swift */,
@@ -134,6 +145,9 @@
 			dependencies = (
 			);
 			name = Voynelo; /* pragma: allowlist secret */
+			packageProductDependencies = (
+				E10000000000000000000001 /* MapLibre */,
+			);
 			productName = Voynelo; /* pragma: allowlist secret */
 			productReference = A10000000000000000000006 /* Voynelo.app */; /* pragma: allowlist secret */
 			productType = "com.apple.product-type.application";
@@ -157,6 +171,9 @@
 				Base,
 			);
 			mainGroup = A10000000000000000000007;
+			packageReferences = (
+				F10000000000000000000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
+			);
 			productRefGroup = A10000000000000000000009 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -184,6 +201,8 @@
 				C10000000000000000000001 /* VoyneloApp.swift in Sources */, /* pragma: allowlist secret */
 				C10000000000000000000010 /* RootTabView.swift in Sources */,
 				C1000000000000000000000A /* NearbyStopsScreen.swift in Sources */,
+				C10000000000000000000019 /* NearbyStopsMapView.swift in Sources */,
+				C1000000000000000000001A /* LocationPermissionModel.swift in Sources */,
 				C1000000000000000000000B /* StopDeparturesScreen.swift in Sources */,
 				C1000000000000000000000C /* SearchScreen.swift in Sources */,
 				C1000000000000000000000D /* RouteDetailScreen.swift in Sources */,
@@ -194,6 +213,7 @@
 				C10000000000000000000015 /* ServiceAlertsScreen.swift in Sources */,
 				C10000000000000000000002 /* CoverageScreen.swift in Sources */,
 				C10000000000000000000017 /* SettingsScreen.swift in Sources */,
+				C10000000000000000000018 /* MapStyleConfig.swift in Sources */,
 				C10000000000000000000003 /* CoverageService.swift in Sources */,
 				C10000000000000000000011 /* JourneyService.swift in Sources */,
 				C10000000000000000000012 /* RealtimeService.swift in Sources */,
@@ -313,6 +333,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F10000000000000000000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
+			requirement = {
+				kind = exactVersion;
+				version = 7.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E10000000000000000000001 /* MapLibre */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F10000000000000000000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */;
+			productName = MapLibre;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A10000000000000000000001 /* Project object */;
 }

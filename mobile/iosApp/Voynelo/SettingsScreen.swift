@@ -21,6 +21,7 @@ struct SettingsScreen: View {
                 demoSection
                 privacySection
                 preferencesSection
+                mapSection
                 attributionSection
             }
             .listStyle(.insetGrouped)
@@ -91,6 +92,23 @@ struct SettingsScreen: View {
             Text("Language-ready strings; system VoiceOver and Dynamic Type are supported.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private var mapSection: some View {
+        Section("Map") {
+            LabeledContent("Renderer", value: "MapLibre Native")
+            LabeledContent("Tiles", value: MapStyleConfig.tileProviderName)
+            Text(MapStyleConfig.attribution)
+                .font(.footnote)
+                .accessibilityLabel(MapStyleConfig.attributionAccessibilityLabel)
+            Link("OpenStreetMap copyright", destination: MapStyleConfig.osmCopyrightURL)
+            Text(
+                "Demo tile host only; production needs a licensed tile service. " +
+                    "Map markers are published stop positions — no invented vehicles or GPS."
+            )
+            .font(.footnote)
+            .foregroundStyle(.secondary)
         }
     }
 
