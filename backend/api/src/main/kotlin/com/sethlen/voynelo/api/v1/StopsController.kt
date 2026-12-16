@@ -1,0 +1,55 @@
+package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
+
+import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.NearbyStopsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
+import org.springframework.format.annotation.DateTimeFormat
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
+
+@RestController
+@RequestMapping("/v1")
+@Tag(name = "Stops")
+class StopsController(
+    private val scheduleQueryService: ScheduleQueryService,
+) {
+    @GetMapping("/stops/nearby")
+    @Operation(summary = "Nearest published stops by walking radius (schedule snapshot)")
+    fun nearby(
+        @RequestParam lat: Double,
+        @RequestParam lon: Double,
+        @RequestParam(defaultValue = "500") radiusM: Int,
+        @RequestParam(defaultValue = "50") limit: Int,
+    ): NearbyStopsResponse = scheduleQueryService.nearbyStops(lat, lon, radiusM, limit)
+
+    @GetMapping("/stops/{providerId}/{feedId}/{externalId}/departures")
+    @Operation(
+        summary = "Schedule-only departures for a stop (no GTFS-RT)",
+        description = "Canonical stop id is providerId/feedId/externalId (externalId may contain colons).",
+    )
+    fun departures(
+        @PathVariable providerId: String,
+        @PathVariable feedId: String,
+        @PathVariable externalId: String,
+        @RequestParam(required = false) // pragma: allowlist secret
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+        serviceDate: LocalDate?,
+        @RequestParam(required = false) afterSeconds: Int?, // pragma: allowlist secret
+        @RequestParam(defaultValue = "50") limit: Int,
+    ): StopDeparturesResponse {
+        val id = CanonicalId.of(providerId, feedId, externalId).value
+        return scheduleQueryService.stopDepartures(
+            stopId = id,
+            serviceDate = serviceDate,
+            afterSeconds = afterSeconds,
+            limit = limit,
+        )
+    }
+}

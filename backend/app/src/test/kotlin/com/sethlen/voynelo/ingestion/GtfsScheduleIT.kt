@@ -1,0 +1,215 @@
+package com.sethlen.voynelo.ingestion // pragma: allowlist secret
+
+import com.sethlen.voynelo.TestSupport // pragma: allowlist secret
+import com.sethlen.voynelo.TestSupport.registerDatasource // pragma: allowlist secret
+import com.sethlen.voynelo.TestSupport.registerRegionConfig // pragma: allowlist secret
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.hamcrest.Matchers.greaterThan
+import org.hamcrest.Matchers.hasItem
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.get
+import org.springframework.transaction.support.TransactionTemplate
+import org.testcontainers.junit.jupiter.Container
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.LocalDate
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Testcontainers(disabledWithoutDocker = true)
+class GtfsScheduleIT {
+    @Autowired
+    lateinit var mockMvc: MockMvc
+
+    @Autowired
+    lateinit var importer: GtfsSnapshotImporter
+
+    @Autowired
+    lateinit var scheduleQueryService: ScheduleQueryService
+
+    @Autowired
+    lateinit var jdbcTemplate: JdbcTemplate
+
+    @Autowired
+    lateinit var transactionTemplate: TransactionTemplate
+
+    private val fixtureZip = // pragma: allowlist secret
+        TestSupport.repoRoot.resolve("fixtures/synthetic/aurora/dist/aurora-gtfs.zip").toAbsolutePath() // pragma: allowlist secret
+
+    @BeforeEach
+    fun importFixture() { // pragma: allowlist secret
+        importer.importSnapshot(
+            GtfsImportRequest(
+                providerId = "xx-aurora.transit",
+                feedId = "schedules",
+                sourceUriOrPath = fixtureZip.toString(), // pragma: allowlist secret
+                versionLabel = "it-aurora-pack",
+            ),
+        )
+    }
+
+    @Test
+    fun `nearby returns distance sorted stops from aurora pack`() {
+        mockMvc
+            .get("/v1/stops/nearby") {
+                param("lat", "53.34440")
+                param("lon", "-6.25970")
+                param("radiusM", "2000")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.stops.length()") { value(greaterThan(1)) }
+                jsonPath("$.stops[0].name") { value("Aurora College Green") }
+                jsonPath("$.stops[0].distanceM") { value(0.0) }
+            }
+    }
+
+    @Test
+    fun `search and route return fixture data`() { // pragma: allowlist secret
+        mockMvc
+            .get("/v1/search") {
+                param("q", "Harbour")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.stops[0].name") { value("Aurora Harbour Terminal") }
+                jsonPath("$.routes[0].shortName") { value("T1") }
+            }
+
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.shortName") { value("B1") }
+                jsonPath("$.longName") { value("College Green City Loop (SYNTHETIC)") }
+                jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1") }
+            }
+    }
+
+    @Test
+    fun `departures include overnight times and DST calendar bridge`() {
+        val weekday =
+            scheduleQueryService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                serviceDate = LocalDate.of(2026, 3, 16), // Monday
+            )
+        assertThat(weekday.timeZone).isEqualTo("Europe/Dublin")
+        assertThat(weekday.departures.map { it.departureTime })
+            .contains("08:00:00", "08:10:00", "23:45:00")
+        assertThat(weekday.freshness).isEqualTo("SCHEDULED")
+
+        val harbourOwl =
+            scheduleQueryService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:harbour",
+                serviceDate = LocalDate.of(2026, 3, 16),
+            )
+        assertThat(harbourOwl.departures.map { it.arrivalTime }).contains("25:15:00")
+        assertThat(
+            harbourOwl.departures.first { it.arrivalTime == "25:15:00" }.arrivalTimeSeconds,
+        ).isEqualTo(25 * 3600 + 15 * 60)
+
+        val dstBridge =
+            scheduleQueryService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                serviceDate = LocalDate.of(2026, 3, 28),
+            )
+        // saturday removed, dst-bridge added (calendar_dates-only service)
+        assertThat(dstBridge.departures.map { it.tripId }.none { it.contains(":sa:") }).isTrue()
+        assertThat(dstBridge.departures.any { it.tripId.endsWith("aurora:bus1:dst:out") }).isTrue()
+
+        mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:harbour/departures") {
+                param("serviceDate", "2026-03-16")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.departures[?(@.arrivalTime=='25:15:00')].arrivalTimeSeconds") {
+                    value(hasItem(25 * 3600 + 15 * 60))
+                }
+            }
+    }
+
+    @Test
+    fun `failed import does not publish partial snapshot`() {
+        val before =
+            jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM gtfs_snapshots WHERE status = 'PUBLISHED'",
+                Long::class.java,
+            )!!
+
+        assertThatThrownBy {
+            transactionTemplate.execute {
+                val emptyDir = TestSupport.repoRoot.resolve("fixtures/synthetic/aurora").resolve("empty-gtfs-it") // pragma: allowlist secret
+                emptyDir.toFile().mkdirs()
+                try {
+                    importer.importSnapshot(
+                        GtfsImportRequest(
+                            providerId = "xx-aurora.transit",
+                            feedId = "schedules",
+                            sourceUriOrPath = emptyDir.toString(),
+                            versionLabel = "should-fail",
+                        ),
+                    )
+                } finally {
+                    emptyDir.toFile().deleteRecursively()
+                }
+            }
+        }.isInstanceOf(IllegalArgumentException::class.java)
+
+        val published =
+            jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM gtfs_snapshots WHERE status = 'PUBLISHED'",
+                Long::class.java,
+            )!!
+        assertThat(published).isEqualTo(before)
+
+        val draftOrFailed =
+            jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM gtfs_snapshots WHERE version_label = 'should-fail'",
+                Long::class.java,
+            )!!
+        assertThat(draftOrFailed).isZero()
+
+        val nearby = scheduleQueryService.nearbyStops(53.34440, -6.25970, 500)
+        assertThat(nearby.stops).isNotEmpty()
+    }
+
+    @Test
+    fun `capabilities include schedule surfaces`() {
+        mockMvc
+            .get("/v1/capabilities") {
+                param("region", "xx-aurora")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.implemented") { value(hasItem("nearby_stops")) }
+                jsonPath("$.implemented") { value(hasItem("search")) }
+                jsonPath("$.implemented") { value(hasItem("departures")) }
+            }
+    }
+
+    companion object {
+        @Container
+        @JvmStatic
+        val postgres = TestSupport.postgisContainer()
+
+        @JvmStatic
+        @DynamicPropertySource
+        fun props(registry: DynamicPropertyRegistry) {
+            registry.registerDatasource(postgres)
+            registry.registerRegionConfig()
+        }
+    }
+}

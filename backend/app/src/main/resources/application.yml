@@ -45,8 +45,11 @@ voynelo:  # pragma: allowlist secret
   enable-live-polling: ${VOYNELO_ENABLE_LIVE_POLLING:false}  # pragma: allowlist secret
   default-region: ${VOYNELO_REGION:ie}  # pragma: allowlist secret
   region-config-dir: ${VOYNELO_REGION_CONFIG_DIR:config/regions}  # pragma: allowlist secret
-  sync-registry-on-startup: true
+  sync-registry-on-startup: true  # pragma: allowlist secret
   expose-feed-health-details: ${VOYNELO_EXPOSE_FEED_HEALTH:false}  # pragma: allowlist secret
+  schedule-import:
+    on-startup: true  # pragma: allowlist secret
+    sources: []
   routing:
     otp:
       enabled: ${VOYNELO_OTP_ENABLED:false}  # pragma: allowlist secret

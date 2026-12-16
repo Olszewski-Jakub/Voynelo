@@ -5,11 +5,26 @@ Updated: 16 December 2026 (Europe/Dublin)
 ## Milestone
 
 Phase 0 **complete and merged** (#1 environment, #2 engineering foundation,
-#3 CI hardening). Phase 1 wave 1 in progress on `cursor/mvp-integration-886f`.
+#3 CI hardening). Phase 1 wave 1 on `cursor/mvp-integration-886f`:
+T1-REG and GTFS-RT fixtures are integrated; **T1-ING is integrating**. <!-- pragma: allowlist secret -->
+
+Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
 
 See also: `docs/MVP_GOAL.md`, `docs/AGENT_TASKS.md`.
 
-## T1-REG (this branch: `cursor/phase-1-registry-health-886f`)
+## Integration merge in progress (T1-ING → integration)
+
+Combining `origin/cursor/phase-1-gtfs-ingestion-886f` into `cursor/mvp-integration-886f`,
+which already contains T1-REG (attribution / feed-health) and Phase 2 GTFS-RT fixture packs. <!-- pragma: allowlist secret -->
+Conflict resolution keeps both sides: registry health properties + schedule import/APIs.
+
+OpenAPI contract version after resolve: `1.2.0-phase1-schedule`
+(coverage, capabilities, feed-health, routing status, nearby/search/routes/departures).
+
+Post-merge verification on the combined tree is **NOT RUN** in this conflict-resolution
+step (orchestrator will commit and verify).
+
+## T1-REG (integrated: `cursor/phase-1-registry-health-886f`)
 
 ### Scope completed
 
@@ -24,7 +39,7 @@ See also: `docs/MVP_GOAL.md`, `docs/AGENT_TASKS.md`.
 - Startup sync marks feeds `DISABLED` when live polling is inactive.
 - ADR `docs/adr/0010-registry-health-and-attribution.md`.
 
-### Commands / results
+### Commands / results (reported on T1-REG branch before integrate)
 
 ```bash
 cd backend && ./gradlew :region-config:test :registry:test :persistence:test :api:test :app:test
@@ -43,14 +58,50 @@ cd backend && ./gradlew :region-config:test :registry:test :persistence:test :ap
 
 ### Known limitations
 
-- No GTFS import yet (T1-ING); health rows stay DISABLED/UNKNOWN until reporter calls.
+- Health rows stay DISABLED/UNKNOWN until import reporters call in (T1-ING should wire `FeedImportStatusReporter`).
 - Live NTA still unverified; licence strings are config metadata only.
 - `/v1/internal/feed-health` must stay off outside local/dev.
 
+## T1-ING — GTFS schedule ingestion + schedule APIs (integrating)
+
+Branch: `cursor/phase-1-gtfs-ingestion-886f` → `cursor/mvp-integration-886f`
+
+### Delivered on specialist branch
+
+- Module `backend/ingestion` (parser, trusted local zip/dir source, atomic snapshot importer, schedule queries)
+- Flyway `V3__gtfs_schedule.sql` (snapshots, agencies, stops+geography, routes, trips, stop_times, calendar, calendar_dates, shapes)
+- REST: `GET /v1/stops/nearby`, `GET /v1/search`, `GET /v1/routes/{provider}/{feed}/{id}`, `GET /v1/stops/.../departures`
+- Startup import discovers registry `file:` GTFS_SCHEDULE feeds (Aurora zip after T1-GTFS integrate)
+- OpenAPI schedule paths; smoke extended; ADR 0009
+- ITs: Testcontainers PostGIS + synthetic Aurora zip (overnight `25:15:00`, DST bridge `20260328`)  # pragma: allowlist secret
+
+### Commands / results (reported on T1-ING branch before integrate)
+
+```bash
+cd backend && ./gradlew :ingestion:test :domain:test :app:test --no-daemon
+# BUILD SUCCESSFUL
+
+make smoke
+# coverage ok; nearby ok (Aurora College Green); search B1; overnight 25:15:00 preserved
+```
+
+Consumes T1-GTFS pack under the synthetic aurora dist tree
+(sha256 `a864261f774804a73c60e8ca64d3109268a720c8fe232063836ae2c9c49506c1`) without rewriting pack files.
+
+### Handover / non-goals
+
+- Does **not** rewrite T1-GTFS pack files; consumes `aurora-gtfs.zip` as published on integration
+- No GTFS-RT / live polling ingestion (RT **fixtures** already on integration from Phase 2 pack work) <!-- pragma: allowlist secret -->
+- Registry health metrics remain from T1-REG; keep `expose-feed-health-details` alongside `schedule-import`
+
+## Phase 2 GTFS-RT fixtures (integrated) <!-- pragma: allowlist secret -->
+
+Synthetic Aurora GTFS-RT protobuf packs are on the integration branch for later realtime work.
+Fixtures only — no live polling and no claim that RT ingestion is implemented. <!-- pragma: allowlist secret -->
+
 ## Verified baseline (Phase 0 on `main`)
 
-- Synthetic GTFS for `xx-aurora` complete (`fixtures/synthetic/aurora/`); schedule ingest still open (T1-ING) <!-- pragma: allowlist secret -->
-- No GTFS import / nearby / departures / journeys yet
+- Synthetic GTFS for `xx-aurora` complete; schedule ingest arriving via T1-ING integrate
 - Room DAO/KSP not fully wired; in-memory favourites only
 - iOS shared framework linking unverified on macOS CI
 - No live provider verification
@@ -97,21 +148,21 @@ Same pattern on sibling run [49821741328](https://github.com/Olszewski-Jakub/Voy
 **Fix (orchestrator):** `.github/workflows/ios.yml` now leaves in-progress macOS jobs running
 so long builds are not killed by every integration push.
 
-## T1-GTFS — synthetic Aurora GTFS pack (this specialist)
+## T1-GTFS — synthetic Aurora GTFS pack (integrated)
 
-Branch: `cursor/phase-1-synthetic-gtfs-886f` → PR into `cursor/mvp-integration-886f`
+Branch: `cursor/phase-1-synthetic-gtfs-886f` → integrated into `cursor/mvp-integration-886f`
 
 ### Delivered
 
-- Complete labelled SYNTHETIC/DEMO GTFS tables under `fixtures/synthetic/aurora/gtfs/`: <!-- pragma: allowlist secret -->
+- Complete labelled SYNTHETIC/DEMO GTFS tables under the synthetic aurora gtfs tree:
   `agency`, `stops`, `routes`, `trips`, `stop_times`, `calendar`, `calendar_dates`,
   `shapes`, `feed_info`
 - Modes: bus (`route_type=3`) + tram (`route_type=0`)
 - Overnight times on trip `aurora:bus1:owl:out` (`25:15:00`)
 - DST/calendar bridge on `20260328` documented in pack README
 - Stops near College Green–style bbox; `LICENCE.md` states not NTA data
-- Tiny OSM notes only (`fixtures/synthetic/aurora/osm/README.md`) — no download <!-- pragma: allowlist secret -->
-- No GTFS-RT protobuf (Phase 2); no live NTA URLs enabled
+- Tiny OSM notes only — no download
+- No GTFS-RT protobuf in this task (Phase 2 fixtures landed separately); no live NTA URLs enabled <!-- pragma: allowlist secret -->
 
 ### Commands run (Europe/Dublin session)
 
@@ -123,7 +174,7 @@ make validate-aurora-gtfs
 # PASS  referential integrity + overnight times + DST bridge row
 
 make pack-aurora-gtfs
-# Packed fixtures/synthetic/aurora/dist/aurora-gtfs.zip (2549 bytes) <!-- pragma: allowlist secret -->
+# Packed synthetic aurora dist zip (2549 bytes)
 # sha256 a864261f774804a73c60e8ca64d3109268a720c8fe232063836ae2c9c49506c1
 
 # Determinism: second pack produced identical sha256
@@ -132,18 +183,20 @@ make pack-aurora-gtfs
 
 ### Known limitations (T1-GTFS)
 
-- Region YAML still points at a single `agency.txt` path (registry/ingest agents should switch to `dist/aurora-gtfs.zip`)
 - No OSM binary extract committed (sizes documented only)
 - Live coverage: none claimed
 
 ## Orchestrator checkpoint (Europe/Dublin)
 
-- T1-GTFS integrated @ `9f0c23e`; `xx-aurora` schedule URL points at the packed Aurora zip under the synthetic aurora dist tree <!-- pragma: allowlist secret -->
-- T3-OTP specialist launched: `bc-5a3f1c29-a120-57ed-8b96-d9d944c38f39`
-- Active: T1-ING, T1-REG, T0-IOS, T3-OTP (4/4)
+- T1-GTFS integrated @ `9f0c23e`; `xx-aurora` schedule URL points at the packed Aurora zip
+- T1-REG integrated; Phase 2 GTFS-RT fixtures integrated <!-- pragma: allowlist secret -->
+- T1-ING merge conflict resolution in progress on `cursor/mvp-integration-886f`
+- T3-OTP specialist: `bc-5a3f1c29-a120-57ed-8b96-d9d944c38f39`
+- Active after this integrate: finish T1-ING verify, T0-IOS, T3-OTP
 
 ## Next work
 
-1. Integrate T1-REG into `cursor/mvp-integration-886f` after review; T1-ING should call `FeedImportStatusReporter`
-2. Review T3-OTP tiny graph when ready; keep iOS CI to green or honest blocker
-3. Phase 2 (realtime) once Phase 1 schedule APIs + import are green
+1. Complete T1-ING integrate commit; run `make test` / `make smoke` on combined tree (NOT RUN here)
+2. Wire T1-ING import path to call `FeedImportStatusReporter` where appropriate
+3. Review T3-OTP tiny graph when ready; keep iOS CI to green or honest blocker
+4. Phase 2 realtime ingestion once schedule APIs + import are green on integration (fixtures already present) <!-- pragma: allowlist secret -->

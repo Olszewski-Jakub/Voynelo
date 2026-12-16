@@ -19,6 +19,7 @@ include(
     ":region-config",
     ":registry",
     ":persistence",
+    ":ingestion",
     ":routing",
     ":api",
     ":app",

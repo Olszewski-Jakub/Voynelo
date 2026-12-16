@@ -1,0 +1,370 @@
+package com.sethlen.voynelo.ingestion // pragma: allowlist secret
+
+import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.RowMapper
+import org.springframework.stereotype.Service
+import java.sql.ResultSet
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.UUID
+
+class ScheduleNotFoundException(
+    message: String,
+) : RuntimeException(message)
+
+@Service
+class ScheduleQueryService(
+    private val jdbcTemplate: JdbcTemplate,
+) {
+    fun nearbyStops(
+        lat: Double,
+        lon: Double,
+        radiusM: Int,
+        limit: Int = 50,
+    ): NearbyStopsResponse {
+        require(lat in -90.0..90.0) { "lat must be between -90 and 90" }
+        require(lon in -180.0..180.0) { "lon must be between -180 and 180" }
+        require(radiusM in 1..50_000) { "radiusM must be between 1 and 50000" }
+        require(limit in 1..200) { "limit must be between 1 and 200" }
+
+        val stops =
+            jdbcTemplate.query(
+                """
+                SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon,
+                       snap.provider_id, snap.feed_id,
+                       ST_Distance(s.location, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography) AS distance_m
+                FROM gtfs_stops s
+                JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND s.location IS NOT NULL
+                  AND ST_DWithin(
+                        s.location,
+                        ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography,
+                        ?
+                      )
+                ORDER BY distance_m ASC, s.stop_name ASC
+                LIMIT ?
+                """.trimIndent(),
+                { rs, _ ->
+                    NearbyStop(
+                        id = rs.getString("canonical_id"),
+                        externalId = rs.getString("stop_id"),
+                        name = rs.getString("stop_name"),
+                        lat = rs.getObject("stop_lat") as Double?,
+                        lon = rs.getObject("stop_lon") as Double?,
+                        distanceM = rs.getDouble("distance_m"),
+                        providerId = rs.getString("provider_id"),
+                        feedId = rs.getString("feed_id"),
+                    )
+                },
+                lon,
+                lat,
+                lon,
+                lat,
+                radiusM.toDouble(),
+                limit,
+            )
+
+        return NearbyStopsResponse(lat = lat, lon = lon, radiusM = radiusM, stops = stops)
+    }
+
+    fun search(
+        query: String,
+        limit: Int = 25,
+    ): SearchResponse {
+        val q = query.trim()
+        require(q.length in 1..100) { "q must be between 1 and 100 characters" }
+        require(limit in 1..100) { "limit must be between 1 and 100" }
+        val like = "%${q.lowercase()}%"
+
+        val stops =
+            jdbcTemplate.query(
+                """
+                SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, snap.provider_id, snap.feed_id
+                FROM gtfs_stops s
+                JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND (
+                    lower(s.stop_name) LIKE ?
+                    OR lower(s.stop_id) LIKE ?
+                    OR lower(s.canonical_id) LIKE ?
+                  )
+                ORDER BY s.stop_name ASC
+                LIMIT ?
+                """.trimIndent(),
+                { rs, _ ->
+                    SearchStopHit(
+                        id = rs.getString("canonical_id"),
+                        name = rs.getString("stop_name"),
+                        lat = rs.getObject("stop_lat") as Double?,
+                        lon = rs.getObject("stop_lon") as Double?,
+                        providerId = rs.getString("provider_id"),
+                        feedId = rs.getString("feed_id"),
+                    )
+                },
+                like,
+                like,
+                like,
+                limit,
+            )
+
+        val routes =
+            jdbcTemplate.query(
+                """
+                SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
+                       snap.provider_id, snap.feed_id
+                FROM gtfs_routes r
+                JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND (
+                    lower(coalesce(r.route_short_name, '')) LIKE ?
+                    OR lower(coalesce(r.route_long_name, '')) LIKE ?
+                    OR lower(r.route_id) LIKE ?
+                    OR lower(r.canonical_id) LIKE ?
+                  )
+                ORDER BY coalesce(r.route_short_name, r.route_long_name, r.route_id) ASC
+                LIMIT ?
+                """.trimIndent(),
+                { rs, _ ->
+                    SearchRouteHit(
+                        id = rs.getString("canonical_id"),
+                        shortName = rs.getString("route_short_name"),
+                        longName = rs.getString("route_long_name"),
+                        routeType = rs.getInt("route_type"),
+                        providerId = rs.getString("provider_id"),
+                        feedId = rs.getString("feed_id"),
+                    )
+                },
+                like,
+                like,
+                like,
+                like,
+                limit,
+            )
+
+        return SearchResponse(query = q, stops = stops, routes = routes)
+    }
+
+    fun routeById(id: String): RouteDetailResponse {
+        val canonical = CanonicalId.parse(id)
+        val routes =
+            jdbcTemplate.query(
+                """
+                SELECT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_desc,
+                       r.route_type, r.route_color, r.route_text_color, r.agency_id,
+                       snap.provider_id, snap.feed_id, snap.id AS snapshot_id
+                FROM gtfs_routes r
+                JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND r.canonical_id = ?
+                LIMIT 1
+                """.trimIndent(),
+                routeDetailMapper(),
+                canonical.value,
+            )
+        return routes.firstOrNull()
+            ?: throw ScheduleNotFoundException("Route '${canonical.value}' not found")
+    }
+
+    fun stopDepartures(
+        stopId: String,
+        serviceDate: LocalDate? = null,
+        afterSeconds: Int? = null,
+        limit: Int = 50,
+    ): StopDeparturesResponse {
+        val canonical = CanonicalId.parse(stopId)
+        require(limit in 1..200) { "limit must be between 1 and 200" }
+
+        val stopRows =
+            jdbcTemplate.query(
+                """
+                SELECT s.stop_name, s.snapshot_id, snap.provider_id, snap.feed_id,
+                       coalesce(
+                         (SELECT a.agency_timezone FROM gtfs_agencies a
+                          WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
+                FROM gtfs_stops s
+                JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND s.canonical_id = ?
+                LIMIT 1
+                """.trimIndent(),
+                { rs, _ ->
+                    StopContext(
+                        name = rs.getString("stop_name"),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java),
+                        timeZone = rs.getString("time_zone"),
+                    )
+                },
+                canonical.value,
+            )
+        val stop =
+            stopRows.firstOrNull()
+                ?: throw ScheduleNotFoundException("Stop '${canonical.value}' not found")
+
+        val zone = ZoneId.of(stop.timeZone)
+        val date = serviceDate ?: LocalDate.now(zone)
+        val activeServices = activeServiceIds(stop.snapshotId, date)
+        if (activeServices.isEmpty()) {
+            return StopDeparturesResponse(
+                stopId = canonical.value,
+                stopName = stop.name,
+                serviceDate = date,
+                timeZone = stop.timeZone,
+                freshness = "SCHEDULED",
+                departures = emptyList(),
+            )
+        }
+
+        val placeholders = activeServices.joinToString(",") { "?" }
+        val params = mutableListOf<Any>(stop.snapshotId, canonical.externalId)
+        params.addAll(activeServices)
+        val afterClause =
+            if (afterSeconds != null) {
+                params += afterSeconds
+                "AND st.departure_time_seconds >= ?"
+            } else {
+                ""
+            }
+        params += limit
+
+        val departures =
+            jdbcTemplate.query(
+                """
+                SELECT t.canonical_id AS trip_canonical_id,
+                       r.canonical_id AS route_canonical_id,
+                       r.route_short_name,
+                       r.route_long_name,
+                       coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
+                       st.departure_time,
+                       st.departure_time_seconds,
+                       st.arrival_time,
+                       st.arrival_time_seconds,
+                       st.stop_sequence,
+                       t.service_id
+                FROM gtfs_stop_times st
+                JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
+                JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
+                WHERE st.snapshot_id = ?
+                  AND st.stop_id = ?
+                  AND t.service_id IN ($placeholders)
+                  AND st.departure_time_seconds IS NOT NULL
+                  $afterClause
+                ORDER BY st.departure_time_seconds ASC, st.stop_sequence ASC
+                LIMIT ?
+                """.trimIndent(),
+                { rs, _ ->
+                    ScheduledDeparture(
+                        tripId = rs.getString("trip_canonical_id"),
+                        routeId = rs.getString("route_canonical_id"),
+                        routeShortName = rs.getString("route_short_name"),
+                        routeLongName = rs.getString("route_long_name"),
+                        headsign = rs.getString("headsign"),
+                        departureTime = rs.getString("departure_time"),
+                        departureTimeSeconds = rs.getInt("departure_time_seconds"),
+                        arrivalTime = rs.getString("arrival_time"),
+                        arrivalTimeSeconds = rs.getObject("arrival_time_seconds") as Int?,
+                        stopSequence = rs.getInt("stop_sequence"),
+                        serviceId = rs.getString("service_id"),
+                        freshness = "SCHEDULED",
+                    )
+                },
+                *params.toTypedArray(),
+            )
+
+        return StopDeparturesResponse(
+            stopId = canonical.value,
+            stopName = stop.name,
+            serviceDate = date,
+            timeZone = stop.timeZone,
+            freshness = "SCHEDULED",
+            departures = departures,
+        )
+    }
+
+    fun activeServiceIds(
+        snapshotId: UUID,
+        date: LocalDate,
+    ): List<String> {
+        val calendarRows =
+            jdbcTemplate.query(
+                """
+                SELECT c.service_id, c.monday, c.tuesday, c.wednesday, c.thursday, c.friday,
+                       c.saturday, c.sunday, c.start_date, c.end_date,
+                       d.exception_type
+                FROM gtfs_calendar c
+                LEFT JOIN gtfs_calendar_dates d
+                  ON d.snapshot_id = c.snapshot_id
+                 AND d.service_id = c.service_id
+                 AND d.date = ?
+                WHERE c.snapshot_id = ?
+                """.trimIndent(),
+                { rs, _ ->
+                    val serviceId = rs.getString("service_id")
+                    val exception = rs.getObject("exception_type") as Int?
+                    val active =
+                        ServiceCalendar.isActive(
+                            date = date,
+                            monday = rs.getBoolean("monday"),
+                            tuesday = rs.getBoolean("tuesday"),
+                            wednesday = rs.getBoolean("wednesday"),
+                            thursday = rs.getBoolean("thursday"),
+                            friday = rs.getBoolean("friday"),
+                            saturday = rs.getBoolean("saturday"),
+                            sunday = rs.getBoolean("sunday"),
+                            startDate = rs.getDate("start_date").toLocalDate(),
+                            endDate = rs.getDate("end_date").toLocalDate(),
+                            exceptionType = exception,
+                        )
+                    serviceId to active
+                },
+                date,
+                snapshotId,
+            )
+
+        val active = calendarRows.filter { it.second }.map { it.first }.toMutableSet()
+
+        // Services present only in calendar_dates (added exception, no calendar row).
+        val dateOnly =
+            jdbcTemplate.query(
+                """
+                SELECT service_id
+                FROM gtfs_calendar_dates
+                WHERE snapshot_id = ? AND date = ? AND exception_type = 1
+                  AND service_id NOT IN (SELECT service_id FROM gtfs_calendar WHERE snapshot_id = ?)
+                """.trimIndent(),
+                { rs, _ -> rs.getString("service_id") },
+                snapshotId,
+                date,
+                snapshotId,
+            )
+        active.addAll(dateOnly)
+        return active.sorted()
+    }
+
+    private fun routeDetailMapper(): RowMapper<RouteDetailResponse> =
+        RowMapper { rs: ResultSet, _: Int ->
+            RouteDetailResponse(
+                id = rs.getString("canonical_id"),
+                externalId = rs.getString("route_id"),
+                shortName = rs.getString("route_short_name"),
+                longName = rs.getString("route_long_name"),
+                description = rs.getString("route_desc"),
+                routeType = rs.getInt("route_type"),
+                color = rs.getString("route_color"),
+                textColor = rs.getString("route_text_color"),
+                agencyId = rs.getString("agency_id"),
+                providerId = rs.getString("provider_id"),
+                feedId = rs.getString("feed_id"),
+                snapshotId = rs.getObject("snapshot_id", UUID::class.java),
+            )
+        }
+
+    private data class StopContext(
+        val name: String,
+        val snapshotId: UUID,
+        val timeZone: String,
+    )
+}

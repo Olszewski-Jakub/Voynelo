@@ -217,21 +217,24 @@ class ProviderRegistry(
 }
 
 object ImplementedCapabilities {
-    /** Honest Phase 0/1 capability surface — only what is actually implemented. */
-    val phase0: Set<Capability> =
+    /** Honest capability surface — only what is actually implemented. */
+    val phase1Schedule: Set<Capability> =
         setOf(
             Capability.COVERAGE,
             Capability.FAVOURITES_LOCAL,
+            Capability.NEARBY_STOPS,
+            Capability.SEARCH,
+            Capability.DEPARTURES,
         )
 
     fun forRegion(region: RegisteredRegion?): Map<String, Any?> {
-        val implemented = phase0.map { it.name.lowercase() }
+        val implemented = phase1Schedule.map { it.name.lowercase() }
         return mapOf(
             "region" to region?.id?.value,
             "implemented" to implemented,
             "planned" to
                 Capability.entries
-                    .filterNot { it in phase0 }
+                    .filterNot { it in phase1Schedule }
                     .map { it.name.lowercase() },
             "attributions" to region?.providers?.mapNotNull { it.attribution }?.distinct().orEmpty(),
             "licenseStatuses" to
@@ -250,7 +253,8 @@ object ImplementedCapabilities {
                 }.orEmpty(),
             "notes" to
                 listOf(
-                    "Journey planning, departures, search and live vehicles are not implemented yet.",
+                    "Nearby, search, routes and stop departures use published GTFS schedule snapshots only.",
+                    "Live vehicles, disruptions and journey planning are not implemented yet.",
                     "Live provider polling is disabled by default.",
                     "Licence/attribution strings are config metadata; live feeds are unverified until validated.",
                     "Favourites are local-only on mobile clients; no server-side account store.",
