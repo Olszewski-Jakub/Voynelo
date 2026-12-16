@@ -50,6 +50,8 @@ voynelo:  # pragma: allowlist secret
   schedule-import:
     on-startup: true  # pragma: allowlist secret
     sources: []
+  realtime:
+    on-startup: true
   routing:
     otp:
       enabled: ${VOYNELO_OTP_ENABLED:false}  # pragma: allowlist secret

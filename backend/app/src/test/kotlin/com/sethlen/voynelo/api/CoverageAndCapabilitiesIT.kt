@@ -67,7 +67,8 @@ class CoverageAndCapabilitiesIT {
                 jsonPath("$.implemented") { value(hasItem("search")) }
                 jsonPath("$.implemented") { value(hasItem("departures")) }
                 jsonPath("$.implemented") { value(hasItem("journey_planning")) }
-                jsonPath("$.planned") { value(hasItem("live_vehicles")) }
+                jsonPath("$.implemented") { value(hasItem("live_vehicles")) }
+                jsonPath("$.implemented") { value(hasItem("disruptions")) }
                 jsonPath("$.attributions") { exists() }
                 jsonPath("$.licenseStatuses") { exists() }
             }

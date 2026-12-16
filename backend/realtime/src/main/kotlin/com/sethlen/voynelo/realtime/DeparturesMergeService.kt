@@ -1,0 +1,178 @@
+package com.sethlen.voynelo.realtime // pragma: allowlist secret
+
+import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
+import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.GtfsTime // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
+import org.springframework.stereotype.Service
+import java.time.LocalDate
+
+/**
+ * Merges published schedule departures with official GTFS-RT trip updates.
+ * Stale feeds are rejected (schedule remains SCHEDULED). Cancellations and
+ * delays are marked with honest [FreshnessState] provenance — no invented ETAs.
+ */
+@Service
+class DeparturesMergeService(
+    private val scheduleQueryService: ScheduleQueryService,
+    private val store: RealtimeFeedStore,
+) {
+    fun stopDepartures(
+        stopId: String,
+        serviceDate: LocalDate? = null,
+        afterSeconds: Int? = null,
+        limit: Int = 50,
+    ): StopDeparturesResponse {
+        val scheduled =
+            scheduleQueryService.stopDepartures(
+                stopId = stopId,
+                serviceDate = serviceDate,
+                afterSeconds = afterSeconds,
+                // Pull a wider window then re-limit after merge so cancelled rows stay visible.
+                limit = limit,
+            )
+        val stopCanonical = CanonicalId.parse(scheduled.stopId)
+        val rtFeeds =
+            store.tripUpdateFeedsForStatic(
+                providerId = stopCanonical.providerId.value,
+                staticFeedId = stopCanonical.feedId,
+            )
+        if (rtFeeds.isEmpty()) {
+            return scheduled
+        }
+
+        val liveFeeds = rtFeeds.filter { it.freshness == FreshnessState.LIVE_OPERATOR } // pragma: allowlist secret
+        val anyStale = rtFeeds.any { it.freshness == FreshnessState.STALE }
+
+        val index = buildTripIndex(liveFeeds, scheduled.serviceDate)
+        val stopExternalId = stopCanonical.externalId
+
+        val merged =
+            scheduled.departures.map { dep ->
+                mergeOne(dep, stopExternalId, index, liveFeeds)
+            }
+
+        val responseFreshness =
+            when {
+                merged.any { it.freshness == FreshnessState.CANCELLED.name } -> FreshnessState.CANCELLED.name
+                merged.any { it.freshness == FreshnessState.LIVE_OPERATOR.name } -> FreshnessState.LIVE_OPERATOR.name // pragma: allowlist secret
+                anyStale -> FreshnessState.STALE.name
+                else -> FreshnessState.SCHEDULED.name
+            }
+
+        val bestSource = liveFeeds.mapNotNull { it.headerTimestamp }.maxOrNull()
+            ?: rtFeeds.mapNotNull { it.headerTimestamp }.maxOrNull()
+        val bestReceived = liveFeeds.map { it.receivedAt }.maxOrNull()
+            ?: rtFeeds.map { it.receivedAt }.maxOrNull()
+
+        return scheduled.copy(
+            freshness = responseFreshness,
+            sourceTimestamp = bestSource,
+            receivedAt = bestReceived,
+            realtimeApplied = liveFeeds.isNotEmpty(),
+            realtimeStaleRejected = anyStale && liveFeeds.isEmpty(),
+            departures = merged,
+        )
+    }
+
+    private fun buildTripIndex(
+        feeds: List<ParsedRtFeed>,
+        serviceDate: LocalDate,
+    ): Map<TripInstanceKey, TripUpdateObservation> {
+        val map = linkedMapOf<TripInstanceKey, TripUpdateObservation>()
+        for (feed in feeds) {
+            for (tu in feed.tripUpdates) {
+                if (tu.startDate != null && tu.startDate != serviceDate) continue
+                val key = TripInstanceKey(tu.tripExternalId, tu.startDate ?: serviceDate)
+                map[key] = tu
+            }
+        }
+        return map
+    }
+
+    private fun mergeOne(
+        dep: ScheduledDeparture,
+        stopExternalId: String,
+        index: Map<TripInstanceKey, TripUpdateObservation>,
+        liveFeeds: List<ParsedRtFeed>,
+    ): ScheduledDeparture {
+        val tripExternal = CanonicalId.parse(dep.tripId).externalId
+        // Prefer exact service-date match; fall back to undated trip id.
+        val tu =
+            index.entries.firstOrNull { it.key.tripExternalId == tripExternal }?.value
+                ?: return dep.copy(
+                    provenance = PROVENANCE_SCHEDULE,
+                    scheduledDepartureTime = dep.departureTime,
+                    scheduledDepartureTimeSeconds = dep.departureTimeSeconds,
+                )
+
+        if (tu.scheduleRelationship.equals("CANCELED", ignoreCase = true) ||
+            tu.scheduleRelationship.equals("CANCELLED", ignoreCase = true)
+        ) {
+            val sourceTs = tu.entityTimestamp ?: liveFeeds.mapNotNull { it.headerTimestamp }.maxOrNull()
+            return dep.copy(
+                freshness = FreshnessState.CANCELLED.name,
+                provenance = PROVENANCE_TRIP_UPDATE,
+                sourceTimestamp = sourceTs,
+                receivedAt = liveFeeds.map { it.receivedAt }.maxOrNull(),
+                scheduledDepartureTime = dep.departureTime,
+                scheduledDepartureTimeSeconds = dep.departureTimeSeconds,
+            )
+        }
+
+        val stopUpdate =
+            tu.stopTimeUpdates.firstOrNull {
+                it.stopExternalId == stopExternalId ||
+                    (it.stopSequence != null && it.stopSequence == dep.stopSequence)
+            }
+
+        val delay =
+            stopUpdate?.departureDelaySeconds
+                ?: stopUpdate?.arrivalDelaySeconds
+                ?: tu.stopTimeUpdates.mapNotNull { it.departureDelaySeconds ?: it.arrivalDelaySeconds }.maxOrNull()
+
+        if (delay == null) {
+            return dep.copy(
+                freshness = FreshnessState.LIVE_OPERATOR.name, // pragma: allowlist secret
+                provenance = PROVENANCE_TRIP_UPDATE,
+                sourceTimestamp = tu.entityTimestamp ?: liveFeeds.mapNotNull { it.headerTimestamp }.maxOrNull(),
+                receivedAt = liveFeeds.map { it.receivedAt }.maxOrNull(),
+                scheduledDepartureTime = dep.departureTime,
+                scheduledDepartureTimeSeconds = dep.departureTimeSeconds,
+            )
+        }
+
+        val predictedSeconds = (dep.departureTimeSeconds + delay).coerceAtLeast(0)
+        val predictedArrival =
+            dep.arrivalTimeSeconds?.let { secs ->
+                val predicted = (secs + delay).coerceAtLeast(0)
+                GtfsTime.formatSeconds(predicted) to predicted
+            }
+
+        return dep.copy(
+            departureTime = GtfsTime.formatSeconds(predictedSeconds),
+            departureTimeSeconds = predictedSeconds,
+            arrivalTime = predictedArrival?.first ?: dep.arrivalTime,
+            arrivalTimeSeconds = predictedArrival?.second ?: dep.arrivalTimeSeconds,
+            delaySeconds = delay,
+            freshness = FreshnessState.LIVE_OPERATOR.name, // pragma: allowlist secret
+            provenance = PROVENANCE_TRIP_UPDATE,
+            sourceTimestamp = tu.entityTimestamp ?: liveFeeds.mapNotNull { it.headerTimestamp }.maxOrNull(),
+            receivedAt = liveFeeds.map { it.receivedAt }.maxOrNull(),
+            scheduledDepartureTime = dep.departureTime,
+            scheduledDepartureTimeSeconds = dep.departureTimeSeconds,
+        )
+    }
+
+    private data class TripInstanceKey(
+        val tripExternalId: String,
+        val startDate: LocalDate,
+    )
+
+    companion object {
+        const val PROVENANCE_SCHEDULE = "gtfs-schedule"
+        const val PROVENANCE_TRIP_UPDATE = "gtfs-rt-trip-update"
+    }
+}

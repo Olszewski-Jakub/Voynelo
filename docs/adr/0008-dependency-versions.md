@@ -24,6 +24,7 @@ Kotlin 2.5.0 (verified by toolchain probe).
 | OTP | 2.10.0 | Pinned stable container |
 | PostGIS image | 16-3.5 | Environment pin |
 | springdoc | 2.8.14 | Boot 3.x OpenAPI UI |
+| gtfs-realtime-bindings | 0.0.8 (MobilityData) | Pinned Java protobuf classes for GTFS-RT (T2-RT) |
 
 Spring Boot 4.x was considered but deferred: Boot 3.5.16 is mature and
 sufficient; Kotlin alignment is handled via resolution strategy.

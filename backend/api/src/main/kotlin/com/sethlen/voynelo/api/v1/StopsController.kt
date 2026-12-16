@@ -4,6 +4,7 @@ import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.NearbyStopsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.DeparturesMergeService // pragma: allowlist secret
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.format.annotation.DateTimeFormat
@@ -19,6 +20,7 @@ import java.time.LocalDate
 @Tag(name = "Stops")
 class StopsController(
     private val scheduleQueryService: ScheduleQueryService,
+    private val departuresMergeService: DeparturesMergeService,
 ) {
     @GetMapping("/stops/nearby")
     @Operation(summary = "Nearest published stops by walking radius (schedule snapshot)")
@@ -31,8 +33,11 @@ class StopsController(
 
     @GetMapping("/stops/{providerId}/{feedId}/{externalId}/departures")
     @Operation(
-        summary = "Schedule-only departures for a stop (no GTFS-RT)",
-        description = "Canonical stop id is providerId/feedId/externalId (externalId may contain colons).",
+        summary = "Stop departures merging schedule and official GTFS-RT trip updates",
+        description =
+            "Canonical stop id is providerId/feedId/externalId (externalId may contain colons). " +
+                "Applies trusted local trip updates when fresh; rejects STALE feeds; marks CANCELLED. " +
+                "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(
         @PathVariable providerId: String,
@@ -45,7 +50,7 @@ class StopsController(
         @RequestParam(defaultValue = "50") limit: Int,
     ): StopDeparturesResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
-        return scheduleQueryService.stopDepartures(
+        return departuresMergeService.stopDepartures(
             stopId = id,
             serviceDate = serviceDate,
             afterSeconds = afterSeconds,

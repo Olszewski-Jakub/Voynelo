@@ -77,7 +77,8 @@ data=json.load(open("/tmp/voynelo-smoke-capabilities.json")) # pragma: allowlist
 assert "coverage" in data.get("implemented", []), data
 assert "nearby_stops" in data.get("implemented", []), data
 assert "journey_planning" in data.get("implemented", []), data
-assert "live_vehicles" in data.get("planned", []), data
+assert "live_vehicles" in data.get("implemented", []), data
+assert "disruptions" in data.get("implemented", []), data
 print("capabilities ok")
 PY
 

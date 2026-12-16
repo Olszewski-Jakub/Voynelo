@@ -22,6 +22,7 @@ dependencies {
     implementation(project(":registry"))
     implementation(project(":persistence"))
     implementation(project(":ingestion"))
+    implementation(project(":realtime"))
     implementation(project(":routing"))
     implementation(libs.kotlin.reflect)
     implementation(libs.spring.boot.starter.web)

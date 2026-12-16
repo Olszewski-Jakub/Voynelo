@@ -18,9 +18,16 @@ class ProviderRegistryTest {
         assertThat(ids).contains("ie", "xx-aurora")
         val coverage = registry.coverage()
         assertThat(coverage.regions).hasSizeGreaterThanOrEqualTo(2)
-        assertThat(ImplementedCapabilities.phase1Schedule.map { it.name.lowercase() })
-            .contains("coverage", "nearby_stops", "search", "departures", "journey_planning")
-            .doesNotContain("live_vehicles")
+        assertThat(ImplementedCapabilities.phase2Realtime.map { it.name.lowercase() })
+            .contains(
+                "coverage",
+                "nearby_stops",
+                "search",
+                "departures",
+                "journey_planning",
+                "live_vehicles",
+                "disruptions",
+            )
     }
 
     @Test

@@ -17,6 +17,7 @@ dependencies {
     implementation(project(":registry"))
     implementation(project(":persistence"))
     implementation(project(":ingestion"))
+    implementation(project(":realtime"))
     implementation(project(":routing"))
     implementation(project(":api"))
     implementation(libs.kotlin.reflect)

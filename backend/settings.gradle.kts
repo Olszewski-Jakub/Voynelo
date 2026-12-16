@@ -20,6 +20,7 @@ include(
     ":registry",
     ":persistence",
     ":ingestion",
+    ":realtime",
     ":routing",
     ":api",
     ":app",

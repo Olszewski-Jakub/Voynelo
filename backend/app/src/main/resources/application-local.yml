@@ -4,3 +4,8 @@ voynelo:  # pragma: allowlist secret
   expose-feed-health-details: true  # pragma: allowlist secret
   schedule-import:
     on-startup: true  # pragma: allowlist secret
+  realtime:
+    on-startup: true
+    # Aurora GTFS-RT header is 2024-12-16T12:00:00Z; +30s keeps fresh packs LIVE and stale pack STALE.
+    evaluation-instant: "2024-12-16T12:00:30Z"
+
