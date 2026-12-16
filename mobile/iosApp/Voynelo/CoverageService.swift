@@ -12,9 +12,8 @@ enum CoverageService {
 struct CoverageServiceBackend {
     func loadRegions() async throws -> [CoverageScreen.RegionRow] {
         #if canImport(VoyneloShared) // pragma: allowlist secret
-        // SharedSdk start is idempotent enough for Phase 0 simulator use.
-        let koin = SharedSdk.shared.start(apiBaseUrl: ProcessInfo.processInfo.environment["API_BASE_URL"] ?? "http://127.0.0.1:8080") { _ in } // pragma: allowlist secret
-        let useCase = SharedSdk.shared.getCoverageUseCase(koin: koin)
+        // Room-backed SharedSdk (favouritesDatabaseBuilder) — same host as favourites/journey.
+        let useCase = SharedSdkHost.coverageUseCase()
         // Kotlin suspend bridging uses async helpers generated for Framework consumers.
         return try await withCheckedThrowingContinuation { continuation in
             CoverageIosFacade().fetch(useCase: useCase) { regions, error in

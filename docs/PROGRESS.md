@@ -1,13 +1,13 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
 Updated: 16 December 2026 (Europe/Dublin)
-Tip: integrating #25 (iOS RT) then #26 (iOS favourites)
 
-## Integrating now
+## Integrating
 
-- T5-IOS-RT (#25): Live tab, VehiclesScreen (GPS-only), ServiceAlertsScreen, RealtimeIosFacade
-- Next: T5-IOS-FAV (#26) Room persistence
+- #25 T5-IOS-RT Live vehicles/alerts SwiftUI
+- #26 T5-IOS-FAV SharedSdk Room favourites (pbx ID collision resolved: SharedSdkHost=16)
 
-## Already on tip
+## Remaining P0
 
-- T5-AND-FAV (#24), JourneyPlanIT, nearby STALE, history, OTP, ops, QA
+- T5-AND-RT Android vehicles/alerts Compose
+- Tip ios CI green

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct FavouritesScreen: View {
-    @State private var store = LocalFavouritesStore.shared
+    @State private var store = DeviceFavouritesStore.shared
 
     var body: some View {
         NavigationStack {
@@ -10,7 +10,7 @@ struct FavouritesScreen: View {
                 if store.stops.isEmpty {
                     EmptyStateView(
                         title: "No favourites yet",
-                        detail: "Star a stop from Nearby or Search. Favourites are in-memory only for this Phase 5 slice — they reset when the app process ends."
+                        detail: "Star a stop from Nearby or Search. Favourites are stored on this device only and survive app restarts."
                     )
                 } else {
                     List(store.stops) { stop in
