@@ -12,7 +12,7 @@ Tip: `39e8627` (`cursor/mvp-integration-886f`)
 
 ## P1 Settings / attribution (Android)
 
-Branch: `cursor/phase-5-android-settings-886f` → stack on `cursor/mvp-integration-886f`
+Branch: `cursor/phase-5-android-settings-886f` → PR #29 into `cursor/mvp-integration-886f`
 
 - Coverage top-app-bar **About** opens Settings / attribution (not a new bottom-nav tab).
 - Privacy note for local-only favourites; synthetic labelling from coverage API fields (`xx-aurora`, licence/policy strings).

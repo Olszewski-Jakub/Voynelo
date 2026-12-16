@@ -11,7 +11,7 @@ Tip: `39e8627` (`cursor/mvp-integration-886f`)
 | T5-IOS-FAV | bc-c3e6aae0 | DONE | #26 closed | Room favourites |
 | T5-AND-RT | bc-2f65d228 | DONE | #27 closed | Compose vehicles + alerts |
 | Tip CI | Actions | WATCH | PR #4 @39e8627 | backend/android/ios/security |
-| T5-AND-SET | this run | IN PR | `cursor/phase-5-android-settings-886f` | Android Settings/About/attribution |
+| T5-AND-SET | this run | IN PR | #29 → mvp-integration | Android Settings/About/attribution |
 | P1 Settings iOS | — | NEXT | — | after Android settings lands |
 
 ## Human blockers
