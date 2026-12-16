@@ -15,8 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "fixtures" / "synthetic" / "aurora" / "gtfsrt"  # pragma: allowlist secret
 
 # Fixed Unix times (Europe/Dublin labels documented in README; values are UTC epoch).
-HEADER_TS = 1_734_364_800  # 2024-12-16T12:00:00Z
-STALE_TS = 1_734_278_400  # 2024-12-15T12:00:00Z — intentionally old
+HEADER_TS = 1_734_364_800  # 2024-12-16T16:00:00Z
+STALE_TS = 1_734_278_400  # 2024-12-15T16:00:00Z — intentionally old
 
 
 def write(path: pathlib.Path, msg: rt.FeedMessage) -> None:

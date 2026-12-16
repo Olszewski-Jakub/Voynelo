@@ -204,7 +204,7 @@ class GtfsRtDeparturesIT {
         fun props(registry: DynamicPropertyRegistry) {
             registry.registerDatasource(postgres)
             registry.registerRegionConfig()
-            registry.add("voynelo.realtime.evaluation-instant") { "2024-12-16T12:00:30Z" } // pragma: allowlist secret
+            registry.add("voynelo.realtime.evaluation-instant") { "2024-12-16T16:00:30Z" } // pragma: allowlist secret
             registry.add("voynelo.realtime.on-startup") { "false" } // pragma: allowlist secret
         }
     }

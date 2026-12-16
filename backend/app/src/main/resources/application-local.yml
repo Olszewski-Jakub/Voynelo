@@ -6,6 +6,6 @@ voynelo:  # pragma: allowlist secret
     on-startup: true  # pragma: allowlist secret
   realtime:
     on-startup: true
-    # Aurora GTFS-RT header is 2024-12-16T12:00:00Z; +30s keeps fresh packs LIVE and stale pack STALE.
-    evaluation-instant: "2024-12-16T12:00:30Z"
+    # Aurora GTFS-RT header epoch 1734364800 is 2024-12-16T16:00:00Z; +30s keeps fresh packs LIVE and stale pack STALE.
+    evaluation-instant: "2024-12-16T16:00:30Z"
 

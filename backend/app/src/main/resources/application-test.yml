@@ -10,7 +10,7 @@ voynelo:  # pragma: allowlist secret
     sources: []
   realtime:
     on-startup: false  # pragma: allowlist secret
-    evaluation-instant: "2024-12-16T12:00:30Z"
+    evaluation-instant: "2024-12-16T16:00:30Z"
   routing:
     otp:
       enabled: false  # pragma: allowlist secret

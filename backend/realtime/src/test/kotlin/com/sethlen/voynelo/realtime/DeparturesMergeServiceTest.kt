@@ -23,7 +23,7 @@ class DeparturesMergeServiceTest {
         }
 
     private val gtfsrtDir = repoRoot.resolve("fixtures/synthetic/aurora/gtfsrt") // pragma: allowlist secret
-    private val clock = Clock.fixed(Instant.parse("2024-12-16T12:00:30Z"), ZoneOffset.UTC)
+    private val clock = Clock.fixed(Instant.parse("2024-12-16T16:00:30Z"), ZoneOffset.UTC)
 
     @Test
     fun `applies delay cancel and rejects stale`() {

@@ -8,19 +8,19 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 class RealtimeFreshnessEvaluatorTest {
-    private val now = Instant.parse("2024-12-16T12:00:30Z")
+    private val now = Instant.parse("2024-12-16T16:00:30Z")
     private val clock = Clock.fixed(now, ZoneOffset.UTC)
 
     @Test
     fun `fresh within max age is LIVE_OPERATOR`() { // pragma: allowlist secret
-        val header = Instant.parse("2024-12-16T12:00:00Z")
+        val header = Instant.parse("2024-12-16T16:00:00Z")
         assertThat(RealtimeFreshnessEvaluator.evaluate(header, 120, clock))
             .isEqualTo(FreshnessState.LIVE_OPERATOR) // pragma: allowlist secret
     }
 
     @Test
     fun `older than max age is STALE`() {
-        val header = Instant.parse("2024-12-15T12:00:00Z")
+        val header = Instant.parse("2024-12-15T16:00:00Z")
         assertThat(RealtimeFreshnessEvaluator.evaluate(header, 120, clock))
             .isEqualTo(FreshnessState.STALE)
     }

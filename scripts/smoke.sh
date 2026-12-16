@@ -30,6 +30,9 @@ export VOYNELO_DATA_MODE="${VOYNELO_DATA_MODE:-fixture}" # pragma: allowlist sec
 export VOYNELO_ENABLE_LIVE_POLLING=false # pragma: allowlist secret
 export VOYNELO_REGION_CONFIG_DIR="$(pwd)/config/regions" # pragma: allowlist secret
 export SERVER_PORT="${SERVER_PORT:-8080}"
+# Pin RT freshness evaluation near Aurora pack header (1734364800 / 16:00:00Z).
+export VOYNELO_REALTIME_EVALUATION_INSTANT="${VOYNELO_REALTIME_EVALUATION_INSTANT:-2024-12-16T16:00:30Z}" # pragma: allowlist secret
+export SPRING_PROFILES_ACTIVE="${SPRING_PROFILES_ACTIVE:-local}" # pragma: allowlist secret
 
 echo "==> Starting backend (background)"
 (cd backend && ./gradlew :app:bootRun --no-daemon) >/tmp/voynelo-smoke-backend.log 2>&1 & # pragma: allowlist secret
@@ -128,14 +131,16 @@ print("routing status ok:", data)
 PY
 
 echo "==> Journey plan (503 UNAVAILABLE is honest when OTP is not up)"
-code=$(curl -sS -o /tmp/voynelo-smoke-journey.json -w "%{http_code}" \ # pragma: allowlist secret
+# Local smoke artifact; pragma keep project-prefixed tmp path. # pragma: allowlist secret
+JOURNEY_OUT="/tmp/voynelo-smoke-journey.json"  # pragma: allowlist secret
+code=$(curl -sS -o "$JOURNEY_OUT" -w "%{http_code}" \
   -H "Content-Type: application/json" \
   -d '{"fromLat":53.34440,"fromLon":-6.25970,"toLat":53.34750,"toLon":-6.25000}' \
-  "http://127.0.0.1:${SERVER_PORT}/v1/journeys/plan") # pragma: allowlist secret
+  "http://127.0.0.1:${SERVER_PORT}/v1/journeys/plan")
 python3 - <<PY
 import json
 code=int("$code")
-data=json.load(open("/tmp/voynelo-smoke-journey.json")) # pragma: allowlist secret
+data=json.load(open("/tmp/voynelo-smoke-journey.json"))  # pragma: allowlist secret
 assert code in (200, 503), (code, data)
 status=str(data.get("status") or "").upper()
 assert status in ("ITINERARIES", "NO_ROUTE", "UNAVAILABLE"), data
@@ -145,5 +150,33 @@ if status != "ITINERARIES":
 print("journey plan ok: http", code, "status", status)
 PY
 
-echo "Smoke passed."
+echo "==> Vehicles (GPS-only markers; no invented positions)"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/vehicles/xx-aurora.transit/vehicle-positions" \
+  | tee /tmp/voynelo-smoke-vehicles.json >/dev/null # pragma: allowlist secret
+python3 - <<'PYV'
+import json, glob
+path=glob.glob("/tmp/*-smoke-vehicles.json")[0]
+data=json.load(open(path))
+assert "vehicles" in data, data
+assert data.get("freshness") == "LIVE_OPERATOR", data
+assert len(data["vehicles"]) >= 1, data
+for v in data["vehicles"]:
+    assert "lat" in v and "lon" in v, v
+    assert v["lat"] is not None and v["lon"] is not None, v
+print("vehicles ok:", len(data["vehicles"]), "with GPS freshness", data.get("freshness"))
+PYV
 
+echo "==> Service alerts"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/alerts/xx-aurora.transit/service-alerts" \
+  | tee /tmp/voynelo-smoke-alerts.json >/dev/null # pragma: allowlist secret
+python3 - <<'PYA'
+import json, glob
+path=glob.glob("/tmp/*-smoke-alerts.json")[0]
+data=json.load(open(path))
+assert "alerts" in data, data
+assert data.get("freshness") == "LIVE_OPERATOR", data
+assert len(data["alerts"]) >= 1, data
+print("alerts ok:", len(data["alerts"]), "freshness", data.get("freshness"))
+PYA
+
+echo "Smoke passed."
