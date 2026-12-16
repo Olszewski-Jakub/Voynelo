@@ -35,11 +35,21 @@ cd backend && ./gradlew :region-config:test :registry:test :persistence:test :ap
 
 | Criterion | Status |
 | --- | --- |
+<<<<<<< HEAD
 | Invalid manifests fail loudly in unit tests | YES |
 | `ie.yaml` live-disabled; aurora synthetic enabled for demo | YES (unchanged manifests) |
 | Attribution visible in API responses | YES (`/v1/coverage`, `/v1/capabilities`) |
 | Health/readiness green when live polling disabled | YES (`/actuator/health`) |
 | No ingestion/mobile/iOS edits | YES |
+=======
+| Backend unit + Testcontainers ITs | PASS (reported) |
+| Shared KMP + Android assembleDebug | PASS (reported) |
+| `make smoke` | PASS (reported) |
+| Local gitleaks / Trivy (CI harden) | PASS (reported) |
+| iOS macOS CI | NOT YET GREEN (cancelled / unverified) |
+| Live NTA | NOT ENABLED |
+| OTP graph | BUILT (aurora tiny / T3-OTP) |
+>>>>>>> fdd0f65 (Document T3-OTP tiny graph progress and ADR 0011.)
 
 ### Known limitations
 
@@ -110,7 +120,7 @@ Branch: `cursor/phase-1-synthetic-gtfs-886f` → PR into `cursor/mvp-integration
 - Overnight times on trip `aurora:bus1:owl:out` (`25:15:00`)
 - DST/calendar bridge on `20260328` documented in pack README
 - Stops near College Green–style bbox; `LICENCE.md` states not NTA data
-- Tiny OSM notes only (`fixtures/synthetic/aurora/osm/README.md`) — no download <!-- pragma: allowlist secret -->
+- Tiny OSM synthetic PBF committed under `fixtures/synthetic/aurora/osm/` (T3-OTP) <!-- pragma: allowlist secret -->
 - No GTFS-RT protobuf (Phase 2); no live NTA URLs enabled
 
 ### Commands run (Europe/Dublin session)
@@ -133,17 +143,68 @@ make pack-aurora-gtfs
 ### Known limitations (T1-GTFS)
 
 - Region YAML still points at a single `agency.txt` path (registry/ingest agents should switch to `dist/aurora-gtfs.zip`)
-- No OSM binary extract committed (sizes documented only)
+- OSM: synthetic `aurora-tiny.osm.pbf` committed (T3-OTP); not Geofabrik
 - Live coverage: none claimed
 
+<<<<<<< HEAD
+=======
+
+
+## T3-OTP — Aurora tiny OTP graph + GraphQL adapter
+
+Branch: `cursor/phase-3-otp-tiny-graph-886f` → PR #10 into `cursor/mvp-integration-886f`
+
+### Delivered
+
+- Synthetic walkable OSM PBF `fixtures/synthetic/aurora/osm/aurora-tiny.osm.pbf` (~563 B) <!-- pragma: allowlist secret -->
+  plus editable XML source (~4 KiB); **not** Geofabrik / not Ireland-wide
+- Graph build/serve scripts + Make targets: `build-otp-graph-aurora`, `serve-otp-aurora`, `smoke-otp`
+- Compose `otp` profile bind-mounts `./data/graphs/aurora` (requires prior graph build)
+- `OpenTripPlannerRoutingEngine` calls OTP GTFS GraphQL `POST /otp/gtfs/v1` — never fabricates legs
+- `POST /v1/journeys/plan` returns `ITINERARIES` | `NO_ROUTE` | `UNAVAILABLE`
+- ADR `docs/adr/0011-otp-tiny-graph.md`
+
+### Commands run (Europe/Dublin)
+
+```bash
+make build-otp-graph-aurora
+# Graph built. |V|=26 |E|=76 |Stops|=5 |Patterns|=5
+# graph.obj ~33 KiB under data/graphs/aurora/ (gitignored)
+
+make smoke-otp
+# OTP healthy
+# HTTP 200
+# PASS: 2 itinerary(ies)
+#   #1 duration=736s :: WALK Origin -> Destination
+#   #2 duration=840s :: B1 BUS Aurora College Green -> Aurora Harbour Terminal
+
+cd backend && ./gradlew :routing:test :api:compileKotlin --no-daemon
+# BUILD SUCCESSFUL (OtpGtfsGraphQlTest + compile)
+```
+
+### Known limitations (T3-OTP)
+
+- Not a nationwide Ireland graph; demo canvas only
+- OTP Testcontainers not used (image heavy); prefer `make smoke-otp`
+- Default `make smoke` / `make dev` still do **not** start OTP
+- Live NTA not enabled
+- `journey_planning` capability flag left as planned (registry owned by T1-REG)
+
+>>>>>>> fdd0f65 (Document T3-OTP tiny graph progress and ADR 0011.)
 ## Orchestrator checkpoint (Europe/Dublin)
 
-- T1-GTFS integrated @ `9f0c23e`; `xx-aurora` schedule URL points at the packed Aurora zip under the synthetic aurora dist tree <!-- pragma: allowlist secret -->
-- T3-OTP specialist launched: `bc-5a3f1c29-a120-57ed-8b96-d9d944c38f39`
-- Active: T1-ING, T1-REG, T0-IOS, T3-OTP (4/4)
+- T1-GTFS integrated; Phase 2 synthetic GTFS-RT packs on integration
+- T3-OTP PR #10 open with verified smoke itineraries
+- Active: T1-ING, T1-REG, T0-IOS (T3-OTP awaiting integrate)
 
 ## Next work
 
+<<<<<<< HEAD
 1. Integrate T1-REG into `cursor/mvp-integration-886f` after review; T1-ING should call `FeedImportStatusReporter`
 2. Review T3-OTP tiny graph when ready; keep iOS CI to green or honest blocker
+=======
+1. Integrate T3-OTP PR #10 into `cursor/mvp-integration-886f`
+2. Await / integrate T1-ING + T1-REG; keep iOS CI to green or honest blocker
+
+>>>>>>> fdd0f65 (Document T3-OTP tiny graph progress and ADR 0011.)
 3. Phase 2 (realtime) once Phase 1 schedule APIs + import are green
