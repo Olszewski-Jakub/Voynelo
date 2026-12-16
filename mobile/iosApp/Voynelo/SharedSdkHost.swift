@@ -5,7 +5,7 @@ import VoyneloShared // pragma: allowlist secret
 #endif
 
 /// Single iOS entry for SharedSdk. Always starts with Room favourites persistence
-/// (`favouritesDatabaseBuilder`) so Coverage/Journey/Favourites share one Koin graph.
+/// (`favouritesDatabaseBuilder`) so Coverage/Journey/Favourites/Realtime share one Koin graph.
 enum SharedSdkHost {
     static var apiBaseUrl: String {
         ProcessInfo.processInfo.environment["API_BASE_URL"] ?? "http://127.0.0.1:8080"
@@ -22,6 +22,14 @@ enum SharedSdkHost {
 
     static func planJourneyUseCase() -> PlanJourneyUseCase {
         SharedSdkIos.shared.planJourneyUseCase(apiBaseUrl: apiBaseUrl)
+    }
+
+    static func vehiclePositionsUseCase() -> GetVehiclePositionsUseCase {
+        SharedSdkIos.shared.vehiclePositionsUseCase(apiBaseUrl: apiBaseUrl)
+    }
+
+    static func serviceAlertsUseCase() -> GetServiceAlertsUseCase {
+        SharedSdkIos.shared.serviceAlertsUseCase(apiBaseUrl: apiBaseUrl)
     }
     #endif
 }

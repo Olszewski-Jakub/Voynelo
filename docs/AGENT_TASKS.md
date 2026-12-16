@@ -2,16 +2,15 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `b582b44`
+Tip: fixing ios RealtimeService SharedSdkHost (post-39e8627)
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
-| T5-AND-FAV | bc-9c051aa6 | DONE | #24 closed | Favourites tab |
-| T5-IOS-RT | bc-affb1e21 | DONE | #25 closed | Live vehicles + alerts |
-| T5-IOS-FAV | bc-c3e6aae0 | DONE | #26 closed | Room favourites |
-| T5-AND-RT | bc-2f65d228 | DONE | #27 closed | Compose vehicles + alerts |
-| Tip CI | Actions | WATCH | PR #4 @b582b44 | backend/android/ios/security |
-| P1 Settings/attribution | — | NEXT | — | when slot free after CI |
+| Tip CI ios | Actions | FAILED then FIXING | run 49837203186 | K/N OK; Xcode RealtimeService databaseBuilder |
+| T5-IOS-SET | bc-53478393 | PR READY | #28 | Settings SwiftUI |
+| T5-AND-SET | bc-8bc2efdd | PR READY | #29 | Settings Compose |
+| ios realtime fix | orchestrator | INTEGRATING | from #30 | SharedSdkHost vehicles/alerts |
+| T7-QA-FINAL | bc-febb3492 | RUNNING | — | RELEASE audit |
 
 ## Human blockers
 
