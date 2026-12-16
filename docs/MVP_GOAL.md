@@ -45,7 +45,7 @@ licensing, irreversible decisions, or genuine blockers.
 | 2 | GTFS-RT, departures, vehicles, freshness, history | DONE (synthetic + local RT; history V4) |
 | 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + smoke) <!-- pragma: allowlist secret --> |
 | 4 | KMP shared architecture depth | DONE on tip (#20 favourites + #21 journey/vehicles; reconfirm CI) |
-| 5 | Native Android + iOS product UI | IN PROGRESS (core screens; vehicles/alerts/fav surfaces in flight) |
+| 5 | Native Android + iOS product UI | DONE on tip (P0 surfaces; a11y/map/settings P1 remain) |
 | 6 | Irish provider validation, ops, security, observability | PARTIAL (ops #22 done; live NTA human-gated) |
 | 7 | Full QA / regression / a11y / security audit | IN PROGRESS (tip CI + RELEASE checklist honesty) |
 

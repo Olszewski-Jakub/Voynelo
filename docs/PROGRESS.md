@@ -1,14 +1,17 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
 Updated: 16 December 2026 (Europe/Dublin)
+Tip: 
 
-## Integrating
-
-- #27 T5-AND-RT: Compose Vehicles + Alerts (GPS-only; synthetic demo feeds)
-
-## P0 native UI status
+## P0 native UI — complete on tip
 
 | Surface | Android | iOS |
 | --- | --- | --- |
-| Favourites | DONE #24 | DONE #26 |
-| Vehicles + alerts | integrating #27 | DONE #25 |
+| Favourites | #24 | #26 |
+| Vehicles + alerts | #27 | #25 |
+
+## Next
+
+1. Tip CI green including ios on 
+2. P1: Settings/attribution; map/location optional
+3. Humans: licence / NTA; no merge to main
