@@ -17,7 +17,7 @@ import org.koin.dsl.module
  */
 val androidModule =
     module {
-        viewModel { NearbyViewModel(get(), get()) }
+        viewModel { NearbyViewModel(get(), get(), get()) }
         viewModel { FavouritesViewModel(get()) }
         viewModel { SearchViewModel(get()) }
         viewModel { JourneyPlannerViewModel(get()) }

@@ -30,7 +30,7 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 ## In flight
 
-- T5-AND-MAP MapLibre nearby (implementing; open PR on local evidence)
+- T5-AND-MAP (`cursor/phase-5-android-maplibre-886f`): MapLibre Native Android 13.8.0 in Compose (`AndroidView`), segmented List/Map toggle with contentDescriptions, stop markers only for finite API coordinates (unmapped rows counted, list-only), labelled synthetic demo pin, OpenFreeMap positron/dark following VoyneloTheme, always-visible attribution strip + MapLibre "i"/logo (ADR 0014). Vehicle markers only for `LIVE_OPERATOR` rows with finite GPS inside the radius, one-shot fetch on entering map mode (no polling); stale/missing GPS/failure → explicit "no vehicle markers" line. Local: `./gradlew :shared:testDebugUnitTest :androidApp:assembleDebug :androidApp:testDebugUnitTest` PASS (androidApp 29 tests, 13 new). Emulator/screenshot NOT RUN — no `/dev/kvm` or system images on the Linux agent. Limitations: no device location on Android yet (demo pin only); demo tile host only; debug APK ≈73 MB with all-ABI `libmaplibre.so` <!-- pragma: allowlist secret -->
 - T5-IOS-MAP (`cursor/phase-5-ios-maplibre-886f`): MapLibre Native iOS 7.1.0 (SPM exact pin + `Package.resolved`), Nearby Map/List toggle, markers only for finite API stop coordinates + query origin, opt-in one-shot location (denial → demo origin), OpenFreeMap tiles with visible attribution (ADR 0013). Linux: `scripts/check-ios-pbxproj.sh` PASS (26 sources), OpenStep pbxproj parse PASS, `swiftc -parse` 26/26 PASS. macOS `xcodebuild` NOT RUN — Actions billing block. Limitations: no vehicles on map; demo tile host only; no simulator screenshots
 - T5-A11Y polish (implementing)
 
