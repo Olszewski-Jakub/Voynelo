@@ -14,6 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.sethlen.voynelo" // pragma: allowlist secret
+        manifestPlaceholders["applicationName"] = ".VoyneloApp" // pragma: allowlist secret
         minSdk = 26
         targetSdk = 37
         versionCode = 1
