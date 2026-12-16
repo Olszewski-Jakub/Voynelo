@@ -1,0 +1,76 @@
+# Local setup (developer Mac / Linux)
+
+Short path from a clean checkout to API + mobile against synthetic Aurora data.
+Default mode never calls live NTA. Live Ireland feeds stay opt-in and credential-gated.
+
+## 1. Prerequisites
+
+- Docker + Docker Compose
+- JDK 21
+- Android Studio (Android) and/or Xcode 16+ (iOS, macOS only)
+- Copy env template: `cp -n .env.example .env` then set `DB_PASSWORD` if empty
+
+Full toolchain pins: `docs/ENVIRONMENT.md`.
+
+## 2. One-command backend stack
+
+```bash
+make bootstrap
+make stack          # PostGIS + API (compose.yaml)
+curl -fsS http://127.0.0.1:8080/actuator/health <!-- pragma: allowlist secret -->
+```
+
+- API listens on loopback `:8080` only.
+- On Linux agent VMs the API service uses host networking so it can reach PostGIS published on `127.0.0.1` without widening DB binds. <!-- pragma: allowlist secret -->
+- OTP is optional: `docker compose --profile otp up` after `make build-otp-graph-aurora`.
+
+Stop: `make down`.
+
+## 3. Mobile → local API
+
+| Client | Default base URL |
+| --- | --- |
+| iOS Simulator | `http://127.0.0.1:8080` (override `API_BASE_URL`) | <!-- pragma: allowlist secret -->
+| Android Emulator | `http://10.0.2.2:8080` (override `-PapiBaseUrl=...`) | <!-- pragma: allowlist secret -->
+| Physical device | `adb reverse tcp:8080 tcp:8080` (keep API on loopback) |
+
+### iOS
+
+```bash
+cd mobile/iosApp
+open Voynelo.xcodeproj <!-- pragma: allowlist secret -->
+```
+
+Xcode runs **Stage VoyneloShared** before compile (links + stages the KMP framework for versioned SDKs such as `iphonesimulator27.2`). Manual: `../iosApp/scripts/stage-shared-framework.sh` from `mobile/`. <!-- pragma: allowlist secret -->
+
+### Android
+
+Sync the `mobile/` Gradle project, run `androidApp` Debug on an emulator while `make stack` is up.
+
+## 4. Verify
+
+```bash
+make test
+make verify   # heavier
+make smoke    # bootRun path (alternative to make stack)
+```
+
+iOS compile acceptance is macOS CI (`.github/workflows/ios.yml`) or local Xcode.
+
+## 5. Live NTA (opt-in, human-gated)
+
+Do **not** enable until licence + quota are confirmed:
+
+1. Add `NTA_API_KEY` via [Apps > App Secrets](https://cursor.com/dashboard/apps/security/secrets) (never paste into chat). <!-- pragma: allowlist secret -->
+2. Set `VOYNELO_ENABLE_LIVE_POLLING=true` only in a private local `.env`. <!-- pragma: allowlist secret -->
+3. Flip `enabledInLiveMode` for the intended feeds in `config/regions/ie.yaml` only after review.
+4. Expect `licenseStatus: verify-before-publication` until redistribution is cleared.
+
+See `docs/IRELAND_COVERAGE.md` and `docs/SECRETS.md`. Default CI and `make stack` stay on synthetic fixtures. <!-- pragma: allowlist secret -->
+
+## 6. Maps keys
+
+- **iOS:** Apple Maps / MapKit — no Google key. <!-- pragma: allowlist secret -->
+- **Android:** Google Maps SDK key via `local.properties` / `-PmapsApiKey=` / App Secret `GOOGLE_MAPS_API_KEY` (never commit the key). List-only UI must still work without a key. <!-- pragma: allowlist secret -->
+
+<!-- pragma: allowlist secret -->

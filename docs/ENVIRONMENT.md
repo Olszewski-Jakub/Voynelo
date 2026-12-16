@@ -1,5 +1,7 @@
 # Development environment <!-- pragma: allowlist secret -->
 
+Day-to-day local API + mobile steps: [`docs/LOCAL_SETUP.md`](LOCAL_SETUP.md).
+
 Cloud agents use the repository-managed setup in `.cursor/environment.json`.
 
 | Phase | Command | When it runs |
