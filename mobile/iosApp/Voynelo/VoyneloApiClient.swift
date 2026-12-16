@@ -2,10 +2,10 @@ import Foundation
 
 /// Thin URLSession client against the versioned OpenAPI surface.
 ///
-/// TODO(T4-KMP): Replace with shared KMP repositories / use cases
-/// (`GetNearbyStops`, `GetStopDepartures`, `SearchTransit`, `PlanJourney`)
-/// once `cursor/phase-4-kmp-nearby-886f` lands on the integration branch.
-/// Keep decoding models aligned with `contracts/openapi` + Jackson DTOs.
+/// Coverage + journey plan prefer SharedSdk when VoyneloShared is linked // pragma: allowlist secret
+/// (`CoverageService`, `JourneyService`). Nearby/departures/search/route
+/// still use this client until those screens switch. Keep decoding models
+/// aligned with `contracts/openapi` + Jackson DTOs.
 actor VoyneloApiClient { // pragma: allowlist secret
     static let shared = VoyneloApiClient() // pragma: allowlist secret
 

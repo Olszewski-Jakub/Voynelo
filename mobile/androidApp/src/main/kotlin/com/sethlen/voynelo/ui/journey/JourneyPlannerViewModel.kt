@@ -3,11 +3,11 @@ package com.sethlen.voynelo.ui.journey // pragma: allowlist secret
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
-import com.sethlen.voynelo.data.schedule.JourneyApi // pragma: allowlist secret
-import com.sethlen.voynelo.data.schedule.JourneyPlanRequestDto // pragma: allowlist secret
-import com.sethlen.voynelo.data.schedule.JourneyPlanResponseDto // pragma: allowlist secret
-import com.sethlen.voynelo.data.schedule.toJourneyAppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.JourneyPlanRequest // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.JourneyPlanResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,12 +25,12 @@ sealed interface JourneyUiState {
     ) : JourneyUiState
 
     data class Result(
-        val response: JourneyPlanResponseDto,
+        val response: JourneyPlanResponse,
     ) : JourneyUiState
 }
 
 class JourneyPlannerViewModel(
-    private val journeyApi: JourneyApi,
+    private val planJourney: PlanJourneyUseCase,
 ) : ViewModel() {
     val fromPin = DemoPins.CollegeGreen
     val toPin = DemoPins.Harbour
@@ -42,16 +42,18 @@ class JourneyPlannerViewModel(
         viewModelScope.launch {
             _state.value = JourneyUiState.Loading
             val request =
-                JourneyPlanRequestDto(
+                JourneyPlanRequest(
                     fromLat = fromPin.lat,
                     fromLon = fromPin.lon,
                     toLat = toPin.lat,
                     toLon = toPin.lon,
                 )
-            journeyApi.planJourney(request).fold(
+            planJourney(request).fold(
                 onSuccess = { _state.value = JourneyUiState.Result(it) },
                 onFailure = { throwable ->
-                    val error = throwable.toJourneyAppError()
+                    val error =
+                        (throwable as? RepositoryException)?.error
+                            ?: AppError.Unknown(throwable.message ?: "Unknown failure")
                     _state.value =
                         JourneyUiState.Error(
                             error = error,

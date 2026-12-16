@@ -15,6 +15,14 @@ Tip: `25ee7d1`
 
 ## Verification
 
+### T4-JRN (this PR)
+- SharedSdk: `PlanJourneyUseCase` + `KtorJourneyRepository` (POST /v1/journeys/plan; honest NO_ROUTE/UNAVAILABLE)
+- SharedSdk: `GetVehiclePositionsUseCase` + `GetServiceAlertsUseCase` (GET /v1/vehicles, GET /v1/alerts as disruptions)
+- Android planner wired to SharedSdk; local `KtorJourneyApi` removed
+- iOS planner uses `JourneyService` → SharedSdk when VoyneloShared linked; K/N verify macOS CI only <!-- pragma: allowlist secret -->
+- Commands: `cd mobile && ./gradlew :shared:testDebugUnitTest` PASS; `:androidApp:assembleDebug` + `:androidApp:testDebugUnitTest` PASS
+
+
 - Local make test / Aurora validators / verify-dev PASS (earlier this turn)
 - Tip CI on `25ee7d1` in progress (ios critical)
 

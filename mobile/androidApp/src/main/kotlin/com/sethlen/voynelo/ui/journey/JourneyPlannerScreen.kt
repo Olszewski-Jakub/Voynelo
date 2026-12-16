@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.sethlen.voynelo.data.schedule.JourneyItineraryDto // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -149,7 +149,7 @@ private fun JourneyResult(
 @Composable
 private fun ItineraryCard(
     index: Int,
-    itinerary: JourneyItineraryDto,
+    itinerary: JourneyItinerary,
 ) {
     Column(
         modifier =
