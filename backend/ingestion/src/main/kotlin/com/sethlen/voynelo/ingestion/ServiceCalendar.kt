@@ -29,6 +29,7 @@ object ServiceCalendar {
             DayOfWeek.FRIDAY -> friday
             DayOfWeek.SATURDAY -> saturday
             DayOfWeek.SUNDAY -> sunday
+            else -> error("Unexpected day of week ${date.dayOfWeek}")
         }
     }
 }

@@ -24,13 +24,18 @@ Branch: `cursor/phase-1-gtfs-ingestion-886f` (PR → `cursor/mvp-integration-886
 - OpenAPI 1.1.0-phase1; smoke extended; ADR 0009
 - ITs: Testcontainers PostGIS + `fixtures/synthetic/aurora/dist/aurora-gtfs.zip` (overnight `25:15:00`, DST bridge `20260328`)  # pragma: allowlist secret
 
-### Commands (to re-verify after rebase)
+### Verified on this branch (16 Dec 2026, Europe/Dublin)
 
 ```bash
 cd backend && ./gradlew :ingestion:test :domain:test :app:test --no-daemon
-# or: make test
-# smoke (imports Aurora zip on startup): make smoke
+# BUILD SUCCESSFUL
+
+make smoke
+# coverage ok; nearby ok (Aurora College Green); search B1; overnight 25:15:00 preserved
 ```
+
+Consumes T1-GTFS pack `fixtures/synthetic/aurora/dist/aurora-gtfs.zip`  # pragma: allowlist secret
+(sha256 `a864261f774804a73c60e8ca64d3109268a720c8fe232063836ae2c9c49506c1`) without rewriting pack files.
 
 ### Handover / non-goals
 
