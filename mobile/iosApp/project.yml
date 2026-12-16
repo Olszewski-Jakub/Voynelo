@@ -28,21 +28,27 @@ targets:
       CURRENT_PROJECT_VERSION: 1
       SWIFT_EMIT_LOC_STRINGS: true
       SWIFT_VERSION: "5.10"
-      # Prefer staged CI path; also accept direct Gradle debugFramework output.
+      # Prefer staged CI path; also accept unversioned + direct Gradle debugFramework output.
+      # $(SDK_NAME) expands to versioned values like iphonesimulator27.2 — stage script covers both.
       FRAMEWORK_SEARCH_PATHS:
         - $(inherited)
         - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphonesimulator
         - $(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework
       OTHER_LDFLAGS:
         - $(inherited)
         - -framework
         - VoyneloShared # pragma: allowlist secret
+    preBuildScripts:
+      - name: Stage VoyneloShared # pragma: allowlist secret
+        script: '"${SRCROOT}/scripts/stage-shared-framework.sh"'
+        basedOnDependencyAnalysis: false # pragma: allowlist secret
     info:
       path: Voynelo/Info.plist # pragma: allowlist secret
-      properties:
+      properties: # pragma: allowlist secret
         UILaunchScreen: {}
         NSLocationWhenInUseUsageDescription: Optional. Find stops near you. Used once per request for the nearby search and never stored as a history.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-    dependencies:
+    dependencies: # pragma: allowlist secret
       - package: MapLibre

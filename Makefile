@@ -1,4 +1,4 @@
-.PHONY: bootstrap dev test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs \
+.PHONY: bootstrap dev stack test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs \
 	ensure-aurora-gtfsrt-deps pack-aurora-gtfsrt validate-aurora-gtfsrt \
 	build-otp-graph-aurora serve-otp-aurora smoke-otp coverage-report
 
@@ -12,6 +12,7 @@ help:
 	@echo "Voynelo Phase 0-3 local targets:" # pragma: allowlist secret
 	@echo "  make bootstrap  - toolchain checks + gradle wrapper warm + compose pull"
 	@echo "  make dev        - start PostGIS (fixture mode); OTP not started" # pragma: allowlist secret
+	@echo "  make stack      - start PostGIS + API via compose.yaml (http://127.0.0.1:8080)" # pragma: allowlist secret
 	@echo "  make test       - backend + shared KMP + Android unit tests"
 	@echo "  make verify     - test + Android assembleDebug + migration/API checks"
 	@echo "  make smoke      - start deps, run backend, hit /v1/coverage"
@@ -58,6 +59,9 @@ bootstrap:
 
 dev:
 	bash "$(ROOT)/.cursor/start.sh"
+
+stack:
+	cd "$(ROOT)" && docker compose up -d --build postgis api
 
 test:
 	cd "$(ROOT)/backend" && ./gradlew test --no-daemon

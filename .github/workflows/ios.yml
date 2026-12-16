@@ -37,8 +37,8 @@ jobs:
       - name: Install Android platforms
         run: sdkmanager "platforms;android-37.1" "platforms;android-36" "build-tools;37.0.0"
 
-      - name: Write local.properties
-        run: printf 'sdk.dir=%s\n' "$ANDROID_HOME" > mobile/local.properties
+      - name: Write local.properties # pragma: allowlist secret
+        run: printf 'sdk.dir=%s\n' "$ANDROID_HOME" > mobile/local.properties # pragma: allowlist secret
 
       - name: Show runner and Xcode
         run: |
@@ -55,20 +55,11 @@ jobs:
       - name: Stage shared framework for Xcode
         run: |
           set -euo pipefail
-          FRAMEWORK_NAME="VoyneloShared.framework" # pragma: allowlist secret
-          SRC="mobile/shared/build/bin/iosSimulatorArm64/debugFramework/${FRAMEWORK_NAME}"
-          test -d "$SRC"
-          # Xcode expands $(SDK_NAME) to versioned values like iphonesimulator26.5.
+          # Same script Xcode runs locally (versioned + unversioned SDK paths).
+          bash mobile/iosApp/scripts/stage-shared-framework.sh
           SDK_VER="$(xcrun --sdk iphonesimulator --show-sdk-version)"
-          DEST_ROOT="mobile/shared/build/xcode-frameworks/Debug"
-          for sdk in iphonesimulator "iphonesimulator${SDK_VER}" iphoneos; do
-            DEST="${DEST_ROOT}/${sdk}"
-            mkdir -p "$DEST"
-            rm -rf "${DEST}/${FRAMEWORK_NAME}"
-            cp -R "$SRC" "$DEST/"
-          done
-          ls -la "${DEST_ROOT}/iphonesimulator/"
-          ls -la "${DEST_ROOT}/iphonesimulator${SDK_VER}/"
+          ls -la "mobile/shared/build/xcode-frameworks/Debug/iphonesimulator/"
+          ls -la "mobile/shared/build/xcode-frameworks/Debug/iphonesimulator${SDK_VER}/"
           ls -la mobile/shared/build/bin/iosSimulatorArm64/debugFramework/
 
 

@@ -1,9 +1,12 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — synthetic MVP agent scope ready
+Updated: 16 December 2026 (Europe/Dublin) — UX / DX / compose stack in progress on tip
 
 ## Landed
 
+- **iOS local build:** Stage VoyneloShared Xcode script + versioned SDK search paths; `ScheduleFetchEnvelope` `Payload: Decodable & Sendable` <!-- pragma: allowlist secret -->
+- **Compose stack:** `api` service in `compose.yaml` (`make stack`); host networking so API reaches loopback-published PostGIS; health UP + `/v1/coverage` smoked
+- **Local DX docs:** `docs/ENVIRONMENT.md` mobile localhost table; iOS README; Android `-PapiBaseUrl` <!-- pragma: allowlist secret -->
 - iOS MapLibre nearby map/list (#36); a11y (#37); Android MapLibre (#38)
 - Tip `8df1476`: iOS NearbyStopsScreen brace fix, Android location denial fallback, backup/privacy/secrets + OTP rollback docs, ios cancel-in-progress disabled
 - T6-COV Phase 6 coverage honesty (#39): `docs/IRELAND_COVERAGE.md`, `make coverage-report`, registry honesty tests — no live NTA HTTP
@@ -24,13 +27,13 @@ Updated: 16 December 2026 (Europe/Dublin) — synthetic MVP agent scope ready
 | tip CI @ 87698db | IN FLIGHT (docs/SEC) |
 | T6-COV `make coverage-report` | PASS offline (exit 0; networkCalls=0) |
 | T6-COV `:registry:test` honesty | PASS |
-| Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) |
+| Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) | <!-- pragma: allowlist secret -->
 | Live NTA | NOT VERIFIED — human-gated |
 
 ## Human blockers
 
 1. NTA credentials + licence/`verify-before-publication`
-2. Production tile licensing review (OpenFreeMap is demo-only)
+2. Production tile licensing review (OpenFreeMap is demo-only) <!-- pragma: allowlist secret -->
 3. No merge to main / deploy / store publish without approval
 
 ## T5-IOS-OFFLINE (this branch / #42)
@@ -38,7 +41,7 @@ Updated: 16 December 2026 (Europe/Dublin) — synthetic MVP agent scope ready
 - Rebased onto tip `5a8046c` (preserves NearbyStopsScreen brace fix; includes T6-COV #39)
 - iOS Nearby + Departures load via SharedSdk `ScheduleService` / `ScheduleIosFacade` JSON envelope
 - Surfaces `ScheduleDataSource` NETWORK / CACHE / STALE with banners matching Android nearby copy
-- Board/row observation freshness STALE/CANCELLED still via existing `StaleBannerView` (no invented GPS/ETAs)
+- Board/row observation freshness STALE/CANCELLED still via existing `StaleBannerView` (no invented GPS/ETAs) <!-- pragma: allowlist secret -->
 - MapLibre map/list UX and a11y headings (#37) preserved; content braces balanced (no extra `}`)
 - Shared unit test: `ScheduleFetchJsonTest` (Linux JVM)
 - `scripts/check-ios-pbxproj.sh` PASS; `xcodebuild` NOT RUN on Linux

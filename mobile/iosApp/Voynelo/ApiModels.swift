@@ -202,7 +202,8 @@ enum ScheduleProvenance: String, Decodable, Sendable {
 }
 
 /// Envelope returned by `ScheduleService` / `ScheduleIosFacade` JSON.
-struct ScheduleFetchEnvelope<Payload: Decodable>: Decodable, Sendable {
+/// `Payload` must be `Sendable` so this type stays Swift 6–safe under strict concurrency.
+struct ScheduleFetchEnvelope<Payload: Decodable & Sendable>: Decodable, Sendable {
     let source: ScheduleProvenance
     let fetchedAtEpochMs: Int64
     let data: Payload

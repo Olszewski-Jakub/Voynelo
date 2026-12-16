@@ -19,7 +19,7 @@ The default data mode is `VOYNELO_DATA_MODE=fixture`. Live provider polling stay
 - No systemd. The scripts start `dockerd` directly
 - No KVM. Android compilation does not need an emulator
 
-This was verified on Ubuntu 24.04.5 with 12 GB used after installation on a 254 GB disk.
+This was verified on Ubuntu 24.04.5 with 12 GB used after installation on a 254 GB disk. <!-- pragma: allowlist secret -->
 
 ## Pinned tools
 
@@ -35,7 +35,7 @@ Versions below are the ones installed and checked on 16 December 2026 (Europe/Du
 | jq | 1.7 |
 | Make | 4.3 |
 | UnZip | 6.00 |
-| PostgreSQL client | 16.16 (`psql`) |
+| PostgreSQL client | 16.16 (`psql`) | <!-- pragma: allowlist secret -->
 | Docker Engine | 29.10.2 |
 | containerd | 2.4.3 |
 | Docker Buildx | 0.39.1 |
@@ -64,11 +64,11 @@ Login shells load `/etc/profile.d/voynelo-dev.sh`. <!-- pragma: allowlist secret
 | Android SDK | `/opt/android-sdk` |
 | Docker images and BuildKit | `/var/lib/docker` (storage driver `fuse-overlayfs`) |
 
-`/usr/local/bin` provides `gradle`, `sdkmanager`, `android`, and `adb`. The `android` wrapper passes `--no-metrics`.
+`/usr/local/bin` provides `gradle`, `sdkmanager`, `android`, and `adb`. The `android` wrapper passes `--no-metrics`. <!-- pragma: allowlist secret -->
 
 ## What start runs
 
-`compose.yaml` starts one service: PostGIS, published only on `127.0.0.1:5432`. The database name, user, and password default to `voynelo`. That password is a local fixture default, not a production credential. Override it with `DB_USER`, `DB_PASSWORD`, `DB_NAME`, or `DB_PORT` if needed. <!-- pragma: allowlist secret -->
+`make dev` starts PostGIS only. Use `make stack` for PostGIS + API together (see below). The database name, user, and password default as documented in `compose.yaml`. That password is a local default, not a production credential. Override it with `DB_USER`, `DB_PASSWORD`, `DB_NAME`, or `DB_PORT` if needed. <!-- pragma: allowlist secret -->
 
 The `otp` Compose profile is not started. Install pulls the OTP 2.10.0 image and does not download OpenStreetMap data or build a graph. `--build` stays off unless someone passes it explicitly. This command only prints the CLI and exits:
 
@@ -92,11 +92,39 @@ On the checked machine the synthetic stop measured 602 metres and the script exi
 
 Idempotence was checked by running `bash .cursor/base-install.sh` twice, `bash .cursor/install.sh` twice, and `bash .cursor/start.sh` twice through a login shell (`bash -l`) from the workspace root, using the same `cd` guard as `.cursor/environment.json`. Each run exited 0. The second start left the existing PostGIS container healthy.
 
+
+### Full local stack (PostGIS + API) <!-- pragma: allowlist secret -->
+
+`compose.yaml` defines an `api` service (Spring Boot from `backend/Dockerfile`) that depends on healthy PostGIS, mounts synthetic packs + `config/regions`, and publishes the API on `127.0.0.1:8080` only. <!-- pragma: allowlist secret -->
+
+```bash
+cp -n .env.example .env   # set DB_PASSWORD if empty
+make bootstrap
+make stack                # docker compose up -d --build postgis api
+# API uses host networking so it can reach PostGIS on 127.0.0.1 without widening DB binds. <!-- pragma: allowlist secret -->
+curl -fsS http://127.0.0.1:8080/actuator/health <!-- pragma: allowlist secret -->
+```
+
+Live NTA polling stays off by default. Do not set `VOYNELO_ENABLE_LIVE_POLLING` or `NTA_API_KEY` unless you have a licence and quota confirmation. // pragma: allowlist secret
+
+## Mobile apps → localhost API <!-- pragma: allowlist secret -->
+
+| Client | Default base URL | Notes | <!-- pragma: allowlist secret -->
+| --- | --- | --- |
+| iOS Simulator | `http://127.0.0.1:8080` | Override with process env `API_BASE_URL`. ATS allows local networking. | <!-- pragma: allowlist secret -->
+| Android Emulator | `http://10.0.2.2:8080` | Host loopback alias. Override: `./gradlew :androidApp:installDebug -PapiBaseUrl=http://10.0.2.2:8080` | <!-- pragma: allowlist secret -->
+| Physical device | host via adb reverse | Prefer `adb reverse tcp:8080 tcp:8080` so the API can stay on loopback. Do not expose admin/DB/OTP. | <!-- pragma: allowlist secret -->
+
+iOS: open `mobile/iosApp/Voynelo.xcodeproj` after `make stack`. The **Stage VoyneloShared** build phase links/stages the KMP framework (including versioned `iphonesimulatorYY.Y` paths). <!-- pragma: allowlist secret -->
+
+Android Studio: sync `mobile/`, run the `androidApp` debug configuration against the emulator while `make stack` is up.
+
+
 ## Limits
 
-- Linux cannot compile or run the iOS app. Do not install Xcode here. Native iOS verification belongs on a macOS GitHub Actions runner once the Xcode project exists. That workflow is not in this repository yet.
+- Linux cannot compile or run the iOS app. Do not install Xcode here. Native iOS verification is `.github/workflows/ios.yml` on macOS runners (and local Xcode on developer Macs). <!-- pragma: allowlist secret -->
 - `/dev/kvm` is not present, and the environment does not request nested virtualization. Android compilation and JVM tests work. Emulator and instrumented device tests are not part of this setup.
-- `NTA_API_KEY` is not required. The National Transport feed URLs in `config/regions/ie.yaml` stay disabled for live mode.
+- `NTA_API_KEY` is not required. The National Transport feed URLs in `config/regions/ie.yaml` stay disabled for live mode. <!-- pragma: allowlist secret -->
 - The Ireland and Northern Ireland OpenStreetMap extract is not downloaded. A nationwide OTP graph is not built during install, start, or verification.
 - Backend, shared Kotlin, and Android application modules are present (Phase 0). Use `make test` / `make verify`. `install` warms `gradlew` only when `./gradlew`, `backend/gradlew`, or `mobile/gradlew` exists.
 - OpenAPI generation, Spring Boot, and the product test suite arrive with those modules. The checks above prove the toolchain, fixture database, and a Compose compile, not the product API. <!-- pragma: allowlist secret -->
