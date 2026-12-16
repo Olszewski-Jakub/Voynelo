@@ -9,7 +9,7 @@ import java.time.Clock
 import java.time.Duration
 
 /**
- * Honest realtime adapter state. local-demo/local loads are not claimed as live NTA.
+ * Honest realtime adapter state. Local demo loads are not claimed as live NTA.
  * Never marks DOWN solely because live polling is disabled or no feeds are loaded.
  */
 @Component("realtimeHealthIndicator")
