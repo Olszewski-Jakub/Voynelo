@@ -1,6 +1,6 @@
 .PHONY: bootstrap dev test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs \
 	ensure-aurora-gtfsrt-deps pack-aurora-gtfsrt validate-aurora-gtfsrt \
-	build-otp-graph-aurora serve-otp-aurora smoke-otp
+	build-otp-graph-aurora serve-otp-aurora smoke-otp coverage-report
 
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export JAVA_HOME ?= /usr/lib/jvm/java-21-openjdk-amd64
@@ -16,6 +16,7 @@ help:
 	@echo "  make verify     - test + Android assembleDebug + migration/API checks"
 	@echo "  make smoke      - start deps, run backend, hit /v1/coverage"
 	@echo "  make down       - stop Compose services"
+	@echo "  make coverage-report - offline honesty summary from config/regions (no HTTP)"
 	@echo "  make pack-aurora-gtfs     - deterministic synthetic GTFS zip" # pragma: allowlist secret
 	@echo "  make validate-aurora-gtfs - referential integrity for aurora GTFS" # pragma: allowlist secret
 	@echo "  make pack-aurora-gtfsrt   - deterministic synthetic GTFS-RT protobufs" # pragma: allowlist secret
@@ -48,6 +49,9 @@ serve-otp-aurora:
 
 smoke-otp:
 	bash "$(ROOT)/scripts/smoke-otp.sh"
+
+coverage-report:
+	python3 "$(ROOT)/scripts/generate-coverage-report.py"
 
 bootstrap:
 	bash "$(ROOT)/scripts/bootstrap.sh"
