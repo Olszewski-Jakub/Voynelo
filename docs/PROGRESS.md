@@ -44,6 +44,7 @@ Updated: 16 December 2026 (Europe/Dublin) — iOS Favourites reorder + glass on 
 | NTA HTTPS reachability (no key) | HTTP 401 from `api.nationaltransport.ie` — egress/DNS/TLS OK; auth not claimed | <!-- pragma: allowlist secret -->
 | Compose `api` readiness (this run) | PASS — `curl` readiness UP; PostGIS + schedule + local GTFS-RT |
 | iOS Favourites reorder + glass (this tip) | Android compile PASS; `FavouritesRepositoryTest` PASS; `xcodebuild` deferred to macOS CI |
+| tip CI @ 3923fa8 | **PASS** backend + mobile + security + **ios** (Favourites reorder + glass; Bash 3.2 stage) |
 | tip CI @ d194fb5 | **PASS** backend + mobile + security + **ios** (stage + xcodebuild; Bash 3.2-safe staging) |
 | tip mobile+backend @ 0b8c53c | PASS (CI) |
 | tip `make test` @ 0b8c53c lineage | PASS (backend + shared + androidApp unit) | <!-- pragma: allowlist secret -->
