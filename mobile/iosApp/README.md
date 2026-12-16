@@ -4,7 +4,7 @@ Native SwiftUI application (`com.sethlen.voynelo`). <!-- pragma: allowlist secre
 
 ## Implemented <!-- pragma: allowlist secret -->
 
-- Tab shell (5): Nearby · Favourites · Search · Plan · Live (vehicles / alerts / coverage nest under Live) <!-- pragma: allowlist secret -->
+- Tab shell (5, matches Android): Nearby · Favourites · Search · Plan · Live (vehicles / alerts / coverage nest under Live) <!-- pragma: allowlist secret -->
 - Nearby: Apple Maps (MapKit) / List toggle; markers only for API stop coordinates + query origin <!-- pragma: allowlist secret -->
 - Platform materials on tab bar, map attribution, and selected-stop sheet (`ultraThinMaterial`; Liquid Glass when available) <!-- pragma: allowlist secret -->
 - Optional one-shot location; denied/restricted falls back to synthetic demo origin <!-- pragma: allowlist secret -->
