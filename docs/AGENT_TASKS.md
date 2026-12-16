@@ -11,7 +11,7 @@ Tip: `39e8627`
 | T5-IOS-FAV | bc-c3e6aae0 | DONE | #26 closed | Room favourites |
 | T5-AND-RT | bc-2f65d228 | DONE | #27 closed | Compose vehicles + alerts |
 | Tip CI | Actions | WATCH | PR #4 @b582b44 | backend/android/ios/security |
-| T5-IOS-SET | this agent | IN PR | `cursor/phase-5-ios-settings-886f` | Settings/About/Attribution SwiftUI; PR → integration |
+| T5-IOS-SET | this agent | IN PR | #28 → integration | Settings/About/Attribution SwiftUI; gear on Coverage |
 | P1 Settings/attribution (Android) | — | NEXT | — | mirror iOS after tip CI |
 
 ## Human blockers
