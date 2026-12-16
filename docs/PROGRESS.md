@@ -10,13 +10,16 @@ Updated: 16 December 2026 (Europe/Dublin)
 - iOS Swift `KotlinException`→`NSError` bridge + arm64 CI (PR #11)
 - **T3-OTP** tiny Aurora graph + `POST /v1/journeys/plan` — smoke PASS (WALK + B1 BUS real itineraries)
 
-## In flight
+## In flight / specialist PRs
 
+- **T5-IOS** (`cursor/phase-5-ios-nearby-886f`): SwiftUI product surfaces — Nearby list, departures board, search + route detail, journey planner, favourites (in-memory), loading/empty/offline/error/stale, a11y + dark mode. Thin `URLSession` OpenAPI client with TODO to switch to T4-KMP shared use cases. MapLibre deferred (list-first; no fake GPS markers).
+  - Linux checks: pbxproj ↔ 16 Swift sources coherent; no swiftformat/swiftlint/xcodebuild on Linux agent — **full compile via macOS CI** (`.github/workflows/ios.yml`). CI plumbing unchanged.
+  - Artifact: `/opt/cursor/artifacts/ios-linux-coherence.log`
 - T2-RT adapter + T4-KMP nearby specialists running
-- Phase 5 native UI / Phase 6 ops / Phase 7 QA not started
+- Phase 6 ops / Phase 7 QA not started
 
 ## Next
 
-1. Confirm iOS CI green
-2. Integrate T2-RT + T4-KMP when ready
-3. Android/iOS product screens, ops, QA
+1. Land T5-IOS after macOS CI compile on the PR
+2. Integrate T2-RT + T4-KMP when ready; swap iOS thin client → shared use cases
+3. Android product screens, ops, QA
