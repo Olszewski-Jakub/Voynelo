@@ -10,11 +10,74 @@ enum CoverageService {
 }
 
 struct CoverageServiceBackend {
+    struct AttributionRow: Identifiable, Sendable, Hashable {
+        let id: String
+        let regionId: String
+        let regionName: String
+        let providerId: String
+        let providerName: String
+        let attribution: String?
+        let licenseStatus: String?
+        let liveFeedsVerified: Bool
+    }
+
+    private struct RegionBridge: Sendable {
+        let id: String
+        let name: String
+        let countryCode: String
+        let timeZone: String
+        let providers: [ProviderBridge]
+    }
+
+    private struct ProviderBridge: Sendable {
+        let id: String
+        let name: String
+        let attribution: String?
+        let licenseStatus: String?
+        let liveFeedsVerified: Bool
+        let feedCount: Int
+        let livePollingEnabledFeeds: Int
+    }
+
     func loadRegions() async throws -> [CoverageScreen.RegionRow] {
+        let regions = try await fetchRegions()
+        return regions.map { region in
+            CoverageScreen.RegionRow(
+                id: region.id,
+                title: region.name,
+                subtitle: "\(region.countryCode) · \(region.timeZone)",
+                providers: region.providers.map { provider in
+                    let live = provider.livePollingEnabledFeeds
+                    let licence = provider.licenseStatus ?? "unknown"
+                    return "• \(provider.name) (feeds=\(provider.feedCount) liveEnabled=\(live) licence=\(licence))"
+                }
+            )
+        }
+    }
+
+    /// Provider attribution + licenceStatus from coverage API (config metadata, not live proof).
+    func loadAttributions() async throws -> [AttributionRow] {
+        let regions = try await fetchRegions()
+        return regions.flatMap { region in
+            region.providers.map { provider in
+                AttributionRow(
+                    id: "\(region.id)/\(provider.id)",
+                    regionId: region.id,
+                    regionName: region.name,
+                    providerId: provider.id,
+                    providerName: provider.name,
+                    attribution: provider.attribution,
+                    licenseStatus: provider.licenseStatus,
+                    liveFeedsVerified: provider.liveFeedsVerified
+                )
+            }
+        }
+    }
+
+    private func fetchRegions() async throws -> [RegionBridge] {
         #if canImport(VoyneloShared) // pragma: allowlist secret
         // Room-backed SharedSdk (favouritesDatabaseBuilder) — same host as favourites/journey.
         let useCase = SharedSdkHost.coverageUseCase()
-        // Kotlin suspend bridging uses async helpers generated for Framework consumers.
         return try await withCheckedThrowingContinuation { continuation in
             CoverageIosFacade().fetch(useCase: useCase) { regions, error in
                 if let error {
@@ -28,15 +91,26 @@ struct CoverageServiceBackend {
                     )
                     return
                 }
-                let rows = (regions ?? []).map { region in
-                    CoverageScreen.RegionRow(
+                let bridged = (regions ?? []).map { region in
+                    RegionBridge(
                         id: region.id,
-                        title: region.name,
-                        subtitle: "\(region.countryCode) · \(region.timeZone)",
-                        providers: region.providers.map { "• \($0.name) (feeds=\($0.feedCount))" }
+                        name: region.name,
+                        countryCode: region.countryCode,
+                        timeZone: region.timeZone,
+                        providers: region.providers.map { provider in
+                            ProviderBridge(
+                                id: provider.id,
+                                name: provider.name,
+                                attribution: provider.attribution,
+                                licenseStatus: provider.licenseStatus,
+                                liveFeedsVerified: provider.liveFeedsVerified,
+                                feedCount: Int(provider.feedCount),
+                                livePollingEnabledFeeds: Int(provider.livePollingEnabledFeeds)
+                            )
+                        }
                     )
                 }
-                continuation.resume(returning: rows)
+                continuation.resume(returning: bridged)
             }
         }
         #else

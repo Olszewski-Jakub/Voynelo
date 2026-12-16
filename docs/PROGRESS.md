@@ -2,17 +2,12 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 
-## Tip ios regression (fixed on tip)
+## Recent
 
-- `39e8627` ios: K/N compile PASS; xcodebuild FAIL — `RealtimeService` missing `databaseBuilder` + KotlinException bridge
-- Fix: route vehicles/alerts through `SharedSdkHost` / `SharedSdkIos` (Room-backed) like coverage/journey/favourites
+- Tip ios xcodebuild fail on `39e8627` fixed via SharedSdkHost realtime (`fa40e0b`)
+- Integrating #28 iOS Settings/About/Attribution (Coverage gear; pbx id …17)
+- Next: #29 Android Settings; tip ios CI reconfirm
 
 ## P0 native UI
 
-Favourites #24/#26, Vehicles+Alerts #27/#25 on tip.
-
-## Next
-
-1. Confirm tip ios green after realtime fix
-2. Integrate #28/#29 Settings
-3. Humans: licence/NTA; no merge to main
+Favourites #24/#26, Vehicles+Alerts #27/#25
