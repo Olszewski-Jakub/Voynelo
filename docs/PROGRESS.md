@@ -31,7 +31,33 @@ Updated: 16 December 2026 (Europe/Dublin)
 ## In flight
 
 - T5-AND-MAP / T5-IOS-MAP MapLibre nearby (implementing; open PRs on local evidence)
-- T5-A11Y polish (implementing)
+- T5-A11Y polish — PR open on `cursor/phase-5-a11y-polish-886f` (see section below)
+
+## T5-A11Y — accessibility + dark-mode polish (branch `cursor/phase-5-a11y-polish-886f`)
+
+Scope: primary Compose + SwiftUI surfaces, no MapLibre files touched.
+
+- Android: explicit light/dark colour roles (no M3 baseline purple in nav bar / banners / containers);
+  `FreshnessBadge` with human labels (`Live (operator)`, not `LIVE_OPERATOR`) and WCAG AA colours;
+  state views are one TalkBack stop with heading + polite live region; screen titles and section
+  headings marked `heading()`; `onClickLabel` on rows; duplicate announcements removed
+  (bottom-nav glyph, nested time labels, container descriptions); search field keeps its label.
+- iOS: adaptive `accent`/`onAccent` (aqua in dark — deep teal on black was ~1.6:1);
+  contrast-safe adaptive freshness/stale colours; tertiary captions moved to secondary;
+  error/empty titles are headers; removed label overrides that hid content; favourite toggle exposed
+  as a VoiceOver action on Nearby rows; departure rows reflow vertically at accessibility type sizes.
+
+| Gate | Result |
+| --- | --- |
+| `./gradlew :androidApp:assembleDebug :androidApp:testDebugUnitTest --rerun-tasks` | PASS (19 tests incl. 3 new `ContrastTest`) |
+| `ContrastTest` mutation check (bad pair injected) | FAILS as expected, reverted |
+| `scripts/check-ios-pbxproj.sh` | PASS (23 sources; no new Swift files) |
+| iOS compile (xcodebuild) | NOT RUN — Linux VM; Actions billing-blocked |
+| TalkBack / VoiceOver device pass | NOT RUN — no device/emulator session on Linux |
+
+Residual gaps: bottom-nav still uses letter glyphs (no icon dependency added); live-region
+announcement timing unverified on device; iOS Dynamic Type only reflowed on departure rows;
+`spotlessCheck` has pre-existing ktlint `function-naming` findings for `@Composable` names (not a CI gate).
 
 ## Next
 

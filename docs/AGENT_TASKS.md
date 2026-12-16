@@ -11,7 +11,7 @@ Tip: `95a777e`
 | Tip CI @ 95a777e | Actions | BLOCKED | PR #4 | GitHub billing/spending limit — HUMAN |
 | T5-AND-MAP | bc-a7dafc88 | RUNNING | MapLibre Android | continue offline of CI |
 | T5-IOS-MAP | bc-1e4141fd | RUNNING | MapLibre iOS | continue offline of CI |
-| T5-A11Y | bc-a2cb0abe | RUNNING | a11y polish | continue offline of CI |
+| T5-A11Y | bc-a2cb0abe | PR OPEN | `cursor/phase-5-a11y-polish-886f` | local androidApp assemble+unit PASS (ContrastTest); pbxproj OK; iOS compile + TalkBack/VoiceOver device pass NOT RUN (Linux, CI billing-blocked) |
 | ios docs #34 | bc-5c404bbd | CLOSED | #34 | duplicate; tip docs already updated |
 
 ## Human blockers
