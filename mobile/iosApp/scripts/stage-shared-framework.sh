@@ -45,11 +45,21 @@ if [[ -n "${SDK_NAME:-}" ]]; then
   SDK_NAMES+=("${SDK_NAME}")
 fi
 
-# Deduplicate
-declare -A SEEN=()
+# Deduplicate without associative arrays (macOS ships Bash 3.2).
+DEDUPED=()
 for sdk in "${SDK_NAMES[@]}"; do
-  [[ -n "${SEEN[$sdk]:-}" ]] && continue
-  SEEN[$sdk]=1
+  already=0
+  for seen in "${DEDUPED[@]:-}"; do
+    if [[ "$seen" == "$sdk" ]]; then
+      already=1
+      break
+    fi
+  done
+  [[ "$already" -eq 1 ]] && continue
+  DEDUPED+=("$sdk")
+done
+
+for sdk in "${DEDUPED[@]}"; do
   DEST="${DEST_ROOT}/${sdk}"
   mkdir -p "${DEST}"
   rm -rf "${DEST}/${FRAMEWORK_NAME}"
