@@ -6,6 +6,11 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
+fun mapProperty(
+    name: String,
+    default: String,
+): String = (providers.gradleProperty(name).orNull ?: default).replace("\"", "")
+
 android {
     namespace = "com.sethlen.voynelo" // pragma: allowlist secret
     compileSdk {
@@ -23,6 +28,14 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080\"") // pragma: allowlist secret
+        // Keyless OSM-derived vector styles; override per region/deployment with -P properties.
+        buildConfigField("String", "MAP_STYLE_URL_LIGHT", "\"${mapProperty("mapStyleUrlLight", "https://tiles.openfreemap.org/styles/positron")}\"")
+        buildConfigField("String", "MAP_STYLE_URL_DARK", "\"${mapProperty("mapStyleUrlDark", "https://tiles.openfreemap.org/styles/dark")}\"")
+        buildConfigField(
+            "String",
+            "MAP_ATTRIBUTION",
+            "\"${mapProperty("mapAttribution", "© OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · MapLibre")}\"",
+        )
     }
 
     buildFeatures {
@@ -64,6 +77,7 @@ dependencies {
     implementation(libs.control.core)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.maplibre.android.sdk)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
