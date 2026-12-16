@@ -1,25 +1,37 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
 Updated: 16 December 2026 (Europe/Dublin)
-Tip: `25ee7d1`
+Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
 
-## Integrated
+## Integrated on `cursor/mvp-integration-886f`
 
-- Phases 1–3; T4-KMP; T5-IOS (#15); T5-AND (#17)
-- iOS K/N compile fixes (CoverageIosFacade, EpochClock, CoverageBridge)
-- Closed superseded PRs #7, #13, #14, #16, #18
+- T1 schedule stack; T2 synthetic GTFS-RT + local adapter; T3-OTP journey plan
+- T4-KMP SharedSdk nearby/departures/search/route clients
+- T5-IOS SwiftUI product surfaces; T5-AND Compose nearby/product surfaces
+- Bounded **vehicle observation history** (Flyway V4, 14-day retention, no invented GPS)
+- Smoke covers vehicles (GPS-only) + service alerts with pinned RT evaluation instant
 
-## In flight (4/4)
+## Pending integrate
 
-- T6-QA, T4-FAV, T6-OBS, T4-JRN (journey/vehicles SharedSdk)
+- **T6-QA** PR #19 (`cursor/phase-7-qa-security-886f`) — feed bounds + smoke/deps fixes + RELEASE evidence
+- T4-FAV / T6-OBS / T4-JRN specialists still in flight
 
-## Verification
+## Orchestrator verify (this turn)
 
-- Local make test / Aurora validators / verify-dev PASS (earlier this turn)
-- Tip CI on `25ee7d1` in progress (ios critical)
+| Command | Result |
+| --- | --- |
+| `:realtime:test` + `:app:test` (VehicleHistoryIT, GtfsRt*) | PASS |
+| `make smoke` | PASS — vehicles 1 LIVE_OPERATOR, alerts 1 LIVE_OPERATOR, journey 503 UNAVAILABLE |
+
+## Capability set (honest)
+
+Implemented: coverage, favourites_local, nearby_stops, search, departures,
+journey_planning, live_vehicles, disruptions (local/synthetic RT only).
+Live NTA polling remains disabled. `xx-aurora` is SYNTHETIC/DEMO only. <!-- pragma: allowlist secret -->
 
 ## Next
 
-1. Integrate QA / favourites / observability / journey PRs
-2. Confirm tip ios green after K/N fixes
-3. Complete RELEASE_CHECKLIST; human gates for main/live NTA/deploy
+1. Land T6-QA #19 into integration; resolve smoke overlap carefully
+2. Integrate T4-FAV / T6-OBS / T4-JRN when PRs ready
+3. Reconfirm macOS `ios` CI on tip
+4. Humans: licence / NTA key before any live enablement; no merge to main

@@ -52,7 +52,7 @@ or publish apps without explicit human approval.
 - [ ] Admin/feed-health endpoints gated; no public DB/OTP ports
 - [ ] Trusted local feed roots; SSRF/zip bounds for imports
 - [ ] Deployment compose documented; production deploy requires human approval (`infra/deployment/`)
-- [ ] Retention policy for historical vehicle observations documented when feature lands
+- [x] Retention policy for historical vehicle observations — `vehicle_observation_history` (Flyway V4), default 14-day retention, purge-on-startup; public samples only; null GPS preserved
 
 ## F. Explicit non-goals until human approval
 
@@ -74,3 +74,4 @@ or publish apps without explicit human approval.
 | Aurora GTFS-RT recheck | `make validate-aurora-gtfsrt` | PASS | 16 Dec 2026 |
 | T5-IOS integrated | PR #15 → tip includes SwiftUI product surfaces | landed | 16 Dec 2026 |
 | make test | `make test` | PASS | 16 Dec 2026 |
+| Vehicle history | Flyway V4 + VehicleHistoryIT + smoke vehicles/alerts LIVE | PASS | 16 Dec 2026 |

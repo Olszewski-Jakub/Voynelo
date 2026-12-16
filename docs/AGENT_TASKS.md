@@ -6,6 +6,17 @@ Tip: `25ee7d1` on `cursor/mvp-integration-886f`
 
 ## Concurrency (4/4)
 
+## Orchestrator update — 16 December 2026 (Europe/Dublin)
+
+| Task | Owner | Status | Notes |
+| --- | --- | --- | --- |
+| Vehicle observation history | orchestrator | DONE | V4 + recorder + IT + smoke |
+| T6-QA | bc-39e25be7 | PR #19 open | integrate next |
+| T4-FAV | bc-bb042459 | in flight | favourites offline |
+| T6-OBS | bc-5d7d81a3 | in flight | observability |
+| T4-JRN | bc-37364df7 | in flight | journey/vehicles SharedSdk |
+
+
 | ID | Owner | Status |
 | --- | --- | --- |
 | T6-QA | `bc-39e25be7-b5cc-572c-93f1-72023d2e9899` | RUNNING security/QA |
