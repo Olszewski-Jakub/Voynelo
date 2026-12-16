@@ -100,7 +100,9 @@ job `153499251389` cancelled in ~1s with empty steps. Annotation:
 - Android SDK setup so `:shared` configures under KMP
 - Destination `generic/platform=iOS Simulator`
 
-Awaiting Actions conclusion on integration PR after this merge.
+**Live CI (run [49821363346](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49821363346)):** <!-- pragma: allowlist secret -->
+`macos-latest` **assigned a runner** (unlike prior ~1s cancels). Steps through "Show runner and Xcode" succeeded; "Compile shared Kotlin/Native framework" in progress at last orchestrator check.
+
 
 
 ## Next work
