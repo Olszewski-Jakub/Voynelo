@@ -1,8 +1,8 @@
 # Voynelo Ireland MVP — release readiness checklist <!-- pragma: allowlist secret -->
 
 **Status:** DRAFT — do not treat as production approval.  
-**Integration tip:** `87698db` (`origin/cursor/mvp-integration-886f`) — MapLibre #36/#38 + a11y #37 + docs checkpoint  
-**QA evidence base:** T7-QA-FINAL (local gates) + tip CI reconfirm @ `3b30c1d` in flight  
+**Integration tip:** `a78aa45` (`origin/cursor/mvp-integration-886f`) — MapLibre #36/#38 + a11y #37 + docs checkpoint  
+**QA evidence base:** T7-QA-MAP orchestrator refresh + tip CI (MapLibre ios @ 8df1476; mobile @ d89f1e5)  
 **Updated:** 16 December 2026 (Europe/Dublin)
 
 This checklist records what must be true before humans approve merge to `main`,
@@ -142,6 +142,13 @@ Fix shipped: iOS `MapStyleConfig` rejects URL userinfo (parity with Android) + `
 | CI ios @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 | **success** | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | CI ios MapLibre @ 8df1476 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846080054 | **success** | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | CI ios @ 39e8627 (superseded) | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49837203186 | failure (RealtimeService); fixed on tip | 16 Dec 2026 | <!-- pragma: allowlist secret -->
+| tip `make verify` @ a78aa45 | `make verify` | PASS | 16 Dec 2026 |
+| tip `make smoke` | `/opt/cursor/artifacts/tip-cd218b1-make-smoke.log` | PASS (1 GPS LIVE_OPERATOR; 1 alert) | 16 Dec 2026 |
+| tip `make smoke-otp` | `/opt/cursor/artifacts/tip-cd218b1-make-smoke-otp.log` | PASS WALK+B1 | 16 Dec 2026 |
+| tip `make test` | `/opt/cursor/artifacts/tip-d89f1e5-make-test.log` | PASS EXIT=0 | 16 Dec 2026 |
+| CI mobile @ d89f1e5 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846622427 | success | 16 Dec 2026 | <!-- pragma: allowlist secret -->
+| CI backend @ d89f1e5 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846622332 | success | 16 Dec 2026 | <!-- pragma: allowlist secret -->
+| CI security @ d89f1e5 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846622364 | success | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | Local `xcodebuild` | — | **NOT RUN** — Linux host | 16 Dec 2026 |
 | Live NTA | — | **NOT RUN** — intentionally disabled; no credentials used | 16 Dec 2026 |
 | VoiceOver / TalkBack | — | **NOT RUN** | 16 Dec 2026 |

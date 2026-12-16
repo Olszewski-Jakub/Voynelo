@@ -1,6 +1,6 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin)
+Updated: 16 December 2026 (Europe/Dublin) — synthetic MVP agent scope ready
 
 ## Landed
 
@@ -12,6 +12,7 @@ Updated: 16 December 2026 (Europe/Dublin)
 ## Verification
 
 | tip `make smoke` / `smoke-otp` @ 4333596 lineage | PASS (1 GPS LIVE_OPERATOR; OTP WALK+B1) |
+| tip `make verify` @ a78aa45 | PASS |
 
 
 | Gate | Result |

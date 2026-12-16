@@ -1,16 +1,17 @@
 # Voynelo Ireland MVP — durable goal <!-- pragma: allowlist secret -->
 
-**Status:** ACTIVE
+**Status:** ACTIVE — synthetic MVP agent-deliverable scope complete; human blockers remain
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin) — tip `87698db` (MapLibre ios GREEN @ 8df1476; T7-SEC #43; #42 CACHE/STALE)
+**Updated:** 16 December 2026 (Europe/Dublin) — tip `a78aa45` (synthetic MVP ready for human review)
 
 ## Latest checkpoint
 
-- MapLibre nearby on iOS (#36) + Android (#38); a11y polish (#37); Settings; SharedSdkHost ios green on `34f7a39`
-- Local make test PASS; tip ios MapLibre xcodebuild PASS @ 8df1476 (49846080054); mobile/backend/security PASS @ d89f1e5
-- Remaining human: NTA licence/credentials, tile licensing, device a11y/emulator map, no main merge
+- Tip `a78aa45`: MapLibre both platforms + a11y + location denial + coverage honesty + CACHE/STALE + T7-SEC
+- Verified: `make test` / `verify` / `smoke` / `smoke-otp` PASS; ios MapLibre CI PASS @ `8df1476`; mobile/backend/security PASS @ `d89f1e5`
+- Autonomous agent scope for synthetic Ireland MVP is ready for human review on PR #4
+- Remaining **human** blockers only: NTA licence/credentials, production tile licensing, device TalkBack/VoiceOver, explicit main-merge/deploy approval
 
 ## Objective
 
@@ -43,8 +44,8 @@ licensing, irreversible decisions, or genuine blockers.
 | 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + smoke) <!-- pragma: allowlist secret --> |
 | 4 | KMP shared architecture depth | DONE on tip (#20 favourites + #21 journey/vehicles; reconfirm CI) |
 | 5 | Native Android + iOS product UI | DONE for MVP surfaces (MapLibre both platforms + a11y + CACHE/STALE; device a11y NOT RUN) |
-| 6 | Irish provider validation, ops, security, observability | PARTIAL (ops+coverage honesty done; live NTA + tile licence human-gated) |
-| 7 | Full QA / regression / a11y / security audit | PARTIAL (T7-SEC done; T7-QA in flight; ios MapLibre CI green) |
+| 6 | Irish provider validation, ops, security, observability | PARTIAL — ops+coverage+security residual done; **live NTA human-gated** |
+| 7 | Full QA / regression / a11y / security audit | PARTIAL — local+CI gates green for synthetic path; device a11y NOT RUN; T7-QA specialist finishing formal PR |
 
 ## Orchestration rules
 
