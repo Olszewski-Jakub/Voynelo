@@ -1,10 +1,12 @@
 openapi: 3.0.3
 info:
   title: Voynelo API  # pragma: allowlist secret
-  version: 1.0.0-phase0
-  description: Phase 0 contract — coverage and capabilities only.
+  version: 1.1.0-phase1
+  description: >
+    Phase 1 contract — coverage, capabilities, nearby stops, search, routes,
+    and schedule-only stop departures from published GTFS snapshots.
 servers:
-  - url: http://localhost:8080  # pragma: allowlist secret
+  - url: http://127.0.0.1:8080  # pragma: allowlist secret
 paths:
   /v1/coverage:
     get:
@@ -28,6 +30,104 @@ paths:
           description: Capability document
         "400":
           description: Unknown or invalid region
+  /v1/stops/nearby:
+    get:
+      summary: Nearest published stops
+      operationId: getNearbyStops
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema: { type: number, format: double }
+        - name: lon
+          in: query
+          required: true
+          schema: { type: number, format: double }
+        - name: radiusM
+          in: query
+          schema: { type: integer, default: 500 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Distance-sorted stops from published schedule snapshots
+        "400":
+          description: Invalid coordinates or radius
+  /v1/search:
+    get:
+      summary: Search stops and routes
+      operationId: searchSchedule
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 25 }
+      responses:
+        "200":
+          description: Matching stops and routes
+        "400":
+          description: Invalid query
+  /v1/routes/{providerId}/{feedId}/{externalId}:
+    get:
+      summary: Route detail
+      operationId: getRoute
+      description: Canonical route id is providerId/feedId/externalId.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Route from published snapshot
+        "404":
+          description: Unknown route
+  /v1/stops/{providerId}/{feedId}/{externalId}/departures:
+    get:
+      summary: Schedule-only stop departures
+      operationId: getStopDepartures
+      description: >
+        Canonical stop id is providerId/feedId/externalId. Returns SCHEDULED
+        departures only (no GTFS-RT). Supports GTFS times beyond 24:00.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: serviceDate
+          in: query
+          schema: { type: string, format: date }
+        - name: afterSeconds
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Departures for the service date in the agency timezone
+        "404":
+          description: Unknown stop
   /actuator/health:
     get:
       summary: Health probe

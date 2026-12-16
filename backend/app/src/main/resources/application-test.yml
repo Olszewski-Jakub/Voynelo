@@ -12,3 +12,6 @@ logging:
   level:
     root: WARN
     com.sethlen.voynelo: INFO  # pragma: allowlist secret
+  schedule-import:
+    on-startup: false  # pragma: allowlist secret
+    sources: []

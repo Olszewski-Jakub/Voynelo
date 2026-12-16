@@ -21,6 +21,7 @@ dependencies {
     implementation(project(":region-config"))
     implementation(project(":registry"))
     implementation(project(":persistence"))
+    implementation(project(":ingestion"))
     implementation(project(":routing"))
     implementation(libs.kotlin.reflect)
     implementation(libs.spring.boot.starter.web)

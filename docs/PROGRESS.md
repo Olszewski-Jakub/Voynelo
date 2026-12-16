@@ -10,6 +10,35 @@ launching on `cursor/mvp-integration-886f`.
 
 See also: `docs/MVP_GOAL.md`, `docs/AGENT_TASKS.md`.
 
+
+## T1-ING — GTFS schedule ingestion + schedule APIs (this branch)
+
+Branch: `cursor/phase-1-gtfs-ingestion-886f` (PR → `cursor/mvp-integration-886f`)
+
+### Delivered
+
+- Module `backend/ingestion` (parser, trusted local zip/dir source, atomic snapshot importer, schedule queries)
+- Flyway `V3__gtfs_schedule.sql` (snapshots, agencies, stops+geography, routes, trips, stop_times, calendar, calendar_dates, shapes)
+- REST: `GET /v1/stops/nearby`, `GET /v1/search`, `GET /v1/routes/{provider}/{feed}/{id}`, `GET /v1/stops/.../departures`
+- Startup import discovers registry `file:` GTFS_SCHEDULE feeds (Aurora zip after T1-GTFS integrate)
+- OpenAPI 1.1.0-phase1; smoke extended; ADR 0009
+- ITs: Testcontainers PostGIS + `fixtures/synthetic/aurora/dist/aurora-gtfs.zip` (overnight `25:15:00`, DST bridge `20260328`)  # pragma: allowlist secret
+
+### Commands (to re-verify after rebase)
+
+```bash
+cd backend && ./gradlew :ingestion:test :domain:test :app:test --no-daemon
+# or: make test
+# smoke (imports Aurora zip on startup): make smoke
+```
+
+### Handover / non-goals
+
+- Does **not** rewrite T1-GTFS pack files; consumes `aurora-gtfs.zip` as published on integration
+- No GTFS-RT / live polling
+- Registry health metrics remain T1-REG
+
+
 ## Verified baseline (Phase 0 on `main` @ `72242af`)
 
 ### What exists
@@ -60,8 +89,8 @@ docker --version  # 29.10.2
 
 ## Known limitations (carry forward)
 
-- Synthetic GTFS for `xx-aurora` complete (`fixtures/synthetic/aurora/`); schedule ingest still open (T1-ING) <!-- pragma: allowlist secret -->
-- No GTFS import / nearby / departures / journeys yet
+- Synthetic GTFS for `xx-aurora` complete (`fixtures/synthetic/aurora/dist/aurora-gtfs.zip`) <!-- pragma: allowlist secret -->
+- T1-ING on this branch adds GTFS import + nearby/search/route/departures (schedule-only); journeys still open
 - Room DAO/KSP not fully wired; in-memory favourites only
 - iOS shared framework linking unverified on macOS CI
 - No live provider verification

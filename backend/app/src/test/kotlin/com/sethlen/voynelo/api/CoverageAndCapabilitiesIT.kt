@@ -39,7 +39,7 @@ class CoverageAndCapabilitiesIT {
     }
 
     @Test
-    fun `capabilities are honest for phase 0`() {
+    fun `capabilities are honest for schedule phase`() {
         mockMvc
             .get("/v1/capabilities") {
                 param("region", "ie")
@@ -47,6 +47,7 @@ class CoverageAndCapabilitiesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.implemented") { value(hasItem("coverage")) }
+                jsonPath("$.implemented") { value(hasItem("nearby_stops")) }
                 jsonPath("$.planned") { value(hasItem("journey_planning")) }
             }
     }

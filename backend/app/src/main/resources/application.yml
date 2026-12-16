@@ -46,6 +46,9 @@ voynelo:  # pragma: allowlist secret
   default-region: ${VOYNELO_REGION:ie}  # pragma: allowlist secret
   region-config-dir: ${VOYNELO_REGION_CONFIG_DIR:config/regions}  # pragma: allowlist secret
   sync-registry-on-startup: true
+  schedule-import:
+    on-startup: true
+    sources: []
   routing:
     otp:
       enabled: ${VOYNELO_OTP_ENABLED:false}  # pragma: allowlist secret

@@ -75,8 +75,45 @@ python3 - <<'PY'
 import json
 data=json.load(open("/tmp/voynelo-smoke-capabilities.json")) # pragma: allowlist secret
 assert "coverage" in data.get("implemented", []), data
+assert "nearby_stops" in data.get("implemented", []), data
 assert "journey_planning" in data.get("planned", []), data
 print("capabilities ok")
 PY
 
+echo "==> Nearby stops (Aurora College Green)"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/stops/nearby?lat=53.34440&lon=-6.25970&radiusM=1500" \
+  | tee /tmp/voynelo-smoke-nearby.json >/dev/null # pragma: allowlist secret
+python3 - <<'PY'
+import json
+data=json.load(open("/tmp/voynelo-smoke-nearby.json")) # pragma: allowlist secret
+assert data.get("stops"), data
+assert data["stops"][0]["name"] == "Aurora College Green", data["stops"][0]
+print("nearby ok:", data["stops"][0]["name"], "distanceM=", data["stops"][0]["distanceM"])
+PY
+
+echo "==> Search"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/search?q=B1" \
+  | tee /tmp/voynelo-smoke-search.json >/dev/null # pragma: allowlist secret
+python3 - <<'PY'
+import json
+data=json.load(open("/tmp/voynelo-smoke-search.json")) # pragma: allowlist secret
+assert any(r.get("shortName")=="B1" for r in data.get("routes",[])), data
+print("search ok")
+PY
+
+echo "==> Route + departures"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/routes/xx-aurora.transit/schedules/aurora:bus1" \
+  | tee /tmp/voynelo-smoke-route.json >/dev/null # pragma: allowlist secret
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/stops/xx-aurora.transit/schedules/aurora:harbour/departures?serviceDate=2026-03-16" \
+  | tee /tmp/voynelo-smoke-departures.json >/dev/null # pragma: allowlist secret
+python3 - <<'PY'
+import json
+route=json.load(open("/tmp/voynelo-smoke-route.json")) # pragma: allowlist secret
+deps=json.load(open("/tmp/voynelo-smoke-departures.json")) # pragma: allowlist secret
+assert route.get("shortName")=="B1", route
+assert any(d.get("arrivalTime")=="25:15:00" or d.get("departureTime")=="25:15:00" for d in deps.get("departures",[])), deps
+print("route+departures ok; overnight preserved")
+PY
+
 echo "Smoke passed."
+

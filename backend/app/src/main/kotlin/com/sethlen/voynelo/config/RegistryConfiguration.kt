@@ -5,6 +5,7 @@ import com.sethlen.voynelo.registry.ProviderRegistry // pragma: allowlist secret
 import org.slf4j.LoggerFactory
 import org.springframework.boot.ApplicationRunner
 import org.springframework.context.annotation.Bean
+import org.springframework.core.annotation.Order
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.io.ResourceLoader
 import java.nio.file.Files
@@ -34,6 +35,7 @@ class RegistryConfiguration {
     }
 
     @Bean
+    @Order(100)
     fun registrySyncRunner(
         properties: VoyneloProperties, // pragma: allowlist secret
         providerRegistry: ProviderRegistry,

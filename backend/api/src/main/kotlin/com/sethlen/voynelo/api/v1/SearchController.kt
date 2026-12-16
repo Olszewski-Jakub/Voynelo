@@ -1,0 +1,24 @@
+package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
+
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.SearchResponse // pragma: allowlist secret
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/v1")
+@Tag(name = "Search")
+class SearchController(
+    private val scheduleQueryService: ScheduleQueryService,
+) {
+    @GetMapping("/search")
+    @Operation(summary = "Search published stops and routes by name or id")
+    fun search(
+        @RequestParam q: String,
+        @RequestParam(defaultValue = "25") limit: Int,
+    ): SearchResponse = scheduleQueryService.search(q, limit)
+}

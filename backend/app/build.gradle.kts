@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":region-config"))
     implementation(project(":registry"))
     implementation(project(":persistence"))
+    implementation(project(":ingestion"))
     implementation(project(":routing"))
     implementation(project(":api"))
     implementation(libs.kotlin.reflect)
