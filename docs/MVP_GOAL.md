@@ -4,13 +4,15 @@
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin) — tip `547e8ce`
+**Updated:** 16 December 2026 (Europe/Dublin) — tip `abff2c7`
 
 ## Latest checkpoint
 
 - Vehicle history + LIVE smoke vehicles/alerts
 - Integrated specialist PRs #19 (QA), #21 (JRN), #20 (FAV), #22 (OBS)
-- Remaining: macOS `ios` CI on tip; human licence/NTA gates; no main merge
+- `docs/RELEASE_CHECKLIST.md` restored from QA evidence + history/OBS marks
+- Tip CI on `abff2c7`: gitleaks + dependency-scan SUCCESS; backend/android/ios in flight
+- Remaining: tip CI green (esp. ios); human licence/NTA gates; no main merge
 
 ## Objective
 
@@ -37,14 +39,14 @@ licensing, irreversible decisions, or genuine blockers.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 0 | Environment + engineering foundation | DONE (merged #1–#3); iOS macOS CI GREEN (run 49825021727) | <!-- pragma: allowlist secret -->
-| 1 | Registry, GTFS ingest, canonical model, schedules | DONE (registry + ingest + schedule APIs + RT packs on integration) |
-| 2 | GTFS-RT, departures, vehicles, freshness, history | DONE (synthetic packs + local RT adapter integrated) |
-| 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + journey plan smoke PASS) <!-- pragma: allowlist secret --> |
-| 4 | KMP shared architecture depth | PARTIAL (SharedSdk nearby/departures; favourites/offline specialist running) |
-| 5 | Native Android + iOS product UI | PARTIAL (iOS product UI integrated; Android Compose specialist running) |
-| 6 | Irish provider validation, ops, security, observability | IN PROGRESS (ops/observability + QA specialists; live NTA blocked on human) |
-| 7 | Full QA / regression / a11y / security audit | IN PROGRESS (T6-QA specialist) |
+| 0 | Environment + engineering foundation | DONE (merged #1–#3); iOS macOS CI historically GREEN |
+| 1 | Registry, GTFS ingest, canonical model, schedules | DONE |
+| 2 | GTFS-RT, departures, vehicles, freshness, history | DONE (synthetic + local RT; history V4) |
+| 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + smoke) <!-- pragma: allowlist secret --> |
+| 4 | KMP shared architecture depth | DONE on tip (#20 favourites + #21 journey/vehicles; reconfirm CI) |
+| 5 | Native Android + iOS product UI | MOSTLY DONE (T5-AND/IOS landed; polish/a11y gaps remain) |
+| 6 | Irish provider validation, ops, security, observability | PARTIAL (ops #22 done; live NTA human-gated) |
+| 7 | Full QA / regression / a11y / security audit | IN PROGRESS (tip CI + RELEASE checklist) |
 
 ## Orchestration rules
 
