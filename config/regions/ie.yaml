@@ -1,0 +1,65 @@
+# Proposed manifest contract: phase 1 must implement schema validation.
+# This is intentionally not an OTP-specific config file.
+schemaVersion: 1
+region:
+  id: ie
+  countryCode: IE
+  name: Ireland
+  timeZone: Europe/Dublin
+  locales: [en-IE, ga-IE]
+  currency: EUR
+  coveragePolicy: validated-provider-service-area
+providers:
+  - id: ie.nta
+    name: National Transport Authority
+    documentation: https://developer.nationaltransport.ie/
+    catalogue: https://developer.nationaltransport.ie/GTFS
+    licenseStatus: verify-before-publication
+    feeds:
+      - id: schedules
+        type: gtfs-schedule
+        url: https://www.transportforireland.ie/transitData/Data/GTFS_All.zip
+        enabledInLiveMode: false
+        proposedRefreshSeconds: 21600
+      - id: realtime-compatible-schedules
+        type: gtfs-schedule
+        url: https://www.transportforireland.ie/transitData/Data/GTFS_Realtime.zip
+        enabledInLiveMode: false
+        proposedRefreshSeconds: 21600
+        overlaps: [schedules]
+      - id: trip-updates
+        type: gtfs-realtime
+        entityType: trip-update
+        staticFeedRef: realtime-compatible-schedules
+        url: https://api.nationaltransport.ie/gtfsr/v2/TripUpdates
+        enabledInLiveMode: false
+        proposedRefreshSeconds: 30
+        proposedMaxAgeSeconds: 90
+        authentication:
+          type: api-key
+          secretEnv: NTA_API_KEY
+          header: Ocp-Apim-Subscription-Key
+      - id: vehicle-positions
+        type: gtfs-realtime
+        entityType: vehicle-position
+        staticFeedRef: realtime-compatible-schedules
+        url: https://api.nationaltransport.ie/gtfsr/v2/Vehicles
+        enabledInLiveMode: false
+        proposedRefreshSeconds: 30
+        proposedMaxAgeSeconds: 90
+        authentication:
+          type: api-key
+          secretEnv: NTA_API_KEY
+          header: Ocp-Apim-Subscription-Key
+  - id: ie.irishrail
+    name: Irish Rail
+    documentation: https://api.irishrail.ie/realtime/
+    licenseStatus: verify-before-publication
+    enabled: false
+  - id: ie.luas
+    name: Luas
+    documentation: https://data.gov.ie/dataset/luas-forecasting-api
+    licenseStatus: verify-before-publication
+    enabled: false
+# All live URLs, header, source association and polling are candidates pending live
+# docs, quota, licence and fixture/coverage verification. No automatic activation.
