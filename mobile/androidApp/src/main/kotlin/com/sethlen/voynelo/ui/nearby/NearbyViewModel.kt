@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
-import com.sethlen.voynelo.shared.data.local.FavouritesStore // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
@@ -50,7 +50,7 @@ sealed interface NearbyUiState {
 
 class NearbyViewModel(
     private val getNearbyStops: GetNearbyStopsUseCase,
-    private val favouritesStore: FavouritesStore,
+    private val favouritesRepository: FavouritesRepository,
 ) : ViewModel() {
     private val pin = DemoPins.CollegeGreen
     private val query =
@@ -68,7 +68,7 @@ class NearbyViewModel(
     fun refresh() {
         viewModelScope.launch {
             _state.value = NearbyUiState.Loading
-            val favourites = favouritesStore.listStopIds().toSet()
+            val favourites = favouritesRepository.listStops().map { it.stopId }.toSet()
             getNearbyStops(query).fold(
                 onSuccess = { fetch ->
                     if (fetch.data.stops.isEmpty()) {
@@ -119,15 +119,14 @@ class NearbyViewModel(
         }
     }
 
-    fun toggleFavourite(stopId: String) {
+    fun toggleFavourite(stopId: String, stopName: String) {
         viewModelScope.launch {
-            val current = favouritesStore.listStopIds()
-            if (stopId in current) {
-                favouritesStore.removeStop(stopId)
+            if (favouritesRepository.isStopFavourite(stopId)) {
+                favouritesRepository.removeStop(stopId)
             } else {
-                favouritesStore.addStop(stopId)
+                favouritesRepository.addStop(stopId = stopId, name = stopName)
             }
-            val favourites = favouritesStore.listStopIds().toSet()
+            val favourites = favouritesRepository.listStops().map { it.stopId }.toSet()
             _state.update { ui ->
                 when (ui) {
                     is NearbyUiState.Content -> ui.copy(favouriteIds = favourites)

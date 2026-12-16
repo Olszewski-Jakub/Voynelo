@@ -2,57 +2,33 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `187ef6f` on `cursor/mvp-integration-886f`
+Tip: merging T5-AND-FAV (#24)
 
 ## Integrated
 
 - T1–T3 schedule/RT/OTP; T4-KMP + T4-JRN (#21) + T4-FAV (#20)
-- T5-IOS / T5-AND native product surfaces (nearby/search/departures/route/journey/coverage)
-- Vehicle observation history (Flyway V4, 14-day retention)
-- T6-QA (#19) feed bounds + smoke/deps hardening
-- T6-OBS (#22): structured HTTP logs, readiness, Micrometer, OPS_RUNBOOK
-- #23 JourneyService pbx + JSON facade cherry-picked; Room iOS `ExperimentalForeignApi` OptIn
+- T5-IOS / T5-AND native product surfaces
+- Vehicle observation history (Flyway V4)
+- T6-QA (#19), T6-OBS (#22), JourneyService pbx (#23) + Room iOS OptIn
+- JourneyPlanIT + Android nearby STALE vs CACHE
+- **T5-AND-FAV (#24): Android Favourites tab (list/remove/reorder)**
 
-## Honest product gaps (P0 wave in flight)
+## Product gaps remaining (P0)
 
-- No vehicles / alerts Compose or SwiftUI screens yet (SharedSdk ready)
-- iOS favourites still ephemeral (`LocalFavouritesStore`); SharedSdk Room unused on iOS
-- Android Room favourites exist but no Favourites tab
-- RELEASE_CHECKLIST §C corrected to match
+- Vehicles / alerts Compose + SwiftUI screens (specialists running)
+- iOS favourites still ephemeral (T5-IOS-FAV running)
 
-## Verification
-
-| Gate | Result |
-| --- | --- |
-| Tip `abff2c7` backend `test` | PASS |
-| Tip `abff2c7` `android-and-shared` | PASS |
-| Tip `abff2c7` gitleaks + dependency-scan | PASS |
-| Tip `abff2c7` ios | was PENDING behind stale runner; superseded by `187ef6f` push |
-| Local VehicleHistoryIT + smoke LIVE | PASS (earlier this session) |
-
-## Specialists (concurrency 4/4)
+## Specialists
 
 | Task | Agent | Status |
 | --- | --- | --- |
-| T5-AND-RT vehicles/alerts Compose | `bc-2f65d228` | RUNNING |
-| T5-IOS-RT vehicles/alerts SwiftUI | `bc-affb1e21` | RUNNING |
-| T5-IOS-FAV Room wire | `bc-c3e6aae0` | RUNNING |
-| T5-AND-FAV Favourites tab | `bc-9c051aa6` | RUNNING |
-
-## Capability set (honest)
-
-Implemented backend/synthetic: coverage, nearby_stops, search, departures,
-journey_planning, live_vehicles API, disruptions API, favourites persistence (Android).
-Native UI incomplete for vehicles/alerts/favourites list (iOS persist).
-Live NTA polling remains disabled. `xx-aurora` is SYNTHETIC/DEMO only. <!-- pragma: allowlist secret -->
-
-## Added on tip this wave
-
-- `JourneyPlanIT` (OTP-disabled → 503 UNAVAILABLE, validation errors)
-- Android nearby surfaces `ScheduleDataSource.STALE` distinctly from CACHE
+| T5-AND-FAV | bc-9c051aa6 | DONE — integrating #24 |
+| T5-AND-RT | bc-2f65d228 | RUNNING |
+| T5-IOS-RT | bc-affb1e21 | RUNNING |
+| T5-IOS-FAV | bc-c3e6aae0 | RUNNING |
 
 ## Next
 
-1. Await tip CI on `187ef6f` including ios (OptIn should unblock K/N)
-2. Integrate specialist PRs when green
+1. Tip CI green including ios
+2. Integrate remaining P0 UI PRs
 3. Humans: licence / NTA key; no merge to main

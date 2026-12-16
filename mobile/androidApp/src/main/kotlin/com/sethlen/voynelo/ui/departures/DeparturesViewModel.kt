@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
-import com.sethlen.voynelo.shared.data.local.FavouritesStore // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
@@ -50,7 +50,7 @@ sealed interface DeparturesUiState {
 
 class DeparturesViewModel(
     private val getStopDepartures: GetStopDeparturesUseCase,
-    private val favouritesStore: FavouritesStore,
+    private val favouritesRepository: FavouritesRepository,
     private val stopIdRaw: String,
     private val stopNameHint: String?,
 ) : ViewModel() {
@@ -74,7 +74,7 @@ class DeparturesViewModel(
                 return@launch
             }
             _state.value = DeparturesUiState.Loading
-            val favourited = stopIdRaw in favouritesStore.listStopIds()
+            val favourited = favouritesRepository.isStopFavourite(stopIdRaw)
             val query =
                 DeparturesQuery(
                     providerId = stopId.providerId,
@@ -130,13 +130,23 @@ class DeparturesViewModel(
     fun toggleFavourite() {
         if (stopId == null) return
         viewModelScope.launch {
-            val current = favouritesStore.listStopIds()
-            if (stopIdRaw in current) {
-                favouritesStore.removeStop(stopIdRaw)
+            val displayName =
+                when (val ui = _state.value) {
+                    is DeparturesUiState.Content -> ui.stopName
+                    is DeparturesUiState.Empty -> ui.stopName
+                    else -> stopNameHint ?: stopIdRaw
+                }
+            if (favouritesRepository.isStopFavourite(stopIdRaw)) {
+                favouritesRepository.removeStop(stopIdRaw)
             } else {
-                favouritesStore.addStop(stopIdRaw)
+                favouritesRepository.addStop(
+                    stopId = stopIdRaw,
+                    name = displayName.ifBlank { stopIdRaw },
+                    providerId = stopId.providerId,
+                    feedId = stopId.feedId,
+                )
             }
-            val favourited = stopIdRaw in favouritesStore.listStopIds()
+            val favourited = favouritesRepository.isStopFavourite(stopIdRaw)
             _state.update { ui ->
                 when (ui) {
                     is DeparturesUiState.Content -> ui.copy(isFavourite = favourited)
