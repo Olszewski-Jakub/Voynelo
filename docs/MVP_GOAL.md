@@ -4,7 +4,13 @@
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin) — tip `284bf39`
+**Updated:** 16 December 2026 (Europe/Dublin) — tip `547e8ce`
+
+## Latest checkpoint
+
+- Vehicle history + LIVE smoke vehicles/alerts
+- Integrated specialist PRs #19 (QA), #21 (JRN), #20 (FAV), #22 (OBS)
+- Remaining: macOS `ios` CI on tip; human licence/NTA gates; no main merge
 
 ## Objective
 
