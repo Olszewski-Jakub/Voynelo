@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Entry point for realtime product surfaces (vehicles + disruptions).
-/// MapLibre is out of scope — list rows only, GPS never invented.
+/// Map overlay is out of scope — list rows only, GPS never invented.
 struct LiveHubScreen: View {
     var body: some View {
         NavigationStack {

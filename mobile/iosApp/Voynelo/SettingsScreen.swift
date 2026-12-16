@@ -97,15 +97,15 @@ struct SettingsScreen: View {
 
     private var mapSection: some View {
         Section("Map") {
-            LabeledContent("Renderer", value: "MapLibre Native")
-            LabeledContent("Tiles", value: MapStyleConfig.tileProviderName)
+            LabeledContent("Renderer", value: "Apple Maps (MapKit)")
+            LabeledContent("Basemap", value: MapStyleConfig.tileProviderName)
             Text(MapStyleConfig.attribution)
                 .font(.footnote)
                 .accessibilityLabel(MapStyleConfig.attributionAccessibilityLabel)
-            Link("OpenStreetMap copyright", destination: MapStyleConfig.osmCopyrightURL)
+            Link("About Apple Maps", destination: MapStyleConfig.appleMapsURL)
             Text(
-                "Demo tile host only; production needs a licensed tile service. " +
-                    "Map markers are published stop positions — no invented vehicles or GPS."
+                "Map markers are published stop positions only — no invented vehicles or GPS. " +
+                    "Transit attribution comes from the coverage API."
             )
             .font(.footnote)
             .foregroundStyle(.secondary)

@@ -8,10 +8,6 @@ settings:
   BASE_SDK: iphoneos
   SWIFT_VERSION: "5.10"
   TARGETED_DEVICE_FAMILY: "1,2"
-packages:
-  MapLibre:
-    url: https://github.com/maplibre/maplibre-gl-native-distribution
-    exactVersion: 7.1.0
 targets:
   Voynelo: # pragma: allowlist secret
     type: application
@@ -51,4 +47,3 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
     dependencies: # pragma: allowlist secret
-      - package: MapLibre

@@ -4,6 +4,7 @@ Updated: 16 December 2026 (Europe/Dublin) — UX / DX / compose stack in progres
 
 ## Landed
 
+- **iOS Apple Maps:** MapKit Nearby map; MapLibre SPM removed; ADR 0015; materials on tab/attribution (tip)
 - **iOS local build:** Stage VoyneloShared Xcode script + versioned SDK search paths; `ScheduleFetchEnvelope` `Payload: Decodable & Sendable` <!-- pragma: allowlist secret -->
 - **Compose stack:** `api` service in `compose.yaml` (`make stack`); host networking so API reaches loopback-published PostGIS; health UP + `/v1/coverage` smoked
 - **Local DX docs:** `docs/ENVIRONMENT.md` mobile localhost table; iOS README; Android `-PapiBaseUrl` <!-- pragma: allowlist secret -->

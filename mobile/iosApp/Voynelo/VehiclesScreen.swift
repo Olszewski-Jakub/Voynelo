@@ -34,7 +34,7 @@ struct VehiclesScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
-            Text("Only vehicles with finite GPS are listed. MapLibre markers are out of scope for this slice.")
+            Text("Only vehicles with finite GPS are listed. Map markers are out of scope for this list slice.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

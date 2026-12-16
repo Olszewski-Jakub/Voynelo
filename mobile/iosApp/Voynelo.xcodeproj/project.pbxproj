@@ -34,7 +34,6 @@
 		C10000000000000000000018 /* MapStyleConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* MapStyleConfig.swift */; };
 		C10000000000000000000019 /* NearbyStopsMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* NearbyStopsMapView.swift */; };
 		C1000000000000000000001A /* LocationPermissionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001A /* LocationPermissionModel.swift */; };
-		D10000000000000000000001 /* MapLibre in Frameworks */ = {isa = PBXBuildFile; productRef = E10000000000000000000001 /* MapLibre */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -74,7 +73,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D10000000000000000000001 /* MapLibre in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -150,7 +148,6 @@
 			);
 			name = Voynelo; /* pragma: allowlist secret */
 			packageProductDependencies = (
-				E10000000000000000000001 /* MapLibre */,
 			);
 			productName = Voynelo; /* pragma: allowlist secret */
 			productReference = A10000000000000000000006 /* Voynelo.app */; /* pragma: allowlist secret */
@@ -176,7 +173,6 @@
 			);
 			mainGroup = A10000000000000000000007;
 			packageReferences = (
-				F10000000000000000000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */,
 			);
 			productRefGroup = A10000000000000000000009 /* Products */;
 			projectDirPath = "";
@@ -364,24 +360,7 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		F10000000000000000000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
-			requirement = {
-				kind = exactVersion;
-				version = 7.1.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
 
-/* Begin XCSwiftPackageProductDependency section */
-		E10000000000000000000001 /* MapLibre */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = F10000000000000000000001 /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */;
-			productName = MapLibre;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A10000000000000000000001 /* Project object */;
 }

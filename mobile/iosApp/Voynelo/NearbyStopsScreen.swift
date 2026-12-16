@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Nearby stops with a MapLibre map / list toggle. Markers come only from stop coordinates the API
+/// Nearby stops with an Apple Maps / list toggle. Markers come only from stop coordinates the API
 /// publishes; vehicles, GPS tracks and ETAs are never invented on this screen.
 struct NearbyStopsScreen: View {
     enum DisplayMode: String, CaseIterable, Identifiable {
@@ -23,10 +23,8 @@ struct NearbyStopsScreen: View {
     @State private var phase: LoadPhase<NearbyScheduleBoard> = .loading
     @State private var mode: DisplayMode = .map
     @State private var selectedStopId: String?
-    @State private var mapStyleError: String?
     @State private var favourites = DeviceFavouritesStore.shared
     @StateObject private var location = LocationPermissionModel()
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
 
     /// Nearby payload plus SharedSdk schedule provenance (NETWORK / CACHE / STALE).
@@ -211,9 +209,7 @@ struct NearbyStopsScreen: View {
                     stops: plotted,
                     origin: origin,
                     originIsDevice: location.deviceOrigin != nil,
-                    styleURL: MapStyleConfig.styleURL(dark: colorScheme == .dark),
-                    selectedStopId: $selectedStopId,
-                    onStyleLoadResult: { mapStyleError = $0 }
+                    selectedStopId: $selectedStopId
                 )
                 .accessibilityLabel("Map of \(plotted.count) nearby stops")
                 if let selected {
@@ -230,10 +226,6 @@ struct NearbyStopsScreen: View {
     @ViewBuilder
     private func mapNotices(plottedCount: Int, unplottedCount: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if let mapStyleError {
-                Text("Map tiles unavailable (\(mapStyleError)). Stop markers may be missing a basemap; the list view still works.")
-                    .foregroundStyle(.orange)
-            }
             if plottedCount == 0 {
                 Text("The API published no coordinates for these stops, so nothing is plotted. Use the list view.")
                     .foregroundStyle(.secondary)
@@ -245,7 +237,7 @@ struct NearbyStopsScreen: View {
         .font(.caption)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
-        .padding(.bottom, mapStyleError == nil && unplottedCount == 0 && plottedCount > 0 ? 0 : 6)
+        .padding(.bottom, unplottedCount == 0 && plottedCount > 0 ? 0 : 6)
         .accessibilityElement(children: .combine)
     }
 
@@ -282,7 +274,7 @@ struct NearbyStopsScreen: View {
             .accessibilityLabel("Departures for \(stop.name)")
         }
         .padding()
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 
@@ -372,7 +364,7 @@ struct NearbyStopsScreen: View {
     }
 }
 
-/// Always-visible tile/data attribution under the map (MapLibre's own "i" button stays enabled too).
+/// Always-visible Apple Maps / data attribution under the map.
 struct MapAttributionBar: View {
     var body: some View {
         HStack(spacing: 6) {
@@ -380,16 +372,16 @@ struct MapAttributionBar: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 4)
-            Link("Licence", destination: MapStyleConfig.osmCopyrightURL)
+            Link("Apple Maps", destination: MapStyleConfig.appleMapsURL)
                 .fontWeight(.semibold)
-                .accessibilityLabel("OpenStreetMap copyright and licence")
+                .accessibilityLabel("About Apple Maps")
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
         .padding(.horizontal)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
-        .background(VoyneloColors.bannerFill) // pragma: allowlist secret
+        .background(.ultraThinMaterial)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(MapStyleConfig.attributionAccessibilityLabel)
     }

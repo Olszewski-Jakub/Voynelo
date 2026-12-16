@@ -56,7 +56,7 @@ fi
 require_id "B10000000000000000000017" "SettingsScreen.swift"
 require_id "C10000000000000000000017" "SettingsScreen.swift in Sources"
 
-# MapLibre nearby map sources (…18–…1A).
+# Nearby map sources (…18–…1A) — Apple Maps / MapKit.
 require_id "B10000000000000000000018" "MapStyleConfig.swift"
 require_id "C10000000000000000000018" "MapStyleConfig.swift in Sources"
 require_id "B10000000000000000000019" "NearbyStopsMapView.swift"
@@ -64,49 +64,26 @@ require_id "C10000000000000000000019" "NearbyStopsMapView.swift in Sources"
 require_id "B1000000000000000000001A" "LocationPermissionModel.swift"
 require_id "C1000000000000000000001A" "LocationPermissionModel.swift in Sources"
 
-# MapLibre Native iOS via SPM: pinned exact version, linked product, lockfile in sync.
-MAPLIBRE_VERSION="7.1.0"
-MAPLIBRE_REPO="https://github.com/maplibre/maplibre-gl-native-distribution"
-RESOLVED="${ROOT}/mobile/iosApp/Voynelo.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved" # pragma: allowlist secret
-require_text() {
-  local needle="$1" what="$2"
-  if ! grep -qF -- "$needle" "$PBX"; then
-    echo "MISSING ${what}" >&2
-    missing=1
-  fi
-}
-require_text "repositoryURL = \"${MAPLIBRE_REPO}\";" "MapLibre XCRemoteSwiftPackageReference"
-require_text "kind = exactVersion;" "MapLibre exactVersion requirement"
-require_text "version = ${MAPLIBRE_VERSION};" "MapLibre version ${MAPLIBRE_VERSION}"
-require_text "productName = MapLibre;" "MapLibre XCSwiftPackageProductDependency"
-require_text "D10000000000000000000001 /* MapLibre in Frameworks */," "MapLibre in Frameworks build phase"
-require_text "E10000000000000000000001 /* MapLibre */," "MapLibre packageProductDependencies entry"
-require_text "F10000000000000000000001 /* XCRemoteSwiftPackageReference \"maplibre-gl-native-distribution\" */," \
-  "MapLibre packageReferences entry"
-if [[ ! -f "$RESOLVED" ]]; then
-  echo "MISSING Package.resolved at ${RESOLVED}" >&2
-  missing=1
-elif ! grep -qF "\"version\" : \"${MAPLIBRE_VERSION}\"" "$RESOLVED" \
-  || ! grep -qF "\"location\" : \"${MAPLIBRE_REPO}\"" "$RESOLVED"; then
-  echo "Package.resolved does not pin ${MAPLIBRE_REPO} @ ${MAPLIBRE_VERSION}" >&2
+# Apple Maps (MapKit): no MapLibre SPM; NearbyStopsMapView must import MapKit.
+if grep -qF "MapLibre" "$PBX"; then
+  echo "pbxproj must not reference MapLibre after Apple Maps migration" >&2
   missing=1
 fi
-if ! grep -q "^import MapLibre$" "${SWIFT_DIR}/NearbyStopsMapView.swift"; then
-  echo "NearbyStopsMapView.swift must import MapLibre" >&2
+if ! grep -q "^import MapKit$" "${SWIFT_DIR}/NearbyStopsMapView.swift"; then
+  echo "NearbyStopsMapView.swift must import MapKit" >&2
   missing=1
 fi
-# Map style URL trust: reject embedded credentials (parity with Android MapStyleConfig).
+if grep -q "^import MapLibre$" "${SWIFT_DIR}/NearbyStopsMapView.swift"; then
+  echo "NearbyStopsMapView.swift must not import MapLibre" >&2
+  missing=1
+fi
 MAP_STYLE="${SWIFT_DIR}/MapStyleConfig.swift"
-if ! grep -qF 'url.user != nil || url.password != nil' "$MAP_STYLE"; then
-  echo "MapStyleConfig.swift must reject URL userinfo (url.user / url.password)" >&2
+if ! grep -qF 'Apple Maps' "$MAP_STYLE"; then
+  echo "MapStyleConfig.swift must attribute Apple Maps" >&2
   missing=1
 fi
-if ! grep -qF 'tiles.openfreemap.org/styles/positron' "$MAP_STYLE"; then
-  echo "MapStyleConfig.swift must default to OpenFreeMap https positron style" >&2
-  missing=1
-fi
-if ! grep -qF 'https://tiles.openfreemap.org/styles/' "$MAP_STYLE"; then
-  echo "MapStyleConfig.swift defaults must use https OpenFreeMap styles" >&2
+if grep -qiE 'openfreemap|MapLibre' "$MAP_STYLE"; then
+  echo "MapStyleConfig.swift must not reference OpenFreeMap/MapLibre" >&2
   missing=1
 fi
 if ! grep -q "NSLocationWhenInUseUsageDescription" "${SWIFT_DIR}/Info.plist"; then

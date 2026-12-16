@@ -34,5 +34,7 @@ struct RootTabView: View {
                 }
         }
         .tint(VoyneloColors.accent) // pragma: allowlist secret
+        .toolbarBackground(.ultraThinMaterial, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 }

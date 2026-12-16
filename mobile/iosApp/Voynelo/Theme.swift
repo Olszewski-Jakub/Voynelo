@@ -22,12 +22,12 @@ enum VoyneloColors { // pragma: allowlist secret
     /// Label colour on an `accent` fill (white on aqua would fail contrast in dark mode).
     static let onAccent = adaptive(light: 0xFFFFFF, dark: 0x073F3C)
 
-    /// UIKit accent for MapLibre ornaments (matches SwiftUI `accent`).
+    /// UIKit accent for map ornaments (matches SwiftUI `accent`).
     static let uiAccent = UIColor { traits in
         traits.userInterfaceStyle == .dark ? uiAqua : uiTeal
     }
 
-    /// Foreground drawn on top of `uiAccent` fills in MapLibre annotation views.
+    /// Foreground drawn on top of `uiAccent` fills in map annotation views.
     static let uiOnAccent = UIColor { traits in
         traits.userInterfaceStyle == .dark ? uiTeal : .white
     }
