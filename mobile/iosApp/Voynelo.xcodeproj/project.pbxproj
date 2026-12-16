@@ -172,7 +172,7 @@
 			buildSettings = {
 				PRODUCT_BUNDLE_IDENTIFIER = com.sethlen.voynelo; /* pragma: allowlist secret */
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Voynelo/Info.plist; /* pragma: allowlist secret */
@@ -183,6 +183,12 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+					"$(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					VoyneloShared, /* pragma: allowlist secret */
 				);
 			};
 			name = Debug;
@@ -192,7 +198,7 @@
 			buildSettings = {
 				PRODUCT_BUNDLE_IDENTIFIER = com.sethlen.voynelo; /* pragma: allowlist secret */
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Voynelo/Info.plist; /* pragma: allowlist secret */
@@ -203,6 +209,12 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+					"$(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					VoyneloShared, /* pragma: allowlist secret */
 				);
 			};
 			name = Release;

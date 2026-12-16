@@ -12,13 +12,18 @@ Native SwiftUI application (`com.sethlen.voynelo`). <!-- pragma: allowlist secre
 ## Verified
 
 - **Linux:** NOT RUN (no Xcode)
-- **macOS GitHub Actions:** see `.github/workflows/ios.yml` for actual results
+- **macOS GitHub Actions:** see `.github/workflows/ios.yml` and `docs/PROGRESS.md` (T0-IOS)
 
 ## Local (macOS)
 
 ```bash
 cd mobile
 ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
+# Stage framework where Xcode FRAMEWORK_SEARCH_PATHS looks:
+mkdir -p shared/build/xcode-frameworks/Debug/iphonesimulator
+FRAMEWORK=VoyneloShared.framework # pragma: allowlist secret
+cp -R "shared/build/bin/iosSimulatorArm64/debugFramework/${FRAMEWORK}" \
+  shared/build/xcode-frameworks/Debug/iphonesimulator/
 # Generate Xcode project if needed:
 # brew install xcodegen && cd iosApp && xcodegen generate
 open iosApp/Voynelo.xcodeproj <!-- pragma: allowlist secret -->

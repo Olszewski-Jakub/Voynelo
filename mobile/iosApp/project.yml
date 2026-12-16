@@ -17,11 +17,22 @@ targets:
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.sethlen.voynelo # pragma: allowlist secret
       INFOPLIST_GENERATION: true
-      GENERATE_INFOPLIST_FILE: true
+      GENERATE_INFOPLIST_FILE: false # pragma: allowlist secret
+      INFOPLIST_FILE: Voynelo/Info.plist # pragma: allowlist secret
       PRODUCT_NAME: Voynelo # pragma: allowlist secret
       MARKETING_VERSION: 0.1.0
       CURRENT_PROJECT_VERSION: 1
       SWIFT_EMIT_LOC_STRINGS: true
+      SWIFT_VERSION: "5.10"
+      # Prefer staged CI path; also accept direct Gradle debugFramework output.
+      FRAMEWORK_SEARCH_PATHS:
+        - $(inherited)
+        - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        - $(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework
+      OTHER_LDFLAGS:
+        - $(inherited)
+        - -framework
+        - VoyneloShared # pragma: allowlist secret
     info:
       path: Voynelo/Info.plist # pragma: allowlist secret
       properties:
