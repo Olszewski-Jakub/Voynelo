@@ -77,7 +77,7 @@ CREATE TEMP TABLE envcheck_stop (
   geom geometry(Point, 4326) NOT NULL
 );
 INSERT INTO envcheck_stop (id, geom) VALUES (
-  'fixture:college-green', # pragma: allowlist secret
+  'envcheck:college-green',
   ST_SetSRID(ST_MakePoint(-6.2597, 53.3444), 4326)
 );
 SELECT round(ST_Distance(
@@ -85,7 +85,7 @@ SELECT round(ST_Distance(
   ST_SetSRID(ST_MakePoint(-6.2603, 53.3498), 4326)::geography
 ))::int
 FROM envcheck_stop
-WHERE id = 'fixture:college-green'; # pragma: allowlist secret
+WHERE id = 'envcheck:college-green';
 ROLLBACK;
 SQL
 )"
@@ -104,12 +104,12 @@ echo "==> Docker image build"
 build_dir="$(mktemp -d /tmp/voynelo-docker-build-XXXXXX)" # pragma: allowlist secret
 cat > "${build_dir}/Dockerfile" <<'EOF'
 FROM alpine:3.24
-CMD ["echo", "voynelo-env-ok"] # pragma: allowlist secret
+CMD ["echo", "mvp-env-ok"]
 EOF
 voynelo_docker build -t voynelo-envcheck:local "$build_dir" >/tmp/voynelo-docker-build.log # pragma: allowlist secret
 build_output="$(voynelo_docker run --rm voynelo-envcheck:local)" # pragma: allowlist secret
 echo "$build_output"
-check "Docker build runs" test "$build_output" = "voynelo-env-ok" # pragma: allowlist secret
+check "Docker build runs" test "$build_output" = "mvp-env-ok" # pragma: allowlist secret
 voynelo_docker rmi voynelo-envcheck:local >/dev/null # pragma: allowlist secret
 rm -rf "$build_dir"
 
@@ -123,7 +123,7 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = "voynelo-envcheck-kmp" # pragma: allowlist secret
+rootProject.name = "voynelo-envcheck-kmp" // pragma: allowlist secret
 EOF
   cat > "${kmp_dir}/build.gradle.kts" <<'EOF'
 plugins {
@@ -141,7 +141,7 @@ kotlin {
 EOF
   mkdir -p "${kmp_dir}/src/commonMain/kotlin"
   cat > "${kmp_dir}/src/commonMain/kotlin/EnvMarker.kt" <<'EOF'
-fun envMarker(): String = "voynelo-kmp" # pragma: allowlist secret
+fun envMarker(): String = "voynelo-kmp" // pragma: allowlist secret
 EOF
   (cd "$kmp_dir" && gradle compileKotlinJvm --no-daemon)
   rm -rf "$kmp_dir"
@@ -164,7 +164,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "voynelo-envcheck-android" # pragma: allowlist secret
+rootProject.name = "voynelo-envcheck-android" // pragma: allowlist secret
 include(":lib")
 EOF
   cat > "${android_dir}/gradle.properties" <<'EOF'
@@ -180,7 +180,7 @@ plugins {
 }
 
 android {
-    namespace = "ie.sethlen.voynelo.envcheck" # pragma: allowlist secret
+    namespace = "ie.sethlen.voynelo.envcheck" // pragma: allowlist secret
     compileSdk = 36
     defaultConfig {
         minSdk = 26
@@ -205,7 +205,7 @@ EOF
 <manifest />
 EOF
   cat > "${android_dir}/lib/src/main/kotlin/ie/sethlen/voynelo/envcheck/EnvCheck.kt" <<'EOF' # pragma: allowlist secret
-package ie.sethlen.voynelo.envcheck # pragma: allowlist secret
+package ie.sethlen.voynelo.envcheck // pragma: allowlist secret
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

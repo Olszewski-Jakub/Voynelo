@@ -26,7 +26,7 @@ VOYNELO_CMDLINE_TOOLS_URL="https://dl.google.com/android/repository/${VOYNELO_CM
 VOYNELO_ANDROID_PACKAGES=( # pragma: allowlist secret
   "platform-tools"
   "platforms;android-36"
-  "platforms;android-37.0",
+  "platforms;android-37.0"
   "platforms;android-37.1"
   "build-tools;36.0.0"
   "build-tools;37.0.0"

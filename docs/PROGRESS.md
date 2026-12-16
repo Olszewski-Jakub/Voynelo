@@ -7,16 +7,23 @@ Updated: 16 December 2026 (Europe/Dublin)
 - T1 schedule stack; T2-RT local adapter; T3-OTP journey plan
 - T0-IOS GREEN: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49825021727 <!-- pragma: allowlist secret -->
 - T4-KMP SharedSdk nearby/departures
-- **T5-IOS** SwiftUI nearby/departures/search/planner/favourites (PR #15)
-- Release checklist
+- **T5-IOS** SwiftUI nearby/departures/search/planner/favourites (PR #15 @ `6605ba8`)
+- Release checklist scaffold
+
+## Orchestrator verify (this turn)
+
+- Fixed `verify-dev-environment.sh` SQL/Kotlin pragma breakage + Android SDK package id typo
+- `bash scripts/verify-dev-environment.sh` → **PASS** (PostGIS 602m, KMP JVM, Android Compose)
 
 ## In flight
 
-- T5-AND Android Compose product UI
+- T5-AND Android Compose product UI (rebasing onto integration)
 - T6-QA security/release audit
+- Tip CI after T5-IOS merge (`6605ba8`)
 
 ## Next
 
-1. Land Android UI; confirm tip ios CI for T5-IOS
-2. Complete RELEASE_CHECKLIST evidence
-3. Human gates only for main merge / live NTA / deploy
+1. Land Android UI PR when green
+2. Land QA findings/fixes
+3. Complete `docs/RELEASE_CHECKLIST.md` evidence
+4. Human gates only for main merge / live NTA / deploy
