@@ -6,6 +6,7 @@ struct StopDeparturesScreen: View {
 
     @State private var phase: LoadPhase<StopDeparturesResponse> = .loading
     @State private var favourites = DeviceFavouritesStore.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -23,8 +24,8 @@ struct StopDeparturesScreen: View {
                 }
                 .accessibilityLabel(
                     favourites.contains(stopId)
-                        ? "Remove from favourites"
-                        : "Add to favourites"
+                        ? "Remove \(stopName) from favourites"
+                        : "Add \(stopName) to favourites"
                 )
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -87,7 +88,7 @@ struct StopDeparturesScreen: View {
                 .foregroundStyle(.secondary)
             Text(board.stopId)
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
         .padding()
@@ -99,21 +100,27 @@ struct StopDeparturesScreen: View {
 
     private func departureRow(_ row: ScheduledDeparture) -> some View {
         let freshness = ObservationFreshness(raw: row.freshness)
+        let accessibilitySize = dynamicTypeSize.isAccessibilitySize
+        let lineLayout = accessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
+            lineLayout {
                 Text(row.routeShortName ?? "—")
                     .font(.title3.weight(.bold))
                     .accessibilityLabel("Route \(row.routeShortName ?? "unknown")")
                 Text(row.headsign ?? row.routeLongName ?? "")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                Spacer()
+                    .lineLimit(accessibilitySize ? nil : 2)
+                if !accessibilitySize {
+                    Spacer()
+                }
                 Text(row.departureTime)
                     .font(.title3.monospacedDigit().weight(.semibold))
                     .accessibilityLabel("Departs \(row.departureTime)")
             }
-            HStack {
+            lineLayout {
                 FreshnessBadge(freshness: freshness)
                 if freshness == .scheduled {
                     Text("Schedule only — not a live ETA")

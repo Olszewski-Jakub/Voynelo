@@ -123,7 +123,7 @@ struct NearbyStopsScreen: View {
         case .notRequested:
             Text("Location is optional. Stops are queried around the synthetic demo origin. No vehicle markers.")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         case .requesting, .locating:
             Text("Getting a single location fix…")
                 .font(.caption2)
@@ -148,7 +148,7 @@ struct NearbyStopsScreen: View {
                         : "Location is restricted on this device. Showing the synthetic demo origin."
                 )
                 .font(.caption2)
-                .foregroundStyle(.orange)
+                .foregroundStyle(VoyneloColors.warningText) // pragma: allowlist secret
                 Spacer(minLength: 4)
                 if location.status == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
                     Button("Settings") { openURL(url) }
@@ -159,7 +159,7 @@ struct NearbyStopsScreen: View {
         case .failed(let message):
             Text("Could not get a location fix (\(message)). Showing the synthetic demo origin.")
                 .font(.caption2)
-                .foregroundStyle(.orange)
+                .foregroundStyle(VoyneloColors.warningText) // pragma: allowlist secret
         }
     }
 
@@ -222,7 +222,7 @@ struct NearbyStopsScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             if let mapStyleError {
                 Text("Map tiles unavailable (\(mapStyleError)). Stop markers may be missing a basemap; the list view still works.")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(VoyneloColors.warningText) // pragma: allowlist secret
             }
             if plottedCount == 0 {
                 Text("The API published no coordinates for these stops, so nothing is plotted. Use the list view.")
@@ -295,6 +295,13 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel("\(stop.name), \(Int(stop.distanceM)) metres away")
+            .accessibilityHint("Opens departures")
+            // The inline star is hard to reach inside a combined row; expose it as an action too.
+            .accessibilityAction(
+                named: favourites.contains(stop.id) ? "Remove from favourites" : "Add to favourites"
+            ) {
+                favourites.toggle(id: stop.id, name: stop.name)
+            }
         }
         .listStyle(.plain)
     }

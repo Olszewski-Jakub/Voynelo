@@ -36,7 +36,7 @@ struct VehiclesScreen: View {
                 .textSelection(.enabled)
             Text("Only vehicles with finite GPS are listed. MapLibre markers are out of scope for this slice.")
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
@@ -102,7 +102,6 @@ struct VehiclesScreen: View {
                     )
                     .font(.body)
                     .foregroundStyle(.secondary)
-                    .accessibilityLabel("No GPS vehicle markers")
                 } else {
                     ForEach(gpsVehicles) { vehicle in
                         VehicleRow(vehicle: vehicle)
@@ -184,7 +183,7 @@ private struct VehicleRow: View {
             if let source = vehicle.sourceTimestamp {
                 Text("Observed \(source)")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)

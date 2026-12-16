@@ -136,7 +136,8 @@ struct SettingsScreen: View {
                         Task { await refreshAttributions() }
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(VoyneloColors.teal) // pragma: allowlist secret
+                    .tint(VoyneloColors.accent) // pragma: allowlist secret
+                    .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
                 }
             case .error(let message):
                 VStack(alignment: .leading, spacing: 8) {
@@ -148,7 +149,8 @@ struct SettingsScreen: View {
                         Task { await refreshAttributions() }
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(VoyneloColors.teal) // pragma: allowlist secret
+                    .tint(VoyneloColors.accent) // pragma: allowlist secret
+                    .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
                 }
             case .content(let rows):
                 Text(

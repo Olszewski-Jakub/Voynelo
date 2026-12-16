@@ -26,6 +26,7 @@ struct FavouritesScreen: View {
                             }
                         }
                         .accessibilityLabel("Favourite stop \(stop.name)")
+                        .accessibilityHint("Opens departures. Swipe actions include Remove.")
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
                                 store.remove(id: stop.id)

@@ -202,6 +202,18 @@ enum ObservationFreshness: String, Sendable {
         self == .stale || self == .cancelled
     }
 
+    /// Short visible badge text; matches Android `FreshnessKind.userLabel()`.
+    var displayLabel: String {
+        switch self {
+        case .scheduled: return "Scheduled"
+        case .liveOperator: return "Live (operator)"
+        case .predicted: return "Predicted"
+        case .stale: return "Stale"
+        case .unknown: return "Unknown"
+        case .cancelled: return "Cancelled"
+        }
+    }
+
     var accessibilityLabel: String {
         switch self {
         case .scheduled: return "Scheduled"
