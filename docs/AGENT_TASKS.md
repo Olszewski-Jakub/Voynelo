@@ -11,7 +11,7 @@ Tip: `6f673b9` (iOS MapLibre #36 merged)
 | Tip CI reconfirm | Actions | BLOCKED | PR #4 | GitHub billing/spending limit — HUMAN |
 | T5-IOS-MAP | bc-1e4141fd | DONE | #36 → tip | MapLibre 7.1.0 nearby; pbxproj PASS |
 | T5-AND-MAP | bc-a7dafc88 | RUNNING | MapLibre Android | awaiting PR |
-| T5-A11Y | bc-a2cb0abe | RUNNING | a11y polish | awaiting PR |
+| T5-A11Y | bc-a2cb0abe | PR OPEN | #37 | rebased on `687247f`; local androidApp assemble+unit PASS (ContrastTest); pbxproj OK; iOS compile + TalkBack/VoiceOver device pass NOT RUN (Linux, CI billing-blocked) |
 
 ## Human blockers
 
