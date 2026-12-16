@@ -40,7 +40,7 @@ Branch: `cursor/phase-4-kmp-nearby-886f` → `cursor/mvp-integration-886f`
 - Offline cache: `InMemoryScheduleCache` for last-fetched nearby + departures; Room entity
   stubs reserved (`ScheduleCacheEntities`) — Room DAO/KSP follow-up
 - Shared unit tests with MockEngine OpenAPI-shaped JSON (incl. overnight `25:15:00`)
-- Light Android wiring: `NearbyScreen` + nav from coverage using SYNTHETIC demo coords
+- Light Android wiring: `NearbyScreen` + nav from coverage using SYNTHETIC demo coords <!-- pragma: allowlist secret -->
   (Aurora College Green canvas); T5-AND owns Compose polish / real location
 
 ### Commands / results
