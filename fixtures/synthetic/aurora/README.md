@@ -61,7 +61,7 @@ fixtures/synthetic/aurora/ <!-- pragma: allowlist secret -->
   README.md                  # this file
   gtfs/                      # source tables (canonical)
   osm/README.md              # Phase 3 tiny OSM notes (no download)
-  gtfsrt/README.md           # Phase 2 placeholder (no protobuf yet)
+  gtfsrt/                    # Phase 2 synthetic GTFS-RT protobufs
 ```
 
 Packed artefact (generated, deterministic):
@@ -97,5 +97,14 @@ sequences, or invalid lat/lon.
 ## What this pack does **not** include
 
 - Live NTA / TFI URLs or credentials
-- GTFS-Realtime protobuf (Phase 2)
 - Full Ireland (or any) OSM extract — see `osm/README.md` for size notes only
+
+## GTFS-Realtime (Phase 2)
+
+```bash
+make pack-aurora-gtfsrt
+make validate-aurora-gtfsrt
+```
+
+See `gtfsrt/README.md`. Packs include delay, cancel, stale header, GPS vehicle,
+no-GPS vehicle (must not invent a marker), and a synthetic service alert.
