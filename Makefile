@@ -1,6 +1,6 @@
 .PHONY: bootstrap dev stack test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs \
 	ensure-aurora-gtfsrt-deps pack-aurora-gtfsrt validate-aurora-gtfsrt \
-	build-otp-graph-aurora serve-otp-aurora smoke-otp coverage-report nta-dry-run
+	build-otp-graph-aurora serve-otp-aurora smoke-otp coverage-report nta-dry-run nta-fetch-rt
 
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export JAVA_HOME ?= /usr/lib/jvm/java-21-openjdk-amd64
@@ -19,6 +19,7 @@ help:
 	@echo "  make down       - stop Compose services"
 	@echo "  make coverage-report - offline honesty summary from config/regions (no HTTP)"
 	@echo "  make nta-dry-run - opt-in single NTA TripUpdates GET (needs NTA_API_KEY + NTA_DRY_RUN_CONFIRM=1)"
+	@echo "  make nta-fetch-rt - opt-in one-shot TripUpdates download to data/live-cache/ (gitignored)"
 	@echo "  make pack-aurora-gtfs     - deterministic synthetic GTFS zip" # pragma: allowlist secret
 	@echo "  make validate-aurora-gtfs - referential integrity for aurora GTFS" # pragma: allowlist secret
 	@echo "  make pack-aurora-gtfsrt   - deterministic synthetic GTFS-RT protobufs" # pragma: allowlist secret
@@ -57,6 +58,9 @@ coverage-report:
 
 nta-dry-run:
 	bash "$(ROOT)/scripts/nta-live-dry-run.sh"
+
+nta-fetch-rt:
+	bash "$(ROOT)/scripts/nta-live-fetch-sample.sh"
 
 bootstrap:
 	bash "$(ROOT)/scripts/bootstrap.sh"

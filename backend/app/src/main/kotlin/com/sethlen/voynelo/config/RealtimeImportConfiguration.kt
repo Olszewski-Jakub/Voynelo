@@ -3,6 +3,7 @@ package com.sethlen.voynelo.config // pragma: allowlist secret
 import com.sethlen.voynelo.domain.FeedType // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.RealtimeImportRuntimeProperties // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.RealtimeImportSource // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.LiveRtHttpFetcher // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.TrustedRtFeedSource // pragma: allowlist secret
 import com.sethlen.voynelo.registry.ProviderRegistry // pragma: allowlist secret
 import org.springframework.context.annotation.Bean
@@ -21,6 +22,11 @@ class RealtimeImportConfiguration {
         val repoRoot = resolveRepoRoot()
         return TrustedRtFeedSource(TrustedRtFeedSource.defaultTrustedRoots(repoRoot))
     }
+
+    /** One-shot live HTTP fetcher; continuous polling is not started by this bean. */
+    @Bean
+    fun liveRtHttpFetcher(properties: VoyneloProperties): LiveRtHttpFetcher = // pragma: allowlist secret
+        LiveRtHttpFetcher(livePollingEnabled = properties.enableLivePolling) // pragma: allowlist secret
 
     /**
      * Fixture demos pin evaluation time near the Aurora pack header so freshness // pragma: allowlist secret

@@ -4,6 +4,7 @@ Updated: 16 December 2026 (Europe/Dublin) — UX 5-tab Live hub + NTA compose en
 
 ## Landed
 
+- **NTA opt-in fetch:** `LiveRtHttpFetcher` (host allowlist, size/timeout caps) + `make nta-fetch-rt`; continuous poller still not started; keyless path honest
 - **UX:** Android/iOS bottom nav reduced to 5 (Live hub for vehicles/alerts/coverage); Material icons replace letter glyphs and star characters; `docs/design/UX_REFINEMENT.md`
 - **Compose NTA:** `api` service receives `NTA_API_KEY` from the host env when set (live polling still default-off)
 - **Android Google Maps:** `maps-compose` 10.0.0; MapLibre removed; ADR 0016; keyless empty state; `assembleDebug` + unit tests PASS

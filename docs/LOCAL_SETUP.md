@@ -64,6 +64,7 @@ Do **not** enable until licence + quota are confirmed:
 1. Add `NTA_API_KEY` via [Apps > App Secrets](https://cursor.com/dashboard/apps/security/secrets) (never paste into chat). <!-- pragma: allowlist secret -->
    For `make nta-dry-run` / Compose on a Cloud Agent VM, also export the same name in the shell or Cloud Agent Secrets — App Secrets alone do not inject into that process. <!-- pragma: allowlist secret -->
 2. Bounded auth check (one GET, no polling): `NTA_API_KEY=… NTA_DRY_RUN_CONFIRM=1 make nta-dry-run` <!-- pragma: allowlist secret -->
+   Optional sample download: `NTA_API_KEY=… NTA_DRY_RUN_CONFIRM=1 make nta-fetch-rt` → `data/live-cache/` (gitignored). <!-- pragma: allowlist secret -->
    `compose.yaml` forwards `NTA_API_KEY` into the `api` container when present; polling still requires `VOYNELO_ENABLE_LIVE_POLLING` + feed flags. <!-- pragma: allowlist secret -->
 3. Set `VOYNELO_ENABLE_LIVE_POLLING=true` only in a private local `.env` after the dry-run passes. <!-- pragma: allowlist secret -->
 4. Flip `enabledInLiveMode` for the intended feeds in `config/regions/ie.yaml` only after review.
