@@ -19,11 +19,22 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 - T5-AND Android Compose product UI (rebasing onto integration)
 - T6-QA security/release audit
+- **T6-OBS** ops/observability (this PR): structured request logging, Actuator readiness honesty (schedule/RT/OTP), Micrometer journey + RT freshness gauges, `docs/OPS_RUNBOOK.md`
 - Tip CI after T5-IOS merge (`6605ba8`)
+
+## T6-OBS notes (Phase 6)
+
+- Branch: `cursor/phase-6-ops-observability-886f` → `cursor/mvp-integration-886f`
+- Delivered: structured request logging (query stripped), Actuator readiness group with schedule/RT/OTP honesty, Micrometer journey + RT freshness + existing import counters, `docs/OPS_RUNBOOK.md`
+- Compose ports remain `127.0.0.1` only (PostGIS/OTP/backend)
+- No production deploy; live NTA still off; no ADR (incremental on ADR 0010)
+- Verified: `make test` PASS (backend + shared KMP + Android unit) on 16 Dec 2026 (Europe/Dublin)
+- NOT RUN: `make smoke` / live OTP serve (not required for this ops slice; OTP readiness covered via disabled-adapter honesty + unit tests)
 
 ## Next
 
 1. Land Android UI PR when green
 2. Land QA findings/fixes
-3. Complete `docs/RELEASE_CHECKLIST.md` evidence
-4. Human gates only for main merge / live NTA / deploy
+3. Land T6-OBS observability PR
+4. Complete `docs/RELEASE_CHECKLIST.md` evidence
+5. Human gates only for main merge / live NTA / deploy

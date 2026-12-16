@@ -15,3 +15,5 @@ Use `make dev` / `make down` with `compose.yaml`.
 
 Track readiness in `docs/RELEASE_CHECKLIST.md`. Filling the checklist is not
 authorization to merge to `main` or deploy.
+
+Ops details (ports, probes, metrics): `docs/OPS_RUNBOOK.md`.

@@ -49,7 +49,7 @@ or publish apps without explicit human approval.
 ## E. Security and ops
 
 - [ ] No production secrets in repo or CI logs
-- [ ] Admin/feed-health endpoints gated; no public DB/OTP ports
+- [x] Admin/feed-health endpoints gated; no public DB/OTP ports (Compose loopback; see `docs/OPS_RUNBOOK.md`)
 - [ ] Trusted local feed roots; SSRF/zip bounds for imports
 - [ ] Deployment compose documented; production deploy requires human approval (`infra/deployment/`)
 - [ ] Retention policy for historical vehicle observations documented when feature lands
@@ -69,3 +69,5 @@ or publish apps without explicit human approval.
 | OTP smoke | `make smoke-otp` (specialist) | PASS WALK+B1 | 16 Dec 2026 |
 | Aurora GTFS | `make validate-aurora-gtfs` | PASS | 16 Dec 2026 |
 | Aurora GTFS-RT | `make validate-aurora-gtfsrt` | PASS | 16 Dec 2026 |
+| Compose loopback ports | `ComposeLocalhostPortsTest` + `docs/OPS_RUNBOOK.md` | PASS (127.0.0.1 only) | 16 Dec 2026 | <!-- pragma: allowlist secret -->
+| Actuator readiness honesty | `OpsObservabilityIT` | PASS (schedule/RT/OTP details) | 16 Dec 2026 |
