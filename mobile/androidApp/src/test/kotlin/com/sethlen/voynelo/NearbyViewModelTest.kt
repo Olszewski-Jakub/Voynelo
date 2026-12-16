@@ -1,0 +1,223 @@
+package com.sethlen.voynelo // pragma: allowlist secret
+
+import com.sethlen.voynelo.shared.data.RealtimeRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.InMemoryFavouritesRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ServiceAlertsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.ui.nearby.NearbyUiState // pragma: allowlist secret
+import com.sethlen.voynelo.ui.nearby.NearbyVehiclesState // pragma: allowlist secret
+import com.sethlen.voynelo.ui.nearby.NearbyViewMode // pragma: allowlist secret
+import com.sethlen.voynelo.ui.nearby.NearbyViewModel // pragma: allowlist secret
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class NearbyViewModelTest {
+    private val dispatcher = UnconfinedTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun listModeDoesNotTouchVehicleFeed() {
+        val realtime = FakeRealtime(Result.success(liveVehicles()))
+        val vm = viewModel(realtime = realtime)
+
+        val state = vm.state.value as NearbyUiState.Content
+        assertEquals(NearbyViewMode.LIST, state.mode)
+        assertEquals(NearbyVehiclesState.NotRequested, state.vehicles)
+        assertEquals(0, realtime.calls)
+    }
+
+    @Test
+    fun mapModeExposesStopMarkersAtPublishedCoordinatesOnly() {
+        val vm = viewModel(realtime = FakeRealtime(Result.success(liveVehicles())))
+
+        vm.toggleMode()
+
+        val state = vm.state.value as NearbyUiState.Content
+        assertEquals(NearbyViewMode.MAP, state.mode)
+        assertEquals(2, state.stops.size)
+        assertEquals(listOf("aurora:stop:college-green"), state.stopMarkers.map { it.id })
+        assertEquals(53.34440, state.pinLat, 0.0)
+        assertEquals(-6.25970, state.pinLon, 0.0)
+    }
+
+    @Test
+    fun mapModeShowsOnlyFiniteGpsVehiclesAndFetchesOnce() {
+        val realtime = FakeRealtime(Result.success(liveVehicles()))
+        val vm = viewModel(realtime = realtime)
+
+        vm.setMode(NearbyViewMode.MAP)
+        vm.setMode(NearbyViewMode.LIST)
+        vm.setMode(NearbyViewMode.MAP)
+
+        val vehicles = (vm.state.value as NearbyUiState.Content).vehicles as NearbyVehiclesState.Shown
+        assertEquals(listOf("bus1"), vehicles.markers.map { it.entityId })
+        assertEquals(1, realtime.calls)
+    }
+
+    @Test
+    fun vehicleFeedFailureKeepsStopsAndShowsNoVehicleMarkers() {
+        val realtime = FakeRealtime(Result.failure(RepositoryException(AppError.Network("unreachable"))))
+        val vm = viewModel(realtime = realtime)
+
+        vm.setMode(NearbyViewMode.MAP)
+
+        val state = vm.state.value as NearbyUiState.Content
+        assertEquals(1, state.stopMarkers.size)
+        val vehicles = state.vehicles as NearbyVehiclesState.Unavailable
+        assertTrue(vehicles.offline)
+    }
+
+    @Test
+    fun staleScheduleCacheStillFlagsStaleInMapMode() {
+        val vm =
+            viewModel(
+                source = ScheduleDataSource.STALE,
+                realtime = FakeRealtime(Result.success(liveVehicles())),
+            )
+
+        vm.setMode(NearbyViewMode.MAP)
+
+        val state = vm.state.value as NearbyUiState.Content
+        assertTrue(state.stale)
+        assertEquals(NearbyViewMode.MAP, state.mode)
+    }
+
+    @Test
+    fun refreshInMapModeRefetchesVehiclesOnce() {
+        val realtime = FakeRealtime(Result.success(liveVehicles()))
+        val vm = viewModel(realtime = realtime)
+        vm.setMode(NearbyViewMode.MAP)
+
+        vm.refresh()
+
+        assertEquals(2, realtime.calls)
+        assertTrue((vm.state.value as NearbyUiState.Content).vehicles is NearbyVehiclesState.Shown)
+    }
+
+    private fun viewModel(
+        source: ScheduleDataSource = ScheduleDataSource.NETWORK,
+        realtime: FakeRealtime,
+    ) = NearbyViewModel(
+        getNearbyStops = GetNearbyStopsUseCase(FakeSchedule(source)),
+        favouritesRepository = InMemoryFavouritesRepository(),
+        getVehiclePositions = GetVehiclePositionsUseCase(realtime),
+    )
+
+    private fun liveVehicles() =
+        VehiclePositionsResponse(
+            providerId = "xx-aurora.transit",
+            feedId = "vehicle-positions",
+            freshness = "LIVE_OPERATOR",
+            sourceTimestamp = "2026-03-16T12:00:00Z",
+            vehicles =
+                listOf(
+                    VehiclePosition(entityId = "bus1", lat = 53.3450, lon = -6.2580, freshness = "LIVE_OPERATOR"),
+                    VehiclePosition(entityId = "noGps", lat = Double.NaN, lon = Double.NaN, freshness = "LIVE_OPERATOR"),
+                ),
+        )
+}
+
+private class FakeSchedule(
+    private val source: ScheduleDataSource,
+) : ScheduleRepository {
+    override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
+        Result.success(
+            ScheduleFetch(
+                data =
+                    NearbyStopsResponse(
+                        lat = query.lat,
+                        lon = query.lon,
+                        radiusM = query.radiusM,
+                        stops =
+                            listOf(
+                                NearbyStop(
+                                    id = "aurora:stop:college-green",
+                                    externalId = "college-green",
+                                    name = "College Green (synthetic)",
+                                    lat = 53.34440,
+                                    lon = -6.25970,
+                                    distanceM = 0.0,
+                                    providerId = "xx-aurora.transit",
+                                    feedId = "static",
+                                ),
+                                NearbyStop(
+                                    id = "aurora:stop:no-coords",
+                                    externalId = "no-coords",
+                                    name = "Unmapped stop (synthetic)",
+                                    distanceM = 120.0,
+                                    providerId = "xx-aurora.transit",
+                                    feedId = "static",
+                                ),
+                            ),
+                    ),
+                source = source,
+                fetchedAtEpochMs = 0L,
+            ),
+        )
+
+    override suspend fun search(
+        q: String,
+        limit: Int,
+    ): Result<SearchResponse> = Result.failure(UnsupportedOperationException())
+
+    override suspend fun routeDetail(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+    ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
+
+    override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> =
+        Result.failure(UnsupportedOperationException())
+}
+
+private class FakeRealtime(
+    private val vehicles: Result<VehiclePositionsResponse>,
+) : RealtimeRepository {
+    var calls = 0
+
+    override suspend fun vehiclePositions(
+        providerId: String,
+        feedId: String,
+    ): Result<VehiclePositionsResponse> {
+        calls++
+        return vehicles
+    }
+
+    override suspend fun serviceAlerts(
+        providerId: String,
+        feedId: String,
+    ): Result<ServiceAlertsResponse> = Result.failure(UnsupportedOperationException())
+}
