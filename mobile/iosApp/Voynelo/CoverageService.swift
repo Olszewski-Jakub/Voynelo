@@ -19,7 +19,14 @@ struct CoverageServiceBackend {
         return try await withCheckedThrowingContinuation { continuation in
             CoverageIosFacade().fetch(useCase: useCase) { regions, error in
                 if let error {
-                    continuation.resume(throwing: error)
+                    // Kotlin Exception types are not always Swift Error-convertible on newer Xcode.
+                    continuation.resume(
+                        throwing: NSError(
+                            domain: "VoyneloShared", // pragma: allowlist secret
+                            code: 1,
+                            userInfo: [NSLocalizedDescriptionKey: String(describing: error)]
+                        )
+                    )
                     return
                 }
                 let rows = (regions ?? []).map { region in

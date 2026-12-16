@@ -57,19 +57,24 @@ jobs:
           FRAMEWORK_NAME="VoyneloShared.framework" # pragma: allowlist secret
           SRC="mobile/shared/build/bin/iosSimulatorArm64/debugFramework/${FRAMEWORK_NAME}"
           test -d "$SRC"
-          # Xcode FRAMEWORK_SEARCH_PATHS uses xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
-          for sdk in iphonesimulator iphoneos; do
-            DEST="mobile/shared/build/xcode-frameworks/Debug/${sdk}"
+          # Xcode expands $(SDK_NAME) to versioned values like iphonesimulator26.5.
+          SDK_VER="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          DEST_ROOT="mobile/shared/build/xcode-frameworks/Debug"
+          for sdk in iphonesimulator "iphonesimulator${SDK_VER}" iphoneos; do
+            DEST="${DEST_ROOT}/${sdk}"
             mkdir -p "$DEST"
             rm -rf "${DEST}/${FRAMEWORK_NAME}"
             cp -R "$SRC" "$DEST/"
           done
-          ls -la "mobile/shared/build/xcode-frameworks/Debug/iphonesimulator/"
+          ls -la "${DEST_ROOT}/iphonesimulator/"
+          ls -la "${DEST_ROOT}/iphonesimulator${SDK_VER}/"
           ls -la mobile/shared/build/bin/iosSimulatorArm64/debugFramework/
+
 
       - name: Xcode build (iOS Simulator)
         working-directory: mobile/iosApp
         # Do not put # comments after \ line continuations — bash treats them as end-of-command.
+        # Shared framework is iosSimulatorArm64-only; exclude x86_64 and avoid generic multi-arch.
         run: |
           set -euo pipefail
           PROJECT="Voynelo.xcodeproj" # pragma: allowlist secret
@@ -79,6 +84,8 @@ jobs:
             -scheme "$SCHEME" \
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug \
+            ONLY_ACTIVE_ARCH=YES \
+            EXCLUDED_ARCHS=x86_64 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY=- \
             build
