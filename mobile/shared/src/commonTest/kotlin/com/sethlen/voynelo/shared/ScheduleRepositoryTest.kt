@@ -1,0 +1,273 @@
+package com.sethlen.voynelo.shared // pragma: allowlist secret
+
+import com.sethlen.voynelo.shared.data.EpochClock // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.KtorScheduleRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.InMemoryScheduleCache // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.presentation.DeparturesUiState // pragma: allowlist secret
+import com.sethlen.voynelo.shared.presentation.NearbyUiState // pragma: allowlist secret
+import com.sethlen.voynelo.shared.presentation.loadDeparturesState // pragma: allowlist secret
+import com.sethlen.voynelo.shared.presentation.loadNearbyState // pragma: allowlist secret
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+class ScheduleRepositoryTest {
+    private val clock = EpochClock { 1_700_000_000_000L }
+
+    @Test
+    fun `nearby maps OpenAPI-shaped payload`() =
+        runTest {
+            val repo = repository(HttpStatusCode.OK, NEARBY_JSON)
+            val fetch = repo.nearbyStops(DEMO_NEARBY_QUERY).getOrThrow()
+            assertEquals(ScheduleDataSource.NETWORK, fetch.source)
+            assertEquals("Aurora College Green", fetch.data.stops.first().name)
+            assertEquals("xx-aurora", fetch.data.stops.first().providerId)
+        }
+
+    @Test
+    fun `nearby falls back to last-fetched cache on network failure`() =
+        runTest {
+            val cache = InMemoryScheduleCache()
+            val okClient = mockClient(HttpStatusCode.OK, NEARBY_JSON)
+            val seeded = KtorScheduleRepository(okClient, cache, clock).nearbyStops(DEMO_NEARBY_QUERY).getOrThrow()
+            assertEquals(ScheduleDataSource.NETWORK, seeded.source)
+
+            val failClient = mockClient(HttpStatusCode.BadGateway, "down")
+            val cached =
+                KtorScheduleRepository(failClient, cache, clock).nearbyStops(DEMO_NEARBY_QUERY).getOrThrow()
+            assertEquals(ScheduleDataSource.CACHE, cached.source)
+            assertEquals("Aurora College Green", cached.data.stops.first().name)
+        }
+
+    @Test
+    fun `search maps stops and routes`() =
+        runTest {
+            val result =
+                SearchScheduleUseCase(repository(HttpStatusCode.OK, SEARCH_JSON))("B1")
+            val search = result.getOrThrow()
+            assertEquals("B1", search.query)
+            assertEquals(1, search.routes.size)
+            assertEquals("B1", search.routes.first().shortName)
+        }
+
+    @Test
+    fun `route detail maps snapshot id as string`() =
+        runTest {
+            val route =
+                GetRouteDetailUseCase(repository(HttpStatusCode.OK, ROUTE_JSON))(
+                    "xx-aurora",
+                    "transit",
+                    "aurora:bus1",
+                ).getOrThrow()
+            assertEquals("aurora:bus1", route.externalId)
+            assertEquals("11111111-1111-1111-1111-111111111111", route.snapshotId)
+        }
+
+    @Test
+    fun `route detail maps 404 to NotFound`() =
+        runTest {
+            val result =
+                GetRouteDetailUseCase(repository(HttpStatusCode.NotFound, "missing"))(
+                    "xx-aurora",
+                    "transit",
+                    "missing",
+                )
+            val error = (result.exceptionOrNull() as RepositoryException).error
+            assertIs<AppError.NotFound>(error)
+        }
+
+    @Test
+    fun `departures preserve overnight GTFS time beyond 24h`() =
+        runTest {
+            val fetch =
+                GetStopDeparturesUseCase(repository(HttpStatusCode.OK, DEPARTURES_JSON))(
+                    DEMO_DEPARTURES_QUERY,
+                ).getOrThrow()
+            assertEquals(ScheduleDataSource.NETWORK, fetch.source)
+            assertTrue(fetch.data.departures.any { it.departureTime == "25:15:00" })
+            assertEquals("SCHEDULED", fetch.data.freshness)
+        }
+
+    @Test
+    fun `departures fall back to cache when offline`() =
+        runTest {
+            val cache = InMemoryScheduleCache()
+            val seeded =
+                KtorScheduleRepository(mockClient(HttpStatusCode.OK, DEPARTURES_JSON), cache, clock)
+                    .stopDepartures(DEMO_DEPARTURES_QUERY)
+                    .getOrThrow()
+            assertEquals(ScheduleDataSource.NETWORK, seeded.source)
+
+            val cached =
+                KtorScheduleRepository(
+                    mockClient(HttpStatusCode.ServiceUnavailable, "down"),
+                    cache,
+                    clock,
+                ).stopDepartures(DEMO_DEPARTURES_QUERY).getOrThrow()
+            assertEquals(ScheduleDataSource.CACHE, cached.source)
+            assertEquals("Aurora Harbour", cached.data.stopName)
+        }
+
+    @Test
+    fun `nearby loader emits content`() =
+        runTest {
+            val state =
+                loadNearbyState(
+                    GetNearbyStopsUseCase(repository(HttpStatusCode.OK, NEARBY_JSON)),
+                    DEMO_NEARBY_QUERY,
+                )
+            assertIs<NearbyUiState.Content>(state)
+        }
+
+    @Test
+    fun `departures loader emits content`() =
+        runTest {
+            val state =
+                loadDeparturesState(
+                    GetStopDeparturesUseCase(repository(HttpStatusCode.OK, DEPARTURES_JSON)),
+                    DEMO_DEPARTURES_QUERY,
+                )
+            assertIs<DeparturesUiState.Content>(state)
+        }
+
+    private fun repository(
+        status: HttpStatusCode,
+        body: String,
+    ): KtorScheduleRepository = KtorScheduleRepository(mockClient(status, body), InMemoryScheduleCache(), clock)
+
+    private fun mockClient(
+        status: HttpStatusCode,
+        body: String,
+    ): HttpClient {
+        val engine =
+            MockEngine {
+                respond(
+                    content = body,
+                    status = status,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        return HttpClient(engine) {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+        }
+    }
+
+    companion object {
+        private val DEMO_NEARBY_QUERY =
+            NearbyQuery(lat = 53.34440, lon = -6.25970, radiusM = 1500, limit = 50)
+
+        private val DEMO_DEPARTURES_QUERY =
+            DeparturesQuery(
+                providerId = "xx-aurora",
+                feedId = "transit",
+                externalId = "aurora:harbour",
+                serviceDate = "2026-03-16",
+            )
+
+        private val NEARBY_JSON =
+            """
+            {
+              "lat": 53.34440,
+              "lon": -6.25970,
+              "radiusM": 1500,
+              "stops": [
+                {
+                  "id": "xx-aurora/transit/aurora:college-green",
+                  "externalId": "aurora:college-green",
+                  "name": "Aurora College Green",
+                  "lat": 53.3445,
+                  "lon": -6.2598,
+                  "distanceM": 12.5,
+                  "providerId": "xx-aurora",
+                  "feedId": "transit"
+                }
+              ]
+            }
+            """.trimIndent()
+
+        private val SEARCH_JSON =
+            """
+            {
+              "query": "B1",
+              "stops": [],
+              "routes": [
+                {
+                  "id": "xx-aurora/transit/aurora:bus1",
+                  "shortName": "B1",
+                  "longName": "Harbour Loop",
+                  "routeType": 3,
+                  "providerId": "xx-aurora",
+                  "feedId": "transit"
+                }
+              ]
+            }
+            """.trimIndent()
+
+        private val ROUTE_JSON =
+            """
+            {
+              "id": "xx-aurora/transit/aurora:bus1",
+              "externalId": "aurora:bus1",
+              "shortName": "B1",
+              "longName": "Harbour Loop",
+              "description": null,
+              "routeType": 3,
+              "color": "0B6E4F",
+              "textColor": "FFFFFF",
+              "agencyId": "aurora",
+              "providerId": "xx-aurora",
+              "feedId": "transit",
+              "snapshotId": "11111111-1111-1111-1111-111111111111"
+            }
+            """.trimIndent()
+
+        private val DEPARTURES_JSON =
+            """
+            {
+              "stopId": "xx-aurora/transit/aurora:harbour",
+              "stopName": "Aurora Harbour",
+              "serviceDate": "2026-03-16",
+              "timeZone": "Europe/Dublin",
+              "freshness": "SCHEDULED",
+              "departures": [
+                {
+                  "tripId": "xx-aurora/transit/aurora:bus1:owl:out",
+                  "routeId": "xx-aurora/transit/aurora:bus1",
+                  "routeShortName": "B1",
+                  "routeLongName": "Harbour Loop",
+                  "headsign": "Harbour",
+                  "departureTime": "25:15:00",
+                  "departureTimeSeconds": 90900,
+                  "arrivalTime": "25:15:00",
+                  "arrivalTimeSeconds": 90900,
+                  "stopSequence": 1,
+                  "serviceId": "weekday",
+                  "freshness": "SCHEDULED"
+                }
+              ]
+            }
+            """.trimIndent()
+    }
+}

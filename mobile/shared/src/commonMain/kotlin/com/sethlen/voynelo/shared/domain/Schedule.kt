@@ -1,0 +1,127 @@
+package com.sethlen.voynelo.shared.domain // pragma: allowlist secret
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class NearbyStopsResponse(
+    val lat: Double,
+    val lon: Double,
+    val radiusM: Int,
+    val stops: List<NearbyStop> = emptyList(),
+)
+
+@Serializable
+data class NearbyStop(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val distanceM: Double,
+    val providerId: String,
+    val feedId: String,
+)
+
+@Serializable
+data class SearchResponse(
+    val query: String,
+    val stops: List<SearchStopHit> = emptyList(),
+    val routes: List<SearchRouteHit> = emptyList(),
+)
+
+@Serializable
+data class SearchStopHit(
+    val id: String,
+    val name: String,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val providerId: String,
+    val feedId: String,
+)
+
+@Serializable
+data class SearchRouteHit(
+    val id: String,
+    val shortName: String? = null,
+    val longName: String? = null,
+    val routeType: Int,
+    val providerId: String,
+    val feedId: String,
+)
+
+@Serializable
+data class RouteDetail(
+    val id: String,
+    val externalId: String,
+    val shortName: String? = null,
+    val longName: String? = null,
+    val description: String? = null,
+    val routeType: Int,
+    val color: String? = null,
+    val textColor: String? = null,
+    val agencyId: String? = null,
+    val providerId: String,
+    val feedId: String,
+    /** UUID string from the published snapshot. */
+    val snapshotId: String,
+)
+
+@Serializable
+data class StopDeparturesResponse(
+    val stopId: String,
+    val stopName: String,
+    /** ISO local date (yyyy-MM-dd) in the agency timezone. */
+    val serviceDate: String,
+    val timeZone: String,
+    val freshness: String,
+    val departures: List<ScheduledDeparture> = emptyList(),
+)
+
+@Serializable
+data class ScheduledDeparture(
+    val tripId: String,
+    val routeId: String,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val headsign: String? = null,
+    /** GTFS wall-clock time; may be beyond 24:00 (e.g. 25:15:00). */
+    val departureTime: String,
+    val departureTimeSeconds: Int,
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
+    val stopSequence: Int,
+    val serviceId: String,
+    val freshness: String = "SCHEDULED",
+)
+
+/** Provenance for a schedule fetch (network vs last-fetched offline cache). */
+enum class ScheduleDataSource {
+    NETWORK,
+    CACHE,
+}
+
+data class ScheduleFetch<T>(
+    val data: T,
+    val source: ScheduleDataSource,
+    val fetchedAtEpochMs: Long,
+)
+
+data class NearbyQuery(
+    val lat: Double,
+    val lon: Double,
+    val radiusM: Int = 500,
+    val limit: Int = 50,
+)
+
+data class DeparturesQuery(
+    val providerId: String,
+    val feedId: String,
+    val externalId: String,
+    val serviceDate: String? = null,
+    val afterSeconds: Int? = null,
+    val limit: Int = 50,
+) {
+    val cacheKey: String
+        get() = listOf(providerId, feedId, externalId, serviceDate.orEmpty(), afterSeconds?.toString().orEmpty(), limit.toString())
+            .joinToString("|")
+}
