@@ -19,6 +19,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
@@ -39,7 +40,9 @@ fun JourneyPlannerScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text("Journey planner") }) },
+        topBar = {
+            TopAppBar(title = { Text("Journey planner", modifier = Modifier.semantics { heading() }) })
+        },
     ) { padding ->
         Column(
             modifier =
@@ -71,7 +74,10 @@ fun JourneyPlannerScreen(
                 modifier =
                     Modifier
                         .padding(top = 16.dp)
-                        .semantics { contentDescription = "Plan journey from College Green to Harbour" },
+                        .semantics {
+                            contentDescription =
+                                "Plan journey from ${viewModel.fromPin.label} to ${viewModel.toPin.label}"
+                        },
             ) {
                 Text("Plan journey")
             }
@@ -155,14 +161,12 @@ private fun ItineraryCard(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics {
-                    contentDescription =
-                        "Itinerary $index, ${itinerary.durationSeconds} seconds, ${itinerary.legs.size} legs"
-                },
+                .semantics(mergeDescendants = true) {},
     ) {
         Text(
-            "Option $index · ${itinerary.durationSeconds / 60} min",
+            "Option $index · ${itinerary.durationSeconds / 60} min · ${itinerary.legs.size} legs",
             style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
         )
         itinerary.legs.forEach { leg ->
             Text(

@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -42,7 +43,7 @@ fun SearchScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text("Search") }) },
+        topBar = { TopAppBar(title = { Text("Search", modifier = Modifier.semantics { heading() }) }) },
     ) { padding ->
         Column(
             modifier =
@@ -54,11 +55,8 @@ fun SearchScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = viewModel::onQueryChange,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .semantics { contentDescription = "Search stops and routes" },
-                label = { Text("Stops and routes") },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Search stops and routes") },
                 placeholder = { Text("e.g. Harbour, B1") },
                 singleLine = true,
             )
@@ -93,14 +91,14 @@ fun SearchScreen(
                     ) {
                         if (ui.result.stops.isNotEmpty()) {
                             item {
-                                Text("Stops", style = MaterialTheme.typography.titleMedium)
+                                Text("Stops", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                             }
                             items(ui.result.stops, key = { "s-${it.id}" }) { stop ->
                                 Column(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            .clickable { onOpenStop(stop.id, stop.name) }
+                                            .clickable(onClickLabel = "open departures") { onOpenStop(stop.id, stop.name) }
                                             .semantics { contentDescription = "Stop ${stop.name}" },
                                 ) {
                                     Text(stop.name, style = MaterialTheme.typography.titleSmall)
@@ -114,7 +112,7 @@ fun SearchScreen(
                         }
                         if (ui.result.routes.isNotEmpty()) {
                             item {
-                                Text("Routes", style = MaterialTheme.typography.titleMedium)
+                                Text("Routes", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                             }
                             items(ui.result.routes, key = { "r-${it.id}" }) { route ->
                                 val label =
@@ -125,7 +123,7 @@ fun SearchScreen(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            .clickable { onOpenRoute(route.id) }
+                                            .clickable(onClickLabel = "open route detail") { onOpenRoute(route.id) }
                                             .semantics { contentDescription = "Route $label" },
                                 ) {
                                     Text(label, style = MaterialTheme.typography.titleSmall)

@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
@@ -46,18 +47,17 @@ fun NearbyScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Nearby stops") },
+                title = { Text("Nearby stops", modifier = Modifier.semantics { heading() }) },
                 actions = {
+                    val showingMap = (state as? NearbyUiState.Content)?.mode == NearbyViewMode.MAP_PLACEHOLDER
                     TextButton(
                         onClick = viewModel::toggleMode,
-                        modifier = Modifier.semantics { contentDescription = "Toggle list or map placeholder" },
+                        modifier =
+                            Modifier.semantics {
+                                contentDescription = if (showingMap) "Show stop list" else "Show map placeholder"
+                            },
                     ) {
-                        val label =
-                            when ((state as? NearbyUiState.Content)?.mode) {
-                                NearbyViewMode.MAP_PLACEHOLDER -> "List"
-                                else -> "Map"
-                            }
-                        Text(label)
+                        Text(if (showingMap) "List" else "Map")
                     }
                 },
             )
@@ -172,11 +172,10 @@ private fun NearbyStopRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onOpen)
+                .clickable(onClickLabel = "open departures", onClick = onOpen)
                 .padding(vertical = 8.dp)
                 .semantics {
-                    contentDescription =
-                        "${stop.name}, ${stop.distanceM.toInt()} metres away. Opens departures."
+                    contentDescription = "${stop.name}, ${stop.distanceM.toInt()} metres away"
                 },
         verticalAlignment = Alignment.CenterVertically,
     ) {

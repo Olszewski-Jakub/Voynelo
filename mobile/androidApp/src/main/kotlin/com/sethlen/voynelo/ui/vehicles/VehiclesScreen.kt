@@ -3,6 +3,7 @@ package com.sethlen.voynelo.ui.vehicles // pragma: allowlist secret
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,14 +18,19 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
@@ -42,7 +48,7 @@ fun VehiclesScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Live vehicles") },
+                title = { Text("Live vehicles", modifier = Modifier.semantics { heading() }) },
                 actions = {
                     TextButton(
                         onClick = viewModel::refresh,
@@ -156,7 +162,7 @@ private fun VehiclesContent(
 
 @Composable
 private fun VehicleRow(vehicle: VehiclePosition) {
-    val freshness = vehicle.freshness
+    val freshness = parseFreshness(vehicle.freshness)
     val title =
         vehicle.vehicleLabel?.takeIf { it.isNotBlank() }
             ?: vehicle.vehicleId?.takeIf { it.isNotBlank() }
@@ -165,27 +171,40 @@ private fun VehicleRow(vehicle: VehiclePosition) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics {
+                .clearAndSetSemantics {
                     contentDescription =
-                        "Vehicle $title at latitude ${vehicle.lat}, longitude ${vehicle.lon}, " +
-                            "freshness $freshness. Coordinates from feed only."
+                        buildString {
+                            append("Vehicle $title at latitude ${vehicle.lat}, longitude ${vehicle.lon}")
+                            vehicle.routeId?.let { append(", route $it") }
+                            vehicle.currentStatus?.let { append(", $it") }
+                            append(", ${freshness.userLabel()}. Coordinates from feed only.")
+                        }
                 },
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            FreshnessBadge(freshness)
+        }
         Text(
             "lat ${vehicle.lat} · lon ${vehicle.lon}",
             style = MaterialTheme.typography.bodyMedium,
         )
-        Text(
-            buildString {
-                append(freshness)
-                vehicle.bearing?.let { append(" · bearing $it°") }
-                vehicle.currentStatus?.let { append(" · $it") }
-                vehicle.routeId?.let { append(" · route $it") }
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        val details =
+            listOfNotNull(
+                vehicle.bearing?.let { "bearing $it°" },
+                vehicle.currentStatus,
+                vehicle.routeId?.let { "route $it" },
+            ).joinToString(" · ")
+        if (details.isNotEmpty()) {
+            Text(
+                details,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         vehicle.sourceTimestamp?.let { ts ->
             Text(
                 "Observed $ts",
