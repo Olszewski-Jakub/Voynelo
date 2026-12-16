@@ -4,15 +4,16 @@
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin) — tip `abff2c7`
+**Updated:** 16 December 2026 (Europe/Dublin) — tip `187ef6f`
 
 ## Latest checkpoint
 
-- Vehicle history + LIVE smoke vehicles/alerts
-- Integrated specialist PRs #19 (QA), #21 (JRN), #20 (FAV), #22 (OBS)
-- `docs/RELEASE_CHECKLIST.md` restored from QA evidence + history/OBS marks
-- Tip CI on `abff2c7`: gitleaks + dependency-scan SUCCESS; backend/android/ios in flight
-- Remaining: tip CI green (esp. ios); human licence/NTA gates; no main merge
+- Vehicle history + LIVE smoke; #19–#22 integrated; #23 JourneyService pbx landed
+- Room iOS `ExperimentalForeignApi` OptIn (unblocks macOS K/N after FAV)
+- RELEASE_CHECKLIST restored; favourites/vehicles UI gaps marked honest
+- Tip CI: backend + android green on `abff2c7`; reconfirm on `187ef6f` incl. ios
+- Wave: T5-AND-RT, T5-IOS-RT, T5-IOS-FAV, T5-AND-FAV (4/4) for P0 native gaps
+- Remaining: integrate P0 UI PRs; tip ios green; human licence/NTA; no main merge
 
 ## Objective
 
@@ -44,9 +45,9 @@ licensing, irreversible decisions, or genuine blockers.
 | 2 | GTFS-RT, departures, vehicles, freshness, history | DONE (synthetic + local RT; history V4) |
 | 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + smoke) <!-- pragma: allowlist secret --> |
 | 4 | KMP shared architecture depth | DONE on tip (#20 favourites + #21 journey/vehicles; reconfirm CI) |
-| 5 | Native Android + iOS product UI | MOSTLY DONE (T5-AND/IOS landed; polish/a11y gaps remain) |
+| 5 | Native Android + iOS product UI | IN PROGRESS (core screens; vehicles/alerts/fav surfaces in flight) |
 | 6 | Irish provider validation, ops, security, observability | PARTIAL (ops #22 done; live NTA human-gated) |
-| 7 | Full QA / regression / a11y / security audit | IN PROGRESS (tip CI + RELEASE checklist) |
+| 7 | Full QA / regression / a11y / security audit | IN PROGRESS (tip CI + RELEASE checklist honesty) |
 
 ## Orchestration rules
 
