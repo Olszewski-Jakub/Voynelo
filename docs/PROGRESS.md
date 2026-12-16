@@ -66,6 +66,32 @@ docker --version  # 29.10.2
 - iOS shared framework linking unverified on macOS CI
 - No live provider verification
 
+## CI status (orchestrator, 16 Dec 2026 Europe/Dublin)
+
+### `main` @ `72242af` (Phase 0 CI harden #3)
+
+| Check | Result |
+| --- | --- |
+| backend `test` | success |
+| `android-and-shared` | success |
+| `gitleaks` | success |
+| `dependency-scan` | success |
+| `submit-gradle` | success |
+| `ios` | cancelled — annotation: configuration `macos-14-arm64-us-default` is not supported (runner never assigned) |
+| Dependabot update jobs | failure — dependency snapshot mismatch / allow-rules (non-blocking for MVP gates; track separately) |
+
+### PR #4 `cursor/mvp-integration-886f` @ `8b39fd1`
+
+| Check | Result |
+| --- | --- |
+| backend `test` | success |
+| `gitleaks` | success |
+| `dependency-scan` | success |
+| `android-and-shared` / `submit-gradle` | in progress at last check |
+| `ios` | cancelled (same runner-config issue) |
+
+Wave-1 specialists still implementing; no specialist branches pushed yet at this checkpoint.
+
 ## Next work
 
 1. Wave 1 specialists: synthetic GTFS pack, GTFS ingestion+schedule APIs, registry/health, iOS CI <!-- pragma: allowlist secret -->
