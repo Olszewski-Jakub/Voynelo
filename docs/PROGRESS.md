@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: merging T5-AND-FAV (#24)
+Tip: 7c004b3
 
 ## Integrated
 
