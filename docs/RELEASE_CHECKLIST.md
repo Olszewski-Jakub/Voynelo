@@ -23,7 +23,7 @@ or publish apps without explicit human approval.
 ## B. CI gates (PR #4 / integration tip `34f7a39`)
 
 - [x] backend `test` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722481 <!-- pragma: allowlist secret -->
-- [ ] `android-and-shared` green on tip `34f7a39` — **FAIL** on tip: `CoverageRepositoryTest` JSON sample contained `// pragma` comments (invalid JSON). Fixed on tip after ios green; reconfirm CI. Prior fail: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722478 <!-- pragma: allowlist secret -->
+- [ ] `android-and-shared` green after CoverageRepositoryTest fix on tip `95a777e` — local unit PASS; **CI reconfirm BLOCKED** by GitHub billing/spending limit (jobs not started). Prior fail @ 34f7a39: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722478 <!-- pragma: allowlist secret -->
 - [x] `ios` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 (K/N + xcodebuild; SharedSdkHost fix verified) <!-- pragma: allowlist secret -->
 - [x] `gitleaks` + `dependency-scan` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722506 <!-- pragma: allowlist secret -->
 - [x] No required check disabled to force green
@@ -93,6 +93,7 @@ or publish apps without explicit human approval.
 | --- | --- |
 | macOS CI `ios` green on tip `34f7a39` | **DONE** — run 49839722571 success |
 | MapLibre nearby map/list | Product gap vs MVP_SPEC; Android+iOS specialists in flight |
+| **GitHub Actions billing / spending limit** | Tip `95a777e` CI jobs not started — payments failed or spending limit; clear Billing & plans then re-run |
 | `NTA_API_KEY` + provider quota/terms confirmation | Required before any live Ireland feed enablement |
 | Licence / redistribution verification | `ie.yaml` feeds marked `verify-before-publication` |
 | Production TLS + actuator lockdown | Before non-loopback deploy |

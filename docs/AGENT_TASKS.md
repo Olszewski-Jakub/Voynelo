@@ -2,18 +2,20 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: post-`34f7a39` (CoverageRepositoryTest fix + #33 merge pending push)
+Tip: `95a777e`
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
-| Tip ios CI | Actions | DONE | PR #4 @ 34f7a39 | PASS run 49839722571 |
-| CoverageRepositoryTest | orchestrator | FIXED | tip | JSON sample has no inline comments |
-| T7 Hub-429 / RELEASE | orchestrator | MERGED | #33 → tip | close #32/#33 after push |
-| T5-AND-MAP | bc-a7dafc88 | RUNNING | `cursor/phase-5-android-maplibre-886f` | MapLibre nearby |
-| T5-IOS-MAP | bc-1e4141fd | RUNNING | `cursor/phase-5-ios-maplibre-886f` | MapLibre nearby |
-| T5-A11Y | bc-a2cb0abe | RUNNING | `cursor/phase-5-a11y-polish-886f` | a11y polish |
+| Tip ios @ 34f7a39 | Actions | DONE | PR #4 | PASS 49839722571 |
+| CoverageRepositoryTest | orchestrator | FIXED | tip `95a777e` | local unit PASS; CI reconfirm blocked by billing |
+| Tip CI @ 95a777e | Actions | BLOCKED | PR #4 | GitHub billing/spending limit — HUMAN |
+| T5-AND-MAP | bc-a7dafc88 | RUNNING | MapLibre Android | continue offline of CI |
+| T5-IOS-MAP | bc-1e4141fd | RUNNING | MapLibre iOS | continue offline of CI |
+| T5-A11Y | bc-a2cb0abe | RUNNING | a11y polish | continue offline of CI |
+| ios docs #34 | bc-5c404bbd | CLOSED | #34 | duplicate; tip docs already updated |
 
 ## Human blockers
 
+- **GitHub Actions billing / spending limit** (blocks all CI starts)
 - NTA credentials + licence/`verify-before-publication`
 - No merge to main / deploy / store publish without approval
