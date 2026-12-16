@@ -75,7 +75,7 @@ See `docs/IRELAND_COVERAGE.md` and `docs/SECRETS.md`. Default CI and `make stack
 - **Android:** Google Maps via `maps-compose`. Put a debug-restricted key in `mobile/local.properties`:
 
 ```properties
-MAPS_API_KEY=your-debug-key
+# MAPS_API_KEY  (set the value locally; do not commit it)
 ```
 
   Or pass `-PmapsApiKey=…` / App Secret `GOOGLE_MAPS_API_KEY`. Without a key, Nearby Map mode shows an honest empty state; List/Search keep working. <!-- pragma: allowlist secret -->

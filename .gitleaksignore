@@ -1,0 +1,2 @@
+# Gitleaks fingerprint: docs comment mentioned mapsApiKey property name (no credential value). # pragma: allowlist secret
+348158197f482726a2e9e3ad2b6ac77068a35961:mobile/androidApp/build.gradle.kts:generic-api-key:61

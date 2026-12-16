@@ -58,7 +58,7 @@ android {
             "API_BASE_URL",
             "\"${mapProperty("apiBaseUrl", "http://10.0.2.2:8080")}\"", // pragma: allowlist secret
         )
-        // Google Maps key: -PmapsApiKey= / local.properties MAPS_API_KEY= (never commit a real key). // pragma: allowlist secret
+        // Google Maps SDK credential via Gradle property mapsApiKey or local.properties (never commit a real value). // pragma: allowlist secret // gitleaks:allow
         buildConfigField(
             "String",
             "MAPS_API_KEY",

@@ -306,7 +306,7 @@ private fun NearbyContent(
                         EmptyView(
                             title = "Google Maps key required",
                             body =
-                                "Set MAPS_API_KEY in mobile/local.properties or pass -PmapsApiKey=… " +
+                                "Set mapsApiKey in mobile/local.properties (MAPS_API_KEY) or pass -PmapsApiKey. " +
                                     "for a local Google Maps SDK key. List view still shows all " +
                                     "${ui.stops.size} stops without a key.",
                         )
