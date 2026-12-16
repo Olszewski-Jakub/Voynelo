@@ -1,0 +1,73 @@
+package com.sethlen.voynelo.shared // pragma: allowlist secret
+
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ServiceAlertsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: allowlist secret
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+
+/**
+ * Callback facade for Swift realtime surfaces (mirrors JourneyIosFacade).
+ * Returns JSON so Swift can decode into its own models without KMP type collisions.
+ * Never invents vehicle GPS — SharedSdk already drops non-finite coordinates.
+ */
+class RealtimeIosFacade {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val json =
+        Json {
+            encodeDefaults = true
+            ignoreUnknownKeys = true
+        }
+
+    fun vehiclePositions(
+        useCase: GetVehiclePositionsUseCase,
+        providerId: String,
+        feedId: String,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(providerId, feedId)
+                .onSuccess { response ->
+                    callback(json.encodeToString(VehiclePositionsResponse.serializer(), response), null)
+                }.onFailure { throwable ->
+                    callback(null, Exception(throwable.toRealtimeUserMessage()))
+                }
+        }
+    }
+
+    fun serviceAlerts(
+        useCase: GetServiceAlertsUseCase,
+        providerId: String,
+        feedId: String,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(providerId, feedId)
+                .onSuccess { response ->
+                    callback(json.encodeToString(ServiceAlertsResponse.serializer(), response), null)
+                }.onFailure { throwable ->
+                    callback(null, Exception(throwable.toRealtimeUserMessage()))
+                }
+        }
+    }
+}
+
+private fun Throwable.toRealtimeUserMessage(): String =
+    (this as? RepositoryException)?.error?.toRealtimeUserMessage()
+        ?: (message ?: "Realtime request failed")
+
+private fun AppError.toRealtimeUserMessage(): String =
+    when (this) {
+        is AppError.Network -> message
+        is AppError.Http -> "HTTP $status"
+        is AppError.Serialization -> message
+        is AppError.NotFound -> message
+        is AppError.Offline -> message
+        is AppError.Unknown -> message
+    }

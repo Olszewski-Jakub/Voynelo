@@ -124,6 +124,66 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var id: String { "\(mode)-\(fromName ?? "")-\(toName ?? "")-\(durationSeconds)" }
 }
 
+// MARK: - Vehicles (GPS-only; never invent coordinates)
+
+struct VehiclePositionsResponse: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let freshness: String
+    let sourceTimestamp: String?
+    let receivedAt: String?
+    let vehicles: [VehiclePosition]
+    let notes: [String]?
+}
+
+struct VehiclePosition: Decodable, Identifiable, Sendable {
+    let entityId: String
+    let tripId: String?
+    let routeId: String?
+    let vehicleId: String?
+    let vehicleLabel: String?
+    let lat: Double
+    let lon: Double
+    let bearing: Float?
+    let currentStopSequence: Int?
+    let stopId: String?
+    let currentStatus: String?
+    let freshness: String
+    let sourceTimestamp: String?
+
+    var id: String { entityId }
+
+    /// Finite GPS required — non-finite rows are dropped before display.
+    var hasGps: Bool { lat.isFinite && lon.isFinite }
+}
+
+// MARK: - Service alerts / disruptions
+
+struct ServiceAlertsResponse: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let freshness: String
+    let sourceTimestamp: String?
+    let receivedAt: String?
+    let alerts: [ServiceAlert]
+    let notes: [String]?
+}
+
+struct ServiceAlert: Decodable, Identifiable, Sendable {
+    let entityId: String
+    let cause: String?
+    let effect: String?
+    let headerText: String?
+    let descriptionText: String?
+    let routeIds: [String]?
+    let stopIds: [String]?
+    let activeStart: String?
+    let activeEnd: String?
+    let freshness: String
+
+    var id: String { entityId }
+}
+
 // MARK: - Freshness
 
 enum ObservationFreshness: String, Sendable {

@@ -33,6 +33,20 @@ enum ApiEnvironment {
 
     static let demoBanner =
         "Synthetic / demo API. Schedule times from fixtures only — no invented live ETAs or GPS." // pragma: allowlist secret
+
+    /// Demo realtime provider/feed ids from `config/regions/xx-aurora.yaml` (synthetic only).
+    /// Not Ireland/NTA — live polling stays disabled. Override via process env when needed.
+    static var demoRealtimeProviderId: String {
+        ProcessInfo.processInfo.environment["RT_PROVIDER_ID"] ?? "xx-aurora.transit"
+    }
+
+    static var demoVehicleFeedId: String {
+        ProcessInfo.processInfo.environment["RT_VEHICLE_FEED_ID"] ?? "vehicle-positions"
+    }
+
+    static var demoAlertsFeedId: String {
+        ProcessInfo.processInfo.environment["RT_ALERTS_FEED_ID"] ?? "service-alerts"
+    }
 }
 
 struct DemoCoordinate: Equatable {

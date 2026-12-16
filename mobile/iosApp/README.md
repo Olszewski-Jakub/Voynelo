@@ -4,8 +4,9 @@ Native SwiftUI application (`com.sethlen.voynelo`). <!-- pragma: allowlist secre
 
 ## Implemented (Phase 5 / T5-IOS)
 
-- Tab shell: Nearby · Search · Planner · Favourites · Coverage
+- Tab shell: Nearby · Search · Planner · Favourites · Live · Coverage
 - Nearby stops (list-first; MapLibre not wired — no fake GPS / vehicle markers)
+- Live hub → vehicles (GPS-only rows) + service alerts/disruptions
 - Stop departures board with freshness badges + STALE/CANCELLED banners
 - Search → stop departures / route detail
 - Journey planner → `POST /v1/journeys/plan` (ITINERARIES / NO_ROUTE / UNAVAILABLE)
@@ -13,9 +14,9 @@ Native SwiftUI application (`com.sethlen.voynelo`). <!-- pragma: allowlist secre
 - VoiceOver labels; system light/dark colours
 - In-memory favourites (reset on process death — noted in UI)
 - Demo API base URL: `API_BASE_URL` env or `http://127.0.0.1:8080`
-- Thin `URLSession` OpenAPI client with **TODO(T4-KMP)** to switch to shared use cases
+- Thin `URLSession` OpenAPI client; coverage / journey / realtime prefer SharedSdk facades
 
-Coverage still uses the shared KMP `VoyneloShared` bridge when linked. <!-- pragma: allowlist secret -->
+Coverage, journey, vehicles and alerts use the shared KMP `VoyneloShared` bridge when linked. <!-- pragma: allowlist secret -->
 
 ## Verified
 

@@ -24,6 +24,12 @@ struct RootTabView: View {
                     Label("Favourites", systemImage: "star")
                 }
 
+            LiveHubScreen()
+                .tabItem {
+                    Label("Live", systemImage: "location.viewfinder")
+                }
+                .accessibilityLabel("Live vehicles and service alerts")
+
             CoverageScreen()
                 .tabItem {
                     Label("Coverage", systemImage: "globe.europe.africa")
