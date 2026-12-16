@@ -4,6 +4,7 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 ## Landed
 
+- iOS MapLibre nearby map/list (#36) on tip `6f673b9` — MapLibre 7.1.0 + OpenFreeMap; API stop markers only
 - ios CI GREEN on tip `34f7a39` (K/N + xcodebuild) after SharedSdkHost fix (`fa40e0b`)
 - #33 Hub-429 verify-dev + RELEASE checklist merged into tip
 - CoverageRepositoryTest JSON sample fix on tip `95a777e` (local shared+android unit PASS)
