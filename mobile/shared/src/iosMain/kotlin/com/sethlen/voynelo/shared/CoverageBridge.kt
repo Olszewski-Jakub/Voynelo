@@ -26,5 +26,7 @@ fun AppError.message(): String =
         is AppError.Network -> message
         is AppError.Http -> "HTTP $status: $message"
         is AppError.Serialization -> message
+        is AppError.NotFound -> message
+        is AppError.Offline -> message
         is AppError.Unknown -> message
     }
