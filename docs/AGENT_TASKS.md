@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `5954976` on `cursor/mvp-integration-886f` (#42 CACHE/STALE + prior)
+Tip: `67c1226` on `cursor/mvp-integration-886f` (T7-SEC #43 + #42 + coverage)
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
