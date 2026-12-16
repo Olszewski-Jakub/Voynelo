@@ -12,6 +12,16 @@ Tip: `abff2c7` on `cursor/mvp-integration-886f`
 - T6-QA (#19) feed bounds + smoke/deps hardening
 - T6-OBS (#22): structured HTTP logs, readiness, Micrometer, OPS_RUNBOOK
 
+## In progress / specialist PRs
+
+- **T5-AND-RT** (`cursor/phase-5-android-rt-886f`): Android Compose Vehicles + Alerts
+  screens wired to SharedSdk `GetVehiclePositionsUseCase` / `GetServiceAlertsUseCase`.
+  Synthetic Aurora only (`DemoRealtimeFeeds` in androidApp). GPS never invented;
+  freshness/provenance shown; empty/error/offline honest. Nav tabs + Coverage links.
+  Verification (this branch):
+  - `cd mobile && ./gradlew :shared:testDebugUnitTest :androidApp:testDebugUnitTest :androidApp:assembleDebug --no-daemon` → **PASS**
+  - New ViewModel tests: Vehicles (GPS filter / empty / offline), Alerts (map / empty / offline)
+
 ## Verification (local)
 
 | Gate | Result |
@@ -19,6 +29,7 @@ Tip: `abff2c7` on `cursor/mvp-integration-886f`
 | VehicleHistoryIT + GtfsRt* + feed-source + ops tests | PASS |
 | `make smoke` | PASS — 1 LIVE vehicle, 1 LIVE alert, journey 503 UNAVAILABLE |
 | Shared + Android after #20/#21 | PASS |
+| T5-AND-RT shared + androidApp unit + assembleDebug | PASS |
 
 ## Tip CI (`abff2c7`)
 

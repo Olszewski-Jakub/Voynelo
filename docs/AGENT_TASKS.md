@@ -14,7 +14,7 @@ Concurrency cap: 4 specialist cloud agents
 | T6-OBS | bc-5d7d81a3 | DONE | #22 closed | logging/readiness/metrics/runbook |
 | Tip CI (backend/android/security) | Actions | IN PROGRESS | PR #4 @ abff2c7 | gitleaks+dependency-scan green |
 | Tip CI ios | macOS Actions | PENDING | PR #4 run 49834020863 | waiting; stale e534173 still holds runner (cancel 403) |
-| T5-AND-RT | launching | QUEUED | cursor/phase-5-android-rt-886f | vehicles + alerts Compose screens |
+| T5-AND-RT | specialist | PR READY | cursor/phase-5-android-rt-886f | Compose vehicles + alerts; assembleDebug + unit tests PASS |
 | T5-IOS-RT | launching | QUEUED | cursor/phase-5-ios-rt-886f | vehicles + alerts SwiftUI screens |
 | T5-IOS-FAV | launching | QUEUED | cursor/phase-5-ios-fav-886f | wire SharedSdk Room favourites; drop ephemeral store |
 | T5-AND-FAV | launching | QUEUED | cursor/phase-5-android-fav-886f | Favourites tab/list + reorder |

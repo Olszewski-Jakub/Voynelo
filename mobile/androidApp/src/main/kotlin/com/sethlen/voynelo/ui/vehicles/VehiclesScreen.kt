@@ -1,0 +1,197 @@
+package com.sethlen.voynelo.ui.vehicles // pragma: allowlist secret
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
+import org.koin.androidx.compose.koinViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun VehiclesScreen(
+    modifier: Modifier = Modifier,
+    viewModel: VehiclesViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsState()
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text("Live vehicles") },
+                actions = {
+                    TextButton(
+                        onClick = viewModel::refresh,
+                        modifier = Modifier.semantics { contentDescription = "Refresh vehicles" },
+                    ) {
+                        Text("Refresh")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        when (val ui = state) {
+            VehiclesUiState.Loading ->
+                LoadingView(
+                    message = "Loading synthetic vehicle positions…",
+                    modifier = Modifier.padding(padding),
+                )
+            is VehiclesUiState.Empty ->
+                EmptyView(
+                    title = "No GPS vehicles",
+                    body =
+                        buildString {
+                            append(ui.feedNote)
+                            append(" Freshness: ${ui.freshness.userLabel()}.")
+                            if (ui.notes.isNotEmpty()) {
+                                append(' ')
+                                append(ui.notes.joinToString(" "))
+                            }
+                            append(" MapLibre is not wired — list-only.")
+                        },
+                    modifier = Modifier.padding(padding),
+                )
+            is VehiclesUiState.Error ->
+                ErrorView(
+                    title = if (ui.offline) "Offline" else "Could not load vehicles",
+                    message = "${ui.feedLabel}: ${ui.error.toUserMessage()}",
+                    onRetry = viewModel::refresh,
+                    modifier = Modifier.padding(padding),
+                )
+            is VehiclesUiState.Content ->
+                VehiclesContent(
+                    ui = ui,
+                    modifier = Modifier.padding(padding),
+                )
+        }
+    }
+}
+
+@Composable
+private fun VehiclesContent(
+    ui: VehiclesUiState.Content,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        if (ui.showStaleBanner) {
+            StaleBanner(
+                message =
+                    "Stale vehicle observations — positions may be outdated. " +
+                        "No invented GPS or live ETAs.",
+            )
+        }
+        Text(
+            text = ui.feedLabel,
+            style = MaterialTheme.typography.titleMedium,
+            modifier =
+                Modifier
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .semantics { contentDescription = "Synthetic feed ${ui.feedLabel}" },
+        )
+        Text(
+            text = ui.feedNote,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        Text(
+            text =
+                "${ui.providerId}/${ui.feedId} · ${ui.freshness.userLabel()} · " +
+                    "${ui.vehicles.size} GPS markers · list (map-ready)",
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        ui.sourceTimestamp?.let { ts ->
+            Text(
+                text = "Source $ts · received ${ui.receivedAt ?: "unknown"}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            items(ui.vehicles, key = { it.entityId }) { vehicle ->
+                VehicleRow(vehicle)
+            }
+            if (ui.notes.isNotEmpty()) {
+                item {
+                    Text(
+                        text = ui.notes.joinToString("\n"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VehicleRow(vehicle: VehiclePosition) {
+    val freshness = vehicle.freshness
+    val title =
+        vehicle.vehicleLabel?.takeIf { it.isNotBlank() }
+            ?: vehicle.vehicleId?.takeIf { it.isNotBlank() }
+            ?: vehicle.entityId
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .semantics {
+                    contentDescription =
+                        "Vehicle $title at latitude ${vehicle.lat}, longitude ${vehicle.lon}, " +
+                            "freshness $freshness. Coordinates from feed only."
+                },
+    ) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(
+            "lat ${vehicle.lat} · lon ${vehicle.lon}",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            buildString {
+                append(freshness)
+                vehicle.bearing?.let { append(" · bearing $it°") }
+                vehicle.currentStatus?.let { append(" · $it") }
+                vehicle.routeId?.let { append(" · route $it") }
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        vehicle.sourceTimestamp?.let { ts ->
+            Text(
+                "Observed $ts",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
