@@ -58,11 +58,16 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun NearbyScreen(
     onOpenStop: (stopId: String, stopName: String) -> Unit,
+    onOpenSearch: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: NearbyViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
     val mapConfig = remember { MapStyleConfig.fromBuildConfig() }
+    val (location, requestLocation) =
+        rememberLocationPermissionController { pin, usingDevice ->
+            viewModel.setOrigin(pin, usingDevice)
+        }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -72,34 +77,125 @@ fun NearbyScreen(
             )
         },
     ) { padding ->
-        when (val ui = state) {
-            NearbyUiState.Loading ->
-                LoadingView(
-                    message = "Loading nearby stops…",
-                    modifier = Modifier.padding(padding),
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            LocationOriginBanner(
+                location = location.state,
+                onRequestLocation = requestLocation,
+                onUseDemo = location::useDemoOrigin,
+                onOpenSearch = onOpenSearch,
+            )
+            when (val ui = state) {
+                NearbyUiState.Loading ->
+                    LoadingView(message = "Loading nearby stops…")
+                is NearbyUiState.Empty ->
+                    EmptyView(
+                        title = "No stops nearby",
+                        body = "No published stops within range of ${ui.pinLabel}.",
+                    )
+                is NearbyUiState.Error ->
+                    ErrorView(
+                        title = if (ui.offline) "Offline" else "Could not load nearby stops",
+                        message = ui.error.toUserMessage(),
+                        onRetry = viewModel::refresh,
+                    )
+                is NearbyUiState.Content ->
+                    NearbyContent(
+                        ui = ui,
+                        mapConfig = mapConfig,
+                        onSelectMode = viewModel::setMode,
+                        onOpenStop = onOpenStop,
+                        onToggleFavourite = { stop -> viewModel.toggleFavourite(stop.id, stop.name) },
+                    )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LocationOriginBanner(
+    location: LocationUiState,
+    onRequestLocation: () -> Unit,
+    onUseDemo: () -> Unit,
+    onOpenSearch: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text =
+                "Location is optional. Nearby defaults to the synthetic demo pin. " +
+                    "If permission is denied, Search still works.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        when (location.status) {
+            LocationUiStatus.Denied ->
+                Text(
+                    text =
+                        "Location permission denied. Showing the synthetic demo origin; " +
+                            "Search still works.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription =
+                                "Location permission denied. Showing demo origin. Search still works."
+                        },
                 )
-            is NearbyUiState.Empty ->
-                EmptyView(
-                    title = "No stops nearby",
-                    body = "No published stops within range of ${ui.pinLabel}.",
-                    modifier = Modifier.padding(padding),
+            LocationUiStatus.Failed ->
+                Text(
+                    text =
+                        "Could not get a location fix" +
+                            (location.failureMessage?.let { " ($it)" } ?: "") +
+                            ". Showing the synthetic demo origin.",
+                    style = MaterialTheme.typography.bodyMedium,
                 )
-            is NearbyUiState.Error ->
-                ErrorView(
-                    title = if (ui.offline) "Offline" else "Could not load nearby stops",
-                    message = ui.error.toUserMessage(),
-                    onRetry = viewModel::refresh,
-                    modifier = Modifier.padding(padding),
+            LocationUiStatus.Located ->
+                Text(
+                    text = "Using a one-shot device fix for this query only.",
+                    style = MaterialTheme.typography.bodyMedium,
                 )
-            is NearbyUiState.Content ->
-                NearbyContent(
-                    ui = ui,
-                    mapConfig = mapConfig,
-                    onSelectMode = viewModel::setMode,
-                    onOpenStop = onOpenStop,
-                    onToggleFavourite = { stop -> viewModel.toggleFavourite(stop.id, stop.name) },
-                    modifier = Modifier.padding(padding),
+            LocationUiStatus.Requesting ->
+                Text(
+                    text = "Waiting for location permission…",
+                    style = MaterialTheme.typography.bodyMedium,
                 )
+            LocationUiStatus.NotRequested -> Unit
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(
+                onClick = onRequestLocation,
+                enabled = location.status != LocationUiStatus.Requesting,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = "Use my location for nearby stops"
+                    },
+            ) {
+                Text("Use my location")
+            }
+            TextButton(
+                onClick = onUseDemo,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = "Use synthetic demo origin"
+                    },
+            ) {
+                Text("Use demo origin")
+            }
+            if (location.status == LocationUiStatus.Denied) {
+                TextButton(
+                    onClick = onOpenSearch,
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = "Open search without location"
+                        },
+                ) {
+                    Text("Search")
+                }
+            }
         }
     }
 }
@@ -130,7 +226,14 @@ private fun NearbyContent(
             modifier =
                 Modifier
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .semantics { contentDescription = "Demo pin ${ui.pinLabel}" },
+                    .semantics {
+                        contentDescription =
+                            if (ui.usingDeviceOrigin) {
+                                "Device origin ${ui.pinLabel}"
+                            } else {
+                                "Demo pin ${ui.pinLabel}"
+                            }
+                    },
         )
         Text(
             text = ui.pinNote,

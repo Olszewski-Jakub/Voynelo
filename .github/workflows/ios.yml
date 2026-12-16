@@ -8,7 +8,8 @@ on:
 concurrency:
   # Long K/N + Xcode jobs must not be cancelled by every integration push.
   group: ios-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true # pragma: allowlist secret — allow tip to preempt hung/stale macOS jobs
+  # Keep cancel-in-progress disabled so MapLibre/macOS xcodebuild is not cancelled by docs-only tip pushes.
+  cancel-in-progress: false # pragma: allowlist secret
 
 jobs:
   ios:

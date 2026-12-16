@@ -4,6 +4,9 @@
 **Updated:** 16 December 2026 (Europe/Dublin)  
 **Owner:** T6-OBS (Phase 6 ops/observability)
 
+Related: [`BACKUP_RESTORE.md`](BACKUP_RESTORE.md), [`PRIVACY.md`](PRIVACY.md), [`SECRETS.md`](SECRETS.md),
+OTP graph rollback in `infra/otp/README.md`.
+
 Agents must not deploy, enable live NTA by default, merge to `main`, or request
 production secrets. Use this runbook for local Compose and CI diagnostics only.
 

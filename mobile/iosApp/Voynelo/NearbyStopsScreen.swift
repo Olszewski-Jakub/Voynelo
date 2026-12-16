@@ -187,7 +187,6 @@ struct NearbyStopsScreen: View {
             case .list:
                 stopList(stops)
             }
-            }
         }
     }
 

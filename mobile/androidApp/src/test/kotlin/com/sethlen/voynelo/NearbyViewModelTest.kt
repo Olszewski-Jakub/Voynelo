@@ -22,6 +22,7 @@ import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: all
 import com.sethlen.voynelo.ui.nearby.NearbyUiState // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyVehiclesState // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyViewMode // pragma: allowlist secret
+import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyViewModel // pragma: allowlist secret
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -126,6 +127,19 @@ class NearbyViewModelTest {
         assertEquals(2, realtime.calls)
         assertTrue((vm.state.value as NearbyUiState.Content).vehicles is NearbyVehiclesState.Shown)
     }
+
+    @Test
+    fun setOriginSwitchesQueryPinWithoutInventingCoordinates() {
+        val vm = viewModel(realtime = FakeRealtime(Result.success(liveVehicles())))
+        val harbour = DemoPins.Harbour
+        vm.setOrigin(harbour, usingDevice = true) // pragma: allowlist secret
+        val state = vm.state.value as NearbyUiState.Content
+        assertEquals(harbour.lat, state.pinLat, 0.0)
+        assertEquals(harbour.lon, state.pinLon, 0.0)
+        assertEquals(harbour.label, state.pinLabel)
+        assertTrue(state.usingDeviceOrigin)
+    }
+
 
     private fun viewModel(
         source: ScheduleDataSource = ScheduleDataSource.NETWORK,
