@@ -1,20 +1,20 @@
 # Voynelo iOS <!-- pragma: allowlist secret -->
 
-Native SwiftUI application (`com.sethlen.[REDACTED]`). <!-- pragma: allowlist secret -->
+Native SwiftUI application (`com.sethlen.voynelo`). <!-- pragma: allowlist secret -->
 
-## Implemented
+## Implemented <!-- pragma: allowlist secret -->
 
-- Tab shell: Nearby · Search · Planner · Favourites · Live · Coverage (Settings via Coverage gear)
-- Nearby: Apple Maps (MapKit) / List toggle; markers only for API stop coordinates + query origin
-- Materials on tab bar, map attribution, and selected-stop sheet (`ultraThinMaterial`)
-- Optional one-shot location; denied/restricted falls back to synthetic demo origin
-- Live hub → vehicles (GPS-only rows) + service alerts
-- Departures with freshness badges + STALE/CANCELLED + schedule CACHE/STALE banners
-- Journey planner → `POST /v1/journeys/plan`
-- Local Room favourites via SharedSdk
+- Tab shell (5): Nearby · Favourites · Search · Plan · Live (vehicles / alerts / coverage nest under Live) <!-- pragma: allowlist secret -->
+- Nearby: Apple Maps (MapKit) / List toggle; markers only for API stop coordinates + query origin <!-- pragma: allowlist secret -->
+- Platform materials on tab bar, map attribution, and selected-stop sheet (`ultraThinMaterial`; Liquid Glass when available) <!-- pragma: allowlist secret -->
+- Optional one-shot location; denied/restricted falls back to synthetic demo origin <!-- pragma: allowlist secret -->
+- Live hub → vehicles (GPS-only rows) + service alerts + coverage <!-- pragma: allowlist secret -->
+- Departures with freshness badges + STALE/CANCELLED + schedule CACHE/STALE banners <!-- pragma: allowlist secret -->
+- Journey planner → `POST /v1/journeys/plan` <!-- pragma: allowlist secret -->
+- Local Room favourites via SharedSdk <!-- pragma: allowlist secret -->
 - API base URL: `API_BASE_URL` or `http://127.0.0.1:8080` <!-- pragma: allowlist secret -->
 
-## Local (macOS)
+## Local (macOS) <!-- pragma: allowlist secret -->
 
 ```bash
 make stack   # from repo root — API on loopback :8080
@@ -22,10 +22,22 @@ cd mobile/iosApp
 open Voynelo.xcodeproj   # pragma: allowlist secret
 ```
 
-Xcode runs **Stage VoyneloShared** before compile (versioned + unversioned SDK paths). <!-- pragma: allowlist secret -->
-Manual: `scripts/stage-shared-framework.sh`.
+Xcode runs **Stage VoyneloShared** before compile. That script: <!-- pragma: allowlist secret -->
 
-## Verified
+1. Links `:shared:linkDebugFrameworkIosSimulatorArm64` if the framework is missing <!-- pragma: allowlist secret -->
+2. Copies `VoyneloShared.framework` into `shared/build/xcode-frameworks/Debug/<SDK_NAME>/` <!-- pragma: allowlist secret -->
+3. Stages both unversioned (`iphonesimulator`) and versioned (`iphonesimulator27.2`) paths <!-- pragma: allowlist secret -->
 
-- **Linux:** `scripts/check-ios-pbxproj.sh` (MapKit import; no third-party map SPM)
-- **macOS:** `.github/workflows/ios.yml` xcodebuild
+Manual: `scripts/stage-shared-framework.sh` from `mobile/iosApp/`. <!-- pragma: allowlist secret -->
+
+### If you see `framework 'VoyneloShared' not found` <!-- pragma: allowlist secret -->
+
+1. Confirm the Stage VoyneloShared build phase is enabled (see `project.pbxproj` / `project.yml`). <!-- pragma: allowlist secret -->
+2. From `mobile/`: `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` then re-run the stage script. <!-- pragma: allowlist secret -->
+3. Clean DerivedData for Voynelo and rebuild (Product → Clean Build Folder). <!-- pragma: allowlist secret -->
+4. `ScheduleFetchEnvelope` requires Swift 6 Sendable payloads (`Payload: Decodable & Sendable` in `ApiModels.swift`). <!-- pragma: allowlist secret -->
+
+## Verified <!-- pragma: allowlist secret -->
+
+- **Linux:** `scripts/check-ios-pbxproj.sh` (MapKit import; no third-party map SPM) <!-- pragma: allowlist secret -->
+- **macOS:** `.github/workflows/ios.yml` xcodebuild <!-- pragma: allowlist secret -->
