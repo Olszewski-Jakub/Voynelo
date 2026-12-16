@@ -1,8 +1,9 @@
 package com.sethlen.voynelo.shared // pragma: allowlist secret
 
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.CoverageRegion // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
-import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,21 +24,20 @@ class CoverageIosFacade {
                 .onSuccess { snapshot -> callback(snapshot.regions, null) }
                 .onFailure { throwable ->
                     val message =
-                        (throwable as? RepositoryException)?.error?.let { err ->
-                            when (err) {
-                                is com.sethlen.voynelo.shared.domain.AppError.Network -> err.message // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Http -> "HTTP ${err.status}" // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Serialization -> err.message // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.NotFound -> err.message // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Offline -> err.message // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Unknown -> err.message // pragma: allowlist secret
-                            }" // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Serialization -> err.message // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Unknown -> err.message // pragma: allowlist secret
-                            }
-                        } ?: (throwable.message ?: "Coverage request failed")
+                        (throwable as? RepositoryException)?.error?.toUserMessage()
+                            ?: (throwable.message ?: "Coverage request failed")
                     callback(null, Exception(message))
                 }
         }
     }
 }
+
+private fun AppError.toUserMessage(): String =
+    when (this) {
+        is AppError.Network -> message
+        is AppError.Http -> "HTTP $status"
+        is AppError.Serialization -> message
+        is AppError.NotFound -> message
+        is AppError.Offline -> message
+        is AppError.Unknown -> message
+    }
