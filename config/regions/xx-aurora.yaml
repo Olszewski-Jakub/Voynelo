@@ -32,3 +32,21 @@ providers:
         proposedRefreshSeconds: 60
         proposedMaxAgeSeconds: 120
         capabilities: [trip-updates]
+      - id: vehicle-positions
+        type: gtfs-realtime
+        entityType: vehicle-position
+        staticFeedRef: schedules
+        url: file:fixtures/synthetic/aurora/gtfsrt/vehicle_positions.pb # pragma: allowlist secret
+        enabledInLiveMode: false  # pragma: allowlist secret
+        proposedRefreshSeconds: 30
+        proposedMaxAgeSeconds: 90
+        capabilities: [vehicle-positions]
+      - id: service-alerts
+        type: gtfs-realtime
+        entityType: alert
+        staticFeedRef: schedules
+        url: file:fixtures/synthetic/aurora/gtfsrt/service_alerts.pb # pragma: allowlist secret
+        enabledInLiveMode: false  # pragma: allowlist secret
+        proposedRefreshSeconds: 120
+        proposedMaxAgeSeconds: 600
+        capabilities: [service-alerts]

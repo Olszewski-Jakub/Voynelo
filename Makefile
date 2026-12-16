@@ -1,4 +1,4 @@
-.PHONY: bootstrap dev test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs
+.PHONY: bootstrap dev test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs pack-aurora-gtfsrt validate-aurora-gtfsrt
 
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 export JAVA_HOME ?= /usr/lib/jvm/java-21-openjdk-amd64
@@ -16,12 +16,20 @@ help:
 	@echo "  make down       - stop Compose services"
 	@echo "  make pack-aurora-gtfs     - deterministic synthetic GTFS zip" # pragma: allowlist secret
 	@echo "  make validate-aurora-gtfs - referential integrity for aurora GTFS" # pragma: allowlist secret
+	@echo "  make pack-aurora-gtfsrt   - deterministic synthetic GTFS-RT protobufs" # pragma: allowlist secret
+	@echo "  make validate-aurora-gtfsrt - decode/check aurora GTFS-RT packs" # pragma: allowlist secret
 
 pack-aurora-gtfs:
 	bash "$(ROOT)/scripts/pack-aurora-gtfs.sh"
 
 validate-aurora-gtfs:
 	python3 "$(ROOT)/scripts/validate-aurora-gtfs.py"
+
+pack-aurora-gtfsrt:
+	python3 "$(ROOT)/scripts/pack-aurora-gtfsrt.py"
+
+validate-aurora-gtfsrt:
+	python3 "$(ROOT)/scripts/validate-aurora-gtfsrt.py"
 
 bootstrap:
 	bash "$(ROOT)/scripts/bootstrap.sh"
