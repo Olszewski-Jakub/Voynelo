@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: integrating a11y #37 onto MapLibre tip
+Tip: merging Android MapLibre #38
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
@@ -10,8 +10,8 @@ Tip: integrating a11y #37 onto MapLibre tip
 | CoverageRepositoryTest | orchestrator | FIXED | tip `95a777e` | local unit PASS; CI blocked by billing |
 | Tip CI reconfirm | Actions | BLOCKED | PR #4 | GitHub billing/spending limit — HUMAN |
 | T5-IOS-MAP | bc-1e4141fd | DONE | #36 → tip | MapLibre 7.1.0 nearby; pbxproj PASS; macOS xcodebuild pending billing |
-| T5-AND-MAP | bc-a7dafc88 | RUNNING | MapLibre Android | awaiting PR |
-| T5-A11Y | bc-a2cb0abe | MERGING | #37 | conflict-resolved with MapLibre tip |
+| T5-AND-MAP | bc-a7dafc88 | MERGING | #38 | MapLibre Android 13.8.0; local assemble + 29 unit tests PASS |
+| T5-A11Y | bc-a2cb0abe | DONE | #37 → tip | contrast/a11y polish |
 
 ## Human blockers
 

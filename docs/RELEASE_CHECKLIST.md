@@ -42,7 +42,7 @@ or publish apps without explicit human approval.
 - [x] Settings / About / Attribution on both apps — #28 iOS, #29 Android
 - [x] Native Android Compose + SwiftUI UIs (not shared UI kits) for nearby/search/departures/route/journey/coverage/favourites/live/settings
 - [x] MapLibre nearby map/list on **iOS** (#36) — MapLibre 7.1.0 + OpenFreeMap; API stop markers only; macOS xcodebuild pending billing
-- [ ] MapLibre nearby map/list on **Android** — T5-AND-MAP in flight; never invent map GPS
+- [x] MapLibre nearby map/list on **Android** (#38) — MapLibre 13.8.0 Compose; API stop markers; GPS vehicles only when LIVE_OPERATOR + finite coords; emulator NOT RUN
 
 ## D. Data provenance and Ireland coverage
 

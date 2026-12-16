@@ -1,36 +1,56 @@
 package com.sethlen.voynelo.ui.nearby // pragma: allowlist secret
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.theme.Aqua // pragma: allowlist secret
+import com.sethlen.voynelo.ui.theme.TealDeep // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
 
@@ -42,24 +62,13 @@ fun NearbyScreen(
     viewModel: NearbyViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val mapConfig = remember { MapStyleConfig.fromBuildConfig() }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
                 title = { Text("Nearby stops", modifier = Modifier.semantics { heading() }) },
-                actions = {
-                    val showingMap = (state as? NearbyUiState.Content)?.mode == NearbyViewMode.MAP_PLACEHOLDER
-                    TextButton(
-                        onClick = viewModel::toggleMode,
-                        modifier =
-                            Modifier.semantics {
-                                contentDescription = if (showingMap) "Show stop list" else "Show map placeholder"
-                            },
-                    ) {
-                        Text(if (showingMap) "List" else "Map")
-                    }
-                },
             )
         },
     ) { padding ->
@@ -85,6 +94,8 @@ fun NearbyScreen(
             is NearbyUiState.Content ->
                 NearbyContent(
                     ui = ui,
+                    mapConfig = mapConfig,
+                    onSelectMode = viewModel::setMode,
                     onOpenStop = onOpenStop,
                     onToggleFavourite = { stop -> viewModel.toggleFavourite(stop.id, stop.name) },
                     modifier = Modifier.padding(padding),
@@ -93,9 +104,12 @@ fun NearbyScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NearbyContent(
     ui: NearbyUiState.Content,
+    mapConfig: MapStyleConfig?,
+    onSelectMode: (NearbyViewMode) -> Unit,
     onOpenStop: (String, String) -> Unit,
     onToggleFavourite: (NearbyStop) -> Unit,
     modifier: Modifier = Modifier,
@@ -129,11 +143,36 @@ private fun NearbyContent(
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
-        Text(
-            text = if (ui.mode == NearbyViewMode.LIST) "View: List" else "View: Map placeholder",
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
+
+        SingleChoiceSegmentedButtonRow(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+        ) {
+            NearbyViewMode.entries.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = ui.mode == option,
+                    onClick = { onSelectMode(option) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = NearbyViewMode.entries.size),
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription =
+                                when (option) {
+                                    NearbyViewMode.LIST -> "Show nearby stops as a list"
+                                    NearbyViewMode.MAP -> "Show nearby stops on a map"
+                                }
+                        },
+                ) {
+                    Text(
+                        when (option) {
+                            NearbyViewMode.LIST -> "List"
+                            NearbyViewMode.MAP -> "Map"
+                        },
+                    )
+                }
+            }
+        }
 
         when (ui.mode) {
             NearbyViewMode.LIST ->
@@ -151,15 +190,273 @@ private fun NearbyContent(
                         )
                     }
                 }
-            NearbyViewMode.MAP_PLACEHOLDER ->
-                MapPlaceholder(
-                    stopCount = ui.stops.size,
-                    pinLabel = ui.pinLabel,
-                    modifier = Modifier.fillMaxSize().padding(16.dp),
-                )
+            NearbyViewMode.MAP ->
+                if (mapConfig == null) {
+                    EmptyView(
+                        title = "Map unavailable",
+                        body =
+                            "No trusted HTTPS map style is configured for this build. " +
+                                "All ${ui.stops.size} stops remain available in List view.",
+                    )
+                } else {
+                    NearbyMapPanel(
+                        ui = ui,
+                        mapConfig = mapConfig,
+                        onOpenStop = onOpenStop,
+                        onToggleFavourite = onToggleFavourite,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
         }
     }
 }
+
+@Composable
+private fun NearbyMapPanel(
+    ui: NearbyUiState.Content,
+    mapConfig: MapStyleConfig,
+    onOpenStop: (String, String) -> Unit,
+    onToggleFavourite: (NearbyStop) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val colors = remember(dark) { nearbyMapColors(dark) }
+    val styleUrl = mapConfig.styleUrl(dark)
+    val stopMarkers = ui.stopMarkers
+    val vehicleMarkers = (ui.vehicles as? NearbyVehiclesState.Shown)?.markers.orEmpty()
+    val unmappedCount = ui.stops.size - stopMarkers.size
+    var selectedStopId by remember { mutableStateOf<String?>(null) }
+    var mapLoadFailed by remember(styleUrl) { mutableStateOf(false) } // pragma: allowlist secret
+    val selectedStop = ui.stops.firstOrNull { it.id == selectedStopId }
+
+    Column(modifier = modifier) {
+        VehicleStatusLine(ui.vehicles)
+        if (unmappedCount > 0) {
+            Text(
+                text = "$unmappedCount stops have no published coordinates and appear only in List view.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+        }
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+        ) {
+            NearbyMap(
+                styleUrl = styleUrl,
+                pinLat = ui.pinLat,
+                pinLon = ui.pinLon,
+                stops = stopMarkers,
+                vehicles = vehicleMarkers,
+                colors = colors,
+                onStopClick = { id -> selectedStopId = id },
+                onMapLoadFailed = { mapLoadFailed = true },
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .semantics {
+                            contentDescription =
+                                "Map of ${stopMarkers.size} published stops around ${ui.pinLabel}, " +
+                                    "${vehicleMarkers.size} vehicle markers from reported GPS. " +
+                                    "Tap a stop marker for details; List view offers the same stops."
+                        },
+            )
+            MapLegend(
+                colors = colors,
+                showVehicles = vehicleMarkers.isNotEmpty(),
+                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+            )
+            if (mapLoadFailed) {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                ) {
+                    Text(
+                        text =
+                            "Base map could not load — offline or tile host unreachable. " +
+                                "Stops remain available in List view.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
+            }
+            if (selectedStop != null) {
+                SelectedStopCard(
+                    stop = selectedStop,
+                    isFavourite = selectedStop.id in ui.favouriteIds,
+                    onOpen = { onOpenStop(selectedStop.id, selectedStop.name) },
+                    onToggleFavourite = { onToggleFavourite(selectedStop) },
+                    onDismiss = { selectedStopId = null },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+                )
+            }
+        }
+        Text(
+            text = mapConfig.attribution,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .semantics { contentDescription = "Map attribution: ${mapConfig.attribution}" },
+        )
+    }
+}
+
+@Composable
+private fun VehicleStatusLine(vehicles: NearbyVehiclesState) {
+    val text =
+        when (vehicles) {
+            NearbyVehiclesState.NotRequested, NearbyVehiclesState.Loading -> "Checking vehicle feed…"
+            is NearbyVehiclesState.Shown ->
+                "${vehicles.markers.size} vehicle markers · Live (operator) GPS · ${vehicles.feedLabel} · " +
+                    "source ${vehicles.sourceTimestamp ?: "time not reported"}"
+            is NearbyVehiclesState.Withheld -> vehicles.reason
+            is NearbyVehiclesState.Unavailable ->
+                if (vehicles.offline) {
+                    "Offline — vehicle positions unavailable; no vehicle markers shown."
+                } else {
+                    "Vehicle positions unavailable; no vehicle markers shown."
+                }
+        }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier =
+            Modifier
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .semantics { contentDescription = text },
+    )
+}
+
+@Composable
+private fun MapLegend(
+    colors: NearbyMapColors,
+    showVehicles: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+        shape = MaterialTheme.shapes.small,
+        tonalElevation = 2.dp,
+        modifier = modifier,
+    ) {
+        Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            LegendRow(colors.pinFill, colors.pinHalo, "Demo pin (not your location)")
+            LegendRow(colors.stopFill, colors.stopStroke, "Published stop (schedule)")
+            if (showVehicles) {
+                LegendRow(colors.vehicleFill, colors.vehicleStroke, "Vehicle · reported GPS")
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegendRow(
+    fill: Color,
+    stroke: Color,
+    label: String,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier =
+                Modifier
+                    .size(12.dp)
+                    .background(fill, CircleShape)
+                    .border(2.dp, stroke, CircleShape),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+private fun SelectedStopCard(
+    stop: NearbyStop,
+    isFavourite: Boolean,
+    onOpen: () -> Unit,
+    onToggleFavourite: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        tonalElevation = 4.dp,
+        shadowElevation = 4.dp,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(stop.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                "${stop.distanceM.toInt()} m · ${stop.providerId}/${stop.feedId} · schedule data",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 8.dp),
+            ) {
+                Button(
+                    onClick = onOpen,
+                    modifier = Modifier.semantics { contentDescription = "Open departures for ${stop.name}" },
+                ) {
+                    Text("Departures")
+                }
+                IconButton(
+                    onClick = onToggleFavourite,
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription =
+                                if (isFavourite) {
+                                    "Remove ${stop.name} from favourites"
+                                } else {
+                                    "Add ${stop.name} to favourites"
+                                }
+                        },
+                ) {
+                    Text(if (isFavourite) "★" else "☆", style = MaterialTheme.typography.titleLarge)
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.semantics { contentDescription = "Close stop details" },
+                ) {
+                    Text("Close")
+                }
+            }
+        }
+    }
+}
+
+private fun nearbyMapColors(dark: Boolean): NearbyMapColors =
+    if (dark) {
+        NearbyMapColors(
+            stopFill = Color(0xFF0A2E2B),
+            stopStroke = Aqua,
+            vehicleFill = Aqua,
+            vehicleStroke = Color.White,
+            pinFill = Color.White,
+            pinHalo = Aqua,
+            attributionTint = Aqua,
+        )
+    } else {
+        NearbyMapColors(
+            stopFill = Color.White,
+            stopStroke = TealDeep,
+            vehicleFill = Aqua,
+            vehicleStroke = TealDeep,
+            pinFill = TealDeep,
+            pinHalo = TealDeep,
+            attributionTint = TealDeep,
+        )
+    }
 
 @Composable
 private fun NearbyStopRow(
@@ -201,31 +498,5 @@ private fun NearbyStopRow(
         ) {
             Text(if (isFavourite) "★" else "☆", style = MaterialTheme.typography.titleLarge)
         }
-    }
-}
-
-@Composable
-private fun MapPlaceholder(
-    stopCount: Int,
-    pinLabel: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier =
-            modifier.semantics {
-                contentDescription =
-                    "Map placeholder. MapLibre is not wired yet. Showing $stopCount stops near $pinLabel without live GPS."
-            },
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text("Map placeholder", style = MaterialTheme.typography.headlineSmall)
-        Text(
-            "MapLibre is not wired in this build. " +
-                "$stopCount published stops are available in list mode around $pinLabel. " +
-                "No live vehicle GPS is shown or invented.",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 12.dp),
-        )
     }
 }

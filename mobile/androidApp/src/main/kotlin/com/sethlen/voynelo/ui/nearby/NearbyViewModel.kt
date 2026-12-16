@@ -2,15 +2,18 @@ package com.sethlen.voynelo.ui.nearby // pragma: allowlist secret
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sethlen.voynelo.data.DemoRealtimeFeeds // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +22,7 @@ import kotlinx.coroutines.launch
 
 enum class NearbyViewMode {
     LIST,
-    MAP_PLACEHOLDER,
+    MAP,
 }
 
 sealed interface NearbyUiState {
@@ -39,20 +42,27 @@ sealed interface NearbyUiState {
         val stops: List<NearbyStop>,
         val pinLabel: String,
         val pinNote: String,
+        val pinLat: Double,
+        val pinLon: Double,
         val radiusM: Int,
         val favouriteIds: Set<String>,
         val mode: NearbyViewMode,
         val fromCache: Boolean,
         val stale: Boolean = false, // pragma: allowlist secret
         val offline: Boolean = false, // pragma: allowlist secret
-    ) : NearbyUiState
+        val vehicles: NearbyVehiclesState = NearbyVehiclesState.NotRequested,
+    ) : NearbyUiState {
+        val stopMarkers: List<StopMarker> get() = nearbyStopMarkers(stops)
+    }
 }
 
 class NearbyViewModel(
     private val getNearbyStops: GetNearbyStopsUseCase,
     private val favouritesRepository: FavouritesRepository,
+    private val getVehiclePositions: GetVehiclePositionsUseCase,
 ) : ViewModel() {
     private val pin = DemoPins.CollegeGreen
+    private val vehicleFeed = DemoRealtimeFeeds.vehicles
     private val query =
         NearbyQuery(lat = pin.lat, lon = pin.lon, radiusM = 2000, limit = 50)
 
@@ -60,6 +70,8 @@ class NearbyViewModel(
     val state: StateFlow<NearbyUiState> = _state.asStateFlow()
 
     private var mode: NearbyViewMode = NearbyViewMode.LIST
+    private var vehicles: NearbyVehiclesState = NearbyVehiclesState.NotRequested
+    private var vehiclesJob: Job? = null
 
     init {
         refresh()
@@ -68,6 +80,7 @@ class NearbyViewModel(
     fun refresh() {
         viewModelScope.launch {
             _state.value = NearbyUiState.Loading
+            vehicles = NearbyVehiclesState.NotRequested
             val favourites = favouritesRepository.listStops().map { it.stopId }.toSet()
             getNearbyStops(query).fold(
                 onSuccess = { fetch ->
@@ -85,12 +98,15 @@ class NearbyViewModel(
                                 stops = fetch.data.stops,
                                 pinLabel = pin.label,
                                 pinNote = pin.note,
+                                pinLat = pin.lat,
+                                pinLon = pin.lon,
                                 radiusM = fetch.data.radiusM,
                                 favouriteIds = favourites,
                                 mode = mode,
                                 fromCache = fetch.source == ScheduleDataSource.CACHE,
                                 stale = fetch.source == ScheduleDataSource.STALE,
                             )
+                        if (mode == NearbyViewMode.MAP) loadVehicles()
                     }
                 },
                 onFailure = { throwable ->
@@ -106,20 +122,67 @@ class NearbyViewModel(
     }
 
     fun toggleMode() {
-        mode =
+        setMode(
             when (mode) {
-                NearbyViewMode.LIST -> NearbyViewMode.MAP_PLACEHOLDER
-                NearbyViewMode.MAP_PLACEHOLDER -> NearbyViewMode.LIST
-            }
+                NearbyViewMode.LIST -> NearbyViewMode.MAP
+                NearbyViewMode.MAP -> NearbyViewMode.LIST
+            },
+        )
+    }
+
+    fun setMode(newMode: NearbyViewMode) {
+        mode = newMode
         _state.update { current ->
             when (current) {
                 is NearbyUiState.Content -> current.copy(mode = mode)
                 else -> current
             }
         }
+        if (mode == NearbyViewMode.MAP && vehicles == NearbyVehiclesState.NotRequested) {
+            loadVehicles()
+        }
     }
 
-    fun toggleFavourite(stopId: String, stopName: String) {
+    /** One-shot fetch per refresh; the nearby map never polls the realtime feed. */
+    private fun loadVehicles() {
+        val content = _state.value as? NearbyUiState.Content ?: return
+        if (vehiclesJob?.isActive == true) return
+        publishVehicles(NearbyVehiclesState.Loading)
+        vehiclesJob =
+            viewModelScope.launch {
+                val result =
+                    getVehiclePositions(vehicleFeed.providerId, vehicleFeed.feedId).fold(
+                        onSuccess = { response ->
+                            nearbyVehiclesState(
+                                response = response,
+                                feedLabel = vehicleFeed.label,
+                                centerLat = content.pinLat,
+                                centerLon = content.pinLon,
+                                radiusM = content.radiusM,
+                            )
+                        },
+                        onFailure = { throwable ->
+                            NearbyVehiclesState.Unavailable(offline = throwable.toAppError().isOffline())
+                        },
+                    )
+                publishVehicles(result)
+            }
+    }
+
+    private fun publishVehicles(next: NearbyVehiclesState) {
+        vehicles = next
+        _state.update { current ->
+            when (current) {
+                is NearbyUiState.Content -> current.copy(vehicles = next)
+                else -> current
+            }
+        }
+    }
+
+    fun toggleFavourite(
+        stopId: String,
+        stopName: String,
+    ) {
         viewModelScope.launch {
             if (favouritesRepository.isStopFavourite(stopId)) {
                 favouritesRepository.removeStop(stopId)
