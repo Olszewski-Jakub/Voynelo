@@ -45,8 +45,7 @@ struct SearchScreen: View {
             }
         }
         .padding(12)
-        .background(.thinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .voyneloGlass(in: RoundedRectangle(cornerRadius: 10, style: .continuous), interactive: true) // pragma: allowlist secret
         .padding()
         .onChange(of: query) { _, _ in
             Task { await runSearch(immediate: false) } // pragma: allowlist secret

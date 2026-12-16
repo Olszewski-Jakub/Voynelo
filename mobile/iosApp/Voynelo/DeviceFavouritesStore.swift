@@ -17,7 +17,24 @@ final class DeviceFavouritesStore { // pragma: allowlist secret
         let name: String
     }
 
+    struct FavouriteRoute: Identifiable, Hashable, Sendable {
+        let id: String
+        let shortName: String?
+        let longName: String?
+
+        var displayName: String {
+            if let shortName, !shortName.isEmpty {
+                if let longName, !longName.isEmpty {
+                    return "\(shortName) — \(longName)"
+                }
+                return shortName
+            }
+            return longName ?? id
+        }
+    }
+
     private(set) var stops: [FavouriteStop] = []
+    private(set) var routes: [FavouriteRoute] = []
 
     #if canImport(VoyneloShared) // pragma: allowlist secret
     private var facade: FavouritesIosFacade?
@@ -33,7 +50,19 @@ final class DeviceFavouritesStore { // pragma: allowlist secret
                 self?.stops = mapped
             }
         }
+        facade.observeRoutes { [weak self] list in
+            let mapped = list.map {
+                FavouriteRoute(id: $0.routeId, shortName: $0.shortName, longName: $0.longName)
+            }
+            DispatchQueue.main.async {
+                self?.routes = mapped
+            }
+        }
         #endif
+    }
+
+    var isEmpty: Bool {
+        stops.isEmpty && routes.isEmpty
     }
 
     func contains(_ id: String) -> Bool {
@@ -66,5 +95,36 @@ final class DeviceFavouritesStore { // pragma: allowlist secret
             feedId: nil as String?
         ) { _ in }
         #endif
+    }
+
+    func removeRoute(id: String) {
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        facade?.removeRoute(routeId: id) { _ in }
+        #endif
+    }
+
+    func moveStop(id: String, delta: Int) {
+        var ids = stops.map(\.id)
+        guard let index = ids.firstIndex(of: id) else { return }
+        let target = index + delta
+        guard ids.indices.contains(target) else { return }
+        ids.swapAt(index, target)
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        facade?.reorderStops(orderedIds: ids) { _ in }
+        #endif
+        // Optimistic local reorder until Room observation arrives.
+        stops.swapAt(index, target)
+    }
+
+    func moveRoute(id: String, delta: Int) {
+        var ids = routes.map(\.id)
+        guard let index = ids.firstIndex(of: id) else { return }
+        let target = index + delta
+        guard ids.indices.contains(target) else { return }
+        ids.swapAt(index, target)
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        facade?.reorderRoutes(orderedIds: ids) { _ in }
+        #endif
+        routes.swapAt(index, target)
     }
 }

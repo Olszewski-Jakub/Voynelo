@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -19,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -165,61 +167,70 @@ private fun FavouriteStopRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
 ) {
-    Row(
+    Surface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "open departures", onClick = onOpen)
-                .padding(vertical = 4.dp)
                 .semantics {
                     contentDescription = "Favourite stop ${stop.name}"
                 },
-        verticalAlignment = Alignment.CenterVertically,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(stop.name, style = MaterialTheme.typography.titleMedium)
-            Text(
-                stop.stopId,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (canMoveUp) {
-            IconButton(
-                onClick = onMoveUp,
-                modifier = Modifier.semantics { contentDescription = "Move ${stop.name} up" },
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.KeyboardArrowUp,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (canMoveDown) {
-            IconButton(
-                onClick = onMoveDown,
-                modifier = Modifier.semantics { contentDescription = "Move ${stop.name} down" },
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.KeyboardArrowDown,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        IconButton(
-            onClick = onRemove,
+        Row(
             modifier =
-                Modifier.semantics {
-                    contentDescription = "Remove ${stop.name} from favourites"
-                },
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = "open departures", onClick = onOpen)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.Filled.Star,
-                contentDescription = "Favourite",
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stop.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stop.stopId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (canMoveUp) {
+                IconButton(
+                    onClick = onMoveUp,
+                    modifier = Modifier.semantics { contentDescription = "Move ${stop.name} up" },
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowUp,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (canMoveDown) {
+                IconButton(
+                    onClick = onMoveDown,
+                    modifier = Modifier.semantics { contentDescription = "Move ${stop.name} down" },
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            IconButton(
+                onClick = onRemove,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = "Remove ${stop.name} from favourites"
+                    },
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = "Favourite",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
@@ -235,66 +246,75 @@ private fun FavouriteRouteRow(
     onMoveDown: () -> Unit,
 ) {
     val label = route.shortName ?: route.longName ?: route.routeId
-    Row(
+    Surface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "open route detail", onClick = onOpen)
-                .padding(vertical = 4.dp)
                 .semantics {
                     contentDescription = "Favourite route $label"
                 },
-        verticalAlignment = Alignment.CenterVertically,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleMedium)
-            val subtitle =
-                listOfNotNull(route.longName?.takeIf { it != label }, route.routeId)
-                    .joinToString(" · ")
-            if (subtitle.isNotBlank()) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (canMoveUp) {
-            IconButton(
-                onClick = onMoveUp,
-                modifier = Modifier.semantics { contentDescription = "Move route $label up" },
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.KeyboardArrowUp,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (canMoveDown) {
-            IconButton(
-                onClick = onMoveDown,
-                modifier = Modifier.semantics { contentDescription = "Move route $label down" },
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.KeyboardArrowDown,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        IconButton(
-            onClick = onRemove,
+        Row(
             modifier =
-                Modifier.semantics {
-                    contentDescription = "Remove route $label from favourites"
-                },
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = "open route detail", onClick = onOpen)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = Icons.Filled.Star,
-                contentDescription = "Favourite",
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleMedium)
+                val subtitle =
+                    listOfNotNull(route.longName?.takeIf { it != label }, route.routeId)
+                        .joinToString(" · ")
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (canMoveUp) {
+                IconButton(
+                    onClick = onMoveUp,
+                    modifier = Modifier.semantics { contentDescription = "Move route $label up" },
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowUp,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (canMoveDown) {
+                IconButton(
+                    onClick = onMoveDown,
+                    modifier = Modifier.semantics { contentDescription = "Move route $label down" },
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            IconButton(
+                onClick = onRemove,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = "Remove route $label from favourites"
+                    },
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = "Favourite",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

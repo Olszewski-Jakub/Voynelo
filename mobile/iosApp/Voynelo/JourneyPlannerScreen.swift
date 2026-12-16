@@ -50,8 +50,7 @@ struct JourneyPlannerScreen: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(.thinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .voyneloGlass(in: RoundedRectangle(cornerRadius: 10, style: .continuous)) // pragma: allowlist secret
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(title): \(coordinate.label)")
     }

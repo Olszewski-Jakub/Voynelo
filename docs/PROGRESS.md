@@ -1,10 +1,12 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish on tip <!-- pragma: allowlist secret -->
+Updated: 16 December 2026 (Europe/Dublin) — iOS Favourites reorder + glass on Search/Plan <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **UX polish (tip):** iOS Favourites reorder + route favourites; Liquid Glass on Favourites/Search/Plan; Android Favourites tonal `surfaceContainerLow` rows <!-- pragma: allowlist secret -->
 - **UX polish:** iOS Liquid Glass (`LiquidGlass.swift`, iOS 26 SDK gate + material fallback); Android Live hub tonal surfaces, Favourites Material arrows, Vehicles MapLibre copy removed <!-- pragma: allowlist secret -->
+- **Compose stack runtime:** `compose.yaml` `api` + PostGIS healthy; readiness UP (trusted local GTFS-RT; live NTA still off) <!-- pragma: allowlist secret -->
 - **NTA one-shot HTTP IT:** `LiveRtOneShotHttpIT` — loopback NTA-style auth + Aurora GTFS-RT bytes → store (not live NTA) <!-- pragma: allowlist secret -->
 - **NTA one-shot importer:** `LiveRtOneShotImporter` + unit tests; `LiveRtOneShotRunner` thin Spring wrapper; `docs/NTA_LIVE_OPTIN.md` <!-- pragma: allowlist secret -->
 - **NTA one-shot import:** runner + `VOYNELO_LIVE_ONE_SHOT` loads HTTPS GTFS-RT into the store when live polling + key are set <!-- pragma: allowlist secret -->
@@ -40,6 +42,8 @@ Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish 
 | Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) | <!-- pragma: allowlist secret -->
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets | <!-- pragma: allowlist secret -->
 | NTA HTTPS reachability (no key) | HTTP 401 from `api.nationaltransport.ie` — egress/DNS/TLS OK; auth not claimed | <!-- pragma: allowlist secret -->
+| Compose `api` readiness (this run) | PASS — `curl` readiness UP; PostGIS + schedule + local GTFS-RT |
+| iOS Favourites reorder + glass (this tip) | Android compile PASS; `FavouritesRepositoryTest` PASS; `xcodebuild` deferred to macOS CI |
 | tip CI @ d194fb5 | **PASS** backend + mobile + security + **ios** (stage + xcodebuild; Bash 3.2-safe staging) |
 | tip mobile+backend @ 0b8c53c | PASS (CI) |
 | tip `make test` @ 0b8c53c lineage | PASS (backend + shared + androidApp unit) | <!-- pragma: allowlist secret -->

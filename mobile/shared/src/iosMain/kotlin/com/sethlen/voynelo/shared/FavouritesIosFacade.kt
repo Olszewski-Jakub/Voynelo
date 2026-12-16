@@ -99,4 +99,26 @@ class FavouritesIosFacade(
                 .onFailure { callback(Exception(it.message ?: "removeRoute failed")) }
         }
     }
+
+    fun reorderStops(
+        orderedIds: List<String>,
+        callback: (Exception?) -> Unit,
+    ) {
+        scope.launch {
+            runCatching { repository.reorderStops(orderedIds) }
+                .onSuccess { callback(null) }
+                .onFailure { callback(Exception(it.message ?: "reorderStops failed")) }
+        }
+    }
+
+    fun reorderRoutes(
+        orderedIds: List<String>,
+        callback: (Exception?) -> Unit,
+    ) {
+        scope.launch {
+            runCatching { repository.reorderRoutes(orderedIds) }
+                .onSuccess { callback(null) }
+                .onFailure { callback(Exception(it.message ?: "reorderRoutes failed")) }
+        }
+    }
 }
