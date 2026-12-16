@@ -6,10 +6,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # Long K/N + Xcode jobs must not be cancelled by every integration push.
+  # Latest tip wins: superseded K/N+Xcode runs were blocking PR verification.
   group: ios-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  # Keep cancel-in-progress disabled so macOS xcodebuild is not cancelled by docs-only tip pushes.
-  cancel-in-progress: false # pragma: allowlist secret
+  cancel-in-progress: true # pragma: allowlist secret
 
 jobs:
   ios:
