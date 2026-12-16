@@ -31,10 +31,10 @@ licensing, irreversible decisions, or genuine blockers.
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 0 | Environment + engineering foundation | DONE (merged #1–#3); iOS CI on macos-latest (concurrency fixed) |
-| 1 | Registry, GTFS ingest, canonical model, schedules | IN PROGRESS (T1-GTFS done; T1-ING/T1-REG running) |
-| 2 | GTFS-RT, departures, vehicles, freshness, history | BLOCKED on Phase 1 ingest APIs |
-| 3 | OTP multimodal planning + graph lifecycle | IN PROGRESS (T3-OTP; uses Aurora GTFS) <!-- pragma: allowlist secret --> |
+| 0 | Environment + engineering foundation | DONE (merged #1–#3); iOS macOS CI GREEN (run 49825021727) | <!-- pragma: allowlist secret -->
+| 1 | Registry, GTFS ingest, canonical model, schedules | DONE (registry + ingest + schedule APIs + RT packs on integration) |
+| 2 | GTFS-RT, departures, vehicles, freshness, history | IN PROGRESS (synthetic RT packs integrated; adapter specialist running) |
+| 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + journey plan smoke PASS) <!-- pragma: allowlist secret --> |
 | 4 | KMP shared architecture depth | PARTIAL (Phase 0 scaffold); deepen after Phase 1 APIs |
 | 5 | Native Android + iOS product UI | PARTIAL (coverage screens); deepen after Phase 4 |
 | 6 | Irish provider validation, ops, security, observability | LATER |

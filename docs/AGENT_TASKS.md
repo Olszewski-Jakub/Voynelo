@@ -18,7 +18,7 @@ Prefer ≤4 concurrent specialist cloud VMs.
 | T2-RTFX | 2 | orchestrator | gtfsrt packs | DONE (integrated) | T1-GTFS | Synthetic RT packs <!-- pragma: allowlist secret --> |
 | T2-RT | 2 | `bc-994749a7-83ad-57bd-8852-6a6562cf6741` | phase-2-gtfsrt-adapter-886f | RUNNING | T1-ING + T2-RTFX | RT adapter + merged departures |
 | T3-OTP | 3 | `bc-5a3f1c29-a120-57ed-8b96-d9d944c38f39` | phase-3-otp-tiny-graph-886f | INTEGRATING (smoke green) | T1-GTFS | Tiny OTP + plan smoke |
-| T0-IOS | 0/5 | `bc-5c404bbd-6956-5382-b892-fd018b78fb30` | ios-swift-fix | INTEGRATED; awaiting CI green | T0 | Xcode green |
+| T0-IOS | 0/5 | `bc-5c404bbd-6956-5382-b892-fd018b78fb30` | ios-swift-fix | DONE (ios green run 49825021727) | T0 | Xcode green | <!-- pragma: allowlist secret -->
 | T4-KMP | 4 | `bc-5d408553-c924-53dd-b6cb-ed23de37b0b0` | phase-4-kmp-nearby-886f | RUNNING | T1-ING | Shared nearby/departures clients |
 
 ## Notes
