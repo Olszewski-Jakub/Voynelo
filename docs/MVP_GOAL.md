@@ -4,12 +4,12 @@
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin) — tip `d89f1e5` (MapLibre+a11y+location+coverage+#42 CACHE/STALE; ios CI reconfirm)
+**Updated:** 16 December 2026 (Europe/Dublin) — tip `87698db` (MapLibre ios GREEN @ 8df1476; T7-SEC #43; #42 CACHE/STALE)
 
 ## Latest checkpoint
 
 - MapLibre nearby on iOS (#36) + Android (#38); a11y polish (#37); Settings; SharedSdkHost ios green on `34f7a39`
-- Local gates historically PASS; tip CI reconfirm after brace fix (8df1476 ios still running; d89f1e5 queued)
+- Local make test PASS; tip ios MapLibre xcodebuild PASS @ 8df1476 (49846080054); mobile/backend/security PASS @ d89f1e5
 - Remaining human: NTA licence/credentials, tile licensing, device a11y/emulator map, no main merge
 
 ## Objective
@@ -42,9 +42,9 @@ licensing, irreversible decisions, or genuine blockers.
 | 2 | GTFS-RT, departures, vehicles, freshness, history | DONE (synthetic + local RT; history V4) |
 | 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + smoke) <!-- pragma: allowlist secret --> |
 | 4 | KMP shared architecture depth | DONE on tip (#20 favourites + #21 journey/vehicles; reconfirm CI) |
-| 5 | Native Android + iOS product UI | DONE for MVP surfaces (MapLibre both platforms + a11y; device a11y NOT RUN) |
+| 5 | Native Android + iOS product UI | DONE for MVP surfaces (MapLibre both platforms + a11y + CACHE/STALE; device a11y NOT RUN) |
 | 6 | Irish provider validation, ops, security, observability | PARTIAL (ops+coverage honesty done; live NTA + tile licence human-gated) |
-| 7 | Full QA / regression / a11y / security audit | PARTIAL (T7 specialists in flight; tip ios MapLibre reconfirm) |
+| 7 | Full QA / regression / a11y / security audit | PARTIAL (T7-SEC done; T7-QA in flight; ios MapLibre CI green) |
 
 ## Orchestration rules
 

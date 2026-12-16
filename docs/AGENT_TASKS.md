@@ -2,12 +2,12 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `67c1226` on `cursor/mvp-integration-886f` (T7-SEC #43 + #42 + coverage)
+Tip: `87698db` on `cursor/mvp-integration-886f` — ios MapLibre GREEN @ 8df1476
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
 | Tip CI @ 3b30c1d | Actions | PARTIAL | PR #4 | backend+mobile+security PASS; ios FAIL brace — fixed |
-| Tip CI @ 8df1476 | Actions | IN FLIGHT | PR #4 | Reconfirm ios MapLibre after brace fix |
+| Tip ios @ 8df1476 | Actions | DONE | PR #4 | MapLibre xcodebuild PASS 49846080054 |
 | T5-IOS-MAP | bc-1e4141fd | DONE | #36 → tip | MapLibre 7.1.0 nearby |
 | T5-AND-MAP | bc-a7dafc88 | DONE | #38 → tip | MapLibre Android 13.8.0 |
 | T5-A11Y | bc-a2cb0abe | DONE | #37 → tip | contrast/a11y polish |

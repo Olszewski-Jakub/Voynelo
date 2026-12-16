@@ -15,7 +15,9 @@ Updated: 16 December 2026 (Europe/Dublin)
 | --- | --- |
 | tip ios @ 34f7a39 | PASS (pre-MapLibre SharedSdkHost) |
 | tip CI @ 3b30c1d | backend/mobile/security PASS; ios FAIL (brace — fixed on tip) |
-| tip CI @ 8df1476 | IN FLIGHT after brace + location + ops |
+| tip ios @ 8df1476 | **PASS** MapLibre xcodebuild (run 49846080054) |
+| tip mobile @ d89f1e5 | PASS |
+| tip CI @ 87698db | IN FLIGHT (docs/SEC) |
 | T6-COV `make coverage-report` | PASS offline (exit 0; networkCalls=0) |
 | T6-COV `:registry:test` honesty | PASS |
 | Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) |

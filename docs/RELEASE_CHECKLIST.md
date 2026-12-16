@@ -1,7 +1,7 @@
 # Voynelo Ireland MVP — release readiness checklist <!-- pragma: allowlist secret -->
 
 **Status:** DRAFT — do not treat as production approval.  
-**Integration tip:** `3b30c1d` (`origin/cursor/mvp-integration-886f`) — MapLibre #36/#38 + a11y #37 + docs checkpoint  
+**Integration tip:** `87698db` (`origin/cursor/mvp-integration-886f`) — MapLibre #36/#38 + a11y #37 + docs checkpoint  
 **QA evidence base:** T7-QA-FINAL (local gates) + tip CI reconfirm @ `3b30c1d` in flight  
 **Updated:** 16 December 2026 (Europe/Dublin)
 
@@ -24,7 +24,7 @@ or publish apps without explicit human approval.
 
 - [x] backend `test` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722481 (reconfirm @ 3b30c1d in flight) <!-- pragma: allowlist secret -->
 - [ ] `android-and-shared` / mobile green on tip `3b30c1d` after CoverageRepositoryTest + MapLibre — local unit PASS; CI in flight: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49844782380 <!-- pragma: allowlist secret -->
-- [ ] `ios` green on tip `3b30c1d` (first MapLibre SPM xcodebuild) — in flight: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49844782449; prior green @ 34f7a39: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 <!-- pragma: allowlist secret -->
+- [x] `ios` green after MapLibre + brace fix on tip `8df1476` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846080054 (first MapLibre SPM xcodebuild SUCCESS); prior green @ 34f7a39: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 <!-- pragma: allowlist secret -->
 - [x] `gitleaks` + `dependency-scan` / security green on tip `3b30c1d` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49844782551 <!-- pragma: allowlist secret -->
 - [x] No required check disabled to force green
 
@@ -117,7 +117,7 @@ Fix shipped: iOS `MapStyleConfig` rejects URL userinfo (parity with Android) + `
 | --- | --- |
 | macOS CI `ios` green on tip `34f7a39` | **DONE** — run 49839722571 success |
 | MapLibre nearby map/list | **DONE** on tip (#36 iOS, #38 Android); emulator/device render NOT RUN |
-| Tip CI @ `3b30c1d` | Reconfirm in flight after billing cleared (ios + mobile critical) |
+| Tip ios MapLibre @ `8df1476` | **DONE** — run 49846080054 success; reconfirm later tip SHAs as they finish |
 | `NTA_API_KEY` + provider quota/terms confirmation | Required before any live Ireland feed enablement |
 | Licence / redistribution verification | `ie.yaml` feeds marked `verify-before-publication` |
 | Production TLS + actuator lockdown | Before non-loopback deploy |
@@ -140,6 +140,7 @@ Fix shipped: iOS `MapStyleConfig` rejects URL userinfo (parity with Android) + `
 | CI android-and-shared @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722478 | failure (CoverageRepositoryTest JSON comments); fix on tip | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | CI gitleaks/dependency-scan @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722506 | success | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | CI ios @ 34f7a39 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 | **success** | 16 Dec 2026 | <!-- pragma: allowlist secret -->
+| CI ios MapLibre @ 8df1476 | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846080054 | **success** | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | CI ios @ 39e8627 (superseded) | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49837203186 | failure (RealtimeService); fixed on tip | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | Local `xcodebuild` | — | **NOT RUN** — Linux host | 16 Dec 2026 |
 | Live NTA | — | **NOT RUN** — intentionally disabled; no credentials used | 16 Dec 2026 |
