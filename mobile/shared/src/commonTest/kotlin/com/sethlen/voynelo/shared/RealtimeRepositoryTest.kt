@@ -1,0 +1,159 @@
+package com.sethlen.voynelo.shared // pragma: allowlist secret
+
+import com.sethlen.voynelo.shared.data.KtorRealtimeRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class RealtimeRepositoryTest {
+    @Test
+    fun `vehicles map GPS markers only`() =
+        runTest {
+            val response =
+                GetVehiclePositionsUseCase(repository(HttpStatusCode.OK, VEHICLES_JSON))(
+                    "xx-aurora.transit",
+                    "vehicle-positions",
+                ).getOrThrow()
+            assertEquals(1, response.vehicles.size)
+            assertEquals("aurora:vehicle:1001", response.vehicles.single().vehicleId)
+            assertEquals(53.3450, response.vehicles.single().lat)
+            assertEquals(-6.2580, response.vehicles.single().lon)
+            assertEquals("LIVE_OPERATOR", response.freshness)
+        }
+
+    @Test
+    fun `stale vehicles may be empty without inventing coordinates`() =
+        runTest {
+            val response =
+                GetVehiclePositionsUseCase(repository(HttpStatusCode.OK, STALE_VEHICLES_JSON))(
+                    "xx-aurora.transit",
+                    "vehicle-positions",
+                ).getOrThrow()
+            assertEquals("STALE", response.freshness)
+            assertTrue(response.vehicles.isEmpty())
+            assertTrue(response.notes.any { it.contains("STALE") })
+        }
+
+    @Test
+    fun `alerts map disruptions payload`() =
+        runTest {
+            val response =
+                GetServiceAlertsUseCase(repository(HttpStatusCode.OK, ALERTS_JSON))(
+                    "xx-aurora.transit",
+                    "service-alerts",
+                ).getOrThrow()
+            assertEquals(1, response.alerts.size)
+            assertEquals("STOP_MOVED", response.alerts.single().effect)
+            assertEquals("CONSTRUCTION", response.alerts.single().cause)
+            assertEquals("LIVE_OPERATOR", response.freshness)
+        }
+
+    private fun repository(
+        status: HttpStatusCode,
+        body: String,
+    ): KtorRealtimeRepository = KtorRealtimeRepository(mockClient(status, body))
+
+    private fun mockClient(
+        status: HttpStatusCode,
+        body: String,
+    ): HttpClient {
+        val engine =
+            MockEngine {
+                respond(
+                    content = body,
+                    status = status,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        return HttpClient(engine) {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+        }
+    }
+
+    companion object {
+        private val VEHICLES_JSON =
+            """
+            {
+              "providerId":"xx-aurora.transit",
+              "feedId":"vehicle-positions",
+              "freshness":"LIVE_OPERATOR",
+              "sourceTimestamp":"2026-03-16T12:00:00Z",
+              "receivedAt":"2026-03-16T12:00:01Z",
+              "vehicles":[
+                {
+                  "entityId":"bus1",
+                  "tripId":"xx-aurora.transit/schedules/aurora:bus1:wd:out",
+                  "routeId":"xx-aurora.transit/schedules/aurora:bus1",
+                  "vehicleId":"aurora:vehicle:1001",
+                  "vehicleLabel":"1001",
+                  "lat":53.3450,
+                  "lon":-6.2580,
+                  "bearing":90.0,
+                  "currentStopSequence":2,
+                  "stopId":null,
+                  "currentStatus":"IN_TRANSIT_TO",
+                  "freshness":"LIVE_OPERATOR",
+                  "sourceTimestamp":"2026-03-16T12:00:00Z"
+                }
+              ],
+              "notes":["Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed."]
+            }
+            """.trimIndent()
+
+        private val STALE_VEHICLES_JSON =
+            """
+            {
+              "providerId":"xx-aurora.transit",
+              "feedId":"vehicle-positions",
+              "freshness":"STALE",
+              "sourceTimestamp":"2026-03-16T10:00:00Z",
+              "receivedAt":"2026-03-16T12:00:01Z",
+              "vehicles":[],
+              "notes":[
+                "Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed.",
+                "Feed marked STALE against proposedMaxAgeSeconds; vehicle markers withheld."
+              ]
+            }
+            """.trimIndent()
+
+        private val ALERTS_JSON =
+            """
+            {
+              "providerId":"xx-aurora.transit",
+              "feedId":"service-alerts",
+              "freshness":"LIVE_OPERATOR",
+              "sourceTimestamp":"2026-03-16T12:00:00Z",
+              "receivedAt":"2026-03-16T12:00:01Z",
+              "alerts":[
+                {
+                  "entityId":"alert1",
+                  "cause":"CONSTRUCTION",
+                  "effect":"STOP_MOVED",
+                  "headerText":"Harbour works",
+                  "descriptionText":"Temporary stop relocation",
+                  "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
+                  "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
+                  "activeStart":"2026-03-16T08:00:00Z",
+                  "activeEnd":null,
+                  "freshness":"LIVE_OPERATOR"
+                }
+              ],
+              "notes":["Synthetic/local protobuf only."]
+            }
+            """.trimIndent()
+    }
+}

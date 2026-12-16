@@ -4,8 +4,12 @@ import com.sethlen.voynelo.shared.data.ApiConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.CoverageRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.EpochClock // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.HttpClientFactory // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.JourneyRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.KtorCoverageRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.KtorJourneyRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.KtorRealtimeRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.KtorScheduleRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.RealtimeRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.FavouritesStore // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.InMemoryFavouritesStore // pragma: allowlist secret
@@ -15,7 +19,10 @@ import com.sethlen.voynelo.shared.data.platformEpochClock // pragma: allowlist s
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -33,5 +40,10 @@ fun sharedModule(apiConfig: ApiConfig): Module =
         single { GetStopDeparturesUseCase(get()) }
         single { SearchScheduleUseCase(get()) }
         single { GetRouteDetailUseCase(get()) }
+        single<JourneyRepository> { KtorJourneyRepository(get()) }
+        single { PlanJourneyUseCase(get()) }
+        single<RealtimeRepository> { KtorRealtimeRepository(get()) }
+        single { GetVehiclePositionsUseCase(get()) }
+        single { GetServiceAlertsUseCase(get()) }
         single<FavouritesStore> { InMemoryFavouritesStore() }
     }
