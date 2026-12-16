@@ -1,0 +1,34 @@
+# NTA live opt-in (honest path) <!-- pragma: allowlist secret -->
+
+Default checkout never calls NTA. Live work is explicit and credential-gated. <!-- pragma: allowlist secret -->
+
+## Prerequisites <!-- pragma: allowlist secret -->
+
+1. Licence / quota confirmation for the NTA developer key. <!-- pragma: allowlist secret -->
+2. `NTA_API_KEY` available to the **process** that runs the API or scripts <!-- pragma: allowlist secret -->
+   (local `.env`, Cloud Agent Secrets, or shell export). <!-- pragma: allowlist secret -->
+   App Secrets bound for a published web app do **not** inject into `make stack` <!-- pragma: allowlist secret -->
+   or Cloud Agent shells by themselves. <!-- pragma: allowlist secret -->
+3. Never paste the key into chat or commit it. <!-- pragma: allowlist secret -->
+
+## Bounded checks <!-- pragma: allowlist secret -->
+
+```bash
+NTA_API_KEY=… NTA_DRY_RUN_CONFIRM=1 make nta-dry-run
+NTA_API_KEY=… NTA_DRY_RUN_CONFIRM=1 make nta-fetch-rt   # writes data/live-cache/ (gitignored)
+```
+
+## One-shot import into the API store <!-- pragma: allowlist secret -->
+
+In a private `.env` (with `make stack`), set the live-polling flag, the live-one-shot flag, <!-- pragma: allowlist secret -->
+and `NTA_API_KEY` as documented in `docs/ENVIRONMENT.md` / `compose.yaml`. <!-- pragma: allowlist secret -->
+
+On API startup, `LiveRtOneShotRunner` fetches allowlisted HTTPS GTFS-RT feeds from <!-- pragma: allowlist secret -->
+`config/regions/ie.yaml` once into the in-memory realtime store. Continuous polling <!-- pragma: allowlist secret -->
+is **not** started. `enabledInLiveMode` stays off in git until you intentionally flip it. <!-- pragma: allowlist secret -->
+
+## Honesty <!-- pragma: allowlist secret -->
+
+- `licenseStatus: verify-before-publication` until redistribution is cleared. <!-- pragma: allowlist secret -->
+- Coverage report / CI remain offline by default (`make coverage-report`). <!-- pragma: allowlist secret -->
+- Missing key → skip with NOT RUN logs; synthetic Aurora packs stay the default path. <!-- pragma: allowlist secret -->

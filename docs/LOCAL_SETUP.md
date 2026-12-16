@@ -70,7 +70,7 @@ Do **not** enable until licence + quota are confirmed:
 4. Flip `enabledInLiveMode` for the intended feeds in `config/regions/ie.yaml` only after review.
 5. Expect `licenseStatus: verify-before-publication` until redistribution is cleared.
 
-See `docs/IRELAND_COVERAGE.md` and `docs/SECRETS.md`. Default CI and `make stack` stay on synthetic fixtures. <!-- pragma: allowlist secret -->
+See `docs/NTA_LIVE_OPTIN.md`, `docs/IRELAND_COVERAGE.md`, and `docs/SECRETS.md`. Default CI and `make stack` stay on synthetic fixtures. <!-- pragma: allowlist secret -->
 
 ## 6. Maps keys
 
