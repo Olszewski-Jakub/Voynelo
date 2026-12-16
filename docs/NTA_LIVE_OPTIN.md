@@ -28,6 +28,12 @@ On API startup, `LiveRtOneShotRunner` fetches allowlisted HTTPS GTFS-RT feeds fr
 `config/regions/ie.yaml` once into the in-memory realtime store. Continuous polling <!-- pragma: allowlist secret -->
 is **not** started. `enabledInLiveMode` stays off in git until you intentionally flip it. <!-- pragma: allowlist secret -->
 
+## Offline proof (no live key) <!-- pragma: allowlist secret -->
+
+`LiveRtOneShotHttpIT` exercises HTTP + NTA-style auth header → importer → store using
+labelled synthetic Aurora GTFS-RT bytes on loopback. That proves the pipeline; it is
+**not** a live National Transport call. <!-- pragma: allowlist secret -->
+
 ## Honesty <!-- pragma: allowlist secret -->
 
 - `licenseStatus: verify-before-publication` until redistribution is cleared. <!-- pragma: allowlist secret -->

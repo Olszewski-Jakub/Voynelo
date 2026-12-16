@@ -5,6 +5,7 @@ Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish 
 ## Landed
 
 - **UX polish:** iOS Liquid Glass (`LiquidGlass.swift`, iOS 26 SDK gate + material fallback); Android Live hub tonal surfaces, Favourites Material arrows, Vehicles MapLibre copy removed <!-- pragma: allowlist secret -->
+- **NTA one-shot HTTP IT:** `LiveRtOneShotHttpIT` — loopback NTA-style auth + Aurora GTFS-RT bytes → store (not live NTA) <!-- pragma: allowlist secret -->
 - **NTA one-shot importer:** `LiveRtOneShotImporter` + unit tests; `LiveRtOneShotRunner` thin Spring wrapper; `docs/NTA_LIVE_OPTIN.md` <!-- pragma: allowlist secret -->
 - **NTA one-shot import:** runner + `VOYNELO_LIVE_ONE_SHOT` loads HTTPS GTFS-RT into the store when live polling + key are set <!-- pragma: allowlist secret -->
 - **NTA opt-in fetch:** `LiveRtHttpFetcher` (host allowlist, size/timeout caps) + `make nta-fetch-rt`; continuous poller still not started; keyless path honest <!-- pragma: allowlist secret -->
