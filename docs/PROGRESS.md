@@ -97,6 +97,22 @@ Same pattern on sibling run [49821741328](https://github.com/Olszewski-Jakub/Voy
 **Fix (orchestrator):** `.github/workflows/ios.yml` now leaves in-progress macOS jobs running
 so long builds are not killed by every integration push.
 
+**Scheme load:** orchestrator @ `381b151` rewrote `Voynelo.xcscheme` with valid XML comments. <!-- pragma: allowlist secret -->
+
+**Post-scheme Xcode attempt:** run
+[49823488201](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49823488201) <!-- pragma: allowlist secret -->
+on head `aae509b` — **failure** (exit 65) after K/N link + framework staging succeeded.
+
+Log:
+
+> `CoverageService.swift:22:51: error: 'KotlinException' is not convertible to 'any Error'` <!-- pragma: allowlist secret -->
+
+Also warned: search path `xcode-frameworks/Debug/iphonesimulator26.5` not found (SDK_NAME is versioned).
+
+**Follow-up (this branch):** wrap Kotlin callback errors as `NSError`; stage framework under versioned
+`iphonesimulator${SDK_VER}`; build with `EXCLUDED_ARCHS=x86_64` / `ONLY_ACTIVE_ARCH=YES` because the
+shared framework is `iosSimulatorArm64`-only.
+
 ## T1-GTFS — synthetic Aurora GTFS pack (this specialist)
 
 Branch: `cursor/phase-1-synthetic-gtfs-886f` → PR into `cursor/mvp-integration-886f`
