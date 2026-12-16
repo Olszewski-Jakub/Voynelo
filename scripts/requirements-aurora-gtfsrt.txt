@@ -1,0 +1,2 @@
+# Pinned for make pack-aurora-gtfsrt / validate-aurora-gtfsrt (synthetic only).
+gtfs-realtime-bindings==1.0.0

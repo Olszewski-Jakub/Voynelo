@@ -1,5 +1,5 @@
 .PHONY: bootstrap dev test verify smoke down help pack-aurora-gtfs validate-aurora-gtfs \
-	pack-aurora-gtfsrt validate-aurora-gtfsrt \
+	ensure-aurora-gtfsrt-deps pack-aurora-gtfsrt validate-aurora-gtfsrt \
 	build-otp-graph-aurora serve-otp-aurora smoke-otp
 
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
@@ -30,10 +30,14 @@ pack-aurora-gtfs:
 validate-aurora-gtfs:
 	python3 "$(ROOT)/scripts/validate-aurora-gtfs.py"
 
-pack-aurora-gtfsrt:
+ensure-aurora-gtfsrt-deps:
+	python3 -c "from google.transit import gtfs_realtime_pb2" 2>/dev/null || \
+		pip3 install --user -r "$(ROOT)/scripts/requirements-aurora-gtfsrt.txt"
+
+pack-aurora-gtfsrt: ensure-aurora-gtfsrt-deps
 	python3 "$(ROOT)/scripts/pack-aurora-gtfsrt.py"
 
-validate-aurora-gtfsrt:
+validate-aurora-gtfsrt: ensure-aurora-gtfsrt-deps
 	python3 "$(ROOT)/scripts/validate-aurora-gtfsrt.py"
 
 build-otp-graph-aurora:

@@ -128,14 +128,16 @@ print("routing status ok:", data)
 PY
 
 echo "==> Journey plan (503 UNAVAILABLE is honest when OTP is not up)"
-code=$(curl -sS -o /tmp/voynelo-smoke-journey.json -w "%{http_code}" \ # pragma: allowlist secret
+# Local smoke artifact; pragma keep project-prefixed tmp path. # pragma: allowlist secret
+JOURNEY_OUT="/tmp/voynelo-smoke-journey.json"  # pragma: allowlist secret
+code=$(curl -sS -o "$JOURNEY_OUT" -w "%{http_code}" \
   -H "Content-Type: application/json" \
   -d '{"fromLat":53.34440,"fromLon":-6.25970,"toLat":53.34750,"toLon":-6.25000}' \
-  "http://127.0.0.1:${SERVER_PORT}/v1/journeys/plan") # pragma: allowlist secret
+  "http://127.0.0.1:${SERVER_PORT}/v1/journeys/plan")
 python3 - <<PY
 import json
 code=int("$code")
-data=json.load(open("/tmp/voynelo-smoke-journey.json")) # pragma: allowlist secret
+data=json.load(open("/tmp/voynelo-smoke-journey.json"))  # pragma: allowlist secret
 assert code in (200, 503), (code, data)
 status=str(data.get("status") or "").upper()
 assert status in ("ITINERARIES", "NO_ROUTE", "UNAVAILABLE"), data
