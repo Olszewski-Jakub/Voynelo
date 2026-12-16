@@ -1,0 +1,181 @@
+package com.sethlen.voynelo.ui.departures // pragma: allowlist secret
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DeparturesScreen(
+    stopId: String,
+    stopName: String?,
+    onBack: () -> Unit,
+    onOpenRoute: (routeId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DeparturesViewModel =
+        koinViewModel(parameters = { parametersOf(stopId, stopName) }),
+) {
+    val state by viewModel.state.collectAsState()
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        when (val ui = state) {
+                            is DeparturesUiState.Content -> ui.stopName
+                            is DeparturesUiState.Empty -> ui.stopName
+                            else -> stopName ?: "Departures"
+                        },
+                    )
+                },
+                navigationIcon = {
+                    TextButton(
+                        onClick = onBack,
+                        modifier = Modifier.semantics { contentDescription = "Back" },
+                    ) { Text("Back") }
+                },
+                actions = {
+                    val favourited =
+                        when (val ui = state) {
+                            is DeparturesUiState.Content -> ui.isFavourite
+                            is DeparturesUiState.Empty -> ui.isFavourite
+                            else -> false // pragma: allowlist secret
+                        }
+                    IconButton(
+                        onClick = viewModel::toggleFavourite,
+                        modifier =
+                            Modifier.semantics {
+                                contentDescription =
+                                    if (favourited) "Remove stop from favourites" else "Add stop to favourites"
+                            },
+                    ) {
+                        Text(if (favourited) "★" else "☆", style = MaterialTheme.typography.titleLarge)
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        when (val ui = state) {
+            DeparturesUiState.Loading ->
+                LoadingView(
+                    message = "Loading departures…",
+                    modifier = Modifier.padding(padding),
+                )
+            is DeparturesUiState.Empty ->
+                EmptyView(
+                    title = "No departures",
+                    body =
+                        "No ${ui.freshness.userLabel().lowercase()} departures for " +
+                            "${ui.serviceDate ?: "today"} (${ui.timeZone ?: "agency TZ"}).",
+                    modifier = Modifier.padding(padding),
+                )
+            is DeparturesUiState.Error ->
+                Column(modifier = Modifier.padding(padding)) {
+                    if (ui.offline) OfflineBanner()
+                    ErrorView(
+                        title = if (ui.offline) "Offline" else "Could not load departures",
+                        message = ui.error.toUserMessage(),
+                        onRetry = viewModel::refresh,
+                    )
+                }
+            is DeparturesUiState.Content ->
+                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+                    if (ui.fromCache) {
+                        OfflineBanner(
+                            message = "Showing last-fetched departures cache — reconnect for a fresh schedule snapshot.",
+                        )
+                    }
+                    if (ui.showStaleBanner) StaleBanner()
+                    Text(
+                        "${ui.freshness.userLabel()} · ${ui.serviceDate} · ${ui.timeZone}",
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier =
+                            Modifier
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .semantics {
+                                    contentDescription =
+                                        "Freshness ${ui.freshness.userLabel()}, service date ${ui.serviceDate}, timezone ${ui.timeZone}"
+                                },
+                    )
+                    LazyColumn(
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(ui.departures, key = { "${it.tripId}:${it.stopSequence}" }) { dep ->
+                            DepartureRow(dep, onOpenRoute = onOpenRoute)
+                        }
+                    }
+                }
+        }
+    }
+}
+
+@Composable
+private fun DepartureRow(
+    departure: ScheduledDeparture,
+    onOpenRoute: (String) -> Unit,
+) {
+    val title =
+        listOfNotNull(departure.routeShortName, departure.headsign)
+            .joinToString(" · ")
+            .ifBlank { departure.routeLongName ?: departure.routeId }
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onOpenRoute(departure.routeId) }
+                .semantics {
+                    contentDescription =
+                        "$title departs at ${departure.departureTime}, freshness ${departure.freshness}"
+                },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                "${departure.freshness} · trip ${departure.tripId}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            departure.departureTime,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { contentDescription = "Departure time ${departure.departureTime}" },
+        )
+    }
+}
