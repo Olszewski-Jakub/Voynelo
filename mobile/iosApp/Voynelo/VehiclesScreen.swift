@@ -26,21 +26,29 @@ struct VehiclesScreen: View {
     }
 
     private var feedCaption: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Synthetic realtime feed")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text("\(ApiEnvironment.demoRealtimeProviderId) / \(ApiEnvironment.demoVehicleFeedId)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
-            Text("Only vehicles with finite GPS are listed. Map markers are out of scope for this list slice.")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "bus.fill")
+                .font(.title3)
+                .foregroundStyle(VoyneloColors.accent) // pragma: allowlist secret
+                .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Synthetic realtime feed")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text("\(ApiEnvironment.demoRealtimeProviderId) / \(ApiEnvironment.demoVehicleFeedId)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                Text("Only vehicles with finite GPS are listed. No invented map markers.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
-        .padding(.vertical, 8)
+        .padding(.vertical, 10)
+        .voyneloBarMaterial() // pragma: allowlist secret
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Demo vehicle feed \(ApiEnvironment.demoRealtimeProviderId)")
     }
@@ -160,30 +168,43 @@ private struct VehicleRow: View {
     let vehicle: VehiclePosition
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title)
-                    .font(.headline)
-                Spacer(minLength: 8)
-                FreshnessBadge(freshness: ObservationFreshness(raw: vehicle.freshness))
-            }
-            Text(String(format: "%.5f, %.5f", vehicle.lat, vehicle.lon))
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "location.fill")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(VoyneloColors.accent) // pragma: allowlist secret
+                .symbolRenderingMode(.hierarchical)
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title)
+                        .font(.headline)
+                    Spacer(minLength: 8)
+                    FreshnessBadge(freshness: ObservationFreshness(raw: vehicle.freshness))
+                }
+                Label(
+                    String(format: "%.5f, %.5f", vehicle.lat, vehicle.lon),
+                    systemImage: "mappin"
+                )
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.secondary)
-            if let routeId = vehicle.routeId, !routeId.isEmpty {
-                Text("Route \(routeId)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            if let status = vehicle.currentStatus, !status.isEmpty {
-                Text(status)
-                    .font(.caption)
-            }
-            if let source = vehicle.sourceTimestamp {
-                Text("Observed \(source)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                .labelStyle(.titleAndIcon)
+                if let routeId = vehicle.routeId, !routeId.isEmpty {
+                    Label("Route \(routeId)", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .labelStyle(.titleAndIcon)
+                }
+                if let status = vehicle.currentStatus, !status.isEmpty {
+                    Text(status)
+                        .font(.caption)
+                }
+                if let source = vehicle.sourceTimestamp {
+                    Text("Observed \(source)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .padding(.vertical, 4)

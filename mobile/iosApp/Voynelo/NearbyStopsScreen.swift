@@ -274,7 +274,10 @@ struct NearbyStopsScreen: View {
             .accessibilityLabel("Departures for \(stop.name)")
         }
         .padding()
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .voyneloGlass( // pragma: allowlist secret
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous),
+            interactive: true
+        )
         .accessibilityElement(children: .contain)
     }
 
@@ -381,7 +384,7 @@ struct MapAttributionBar: View {
         .padding(.horizontal)
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
-        .background(.ultraThinMaterial)
+        .voyneloBarMaterial() // pragma: allowlist secret
         .accessibilityElement(children: .contain)
         .accessibilityLabel(MapStyleConfig.attributionAccessibilityLabel)
     }

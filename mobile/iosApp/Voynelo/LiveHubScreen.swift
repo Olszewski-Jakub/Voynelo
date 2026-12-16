@@ -7,39 +7,103 @@ struct LiveHubScreen: View {
         NavigationStack {
             VStack(spacing: 0) {
                 DemoBannerView()
-                List {
-                    Section {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
                         Text("Synthetic / local GTFS-RT only. Live NTA polling is disabled.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                    }
-                    Section("Realtime") {
-                        NavigationLink {
-                            VehiclesScreen()
-                        } label: {
-                            Label("Live vehicles", systemImage: "bus.fill")
-                        }
-                        .accessibilityHint("GPS positions from the demo vehicle feed")
+                            .accessibilityLabel("Synthetic local realtime only; live NTA polling disabled")
 
-                        NavigationLink {
-                            ServiceAlertsScreen()
-                        } label: {
-                            Label("Service alerts", systemImage: "exclamationmark.triangle")
+                        VStack(spacing: 12) {
+                            LiveHubDestinationCard(
+                                title: "Live vehicles",
+                                subtitle: "GPS positions from the demo vehicle feed",
+                                systemImage: "bus.fill",
+                                symbolColor: VoyneloColors.accent // pragma: allowlist secret
+                            ) {
+                                VehiclesScreen()
+                            }
+
+                            LiveHubDestinationCard(
+                                title: "Service alerts",
+                                subtitle: "Operator disruptions from the demo alerts feed",
+                                systemImage: "exclamationmark.triangle.fill",
+                                symbolColor: .orange
+                            ) {
+                                ServiceAlertsScreen()
+                            }
+
+                            LiveHubDestinationCard(
+                                title: "Coverage",
+                                subtitle: "Regions, modes, attribution, and licence status",
+                                systemImage: "globe.europe.africa.fill",
+                                symbolColor: VoyneloColors.accent // pragma: allowlist secret
+                            ) {
+                                CoverageScreen()
+                            }
                         }
-                        .accessibilityHint("Operator disruptions from the demo alerts feed")
                     }
-                    Section("Data") {
-                        NavigationLink {
-                            CoverageScreen()
-                        } label: {
-                            Label("Coverage", systemImage: "globe.europe.africa")
-                        }
-                        .accessibilityHint("Regions, modes, attribution, and licence status")
-                    }
+                    .padding()
                 }
-                .listStyle(.insetGrouped)
             }
             .navigationTitle("Live")
+            .voyneloScreenBackground() // pragma: allowlist secret
         }
     }
 }
+
+private struct LiveHubDestinationCard<Destination: View>: View {
+    let title: String
+    let subtitle: String
+    let systemImage: String
+    let symbolColor: Color
+    @ViewBuilder let destination: () -> Destination
+
+    var body: some View {
+        NavigationLink {
+            destination()
+        } label: {
+            HStack(alignment: .center, spacing: 14) {
+                Image(systemName: systemImage)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(symbolColor)
+                    .symbolRenderingMode(.hierarchical)
+                    .frame(width: 44, height: 44)
+                    .voyneloGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous)) // pragma: allowlist secret
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                }
+
+                Spacer(minLength: 8)
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .voyneloGlass( // pragma: allowlist secret
+                in: RoundedRectangle(cornerRadius: 16, style: .continuous),
+                interactive: true
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(subtitle)
+    }
+}
+
+#if DEBUG
+#Preview {
+    LiveHubScreen()
+}
+#endif

@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — LiveRtOneShotImporter + NTA opt-in docs on tip <!-- pragma: allowlist secret -->
+Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish on tip <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **UX polish:** iOS Liquid Glass (`LiquidGlass.swift`, iOS 26 SDK gate + material fallback); Android Live hub tonal surfaces, Favourites Material arrows, Vehicles MapLibre copy removed <!-- pragma: allowlist secret -->
 - **NTA one-shot importer:** `LiveRtOneShotImporter` + unit tests; `LiveRtOneShotRunner` thin Spring wrapper; `docs/NTA_LIVE_OPTIN.md` <!-- pragma: allowlist secret -->
 - **NTA one-shot import:** runner + `VOYNELO_LIVE_ONE_SHOT` loads HTTPS GTFS-RT into the store when live polling + key are set <!-- pragma: allowlist secret -->
 - **NTA opt-in fetch:** `LiveRtHttpFetcher` (host allowlist, size/timeout caps) + `make nta-fetch-rt`; continuous poller still not started; keyless path honest <!-- pragma: allowlist secret -->
@@ -59,7 +60,6 @@ Updated: 16 December 2026 (Europe/Dublin) — LiveRtOneShotImporter + NTA opt-in
 
 ## Next
 
-1. Tip CI green on latest push (`LiveRtOneShotImporter` / docs)
-2. Liquid Glass `#available` + Material polish (stale MapLibre copy, Favourites icons) — stacked UX branches
-3. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-4. Hold merge to main / deploy until human approval
+1. Tip CI green on latest UX + NTA importer push
+2. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
+3. Hold merge to main / deploy until human approval

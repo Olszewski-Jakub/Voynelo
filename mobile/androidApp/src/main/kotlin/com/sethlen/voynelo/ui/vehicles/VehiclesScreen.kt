@@ -77,7 +77,11 @@ fun VehiclesScreen(
                                 append(' ')
                                 append(ui.notes.joinToString(" "))
                             }
-                            append(" MapLibre is not wired — list-only.")
+                            append(
+                                " GPS markers with LIVE_OPERATOR coordinates appear on the " +
+                                    "Nearby Google Maps surface when a Maps key is configured. " +
+                                    "This screen stays list-only.",
+                            )
                         },
                     modifier = Modifier.padding(padding),
                 )
@@ -127,7 +131,7 @@ private fun VehiclesContent(
         Text(
             text =
                 "${ui.providerId}/${ui.feedId} · ${ui.freshness.userLabel()} · " +
-                    "${ui.vehicles.size} GPS markers · list (map-ready)",
+                    "${ui.vehicles.size} GPS markers · list view (map on Nearby)",
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )

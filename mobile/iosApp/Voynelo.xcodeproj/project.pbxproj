@@ -12,6 +12,7 @@
 		C10000000000000000000003 /* CoverageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* CoverageService.swift */; };
 		C10000000000000000000004 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* Components.swift */; };
 		C10000000000000000000005 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* Theme.swift */; };
+		C1000000000000000000001C /* LiquidGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001C /* LiquidGlass.swift */; };
 		C10000000000000000000006 /* ApiEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* ApiEnvironment.swift */; };
 		C10000000000000000000007 /* ApiModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* ApiModels.swift */; };
 		C10000000000000000000008 /* VoyneloApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* VoyneloApiClient.swift */; }; /* pragma: allowlist secret */
@@ -43,6 +44,7 @@
 		B10000000000000000000003 /* CoverageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverageService.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		B1000000000000000000001C /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
 		B10000000000000000000006 /* ApiEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiEnvironment.swift; sourceTree = "<group>"; };
 		B10000000000000000000007 /* ApiModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiModels.swift; sourceTree = "<group>"; };
 		B10000000000000000000008 /* VoyneloApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoyneloApiClient.swift; sourceTree = "<group>"; }; /* pragma: allowlist secret */
@@ -117,6 +119,7 @@
 				B10000000000000000000009 /* DeviceFavouritesStore.swift */,
 				B10000000000000000000004 /* Components.swift */,
 				B10000000000000000000005 /* Theme.swift */,
+				B1000000000000000000001C /* LiquidGlass.swift */,
 				B10000000000000000000020 /* Info.plist */,
 			);
 			path = Voynelo; /* pragma: allowlist secret */
@@ -248,6 +251,7 @@
 				C10000000000000000000009 /* DeviceFavouritesStore.swift in Sources */,
 				C10000000000000000000004 /* Components.swift in Sources */,
 				C10000000000000000000005 /* Theme.swift in Sources */,
+				C1000000000000000000001C /* LiquidGlass.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

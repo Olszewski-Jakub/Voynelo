@@ -11,8 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -188,7 +189,11 @@ private fun FavouriteStopRow(
                 onClick = onMoveUp,
                 modifier = Modifier.semantics { contentDescription = "Move ${stop.name} up" },
             ) {
-                Text("↑", style = MaterialTheme.typography.titleLarge)
+                Icon(
+                    imageVector = Icons.Filled.KeyboardArrowUp,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         if (canMoveDown) {
@@ -196,7 +201,11 @@ private fun FavouriteStopRow(
                 onClick = onMoveDown,
                 modifier = Modifier.semantics { contentDescription = "Move ${stop.name} down" },
             ) {
-                Text("↓", style = MaterialTheme.typography.titleLarge)
+                Icon(
+                    imageVector = Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         IconButton(
@@ -255,7 +264,11 @@ private fun FavouriteRouteRow(
                 onClick = onMoveUp,
                 modifier = Modifier.semantics { contentDescription = "Move route $label up" },
             ) {
-                Text("↑", style = MaterialTheme.typography.titleLarge)
+                Icon(
+                    imageVector = Icons.Filled.KeyboardArrowUp,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         if (canMoveDown) {
@@ -263,7 +276,11 @@ private fun FavouriteRouteRow(
                 onClick = onMoveDown,
                 modifier = Modifier.semantics { contentDescription = "Move route $label down" },
             ) {
-                Text("↓", style = MaterialTheme.typography.titleLarge)
+                Icon(
+                    imageVector = Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         IconButton(
