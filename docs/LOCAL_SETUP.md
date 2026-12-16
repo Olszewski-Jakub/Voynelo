@@ -61,8 +61,8 @@ iOS compile acceptance is macOS CI (`.github/workflows/ios.yml`) or local Xcode.
 
 Do **not** enable until licence + quota are confirmed:
 
-1. Add `NTA_API_KEY` via [Apps > App Secrets](https://cursor.com/dashboard/apps/security/secrets) (never paste into chat). <!-- pragma: allowlist secret -->
-   For `make nta-dry-run` / Compose on a Cloud Agent VM, also export the same name in the shell or Cloud Agent Secrets — App Secrets alone do not inject into that process. <!-- pragma: allowlist secret -->
+1. Add `NTA_API_KEY` under **Cloud Agent Secrets** (environment dashboard) or a private local `.env` / shell export. <!-- pragma: allowlist secret -->
+   App Secrets alone do **not** inject into agent shells or `make stack`. Never paste the key into chat. <!-- pragma: allowlist secret -->
 2. Bounded auth check (one GET, no polling): `NTA_API_KEY=… NTA_DRY_RUN_CONFIRM=1 make nta-dry-run` <!-- pragma: allowlist secret -->
    Optional sample download: `NTA_API_KEY=… NTA_DRY_RUN_CONFIRM=1 make nta-fetch-rt` → `data/live-cache/` (gitignored). <!-- pragma: allowlist secret -->
    `compose.yaml` forwards `NTA_API_KEY` into the `api` container when present; polling still requires `VOYNELO_ENABLE_LIVE_POLLING` + feed flags. <!-- pragma: allowlist secret -->

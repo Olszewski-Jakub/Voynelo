@@ -32,9 +32,11 @@ if [[ -z "${NTA_API_KEY:-}" ]]; then
   cat <<'EOF'
 NTA live dry-run: NOT RUN
 Reason: NTA_API_KEY is unset.
-Add the key via Apps > App Secrets (https://cursor.com/dashboard/apps/security/secrets)
-or a private local .env — never paste the value into chat or commit it.
-Default synthetic Aurora mode is unchanged.
+Add the key via Cloud Agent Secrets on the environment dashboard
+(https://cursor.com/dashboard/cloud-agents/environments/e/c58de40a-f94f-11f1-b7dd-16e7ca6d3c6c),
+a private local .env, or shell export — never paste into chat or commit it.
+App Secrets (Apps dashboard) do not inject into agent shells or make stack.
+Default synthetic Aurora packs stay unchanged.
 EOF
   exit 2
 fi
