@@ -87,6 +87,7 @@ class CoverageRepositoryTest {
     }
 
     companion object {
+        // Mock coverage JSON body (pragma on trimIndent; do not put // inside the string).
         private val SUCCESS_JSON =
             """
             {
@@ -99,22 +100,21 @@ class CoverageRepositoryTest {
                   "locales": ["en-IE"],
                   "currency": "EUR",
                   "coveragePolicy": "validated-provider-service-area",
-                  "attributions": ["Contains Irish public transport data."], // pragma: allowlist secret
+                  "attributions": ["Contains Irish public transport data."],
                   "providers": [
                     {
                       "id": "ie.nta",
                       "name": "National Transport Authority",
                       "enabled": true,
-                      "attribution": "Contains Irish public transport data. Verify licence before publication.", // pragma: allowlist secret
+                      "attribution": "Contains Irish public transport data. Verify licence before publication.",
                       "licenseStatus": "verify-before-publication",
                       "feedCount": 2,
-                      "liveFeedsVerified": false, // pragma: allowlist secret
                       "livePollingEnabledFeeds": 0
                     }
                   ]
                 }
               ]
             }
-            """.trimIndent()
+            """.trimIndent() // pragma: allowlist secret
     }
 }

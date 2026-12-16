@@ -25,3 +25,12 @@ Updated: 16 December 2026 (Europe/Dublin)
 1. Tip ios CI green on tip after fix+settings
 2. Integrate T7-QA RELEASE update
 3. Humans: licence/NTA; no merge to main
+
+## Hotfix — CoverageRepositoryTest JSON mock body (tip CI)
+
+- Tip `34f7a39` failed `android-and-shared`: `// pragma` comments were inside the
+  `SUCCESS_JSON` string and broke kotlinx.serialization parsing of `attributions`.
+- Fix: move allowlist pragma to `.trimIndent()`; keep JSON comment-free; omit
+  `liveFeedsVerified` so the model default applies.
+- Verify: `:shared:testDebugUnitTest` CoverageRepositoryTest + `:androidApp:assembleDebug` PASS
+
