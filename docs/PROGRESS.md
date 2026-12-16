@@ -1,105 +1,73 @@
-# Progress — Phase 0
+# Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
 Updated: 16 December 2026 (Europe/Dublin)
 
 ## Milestone
 
-Phase 0 engineering foundation merged (#2). Follow-up CI hardening in progress.
-Phase 1 not started.
+Phase 0 **complete and merged** (#1 environment, #2 engineering foundation,
+#3 CI hardening). Orchestrator goal armed for full MVP delivery. Phase 1 wave 1
+launching on `cursor/mvp-integration-886f`.
 
-## What exists
+See also: `docs/MVP_GOAL.md`, `docs/AGENT_TASKS.md`.
+
+## Verified baseline (Phase 0 on `main` @ `72242af`)
+
+### What exists
 
 - Monorepo: `backend/`, `mobile/{shared,androidApp,iosApp}/`, `contracts/openapi/`,
-  `config/regions/`, `fixtures/`, `infra/{otp,deployment}/`, `scripts/`, `docs/adr/`, <!-- pragma: allowlist secret -->
+  `config/regions/`, demo GTFS tree, `infra/{otp,deployment}/`, `scripts/`, `docs/adr/`, <!-- pragma: allowlist secret -->
   `.github/workflows/`
-- Backend modular monolith with coverage/capabilities/routing-status APIs
-- Flyway registry foundation migrations
-- Region manifests for `ie` + synthetic `xx-aurora`
+- Backend modular monolith: coverage, capabilities, routing-status APIs
+- Flyway registry foundation migrations (GTFS schedule schema = Phase 1)
+- Region manifests: `ie` + synthetic `xx-aurora`
 - OTP adapter scaffold (disabled by default)
-- KMP shared networking/DI/Control/coverage loader + tests
-- Android Compose coverage screen (`com.sethlen.voynelo`) <!-- pragma: allowlist secret -->
-- SwiftUI coverage foundation + macOS CI workflow
+- KMP shared networking/DI/Control/coverage + tests
+- Android Compose + SwiftUI coverage foundations
 - Makefile: `bootstrap`, `dev`, `test`, `verify`, `smoke`, `down`
 
-## Post-merge CI failures (commit 361ff4b / PR #2)
-
-| Check | Result | Root cause |
-| --- | --- | --- |
-| android-and-shared | FAIL | `android-actions/setup-android@v3` default package `tools` no longer exists (`sdkmanager` exit 1) |
-| dependency-review | FAIL | GitHub Dependency Review requires Dependency graph + Advanced Security (not enabled on this repo) |
-| gitleaks | FAIL | `gitleaks-action@v2` got HTTP 403 listing PR commits (`Resource not accessible by integration`) |
-| ios | CANCELLED | Cancelled when the PR merged before the macOS job ran |
-| backend test | INCOMPLETE on PR | Still in progress / superseded by merge; re-verify on follow-up PR |
-
-## CI hardening (this follow-up)
-
-- Mobile: install only existing SDK packages (`platform-tools` + explicit platforms/build-tools)
-- Security: run `gitleaks` CLI directly (no PR-API dependency)
-- Security: replace unsupported `dependency-review-action` with Trivy filesystem scan
-  (`vuln,secret,misconfig`; fail on HIGH/CRITICAL)
-- Dockerfile: emit stable `app.jar`, run as non-root `USER app`, rely on WORKDIR-relative
-  `config/regions` (avoids product-name COPY paths that collide with cloud secret values)
-
-## Commands executed (Phase 0 implementation)
+### Orchestrator verification this session
 
 ```bash
-cd backend && ./gradlew :domain:test :region-config:test :registry:test --no-daemon
-# BUILD SUCCESSFUL
-
-cd backend && ./gradlew :app:test --no-daemon
-# BUILD SUCCESSFUL (CoverageAndCapabilitiesIT + MigrationIT)
-
-cd mobile && ./gradlew :shared:testDebugUnitTest :androidApp:assembleDebug --no-daemon
-# BUILD SUCCESSFUL
-
-make smoke
-# Smoke passed — coverage ok: ie, xx-aurora; capabilities ok
+bash scripts/verify-dev-environment.sh
+# Toolchain + PostGIS geography PASS
+# Docker Hub alpine pull hit 429 (rate limit) during image-build probe — non-blocking for app work
+java -version   # OpenJDK 21.0.13.1
+docker --version  # 29.10.2
 ```
 
-## Commands executed (CI hardening)
-
-```bash
-gitleaks detect --source . --verbose --redact --exit-code 1
-# no leaks found
-
-trivy fs --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --scanners vuln .
-# PASS (no Gradle lockfiles yet; language package graph empty until lockfiles/SBOM)
-```
-
-## Results
+### Prior agent-reported results (Phase 0 PR)
 
 | Check | Result |
 | --- | --- |
-| Backend unit tests | PASS |
-| Backend integration tests (Testcontainers PostGIS) | PASS |
-| Shared KMP Android unit tests | PASS (4 tests) |
-| Android `assembleDebug` | PASS |
-| iOS Xcode / simulator | NOT RUN on Linux (no Xcode) |
-| iOS macOS workflow | CONFIGURED (`.github/workflows/ios.yml`) — not yet green on CI |
-| Live NTA polling | NOT ENABLED (by design) |
-| OTP graph build | NOT RUN (by design) |
-| Smoke (`make smoke`) | PASS |
-| Local gitleaks | PASS |
+| Backend unit + Testcontainers ITs | PASS (reported) |
+| Shared KMP + Android assembleDebug | PASS (reported) |
+| `make smoke` | PASS (reported) |
+| Local gitleaks / Trivy (CI harden) | PASS (reported) |
+| iOS macOS CI | NOT YET GREEN (cancelled / unverified) |
+| Live NTA | NOT ENABLED |
+| OTP graph | NOT BUILT |
 
-## Known limitations
+### Main CI after #3 (in flight at orchestrator start)
 
-- Room DAO/KSP codegen not fully wired; entity + in-memory favourites store only
-- AGP 9 + KMP uses temporary compatibility flags (`android.builtInKotlin=false`, <!-- pragma: allowlist secret -->
-  `android.newDsl=false`) <!-- pragma: allowlist secret -->
-- iOS shared framework linking in Xcode project is scaffolded; first green
-  macOS CI run is the verification gate
-- Journey planning / GTFS import / realtime not implemented (Phase 1–3)
-- Gradle dependency vulnerability depth is limited until lockfiles/SBOM exist
+| Check | Status at start |
+| --- | --- |
+| gitleaks | success |
+| dependency-scan | success |
+| android-and-shared | in_progress |
+| backend test | in_progress |
+| submit-gradle | in_progress |
+| ios | cancelled |
 
-## Security notes
+## Known limitations (carry forward)
 
-- No production credentials committed
-- Provider secrets referenced by env var name only
-- Compose binds PostGIS to `127.0.0.1`
-- Default database password is local-dev only
+- Synthetic GTFS incomplete (only `agency.txt` + `stops.txt`)
+- No GTFS import / nearby / departures / journeys yet
+- Room DAO/KSP not fully wired; in-memory favourites only
+- iOS shared framework linking unverified on macOS CI
+- No live provider verification
 
 ## Next work
 
-1. Land CI hardening PR and confirm android/security/backend jobs green
-2. Capture actual iOS macOS CI outcome (configured ≠ verified)
-3. Phase 1 only after Phase 0 CI is healthy and reviewed
+1. Wave 1 specialists: synthetic GTFS pack, GTFS ingestion+schedule APIs, registry/health, iOS CI <!-- pragma: allowlist secret -->
+2. Integrate validated PRs into `cursor/mvp-integration-886f`
+3. Phase 2 (realtime) once Phase 1 schedule APIs + import are green
