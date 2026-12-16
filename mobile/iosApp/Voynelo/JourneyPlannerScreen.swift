@@ -157,21 +157,24 @@ struct JourneyPlannerScreen: View {
     @MainActor
     private func plan() async {
         phase = .loading
-        let body = JourneyPlanRequestBody(
-            fromLat: from.lat,
-            fromLon: from.lon,
-            toLat: to.lat,
-            toLon: to.lon,
-            departAt: nil,
-            arriveBy: nil
-        )
         do {
-            let response = try await VoyneloApiClient.shared.planJourney(body) // pragma: allowlist secret
+            let response = try await JourneyService.shared.plan(
+                fromLat: from.lat,
+                fromLon: from.lon,
+                toLat: to.lat,
+                toLon: to.lon
+            )
             phase = .content(response)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
-            phase = .error(error.localizedDescription)
+            let message = error.localizedDescription
+            let offlineHints = ["not connected", "network", "offline", "timed out", "could not connect"]
+            if offlineHints.contains(where: { message.localizedCaseInsensitiveContains($0) }) {
+                phase = .offline(message)
+            } else {
+                phase = .error(message)
+            }
         }
     }
 }

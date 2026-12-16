@@ -1,7 +1,5 @@
 package com.sethlen.voynelo.di // pragma: allowlist secret
 
-import com.sethlen.voynelo.data.schedule.JourneyApi // pragma: allowlist secret
-import com.sethlen.voynelo.data.schedule.KtorJourneyApi // pragma: allowlist secret
 import com.sethlen.voynelo.ui.departures.DeparturesViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.JourneyPlannerViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyViewModel // pragma: allowlist secret
@@ -11,12 +9,10 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 /**
- * Android-only DI. Schedule nearby/departures/search/route come from SharedSdk (T4-KMP).
- * Journey plan remains Android-local until a shared journey use case exists.
+ * Android-only DI. Schedule + journey + realtime use cases come from SharedSdk.
  */
 val androidModule =
     module {
-        single<JourneyApi> { KtorJourneyApi(get()) }
         viewModel { NearbyViewModel(get(), get()) }
         viewModel { SearchViewModel(get()) }
         viewModel { JourneyPlannerViewModel(get()) }
