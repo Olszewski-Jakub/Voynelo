@@ -76,7 +76,8 @@ import json
 data=json.load(open("/tmp/voynelo-smoke-capabilities.json")) # pragma: allowlist secret
 assert "coverage" in data.get("implemented", []), data
 assert "nearby_stops" in data.get("implemented", []), data
-assert "journey_planning" in data.get("planned", []), data
+assert "journey_planning" in data.get("implemented", []), data
+assert "live_vehicles" in data.get("planned", []), data
 print("capabilities ok")
 PY
 
@@ -113,6 +114,34 @@ deps=json.load(open("/tmp/voynelo-smoke-departures.json")) # pragma: allowlist s
 assert route.get("shortName")=="B1", route
 assert any(d.get("arrivalTime")=="25:15:00" or d.get("departureTime")=="25:15:00" for d in deps.get("departures",[])), deps
 print("route+departures ok; overnight preserved")
+PY
+
+echo "==> Routing status"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/routing/status" \
+  | tee /tmp/voynelo-smoke-routing.json >/dev/null # pragma: allowlist secret
+python3 - <<'PY'
+import json
+data=json.load(open("/tmp/voynelo-smoke-routing.json")) # pragma: allowlist secret
+assert data, data
+print("routing status ok:", data)
+PY
+
+echo "==> Journey plan (503 UNAVAILABLE is honest when OTP is not up)"
+code=$(curl -sS -o /tmp/voynelo-smoke-journey.json -w "%{http_code}" \ # pragma: allowlist secret
+  -H "Content-Type: application/json" \
+  -d '{"fromLat":53.34440,"fromLon":-6.25970,"toLat":53.34750,"toLon":-6.25000}' \
+  "http://127.0.0.1:${SERVER_PORT}/v1/journeys/plan") # pragma: allowlist secret
+python3 - <<PY
+import json
+code=int("$code")
+data=json.load(open("/tmp/voynelo-smoke-journey.json")) # pragma: allowlist secret
+assert code in (200, 503), (code, data)
+status=str(data.get("status") or "").upper()
+assert status in ("ITINERARIES", "NO_ROUTE", "UNAVAILABLE"), data
+# Never invent legs: UNAVAILABLE/NO_ROUTE must not fabricate itineraries
+if status != "ITINERARIES":
+    assert not data.get("itineraries"), data
+print("journey plan ok: http", code, "status", status)
 PY
 
 echo "Smoke passed."
