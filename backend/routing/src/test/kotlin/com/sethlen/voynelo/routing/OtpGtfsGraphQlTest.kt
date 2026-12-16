@@ -1,0 +1,97 @@
+package com.sethlen.voynelo.routing // pragma: allowlist secret
+
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import java.time.Instant
+
+class OtpGtfsGraphQlTest {
+    private val mapper = jacksonObjectMapper()
+
+    @Test
+    fun `plan request body embeds coordinates and Dublin-local date`() {
+        val body =
+            OtpGtfsGraphQl.planRequestBody(
+                JourneyPlanRequest(
+                    fromLat = 53.34440,
+                    fromLon = -6.25970,
+                    toLat = 53.34750,
+                    toLon = -6.25000,
+                    departAt = Instant.parse("2026-03-16T07:50:00Z"),
+                ),
+                mapper,
+            )
+
+        val root = mapper.readTree(body)
+        val query = root.path("query").asText()
+        assertThat(query).contains("53.3444")
+        assertThat(query).contains("-6.2597")
+        assertThat(query).contains("53.3475")
+        assertThat(query).contains("-6.25")
+        assertThat(query).contains("date: \"2026-03-16\"")
+        assertThat(query).contains("time: \"07:50:00\"")
+        assertThat(query).contains("arriveBy: false") // pragma: allowlist secret
+        assertThat(query).doesNotContain("fabricate")
+    }
+
+    @Test
+    fun `parse maps real itinerary legs`() {
+        val json =
+            """
+            {
+              "data": {
+                "plan": {
+                  "itineraries": [
+                    {
+                      "duration": 900,
+                      "numberOfTransfers": 0,
+                      "legs": [
+                        {
+                          "mode": "WALK",
+                          "duration": 120,
+                          "from": {"name": "Origin"},
+                          "to": {"name": "Aurora College Green"},
+                          "route": null
+                        },
+                        {
+                          "mode": "BUS",
+                          "duration": 780,
+                          "from": {"name": "Aurora College Green"},
+                          "to": {"name": "Aurora Harbour Terminal"},
+                          "route": {"gtfsId": "aurora:bus1", "shortName": "B1"}
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+            """.trimIndent()
+
+        val result = OtpGtfsGraphQl.parsePlanResponse(json, mapper)
+        assertThat(result).isInstanceOf(JourneyPlanResult.Itineraries::class.java)
+        val itineraries = (result as JourneyPlanResult.Itineraries).itineraries
+        assertThat(itineraries).hasSize(1)
+        assertThat(itineraries[0].durationSeconds).isEqualTo(900)
+        assertThat(itineraries[0].legs).hasSize(2)
+        assertThat(itineraries[0].legs[0].mode).isEqualTo("WALK")
+        assertThat(itineraries[0].legs[1].mode).isEqualTo("BUS")
+        assertThat(itineraries[0].legs[1].fromName).isEqualTo("Aurora College Green")
+    }
+
+    @Test
+    fun `empty itineraries become NoRoute without fabrication`() {
+        val json = """{"data":{"plan":{"itineraries":[]}}}"""
+        val result = OtpGtfsGraphQl.parsePlanResponse(json, mapper)
+        assertThat(result).isInstanceOf(JourneyPlanResult.NoRoute::class.java)
+        assertThat((result as JourneyPlanResult.NoRoute).reason).contains("no itineraries")
+    }
+
+    @Test
+    fun `graphql errors become Unavailable`() {
+        val json = """{"errors":[{"message":"boom"}]}"""
+        val result = OtpGtfsGraphQl.parsePlanResponse(json, mapper)
+        assertThat(result).isInstanceOf(JourneyPlanResult.Unavailable::class.java)
+        assertThat((result as JourneyPlanResult.Unavailable).reason).contains("boom")
+    }
+}
