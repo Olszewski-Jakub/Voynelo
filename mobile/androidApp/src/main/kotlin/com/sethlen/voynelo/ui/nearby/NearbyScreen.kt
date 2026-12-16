@@ -17,8 +17,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -531,7 +535,11 @@ private fun SelectedStopCard(
                                 }
                         },
                 ) {
-                    Text(if (isFavourite) "★" else "☆", style = MaterialTheme.typography.titleLarge)
+                    Icon(
+                imageVector = if (isFavourite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                contentDescription = if (isFavourite) "Favourited" else "Add favourite",
+                tint = MaterialTheme.colorScheme.primary,
+            )
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(
@@ -606,7 +614,11 @@ private fun NearbyStopRow(
                         }
                 },
         ) {
-            Text(if (isFavourite) "★" else "☆", style = MaterialTheme.typography.titleLarge)
+            Icon(
+                imageVector = if (isFavourite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                contentDescription = if (isFavourite) "Favourited" else "Add favourite",
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

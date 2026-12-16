@@ -1,6 +1,13 @@
 package com.sethlen.voynelo.ui // pragma: allowlist secret
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsBus
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SwapCalls
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -8,7 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -20,6 +27,7 @@ import com.sethlen.voynelo.ui.alerts.AlertsScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.departures.DeparturesScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.favourites.FavouritesScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.JourneyPlannerScreen // pragma: allowlist secret
+import com.sethlen.voynelo.ui.live.LiveHubScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteDetailScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchScreen // pragma: allowlist secret
@@ -29,17 +37,17 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
+/** Five primary destinations — Material 3 bottom-nav guidance (3–5). */
 private enum class TopDest(
     val route: String,
     val label: String,
+    val icon: ImageVector,
 ) {
-    Nearby("nearby", "Nearby"),
-    Favourites("favourites", "Favourites"),
-    Search("search", "Search"),
-    Journey("journey", "Plan"),
-    Vehicles("vehicles", "Vehicles"),
-    Alerts("alerts", "Alerts"),
-    Coverage("coverage", "Coverage"),
+    Nearby("nearby", "Nearby", Icons.Filled.Place),
+    Favourites("favourites", "Favourites", Icons.Filled.Star),
+    Search("search", "Search", Icons.Filled.Search),
+    Journey("journey", "Plan", Icons.Filled.SwapCalls),
+    Live("live", "Live", Icons.Filled.DirectionsBus),
 }
 
 @Composable
@@ -66,12 +74,8 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                                     restoreState = true
                                 }
                             },
-                            // Placeholder glyph is decorative; the visible label is the accessible name.
                             icon = {
-                                Text(
-                                    dest.label.take(1),
-                                    modifier = Modifier.clearAndSetSemantics {},
-                                )
+                                Icon(dest.icon, contentDescription = null)
                             },
                             label = { Text(dest.label) },
                         )
@@ -120,21 +124,29 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
             composable(TopDest.Journey.route) {
                 JourneyPlannerScreen()
             }
-            composable(TopDest.Vehicles.route) {
+            composable(TopDest.Live.route) {
+                LiveHubScreen(
+                    onOpenVehicles = { navController.navigate("vehicles") },
+                    onOpenAlerts = { navController.navigate("alerts") },
+                    onOpenCoverage = { navController.navigate("coverage") },
+                    onOpenSettings = { navController.navigate("settings") },
+                )
+            }
+            composable("vehicles") {
                 VehiclesScreen()
             }
-            composable(TopDest.Alerts.route) {
+            composable("alerts") {
                 AlertsScreen()
             }
-            composable(TopDest.Coverage.route) {
+            composable("coverage") {
                 CoverageScreen(
                     onOpenVehicles = {
-                        navController.navigate(TopDest.Vehicles.route) {
+                        navController.navigate("vehicles") {
                             launchSingleTop = true
                         }
                     },
                     onOpenAlerts = {
-                        navController.navigate(TopDest.Alerts.route) {
+                        navController.navigate("alerts") {
                             launchSingleTop = true
                         }
                     },

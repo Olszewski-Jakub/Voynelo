@@ -1,9 +1,11 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — Android Google Maps + NTA dry-run on tip
+Updated: 16 December 2026 (Europe/Dublin) — UX 5-tab Live hub + NTA compose env on tip
 
 ## Landed
 
+- **UX:** Android/iOS bottom nav reduced to 5 (Live hub for vehicles/alerts/coverage); Material icons replace letter glyphs and star characters; `docs/design/UX_REFINEMENT.md`
+- **Compose NTA:** `api` service receives `NTA_API_KEY` from the host env when set (live polling still default-off)
 - **Android Google Maps:** `maps-compose` 10.0.0; MapLibre removed; ADR 0016; keyless empty state; `assembleDebug` + unit tests PASS
 - **NTA dry-run:** `make nta-dry-run` (needs `NTA_API_KEY` + `NTA_DRY_RUN_CONFIRM=1`); default path unchanged / NOT VERIFIED without key
 - **iOS Apple Maps:** MapKit Nearby map; MapLibre SPM removed; ADR 0015; materials on tab/attribution (tip)

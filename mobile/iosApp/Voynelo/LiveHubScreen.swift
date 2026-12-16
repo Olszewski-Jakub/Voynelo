@@ -28,6 +28,14 @@ struct LiveHubScreen: View {
                         }
                         .accessibilityHint("Operator disruptions from the demo alerts feed")
                     }
+                    Section("Data") {
+                        NavigationLink {
+                            CoverageScreen()
+                        } label: {
+                            Label("Coverage", systemImage: "globe.europe.africa")
+                        }
+                        .accessibilityHint("Regions, modes, attribution, and licence status")
+                    }
                 }
                 .listStyle(.insetGrouped)
             }

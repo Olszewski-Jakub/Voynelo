@@ -28,10 +28,6 @@ struct RootTabView: View {
                     Label("Live", systemImage: "location.viewfinder")
                 }
 
-            CoverageScreen()
-                .tabItem {
-                    Label("Coverage", systemImage: "globe.europe.africa")
-                }
         }
         .tint(VoyneloColors.accent) // pragma: allowlist secret
         .toolbarBackground(.ultraThinMaterial, for: .tabBar)
