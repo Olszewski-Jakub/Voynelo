@@ -2,11 +2,21 @@ package com.sethlen.voynelo.shared.di // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.ApiConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.CoverageRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.EpochClock // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.HttpClientFactory // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.KtorCoverageRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.KtorScheduleRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.FavouritesStore // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.InMemoryFavouritesStore // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.InMemoryScheduleCache // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.ScheduleCache // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.platformEpochClock // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -14,7 +24,14 @@ fun sharedModule(apiConfig: ApiConfig): Module =
     module {
         single { apiConfig }
         single { HttpClientFactory.create(get()) }
+        single<EpochClock> { platformEpochClock() }
         single<CoverageRepository> { KtorCoverageRepository(get()) }
         single { GetCoverageUseCase(get()) }
+        single<ScheduleCache> { InMemoryScheduleCache() }
+        single<ScheduleRepository> { KtorScheduleRepository(get(), get(), get()) }
+        single { GetNearbyStopsUseCase(get()) }
+        single { GetStopDeparturesUseCase(get()) }
+        single { SearchScheduleUseCase(get()) }
+        single { GetRouteDetailUseCase(get()) }
         single<FavouritesStore> { InMemoryFavouritesStore() }
     }
