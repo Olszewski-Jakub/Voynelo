@@ -1,0 +1,141 @@
+import SwiftUI
+
+struct StopDeparturesScreen: View {
+    let stopId: String
+    let stopName: String
+
+    @State private var phase: LoadPhase<StopDeparturesResponse> = .loading
+    @State private var favourites = LocalFavouritesStore.shared
+
+    var body: some View {
+        VStack(spacing: 0) {
+            DemoBannerView()
+            content
+        }
+        .navigationTitle(stopName)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    favourites.toggle(id: stopId, name: stopName)
+                } label: {
+                    Image(systemName: favourites.contains(stopId) ? "star.fill" : "star")
+                }
+                .accessibilityLabel(
+                    favourites.contains(stopId)
+                        ? "Remove from favourites"
+                        : "Add to favourites"
+                )
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    Task { await refresh() }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .accessibilityLabel("Refresh departures")
+            }
+        }
+        .task { await refresh() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch phase {
+        case .loading:
+            LoadingView(message: "Loading departures…")
+        case .empty(let title, let detail):
+            EmptyStateView(title: title, detail: detail)
+        case .offline(let message):
+            OfflineStateView(message: message) {
+                Task { await refresh() }
+            }
+        case .error(let message):
+            ErrorStateView(message: message) {
+                Task { await refresh() }
+            }
+        case .content(let board):
+            let boardFreshness = ObservationFreshness(raw: board.freshness)
+            VStack(spacing: 0) {
+                boardHeader(board, freshness: boardFreshness)
+                StaleBannerView(freshness: boardFreshness)
+                if board.departures.isEmpty {
+                    EmptyStateView(
+                        title: "No departures",
+                        detail: "Schedule snapshot has no upcoming trips for this stop on \(board.serviceDate)."
+                    )
+                } else {
+                    List(board.departures) { row in
+                        departureRow(row)
+                    }
+                    .listStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func boardHeader(_ board: StopDeparturesResponse, freshness: ObservationFreshness) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(board.stopName)
+                    .font(.headline)
+                Spacer()
+                FreshnessBadge(freshness: freshness)
+            }
+            Text("Service date \(board.serviceDate) · \(board.timeZone)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text(board.stopId)
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+                .lineLimit(1)
+        }
+        .padding()
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "\(board.stopName), freshness \(freshness.accessibilityLabel), service date \(board.serviceDate)"
+        )
+    }
+
+    private func departureRow(_ row: ScheduledDeparture) -> some View {
+        let freshness = ObservationFreshness(raw: row.freshness)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(row.routeShortName ?? "—")
+                    .font(.title3.weight(.bold))
+                    .accessibilityLabel("Route \(row.routeShortName ?? "unknown")")
+                Text(row.headsign ?? row.routeLongName ?? "")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                Spacer()
+                Text(row.departureTime)
+                    .font(.title3.monospacedDigit().weight(.semibold))
+                    .accessibilityLabel("Departs \(row.departureTime)")
+            }
+            HStack {
+                FreshnessBadge(freshness: freshness)
+                if freshness == .scheduled {
+                    Text("Schedule only — not a live ETA")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    @MainActor
+    private func refresh() async {
+        phase = .loading
+        do {
+            let board = try await VoyneloApiClient.shared.stopDepartures(stopId: stopId) // pragma: allowlist secret
+            phase = .content(board)
+        } catch let error as ApiClientError where error.isOffline {
+            phase = .offline(error.localizedDescription)
+        } catch {
+            phase = .error(error.localizedDescription)
+        }
+    }
+}

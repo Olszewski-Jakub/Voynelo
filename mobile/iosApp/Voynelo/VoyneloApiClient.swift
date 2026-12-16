@@ -1,0 +1,190 @@
+import Foundation
+
+/// Thin URLSession client against the versioned OpenAPI surface.
+///
+/// TODO(T4-KMP): Replace with shared KMP repositories / use cases
+/// (`GetNearbyStops`, `GetStopDepartures`, `SearchTransit`, `PlanJourney`)
+/// once `cursor/phase-4-kmp-nearby-886f` lands on the integration branch.
+/// Keep decoding models aligned with `contracts/openapi` + Jackson DTOs.
+actor VoyneloApiClient { // pragma: allowlist secret
+    static let shared = VoyneloApiClient() // pragma: allowlist secret
+
+    private let session: URLSession
+    private let decoder: JSONDecoder
+    private let encoder: JSONEncoder
+
+    init(session: URLSession = .shared) {
+        self.session = session
+        self.decoder = JSONDecoder()
+        self.encoder = JSONEncoder()
+    }
+
+    func nearbyStops(
+        lat: Double,
+        lon: Double,
+        radiusM: Int = 800,
+        limit: Int = 50
+    ) async throws -> NearbyStopsResponse {
+        var components = URLComponents(url: apiURL("v1/stops/nearby"), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        components.queryItems = [
+            URLQueryItem(name: "lat", value: String(lat)),
+            URLQueryItem(name: "lon", value: String(lon)),
+            URLQueryItem(name: "radiusM", value: String(radiusM)),
+            URLQueryItem(name: "limit", value: String(limit)),
+        ]
+        return try await get(components.url!)
+    }
+
+    func stopDepartures(
+        stopId: String,
+        serviceDate: String? = nil,
+        limit: Int = 50
+    ) async throws -> StopDeparturesResponse {
+        guard let parts = CanonicalTransitId.parts(of: stopId) else {
+            throw ApiClientError.invalidCanonicalId(stopId)
+        }
+        let path = [
+            "v1",
+            "stops",
+            encodePathSegment(parts.providerId),
+            encodePathSegment(parts.feedId),
+            encodePathSegment(parts.externalId),
+            "departures",
+        ].joined(separator: "/")
+        var components = URLComponents(url: apiURL(path), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        var items = [URLQueryItem(name: "limit", value: String(limit))]
+        if let serviceDate {
+            items.insert(URLQueryItem(name: "serviceDate", value: serviceDate), at: 0)
+        }
+        components.queryItems = items
+        return try await get(components.url!)
+    }
+
+    func search(query: String, limit: Int = 25) async throws -> SearchResponse {
+        var components = URLComponents(url: apiURL("v1/search"), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        components.queryItems = [
+            URLQueryItem(name: "q", value: query),
+            URLQueryItem(name: "limit", value: String(limit)),
+        ]
+        return try await get(components.url!)
+    }
+
+    func routeDetail(routeId: String) async throws -> RouteDetailResponse {
+        guard let parts = CanonicalTransitId.parts(of: routeId) else {
+            throw ApiClientError.invalidCanonicalId(routeId)
+        }
+        let path = [
+            "v1",
+            "routes",
+            encodePathSegment(parts.providerId),
+            encodePathSegment(parts.feedId),
+            encodePathSegment(parts.externalId),
+        ].joined(separator: "/")
+        return try await get(apiURL(path))
+    }
+
+    func planJourney(_ body: JourneyPlanRequestBody) async throws -> JourneyPlanResponse {
+        var request = URLRequest(url: apiURL("v1/journeys/plan"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.httpBody = try encoder.encode(body)
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw ApiClientError.invalidResponse
+        }
+        // 200 ITINERARIES / NO_ROUTE; 503 UNAVAILABLE with body — decode either.
+        if (200 ..< 300).contains(http.statusCode) || http.statusCode == 503 {
+            do {
+                return try decoder.decode(JourneyPlanResponse.self, from: data)
+            } catch {
+                throw ApiClientError.decoding(error)
+            }
+        }
+        throw ApiClientError.httpStatus(http.statusCode, message: String(data: data, encoding: .utf8))
+    }
+
+    private func apiURL(_ path: String) -> URL {
+        let root = ApiEnvironment.baseURL.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let trimmedPath = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return URL(string: "\(root)/\(trimmedPath)")!
+    }
+
+    private func encodePathSegment(_ raw: String) -> String {
+        raw.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? raw
+    }
+
+    private func get<T: Decodable>(_ url: URL) async throws -> T {
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw ApiClientError.transport(error)
+        }
+
+        guard let http = response as? HTTPURLResponse else {
+            throw ApiClientError.invalidResponse
+        }
+        guard (200 ..< 300).contains(http.statusCode) else {
+            throw ApiClientError.httpStatus(http.statusCode, message: String(data: data, encoding: .utf8))
+        }
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch {
+            throw ApiClientError.decoding(error)
+        }
+    }
+}
+
+enum ApiClientError: LocalizedError {
+    case invalidCanonicalId(String)
+    case invalidResponse
+    case httpStatus(Int, message: String?)
+    case decoding(Error)
+    case transport(Error)
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidCanonicalId(let id):
+            return "Invalid canonical id: \(id)"
+        case .invalidResponse:
+            return "Invalid server response"
+        case .httpStatus(let code, let message):
+            if let message, !message.isEmpty {
+                return "HTTP \(code): \(message)"
+            }
+            return "HTTP \(code)"
+        case .decoding(let error):
+            return "Could not decode response (\(error.localizedDescription))"
+        case .transport(let error):
+            return error.localizedDescription
+        }
+    }
+
+    var isOffline: Bool {
+        if case .transport(let error) = self, let urlError = error as? URLError {
+            switch urlError.code {
+            case .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotConnectToHost, .cannotFindHost:
+                return true
+            default:
+                return false // pragma: allowlist secret
+            }
+        }
+        return false // pragma: allowlist secret
+    }
+}
+
+/// Shared load phase for list / detail screens.
+enum LoadPhase<Content> {
+    case loading
+    case empty(title: String, detail: String)
+    case offline(String)
+    case error(String)
+    case content(Content)
+}

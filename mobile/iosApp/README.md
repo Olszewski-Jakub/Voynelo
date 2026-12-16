@@ -2,17 +2,26 @@
 
 Native SwiftUI application (`com.sethlen.voynelo`). <!-- pragma: allowlist secret -->
 
-## Implemented on this branch
+## Implemented (Phase 5 / T5-IOS)
 
-- SwiftUI app entry, navigation stack, coverage screen
-- Light/dark semantic colours (teal / aqua)
-- Loading / empty / error components
-- Shared KMP framework wiring (`VoyneloShared`) via macOS CI <!-- pragma: allowlist secret -->
+- Tab shell: Nearby · Search · Planner · Favourites · Coverage
+- Nearby stops (list-first; MapLibre not wired — no fake GPS / vehicle markers)
+- Stop departures board with freshness badges + STALE/CANCELLED banners
+- Search → stop departures / route detail
+- Journey planner → `POST /v1/journeys/plan` (ITINERARIES / NO_ROUTE / UNAVAILABLE)
+- Loading / empty / offline / error / stale UI states
+- VoiceOver labels; system light/dark colours
+- In-memory favourites (reset on process death — noted in UI)
+- Demo API base URL: `API_BASE_URL` env or `http://127.0.0.1:8080`
+- Thin `URLSession` OpenAPI client with **TODO(T4-KMP)** to switch to shared use cases
+
+Coverage still uses the shared KMP `VoyneloShared` bridge when linked. <!-- pragma: allowlist secret -->
 
 ## Verified
 
-- **Linux:** NOT RUN (no Xcode)
-- **macOS GitHub Actions:** see `.github/workflows/ios.yml` and `docs/PROGRESS.md` (T0-IOS)
+- **Linux:** pbxproj ↔ Swift sources coherence script (no Xcode / no swiftformat / no swiftlint on agent)
+- **macOS GitHub Actions:** full `xcodebuild` via `.github/workflows/ios.yml` (required for compile acceptance)
+- Prior green baseline: T0-IOS run `49825021727` on integration (Swift NSError bridge)
 
 ## Local (macOS)
 
@@ -24,9 +33,10 @@ mkdir -p shared/build/xcode-frameworks/Debug/iphonesimulator
 FRAMEWORK=VoyneloShared.framework # pragma: allowlist secret
 cp -R "shared/build/bin/iosSimulatorArm64/debugFramework/${FRAMEWORK}" \
   shared/build/xcode-frameworks/Debug/iphonesimulator/
-# Generate Xcode project if needed:
+# Optional regenerate from project.yml:
 # brew install xcodegen && cd iosApp && xcodegen generate
 open iosApp/Voynelo.xcodeproj <!-- pragma: allowlist secret -->
 ```
 
-Simulator API base URL defaults to `http://127.0.0.1:8080`. <!-- pragma: allowlist secret -->
+Point the simulator at a local `make dev` API with the Aurora synthetic fixture. <!-- pragma: allowlist secret -->
+Do not invent live ETAs or vehicle GPS when the API omits them.

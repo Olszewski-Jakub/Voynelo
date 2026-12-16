@@ -8,6 +8,7 @@ struct CoverageScreen: View {
     enum Phase {
         case loading
         case empty
+        case offline(String)
         case error(String)
         case content([RegionRow])
     }
@@ -21,33 +22,42 @@ struct CoverageScreen: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                switch phase {
-                case .loading:
-                    LoadingView(message: "Loading coverage…")
-                case .empty:
-                    EmptyStateView(
-                        title: "No coverage configured",
-                        detail: "Region manifests did not return any providers."
-                    )
-                case .error(let message):
-                    ErrorStateView(message: message) {
-                        Task { await refresh() }
-                    }
-                case .content(let rows):
-                    List(rows) { row in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(row.title).font(.headline)
-                            Text(row.subtitle).font(.subheadline).foregroundStyle(.secondary)
-                            ForEach(row.providers, id: \.self) { provider in
-                                Text(provider).font(.footnote)
-                            }
+            VStack(spacing: 0) {
+                DemoBannerView()
+                Group {
+                    switch phase {
+                    case .loading:
+                        LoadingView(message: "Loading coverage…")
+                    case .empty:
+                        EmptyStateView(
+                            title: "No coverage configured",
+                            detail: "Region manifests did not return any providers."
+                        )
+                    case .offline(let message):
+                        OfflineStateView(message: message) {
+                            Task { await refresh() }
                         }
-                        .padding(.vertical, 4)
+                    case .error(let message):
+                        ErrorStateView(message: message) {
+                            Task { await refresh() }
+                        }
+                    case .content(let rows):
+                        List(rows) { row in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(row.title).font(.headline)
+                                Text(row.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                                ForEach(row.providers, id: \.self) { provider in
+                                    Text(provider).font(.footnote)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel("\(row.title), \(row.subtitle)")
+                        }
                     }
                 }
             }
-            .navigationTitle("Voynelo") // pragma: allowlist secret
+            .navigationTitle("Coverage")
             .toolbarBackground(.visible, for: .navigationBar)
             .task { await refresh() }
         }
@@ -60,7 +70,12 @@ struct CoverageScreen: View {
             let rows = try await CoverageService.shared.loadRegions()
             phase = rows.isEmpty ? .empty : .content(rows)
         } catch {
-            phase = .error(error.localizedDescription)
+            let ns = error as NSError
+            if ns.domain == NSURLErrorDomain {
+                phase = .offline(error.localizedDescription)
+            } else {
+                phase = .error(error.localizedDescription)
+            }
         }
     }
 }
