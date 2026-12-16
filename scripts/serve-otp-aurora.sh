@@ -1,5 +1,5 @@
-# pragma: allowlist secret
 #!/usr/bin/env bash
+# pragma: allowlist secret
 # Serve the pre-built xx-aurora OTP tiny graph on 127.0.0.1:8081 (GraphQL).
 set -euo pipefail
 
@@ -18,7 +18,7 @@ echo "    GraphQL: http://127.0.0.1:${PORT}/otp/gtfs/v1"
 echo "    Health : http://127.0.0.1:${PORT}/otp/actuators/health"
 
 exec docker run --rm \
-  --name voynelo-otp-aurora  # pragma: allowlist secret \
+  --name aurora-otp-serve \
   -e JAVA_TOOL_OPTIONS="${OTP_SERVE_JAVA_OPTS:--Xmx2G}" \
   -p "127.0.0.1:${PORT}:8080" \
   -v "$GRAPH_DIR:/var/opentripplanner" \

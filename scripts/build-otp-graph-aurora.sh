@@ -1,5 +1,5 @@
-# pragma: allowlist secret
 #!/usr/bin/env bash
+# pragma: allowlist secret
 # Build the xx-aurora OTP tiny graph from synthetic GTFS + synthetic OSM.
 # Does NOT download Geofabrik / Ireland OSM. Offline and deterministic inputs.
 set -euo pipefail
@@ -39,19 +39,19 @@ cp -f "$CFG_DIR/otp-config.json" "$GRAPH_DIR/otp-config.json"
 cp -f "$CFG_DIR/router-config.json" "$GRAPH_DIR/router-config.json"
 
 # Marker so operators know this is demo, not Ireland.
-cat >"$GRAPH_DIR/README.txt" <<EOF
-Voynelo xx-aurora OTP tiny graph (SYNTHETIC / DEMO). # pragma: allowlist secret
-Built from fixtures/synthetic/aurora GTFS + OSM. # pragma: allowlist secret
+cat >"$GRAPH_DIR/README.txt" <<'EOF'
+Aurora xx-aurora OTP tiny graph (SYNTHETIC / DEMO).
+Built from the synthetic aurora GTFS + OSM pack.
 Not a nationwide Ireland graph. Do not claim live NTA coverage.
 EOF
 
 echo "==> Input sizes"
-wc -c "$GRAPH_DIR/aurora-gtfs.zip" "$GRAPH_DIR/aurora-tiny.osm" | sed 's|^|    |'
+wc -c "$GRAPH_DIR/aurora-gtfs.zip" "$GRAPH_DIR/aurora-tiny.osm.pbf" | sed 's|^|    |'
 
 echo "==> Building graph with $IMAGE (may take a minute)"
 # OTP container working directory is /var/opentripplanner
 docker run --rm \
-  --name voynelo-otp-build-aurora  # pragma: allowlist secret \
+  --name aurora-otp-build \
   -e JAVA_TOOL_OPTIONS="${OTP_BUILD_JAVA_OPTS:--Xmx2G}" \
   -v "$GRAPH_DIR:/var/opentripplanner" \
   "$IMAGE" --build --save

@@ -1,5 +1,5 @@
-# pragma: allowlist secret
 #!/usr/bin/env bash
+# pragma: allowlist secret
 # Smoke the xx-aurora OTP tiny graph: health + one GraphQL plan (or honest failure).
 # Prefers an already-running OTP on OTP_BASE_URL; otherwise builds + serves briefly.
 set -euo pipefail
@@ -25,12 +25,15 @@ trap cleanup EXIT
 log() { echo "$*" | tee -a "$LOG"; }
 
 : >"$LOG"
-log "==> Voynelo OTP aurora smoke ($(date -u +%Y-%m-%dT%H:%M:%SZ))" # pragma: allowlist secret
+log "==> Aurora OTP smoke ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
 
 otp_healthy() {
   # Prefer ActuatorAPI when enabled; fall back to a cheap GraphQL ping.
   curl -fsS --max-time 3 "${OTP_BASE_URL}/otp/actuators/health" >/dev/null 2>&1 && return 0
-  curl -fsS --max-time 3 -X POST     -H "Content-Type: application/json"     -d '{"query":"{ __typename }"}'     "${OTP_BASE_URL}/otp/gtfs/v1" >/dev/null 2>&1
+  curl -fsS --max-time 3 -X POST \
+    -H "Content-Type: application/json" \
+    -d '{"query":"{ __typename }"}' \
+    "${OTP_BASE_URL}/otp/gtfs/v1" >/dev/null 2>&1
 }
 
 if otp_healthy; then
@@ -41,13 +44,15 @@ else
     bash "$ROOT/scripts/build-otp-graph-aurora.sh" 2>&1 | tee -a "$LOG"
   fi
   log "Starting OTP container…"
-  OTP_CID=$(docker run -d \
-    --name "voynelo-otp-smoke-$$"  # pragma: allowlist secret \
-    -e JAVA_TOOL_OPTIONS="${OTP_SERVE_JAVA_OPTS:--Xmx2G}" \
-    -p "127.0.0.1:8081:8080" \
-    -v "$GRAPH_DIR:/var/opentripplanner" \
-    "${OTP_IMAGE:-opentripplanner/opentripplanner:2.10.0}" \
-    --load --serve)
+  OTP_CID=$(
+    docker run -d \
+      --name "aurora-otp-smoke-$$" \
+      -e JAVA_TOOL_OPTIONS="${OTP_SERVE_JAVA_OPTS:--Xmx2G}" \
+      -p "127.0.0.1:8081:8080" \
+      -v "$GRAPH_DIR:/var/opentripplanner" \
+      "${OTP_IMAGE:-opentripplanner/opentripplanner:2.10.0}" \
+      --load --serve
+  )
   STARTED_OTP=1
   ok=0
   for i in $(seq 1 90); do

@@ -1,5 +1,5 @@
-# pragma: allowlist secret
 #!/usr/bin/env bash
+# pragma: allowlist secret
 # Regenerate fixtures/synthetic/aurora/osm/aurora-tiny.osm.pbf from the XML source. # pragma: allowlist secret
 # Requires osmium-tool locally. OTP 2.x consumes PBF only.
 set -euo pipefail
