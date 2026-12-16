@@ -43,6 +43,8 @@ Updated: 16 December 2026 (Europe/Dublin) — synthetic MVP agent scope ready
 - Shared unit test: `ScheduleFetchJsonTest` (Linux JVM)
 - `scripts/check-ios-pbxproj.sh` PASS; `xcodebuild` NOT RUN on Linux
 
+- T7-QA-MAP stood down — serial gates PASS; no duplicate docs PR
+
 ## Next
 
 1. Await tip ios green after brace fix (MapLibre SPM xcodebuild)
