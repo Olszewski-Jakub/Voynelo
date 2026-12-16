@@ -17,7 +17,7 @@ Concurrency cap: 4 specialist cloud agents
 | T5-AND-RT | launching | QUEUED | cursor/phase-5-android-rt-886f | vehicles + alerts Compose screens |
 | T5-IOS-RT | launching | QUEUED | cursor/phase-5-ios-rt-886f | vehicles + alerts SwiftUI screens |
 | T5-IOS-FAV | launching | QUEUED | cursor/phase-5-ios-fav-886f | wire SharedSdk Room favourites; drop ephemeral store |
-| T5-AND-FAV | launching | QUEUED | cursor/phase-5-android-fav-886f | Favourites tab/list + reorder |
+| T5-AND-FAV | specialist | DONE (PR) | cursor/phase-5-android-fav-886f | Favourites tab + remove/reorder; assemble+shared tests PASS |
 
 ## Human blockers
 

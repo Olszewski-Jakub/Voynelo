@@ -36,3 +36,21 @@ Live NTA polling remains disabled. `xx-aurora` is SYNTHETIC/DEMO only. <!-- prag
 
 1. Wait for tip CI including ios on `abff2c7`
 2. Humans: licence / NTA key before live enablement; no merge to main
+
+## T5-AND-FAV (this branch)
+
+Branch: `cursor/phase-5-android-fav-886f` → PR into `cursor/mvp-integration-886f`
+
+- Android Favourites tab in bottom nav (Material 3 Compose)
+- Lists local favourite stops + routes via SharedSdk/Room; remove + up/down reorder
+- Nearby/Departures star toggles persist display names through `FavouritesRepository`
+- No server-side favourites sync
+
+### Verification
+
+| Gate | Result |
+| --- | --- |
+| `:androidApp:assembleDebug` | PASS |
+| `:shared:testDebugUnitTest` | PASS |
+| `:androidApp:testDebugUnitTest` | PASS |
+

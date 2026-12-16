@@ -86,7 +86,7 @@ fun NearbyScreen(
                 NearbyContent(
                     ui = ui,
                     onOpenStop = onOpenStop,
-                    onToggleFavourite = viewModel::toggleFavourite,
+                    onToggleFavourite = { stop -> viewModel.toggleFavourite(stop.id, stop.name) },
                     modifier = Modifier.padding(padding),
                 )
         }
@@ -97,7 +97,7 @@ fun NearbyScreen(
 private fun NearbyContent(
     ui: NearbyUiState.Content,
     onOpenStop: (String, String) -> Unit,
-    onToggleFavourite: (String) -> Unit,
+    onToggleFavourite: (NearbyStop) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -143,7 +143,7 @@ private fun NearbyContent(
                             stop = stop,
                             isFavourite = stop.id in ui.favouriteIds,
                             onOpen = { onOpenStop(stop.id, stop.name) },
-                            onToggleFavourite = { onToggleFavourite(stop.id) },
+                            onToggleFavourite = { onToggleFavourite(stop) },
                         )
                     }
                 }

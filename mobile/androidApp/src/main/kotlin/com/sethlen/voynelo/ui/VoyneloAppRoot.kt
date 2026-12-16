@@ -18,6 +18,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.sethlen.voynelo.ui.departures.DeparturesScreen // pragma: allowlist secret
+import com.sethlen.voynelo.ui.favourites.FavouritesScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.JourneyPlannerScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteDetailScreen // pragma: allowlist secret
@@ -31,6 +32,7 @@ private enum class TopDest(
     val label: String,
 ) {
     Nearby("nearby", "Nearby"),
+    Favourites("favourites", "Favourites"),
     Search("search", "Search"),
     Journey("journey", "Plan"),
     Coverage("coverage", "Coverage"),
@@ -85,6 +87,16 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                 NearbyScreen(
                     onOpenStop = { stopId, stopName ->
                         navController.navigate(departuresRoute(stopId, stopName))
+                    },
+                )
+            }
+            composable(TopDest.Favourites.route) {
+                FavouritesScreen(
+                    onOpenStop = { stopId, stopName ->
+                        navController.navigate(departuresRoute(stopId, stopName))
+                    },
+                    onOpenRoute = { routeId ->
+                        navController.navigate(routeDetailRoute(routeId))
                     },
                 )
             }
