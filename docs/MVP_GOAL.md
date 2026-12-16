@@ -4,7 +4,7 @@
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin)
+**Updated:** 16 December 2026 (Europe/Dublin) — tip `284bf39`
 
 ## Objective
 
@@ -33,12 +33,12 @@ licensing, irreversible decisions, or genuine blockers.
 | --- | --- | --- |
 | 0 | Environment + engineering foundation | DONE (merged #1–#3); iOS macOS CI GREEN (run 49825021727) | <!-- pragma: allowlist secret -->
 | 1 | Registry, GTFS ingest, canonical model, schedules | DONE (registry + ingest + schedule APIs + RT packs on integration) |
-| 2 | GTFS-RT, departures, vehicles, freshness, history | IN PROGRESS (synthetic RT packs integrated; adapter specialist running) |
+| 2 | GTFS-RT, departures, vehicles, freshness, history | DONE (synthetic packs + local RT adapter integrated) |
 | 3 | OTP multimodal planning + graph lifecycle | DONE (tiny Aurora OTP + journey plan smoke PASS) <!-- pragma: allowlist secret --> |
-| 4 | KMP shared architecture depth | PARTIAL (Phase 0 scaffold); deepen after Phase 1 APIs |
-| 5 | Native Android + iOS product UI | PARTIAL (coverage screens); deepen after Phase 4 |
-| 6 | Irish provider validation, ops, security, observability | LATER |
-| 7 | Full QA / regression / a11y / security audit | LATER |
+| 4 | KMP shared architecture depth | PARTIAL (SharedSdk nearby/departures; favourites/offline specialist running) |
+| 5 | Native Android + iOS product UI | PARTIAL (iOS product UI integrated; Android Compose specialist running) |
+| 6 | Irish provider validation, ops, security, observability | IN PROGRESS (ops/observability + QA specialists; live NTA blocked on human) |
+| 7 | Full QA / regression / a11y / security audit | IN PROGRESS (T6-QA specialist) |
 
 ## Orchestration rules
 

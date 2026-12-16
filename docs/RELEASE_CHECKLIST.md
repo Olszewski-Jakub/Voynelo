@@ -11,11 +11,11 @@ or publish apps without explicit human approval.
 ## A. Reproducible local path
 
 - [ ] `make bootstrap` on a clean checkout (document OS prerequisites)
-- [ ] `make test` PASS (backend + shared KMP + Android unit)
+- [x] `make test` PASS (backend + shared KMP + Android unit) — 16 Dec 2026 orchestrator
 - [ ] `make verify` PASS
 - [ ] `make smoke` PASS against synthetic Aurora (PostGIS + schedule APIs + honest journey status)
-- [ ] `make validate-aurora-gtfs` PASS
-- [ ] `make validate-aurora-gtfsrt` PASS
+- [x] `make validate-aurora-gtfs` PASS — rechecked 16 Dec 2026
+- [x] `make validate-aurora-gtfsrt` PASS — rechecked 16 Dec 2026
 - [ ] `make build-otp-graph-aurora` + `make smoke-otp` PASS when OTP profile is exercised
 - [ ] `make down` cleans Compose services
 
@@ -69,3 +69,8 @@ or publish apps without explicit human approval.
 | OTP smoke | `make smoke-otp` (specialist) | PASS WALK+B1 | 16 Dec 2026 |
 | Aurora GTFS | `make validate-aurora-gtfs` | PASS | 16 Dec 2026 |
 | Aurora GTFS-RT | `make validate-aurora-gtfsrt` | PASS | 16 Dec 2026 |
+| verify-dev-environment | `bash scripts/verify-dev-environment.sh` | PASS (PostGIS 602m; KMP; Compose) | 16 Dec 2026 |
+| Aurora GTFS recheck | `make validate-aurora-gtfs` | PASS | 16 Dec 2026 |
+| Aurora GTFS-RT recheck | `make validate-aurora-gtfsrt` | PASS | 16 Dec 2026 |
+| T5-IOS integrated | PR #15 → tip includes SwiftUI product surfaces | landed | 16 Dec 2026 |
+| make test | `make test` | PASS | 16 Dec 2026 |

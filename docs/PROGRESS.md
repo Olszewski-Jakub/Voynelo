@@ -1,29 +1,29 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
 Updated: 16 December 2026 (Europe/Dublin)
+Tip: `284bf39` on `cursor/mvp-integration-886f`
 
-## Integrated on `cursor/mvp-integration-886f`
+## Integrated
 
-- T1 schedule stack; T2-RT local adapter; T3-OTP journey plan
-- T0-IOS GREEN: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49825021727 <!-- pragma: allowlist secret -->
-- T4-KMP SharedSdk nearby/departures
-- **T5-IOS** SwiftUI nearby/departures/search/planner/favourites (PR #15 @ `6605ba8`)
-- Release checklist scaffold
+- Phases 1–3 schedule/RT/OTP; T4-KMP SharedSdk; **T5-IOS** SwiftUI product UI (#15)
+- Verify toolchain fixes (SQL/Kotlin pragmas + android-37.0 package id)
 
-## Orchestrator verify (this turn)
+## Verified this turn (orchestrator)
 
-- Fixed `verify-dev-environment.sh` SQL/Kotlin pragma breakage + Android SDK package id typo
-- `bash scripts/verify-dev-environment.sh` → **PASS** (PostGIS 602m, KMP JVM, Android Compose)
+- `bash scripts/verify-dev-environment.sh` PASS
+- `make validate-aurora-gtfs` PASS
+- `make validate-aurora-gtfsrt` PASS
+- `make test` PASS
 
-## In flight
+## In flight (4/4)
 
-- T5-AND Android Compose product UI (rebasing onto integration)
-- T6-QA security/release audit
-- Tip CI after T5-IOS merge (`6605ba8`)
+- T5-AND Android Compose — `bc-3399c724-0dda-5b96-a65e-cfed0e21e65a`
+- T6-QA security/QA — `bc-39e25be7-b5cc-572c-93f1-72023d2e9899`
+- T4-FAV KMP favourites/offline — `bc-bb042459-05df-5164-a0b6-fdf04b95fd49`
+- T6-OBS ops/observability — `bc-5d7d81a3-e49a-5293-bd1b-d15c96da48f7`
 
 ## Next
 
-1. Land Android UI PR when green
-2. Land QA findings/fixes
-3. Complete `docs/RELEASE_CHECKLIST.md` evidence
-4. Human gates only for main merge / live NTA / deploy
+1. Integrate Android + QA + favourites + observability PRs when green
+2. Tip CI green including ios after T5-IOS
+3. Complete RELEASE_CHECKLIST; human gates for main/live NTA/deploy
