@@ -9,6 +9,7 @@ import com.sethlen.voynelo.shared.data.local.buildVoyneloDatabase // pragma: all
 import com.sethlen.voynelo.shared.di.sharedModule // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetCapabilitiesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
@@ -86,6 +87,8 @@ object SharedSdk {
         scope.createDeparturesController(koin.get())
 
     fun getCoverageUseCase(koin: Koin): GetCoverageUseCase = koin.get()
+
+    fun getCapabilitiesUseCase(koin: Koin): GetCapabilitiesUseCase = koin.get()
 
     fun getNearbyStopsUseCase(koin: Koin): GetNearbyStopsUseCase = koin.get()
 

@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `b582b44`
+Tip: `39e8627` (`cursor/mvp-integration-886f`)
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
@@ -10,8 +10,9 @@ Tip: `b582b44`
 | T5-IOS-RT | bc-affb1e21 | DONE | #25 closed | Live vehicles + alerts |
 | T5-IOS-FAV | bc-c3e6aae0 | DONE | #26 closed | Room favourites |
 | T5-AND-RT | bc-2f65d228 | DONE | #27 closed | Compose vehicles + alerts |
-| Tip CI | Actions | WATCH | PR #4 @b582b44 | backend/android/ios/security |
-| P1 Settings/attribution | — | NEXT | — | when slot free after CI |
+| Tip CI | Actions | WATCH | PR #4 @39e8627 | backend/android/ios/security |
+| T5-AND-SET | this run | IN PR | `cursor/phase-5-android-settings-886f` | Android Settings/About/attribution |
+| P1 Settings iOS | — | NEXT | — | after Android settings lands |
 
 ## Human blockers
 

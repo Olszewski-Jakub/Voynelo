@@ -1,10 +1,12 @@
 package com.sethlen.voynelo.shared.di // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.ApiConfig // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.CapabilitiesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.CoverageRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.EpochClock // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.HttpClientFactory // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.JourneyRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.KtorCapabilitiesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.KtorCoverageRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.KtorJourneyRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.KtorRealtimeRepository // pragma: allowlist secret
@@ -22,6 +24,7 @@ import com.sethlen.voynelo.shared.data.local.ScheduleCache // pragma: allowlist 
 import com.sethlen.voynelo.shared.data.local.ScheduleCachePolicy // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.VoyneloDatabase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.platformEpochClock // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetCapabilitiesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
@@ -41,6 +44,8 @@ fun sharedModule(apiConfig: ApiConfig): Module =
         single { ScheduleCachePolicy() }
         single<CoverageRepository> { KtorCoverageRepository(get()) }
         single { GetCoverageUseCase(get()) }
+        single<CapabilitiesRepository> { KtorCapabilitiesRepository(get()) }
+        single { GetCapabilitiesUseCase(get()) }
         single<ScheduleCache> {
             val db = getOrNull<VoyneloDatabase>() // pragma: allowlist secret
             if (db != null) {

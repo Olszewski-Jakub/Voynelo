@@ -30,6 +30,8 @@ class CoverageRepositoryTest {
             val snapshot = repo.fetchCoverage().getOrThrow()
             assertEquals(1, snapshot.regions.size)
             assertEquals("ie", snapshot.regions.first().id)
+            assertEquals("verify-before-publication", snapshot.regions.first().providers.first().licenseStatus)
+            assertTrue(snapshot.notes.isNotEmpty())
         }
 
     @Test
@@ -92,10 +94,25 @@ class CoverageRepositoryTest {
                   "locales": ["en-IE"],
                   "currency": "EUR",
                   "coveragePolicy": "validated-provider-service-area",
-                  "providers": []
+                  "attributions": ["Contains Irish public transport data."],
+                  "providers": [
+                    {
+                      "id": "ie.nta",
+                      "name": "NTA",
+                      "enabled": true,
+                      "attribution": "Contains Irish public transport data.",
+                      "licenseStatus": "verify-before-publication",
+                      "feedCount": 1,
+                      "livePollingEnabledFeeds": 0
+                    }
+                  ]
                 }
+              ],
+              "notes": [
+                "Attribution and licenceStatus are declarative config metadata, not verification proof."
               ]
             }
             """.trimIndent()
     }
 }
+
