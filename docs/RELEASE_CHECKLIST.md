@@ -22,8 +22,8 @@ or publish apps without explicit human approval.
 
 ## B. CI gates (PR #4 / integration tip `3b30c1d`)
 
-- [x] backend `test` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722481 (reconfirm @ 3b30c1d in flight) <!-- pragma: allowlist secret -->
-- [ ] `android-and-shared` / mobile green on tip `3b30c1d` after CoverageRepositoryTest + MapLibre — local unit PASS; CI in flight: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49844782380 <!-- pragma: allowlist secret -->
+- [x] backend `test` green on tip `d89f1e5` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846622332 (also historically @ 34f7a39) <!-- pragma: allowlist secret -->
+- [x] `android-and-shared` / mobile green on tip `d89f1e5` after CoverageRepositoryTest + MapLibre + #42 — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846622427 <!-- pragma: allowlist secret -->
 - [x] `ios` green after MapLibre + brace fix on tip `8df1476` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49846080054 (first MapLibre SPM xcodebuild SUCCESS); prior green @ 34f7a39: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 <!-- pragma: allowlist secret -->
 - [x] `gitleaks` + `dependency-scan` / security green on tip `3b30c1d` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49844782551 <!-- pragma: allowlist secret -->
 - [x] No required check disabled to force green
