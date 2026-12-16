@@ -1,0 +1,8 @@
+route_id,service_id,trip_id,trip_headsign,direction_id,shape_id
+aurora:bus1,aurora:weekday,aurora:bus1:wd:out,Harbour via Trinity,0,aurora:shape:bus1:out
+aurora:bus1,aurora:weekday,aurora:bus1:wd:in,College Green via Museum,1,aurora:shape:bus1:in
+aurora:bus1,aurora:saturday,aurora:bus1:sa:out,Harbour via Trinity,0,aurora:shape:bus1:out
+aurora:bus1,aurora:dst-bridge,aurora:bus1:dst:out,Harbour via Trinity (DST bridge),0,aurora:shape:bus1:out
+aurora:bus1,aurora:overnight,aurora:bus1:owl:out,Harbour Night Owl (>24:00),0,aurora:shape:bus1:out
+aurora:tram1,aurora:weekday,aurora:tram1:wd:out,Harbour Terminal,0,aurora:shape:tram1:out
+aurora:tram1,aurora:weekday,aurora:tram1:wd:in,College Green,1,aurora:shape:tram1:in

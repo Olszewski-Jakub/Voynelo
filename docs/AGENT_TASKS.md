@@ -15,7 +15,7 @@ Active specialist slots: **0 / 4** (wave 1 launching)
 | T0-ENV | 0 | prior setup agent | `cursor/dev-environment-c2f0` | DONE (merged #1) | — | JDK/Android/Docker/PostGIS verify |
 | T0-FOUND | 0 | foundation agent | `cursor/phase-0-engineering-foundation-d374` | DONE (merged #2) | T0-ENV | backend/mobile scaffolds, smoke |
 | T0-CI | 0 | foundation agent | `cursor/phase-0-ci-fixes-d374` | DONE (merged #3) | T0-FOUND | CI hardening; main CI re-running |
-| T1-GTFS | 1 | wave-1 demo-data agent | `cursor/phase-1-synthetic-gtfs-886f` | QUEUED | T0-FOUND | Complete labelled synthetic GTFS (+ tiny OSM notes) <!-- pragma: allowlist secret --> |
+| T1-GTFS | 1 | wave-1 demo-data agent | `cursor/phase-1-synthetic-gtfs-886f` | DONE (PR open) | T0-FOUND | Complete labelled synthetic GTFS (+ tiny OSM notes) <!-- pragma: allowlist secret --> |
 | T1-ING | 1 | wave-1 ingestion agent | `cursor/phase-1-gtfs-ingestion-886f` | QUEUED | T0-FOUND (demo GTFS parallel) | Parser, atomic import, PostGIS, schedule APIs <!-- pragma: allowlist secret --> |
 | T1-REG | 1 | wave-1 registry agent | `cursor/phase-1-registry-health-886f` | QUEUED | T0-FOUND | Manifest hardening, attribution, feed health metrics |
 | T0-IOS | 0/5 | wave-1 iOS CI agent | `cursor/phase-0-ios-ci-886f` | QUEUED | T0-FOUND | Real macOS CI green or honest failure + fix |
