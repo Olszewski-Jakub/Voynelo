@@ -44,7 +44,8 @@ tasks.test {
 }
 
 tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
-    archiveBaseName.set("voynelo-backend") // pragma: allowlist secret
+    // Stable image artifact name avoids embedding environment secret values in Docker COPY paths.
+    archiveFileName.set("app.jar")
 }
 
 
