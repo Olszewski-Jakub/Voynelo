@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version='0.6' generator='aurora-synthetic-osm'>
+  <!-- SYNTHETIC / DEMO street network for xx-aurora OTP tiny graph. pragma: allowlist secret
+       Not OpenStreetMap.org data. CC0 1.0. Coordinates reuse College Green
+       canvas only for walkable distances between synthetic GTFS stops. -->
+  <node id="1" visible="true" version="1" lat="53.34440" lon="-6.25970"/>
+  <node id="2" visible="true" version="1" lat="53.34390" lon="-6.25460"/>
+  <node id="3" visible="true" version="1" lat="53.34560" lon="-6.26400"/>
+  <node id="4" visible="true" version="1" lat="53.34750" lon="-6.25000"/>
+  <node id="5" visible="true" version="1" lat="53.34000" lon="-6.25800"/>
+  <node id="6" visible="true" version="1" lat="53.34000" lon="-6.26400"/>
+  <node id="7" visible="true" version="1" lat="53.34000" lon="-6.25000"/>
+  <node id="8" visible="true" version="1" lat="53.34440" lon="-6.26400"/>
+  <node id="9" visible="true" version="1" lat="53.34440" lon="-6.25460"/>
+  <node id="10" visible="true" version="1" lat="53.34440" lon="-6.25000"/>
+  <node id="11" visible="true" version="1" lat="53.34750" lon="-6.26400"/>
+  <node id="12" visible="true" version="1" lat="53.34750" lon="-6.25970"/>
+  <node id="13" visible="true" version="1" lat="53.34750" lon="-6.25460"/>
+  <node id="14" visible="true" version="1" lat="53.34000" lon="-6.25970"/>
+  <node id="15" visible="true" version="1" lat="53.34390" lon="-6.25970"/>
+  <node id="16" visible="true" version="1" lat="53.34390" lon="-6.25000"/>
+  <node id="17" visible="true" version="1" lat="53.34390" lon="-6.26400"/>
+  <node id="18" visible="true" version="1" lat="53.34560" lon="-6.25970"/>
+  <node id="19" visible="true" version="1" lat="53.34560" lon="-6.25460"/>
+  <node id="20" visible="true" version="1" lat="53.34560" lon="-6.25000"/>
+  <way id="1" visible="true" version="1">
+    <nd ref="3"/>
+    <nd ref="8"/>
+    <nd ref="1"/>
+    <nd ref="9"/>
+    <nd ref="2"/>
+    <nd ref="10"/>
+    <nd ref="4"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Aurora Quay"/>
+    <tag k="sidewalk" v="both"/>
+  </way>
+  <way id="2" visible="true" version="1">
+    <nd ref="6"/>
+    <nd ref="5"/>
+    <nd ref="14"/>
+    <nd ref="7"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Aurora Museum Row"/>
+    <tag k="sidewalk" v="both"/>
+  </way>
+  <way id="3" visible="true" version="1">
+    <nd ref="17"/>
+    <nd ref="15"/>
+    <nd ref="2"/>
+    <nd ref="16"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Aurora Trinity Street"/>
+    <tag k="sidewalk" v="both"/>
+  </way>
+  <way id="4" visible="true" version="1">
+    <nd ref="11"/>
+    <nd ref="12"/>
+    <nd ref="13"/>
+    <nd ref="4"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Aurora Harbour Road"/>
+    <tag k="sidewalk" v="both"/>
+  </way>
+  <way id="5" visible="true" version="1">
+    <nd ref="3"/>
+    <nd ref="18"/>
+    <nd ref="19"/>
+    <nd ref="20"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Aurora Temple Walk"/>
+    <tag k="sidewalk" v="both"/>
+  </way>
+  <way id="6" visible="true" version="1">
+    <nd ref="5"/>
+    <nd ref="15"/>
+    <nd ref="1"/>
+    <nd ref="18"/>
+    <nd ref="12"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Aurora Green Spine"/>
+    <tag k="sidewalk" v="both"/>
+  </way>
+  <way id="7" visible="true" version="1">
+    <nd ref="6"/>
+    <nd ref="3"/>
+    <nd ref="11"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Aurora West Link"/>
+    <tag k="sidewalk" v="both"/>
+  </way>
+  <way id="8" visible="true" version="1">
+    <nd ref="7"/>
+    <nd ref="16"/>
+    <nd ref="10"/>
+    <nd ref="4"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Aurora East Link"/>
+    <tag k="sidewalk" v="both"/>
+  </way>
+  <way id="9" visible="true" version="1">
+    <nd ref="17"/>
+    <nd ref="8"/>
+    <nd ref="11"/>
+    <tag k="highway" v="footway"/>
+    <tag k="name" v="Aurora West Path"/>
+  </way>
+  <way id="10" visible="true" version="1">
+    <nd ref="14"/>
+    <nd ref="1"/>
+    <tag k="highway" v="footway"/>
+    <tag k="name" v="Aurora Museum Path"/>
+  </way>
+</osm>

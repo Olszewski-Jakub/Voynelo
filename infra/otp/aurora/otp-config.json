@@ -1,0 +1,7 @@
+{
+  "otpFeatures": {
+    "ParallelRouting": true,
+    "GtfsGraphQlApi": true,
+    "ActuatorAPI": true
+  }
+}

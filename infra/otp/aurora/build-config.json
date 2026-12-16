@@ -1,0 +1,14 @@
+{
+  "transitFeeds": [
+    {
+      "type": "gtfs",
+      "source": "aurora-gtfs.zip",
+      "feedId": "aurora"
+    }
+  ],
+  "osm": [
+    {
+      "source": "aurora-tiny.osm.pbf"
+    }
+  ]
+}

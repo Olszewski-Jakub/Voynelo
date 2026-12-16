@@ -1,11 +1,10 @@
 openapi: 3.0.3
 info:
   title: Voynelo API  # pragma: allowlist secret
-  version: 1.2.0-phase1-schedule
+  version: 1.3.0-phase1-otp
   description: >
-    Phase 1 contract — coverage (with attribution), capabilities, local feed-health
-    diagnostics, routing status, nearby stops, search, routes, and schedule-only
-    stop departures from published GTFS snapshots.
+    Phase 1+ contract — coverage/attribution, feed-health, schedule APIs,
+    routing status, and journey plan (real OTP legs only).
 servers:
   - url: http://localhost:8080  # pragma: allowlist secret
 
@@ -147,6 +146,34 @@ paths:
           description: Departures for the service date in the agency timezone
         "404":
           description: Unknown stop
+  /v1/journeys/plan:
+    post:
+      summary: Plan a journey via OpenTripPlanner
+      operationId: planJourney
+      description: >
+        Returns real OTP itinerary legs when the routing engine is enabled and reachable.
+        Never fabricates itineraries. Empty OTP results are NO_ROUTE; disabled/down OTP is UNAVAILABLE.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fromLat, fromLon, toLat, toLon]
+              properties:
+                fromLat: { type: number, format: double }
+                fromLon: { type: number, format: double }
+                toLat: { type: number, format: double }
+                toLon: { type: number, format: double }
+                departAt: { type: string, format: date-time }
+                arriveBy: { type: string, format: date-time }
+      responses:
+        "200":
+          description: ITINERARIES or NO_ROUTE
+        "400":
+          description: Invalid coordinates or conflicting departAt/arriveBy
+        "503":
+          description: Routing engine UNAVAILABLE
   /actuator/health:
     get:
       summary: Health probe

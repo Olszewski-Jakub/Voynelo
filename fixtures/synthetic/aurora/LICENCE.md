@@ -17,3 +17,10 @@ labels placed near a tiny College Green–style geography for walkable distances
 Do not treat times, delays or vehicle positions from this feed as real.
 
 Realtime protobuf messages are **out of scope** for this pack (Phase 2).
+
+## Synthetic OSM (`osm/aurora-tiny.osm`)
+
+The tiny street network under `osm/` is likewise **synthetic / hand-authored**
+for OTP demo graphs. It is **not** OpenStreetMap.org data and is covered by the
+same CC0 1.0 dedication as the GTFS tables. Do not attribute it to OSM
+contributors.
