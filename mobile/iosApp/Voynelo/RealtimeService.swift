@@ -21,9 +21,8 @@ struct RealtimeServiceBackend {
         feedId: String = ApiEnvironment.demoVehicleFeedId
     ) async throws -> VehiclePositionsResponse {
         #if canImport(VoyneloShared) // pragma: allowlist secret
-        let baseUrl = ProcessInfo.processInfo.environment["API_BASE_URL"] ?? "http://127.0.0.1:8080"
-        let koin = SharedSdk.shared.start(apiBaseUrl: baseUrl) { _ in } // pragma: allowlist secret
-        let useCase = SharedSdk.shared.getVehiclePositionsUseCase(koin: koin)
+        // Room-backed SharedSdk (favouritesDatabaseBuilder) — same host as favourites/coverage/journey.
+        let useCase = SharedSdkHost.vehiclePositionsUseCase()
         let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
             RealtimeIosFacade().vehiclePositions(
                 useCase: useCase,
@@ -47,9 +46,7 @@ struct RealtimeServiceBackend {
         feedId: String = ApiEnvironment.demoAlertsFeedId
     ) async throws -> ServiceAlertsResponse {
         #if canImport(VoyneloShared) // pragma: allowlist secret
-        let baseUrl = ProcessInfo.processInfo.environment["API_BASE_URL"] ?? "http://127.0.0.1:8080"
-        let koin = SharedSdk.shared.start(apiBaseUrl: baseUrl) { _ in } // pragma: allowlist secret
-        let useCase = SharedSdk.shared.getServiceAlertsUseCase(koin: koin)
+        let useCase = SharedSdkHost.serviceAlertsUseCase()
         let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
             RealtimeIosFacade().serviceAlerts(
                 useCase: useCase,
@@ -83,10 +80,11 @@ struct RealtimeServiceBackend {
         }
     }
 
+    /// Kotlin Exception bridging is not always Swift `Error`-convertible on newer Xcode.
     private static func resumeJSON(
         continuation: CheckedContinuation<String, Error>,
         payload: String?,
-        error: Error?,
+        error: Any?,
         emptyMessage: String
     ) {
         if let error {
