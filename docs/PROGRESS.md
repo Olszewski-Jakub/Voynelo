@@ -10,11 +10,13 @@ Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
 - T5-IOS SwiftUI product surfaces; T5-AND Compose nearby/product surfaces
 - Bounded **vehicle observation history** (Flyway V4, 14-day retention, no invented GPS)
 - Smoke covers vehicles (GPS-only) + service alerts with pinned RT evaluation instant
+- **T6-QA** (#19): feed path/zip bounds hardening, smoke journey curl repair, GTFS-RT deps helper
 
-## Pending integrate
+## T6-QA landed (`cursor/phase-7-qa-security-886f`)
 
-- **T6-QA** PR #19 (`cursor/phase-7-qa-security-886f`) — feed bounds + smoke/deps fixes + RELEASE evidence
-- T4-FAV / T6-OBS / T4-JRN specialists still in flight
+1. `GtfsFeedSource` / `TrustedRtFeedSource`: reject symlinks, real-path trusted roots, bound actual uncompressed ZIP bytes + regression tests
+2. `make smoke` journey-plan: pragma after `\` no longer truncates curl
+3. `ensure-aurora-gtfsrt-deps` for `validate-aurora-gtfsrt`
 
 ## Orchestrator verify (this turn)
 
@@ -22,6 +24,13 @@ Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
 | --- | --- |
 | `:realtime:test` + `:app:test` (VehicleHistoryIT, GtfsRt*) | PASS |
 | `make smoke` | PASS — vehicles 1 LIVE_OPERATOR, alerts 1 LIVE_OPERATOR, journey 503 UNAVAILABLE |
+| T6-QA `make test` / `verify` / validators / `smoke-otp` | PASS (specialist evidence) |
+| Local `xcodebuild` | **NOT RUN** (Linux) |
+| Live NTA | **NOT RUN** (disabled; no key used) |
+
+## In flight
+
+- T4-FAV (`bc-bb042459`), T6-OBS (`bc-5d7d81a3`), T4-JRN (`bc-37364df7`)
 
 ## Capability set (honest)
 
@@ -31,7 +40,6 @@ Live NTA polling remains disabled. `xx-aurora` is SYNTHETIC/DEMO only. <!-- prag
 
 ## Next
 
-1. Land T6-QA #19 into integration; resolve smoke overlap carefully
-2. Integrate T4-FAV / T6-OBS / T4-JRN when PRs ready
-3. Reconfirm macOS `ios` CI on tip
-4. Humans: licence / NTA key before any live enablement; no merge to main
+1. Integrate T4-FAV / T6-OBS / T4-JRN when PRs ready
+2. Reconfirm macOS `ios` CI on tip
+3. Humans: licence / NTA key before any live enablement; no merge to main
