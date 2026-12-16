@@ -18,7 +18,8 @@ All published ports bind to loopback only. They are not public internet endpoint
 | --- | --- | --- | --- | --- |
 | PostGIS | `compose.yaml` | `127.0.0.1:${DB_PORT:-5432}` | `5432` | Private local DB; override via `DB_*` env | <!-- pragma: allowlist secret -->
 | OTP (opt-in profile `otp`) | `compose.yaml` | `127.0.0.1:8081` | `8080` | Start only with `--profile otp` after graph build | <!-- pragma: allowlist secret -->
-| Backend (optional) | `compose.backend.yaml` | `127.0.0.1:8080` | `8080` | Dev smoke only | <!-- pragma: allowlist secret -->
+| API (`make stack`) | `compose.yaml` (`api`) | host network → `127.0.0.1:8080` | `8080` | Preferred local stack with PostGIS | <!-- pragma: allowlist secret -->
+| Backend (legacy optional) | `compose.backend.yaml` | `127.0.0.1:8080` | `8080` | Dev smoke only; prefer `compose.yaml` `api` | <!-- pragma: allowlist secret -->
 
 Confirmation test: `ComposeLocalhostPortsTest` asserts every DB/OTP/backend publish <!-- pragma: allowlist secret -->
 string starts with `127.0.0.1:` and rejects `0.0.0.0:`. <!-- pragma: allowlist secret -->

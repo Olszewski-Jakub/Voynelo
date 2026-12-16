@@ -52,9 +52,9 @@ Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish 
 - iOS Nearby + Departures load via SharedSdk `ScheduleService` / `ScheduleIosFacade` JSON envelope
 - Surfaces `ScheduleDataSource` NETWORK / CACHE / STALE with banners matching Android nearby copy
 - Board/row observation freshness STALE/CANCELLED still via existing `StaleBannerView` (no invented GPS/ETAs) <!-- pragma: allowlist secret -->
-- MapLibre map/list UX and a11y headings (#37) preserved; content braces balanced (no extra `}`)
+- Nearby map/list UX and a11y headings preserved on tip via Apple Maps (MapLibre historical #37 superseded by ADR 0015)
 - Shared unit test: `ScheduleFetchJsonTest` (Linux JVM)
-- `scripts/check-ios-pbxproj.sh` PASS; `xcodebuild` NOT RUN on Linux
+- `scripts/check-ios-pbxproj.sh` PASS (28 Swift sources incl. LiquidGlass); `xcodebuild` NOT RUN on Linux
 
 - T7-QA-MAP stood down — serial gates PASS; no duplicate docs PR
 
