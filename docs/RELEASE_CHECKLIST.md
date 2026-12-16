@@ -38,7 +38,7 @@ or publish apps without explicit human approval.
 - [x] Journey plan returns real OTP legs or explicit NO_ROUTE/UNAVAILABLE — smoke: HTTP 503 UNAVAILABLE with OTP disabled; `make smoke-otp` PASS WALK+B1
 - [ ] Favourites local-only on **both** apps — Android: Room + Favourites tab (list/remove/reorder via #24); iOS `FavouritesScreen` still uses ephemeral `LocalFavouritesStore` (SharedSdk Room facade unused)
 - [x] Offline/empty/error/stale state views present on primary screens — Android CACHE + STALE nearby banners + shared StateViews; iOS empty/offline/error + RT stale banner; schedule CACHE/STALE not yet shared on iOS
-- [ ] Live vehicles + disruptions/alerts product surfaces on both apps — backend + SharedSdk use cases exist; **no Compose/SwiftUI screens yet**
+- [ ] Live vehicles + disruptions/alerts product surfaces on both apps — iOS SwiftUI Live tab (T5-IOS-RT / PR #25); Android Compose still pending (T5-AND-RT)
 - [x] Native Android Compose + SwiftUI UIs (not shared UI kits) for nearby/search/departures/route/journey/coverage
 
 ## D. Data provenance and Ireland coverage

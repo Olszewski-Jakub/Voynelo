@@ -2,10 +2,10 @@ import Foundation
 
 /// Thin URLSession client against the versioned OpenAPI surface.
 ///
-/// Coverage + journey plan prefer SharedSdk when VoyneloShared is linked // pragma: allowlist secret
-/// (`CoverageService`, `JourneyService`). Nearby/departures/search/route
-/// still use this client until those screens switch. Keep decoding models
-/// aligned with `contracts/openapi` + Jackson DTOs.
+/// Coverage / journey / vehicles / alerts prefer SharedSdk when VoyneloShared // pragma: allowlist secret
+/// is linked (`CoverageService`, `JourneyService`, `RealtimeService`).
+/// Nearby/departures/search/route still use this client until those screens
+/// switch. Keep decoding models aligned with `contracts/openapi` + Jackson DTOs.
 actor VoyneloApiClient { // pragma: allowlist secret
     static let shared = VoyneloApiClient() // pragma: allowlist secret
 
@@ -79,6 +79,32 @@ actor VoyneloApiClient { // pragma: allowlist secret
             encodePathSegment(parts.providerId),
             encodePathSegment(parts.feedId),
             encodePathSegment(parts.externalId),
+        ].joined(separator: "/")
+        return try await get(apiURL(path))
+    }
+
+    func vehiclePositions(
+        providerId: String,
+        feedId: String
+    ) async throws -> VehiclePositionsResponse {
+        let path = [
+            "v1",
+            "vehicles",
+            encodePathSegment(providerId),
+            encodePathSegment(feedId),
+        ].joined(separator: "/")
+        return try await get(apiURL(path))
+    }
+
+    func serviceAlerts(
+        providerId: String,
+        feedId: String
+    ) async throws -> ServiceAlertsResponse {
+        let path = [
+            "v1",
+            "alerts",
+            encodePathSegment(providerId),
+            encodePathSegment(feedId),
         ].joined(separator: "/")
         return try await get(apiURL(path))
     }
