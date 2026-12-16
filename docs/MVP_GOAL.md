@@ -4,16 +4,13 @@
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin) — tip `187ef6f`
+**Updated:** 16 December 2026 (Europe/Dublin) — tip `b582b44`
 
 ## Latest checkpoint
 
-- Vehicle history + LIVE smoke; #19–#22 integrated; #23 JourneyService pbx landed
-- Room iOS `ExperimentalForeignApi` OptIn (unblocks macOS K/N after FAV)
-- RELEASE_CHECKLIST restored; favourites/vehicles UI gaps marked honest
-- Tip CI: backend + android green on `abff2c7`; reconfirm on `187ef6f` incl. ios
-- Wave: T5-AND-RT, T5-IOS-RT, T5-IOS-FAV, T5-AND-FAV (4/4) for P0 native gaps
-- Remaining: integrate P0 UI PRs; tip ios green; human licence/NTA; no main merge
+- P0 native UI complete on tip `b582b44`: Favourites (#24/#26), Vehicles+Alerts (#27/#25)
+- JourneyPlanIT, nearby STALE, vehicle history, OTP, ops/QA on tip
+- Remaining: tip CI green (esp. ios); P1 settings/map/a11y; human licence/NTA; no main merge
 
 ## Objective
 
