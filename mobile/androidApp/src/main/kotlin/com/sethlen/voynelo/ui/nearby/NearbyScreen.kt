@@ -101,7 +101,11 @@ private fun NearbyContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        if (ui.fromCache) {
+        if (ui.stale) {
+            OfflineBanner(
+                message = "Nearby schedule cache is stale — reconnect for a fresh snapshot.",
+            )
+        } else if (ui.fromCache) {
             OfflineBanner(
                 message = "Showing last-fetched nearby cache — reconnect for a fresh schedule snapshot.",
             )

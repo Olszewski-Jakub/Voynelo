@@ -43,6 +43,7 @@ sealed interface NearbyUiState {
         val favouriteIds: Set<String>,
         val mode: NearbyViewMode,
         val fromCache: Boolean,
+        val stale: Boolean = false, // pragma: allowlist secret
         val offline: Boolean = false, // pragma: allowlist secret
     ) : NearbyUiState
 }
@@ -74,7 +75,9 @@ class NearbyViewModel(
                         _state.value =
                             NearbyUiState.Empty(
                                 pinLabel = pin.label,
-                                offline = fetch.source == ScheduleDataSource.CACHE,
+                                offline =
+                                    fetch.source == ScheduleDataSource.CACHE ||
+                                        fetch.source == ScheduleDataSource.STALE,
                             )
                     } else {
                         _state.value =
@@ -86,6 +89,7 @@ class NearbyViewModel(
                                 favouriteIds = favourites,
                                 mode = mode,
                                 fromCache = fetch.source == ScheduleDataSource.CACHE,
+                                stale = fetch.source == ScheduleDataSource.STALE,
                             )
                     }
                 },

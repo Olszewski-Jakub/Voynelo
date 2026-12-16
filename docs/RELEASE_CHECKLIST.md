@@ -37,7 +37,7 @@ or publish apps without explicit human approval.
 - [x] Disruptions/alerts from RT when present — synthetic service_alerts pack
 - [x] Journey plan returns real OTP legs or explicit NO_ROUTE/UNAVAILABLE — smoke: HTTP 503 UNAVAILABLE with OTP disabled; `make smoke-otp` PASS WALK+B1
 - [ ] Favourites local-only on **both** apps — Android Room favourites exist (star toggles; **no Favourites tab**); iOS `FavouritesScreen` still uses ephemeral `LocalFavouritesStore` (SharedSdk Room facade unused)
-- [x] Offline/empty/error/stale state views present on primary screens — Android CACHE banner + shared StateViews; iOS empty/offline/error + RT stale banner; schedule CACHE/STALE not yet shared on iOS
+- [x] Offline/empty/error/stale state views present on primary screens — Android CACHE + STALE nearby banners + shared StateViews; iOS empty/offline/error + RT stale banner; schedule CACHE/STALE not yet shared on iOS
 - [ ] Live vehicles + disruptions/alerts product surfaces on both apps — backend + SharedSdk use cases exist; **no Compose/SwiftUI screens yet**
 - [x] Native Android Compose + SwiftUI UIs (not shared UI kits) for nearby/search/departures/route/journey/coverage
 
@@ -113,3 +113,4 @@ or publish apps without explicit human approval.
 | iOS macOS CI (historical) | https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49825021727 | success (reconfirm tip) | 16 Dec 2026 | <!-- pragma: allowlist secret -->
 | Ops observability | docs/OPS_RUNBOOK.md + OpsObservabilityIT | landed #22 | 16 Dec 2026 |
 | Vehicle history | Flyway V4 + VehicleHistoryIT + smoke LIVE vehicles/alerts | PASS | 16 Dec 2026 |
+| JourneyPlanIT | ./gradlew :app:test --tests JourneyPlanIT | PASS (3) OTP-off UNAVAILABLE | 16 Dec 2026 |

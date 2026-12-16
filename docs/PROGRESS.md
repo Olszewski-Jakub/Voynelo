@@ -46,6 +46,11 @@ journey_planning, live_vehicles API, disruptions API, favourites persistence (An
 Native UI incomplete for vehicles/alerts/favourites list (iOS persist).
 Live NTA polling remains disabled. `xx-aurora` is SYNTHETIC/DEMO only. <!-- pragma: allowlist secret -->
 
+## Added on tip this wave
+
+- `JourneyPlanIT` (OTP-disabled → 503 UNAVAILABLE, validation errors)
+- Android nearby surfaces `ScheduleDataSource.STALE` distinctly from CACHE
+
 ## Next
 
 1. Await tip CI on `187ef6f` including ios (OptIn should unblock K/N)
