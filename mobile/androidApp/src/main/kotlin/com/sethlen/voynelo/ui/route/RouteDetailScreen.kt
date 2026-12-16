@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -46,6 +47,7 @@ fun RouteDetailScreen(
                                 ui.route.shortName ?: ui.route.longName ?: "Route"
                             else -> "Route"
                         },
+                        modifier = Modifier.semantics { heading() },
                     )
                 },
                 navigationIcon = {
@@ -79,14 +81,12 @@ fun RouteDetailScreen(
                         Modifier
                             .padding(padding)
                             .padding(16.dp)
-                            .verticalScroll(rememberScrollState())
-                            .semantics {
-                                contentDescription =
-                                    "Route ${route.shortName ?: route.externalId}, ${route.longName ?: ""}"
-                            },
+                            .verticalScroll(rememberScrollState()),
                 ) {
                     Text(
-                        listOfNotNull(route.shortName, route.longName).joinToString(" — "),
+                        listOfNotNull(route.shortName, route.longName)
+                            .joinToString(" — ")
+                            .ifBlank { route.externalId },
                         style = MaterialTheme.typography.headlineSmall,
                     )
                     Text(

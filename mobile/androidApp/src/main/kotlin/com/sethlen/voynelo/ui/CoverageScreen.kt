@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.SharedSdk // pragma: allowlist secret
@@ -55,7 +56,7 @@ fun CoverageScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Coverage") },
+                title = { Text("Coverage", modifier = Modifier.semantics { heading() }) },
                 actions = {
                     if (onOpenSettings != null) {
                         TextButton(
@@ -123,7 +124,11 @@ private fun CoverageContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("Transport coverage", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "Transport coverage",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
             Text(
                 "Configured regions and providers. Live polling is off in synthetic mode.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -133,7 +138,7 @@ private fun CoverageContent(
                 Text(
                     "Realtime (synthetic Aurora only)",
                     style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
                 if (onOpenVehicles != null) {
                     TextButton(
@@ -164,10 +169,17 @@ private fun CoverageContent(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .semantics { contentDescription = "Region ${region.name}" },
+                        .padding(vertical = 8.dp),
             ) {
-                Text(region.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    region.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier =
+                        Modifier.semantics {
+                            contentDescription = "Region ${region.name}"
+                            heading()
+                        },
+                )
                 Text(
                     "${region.countryCode} · ${region.timeZone} · ${region.providers.size} providers",
                     style = MaterialTheme.typography.bodyMedium,

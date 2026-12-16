@@ -3,6 +3,7 @@ package com.sethlen.voynelo.ui.alerts // pragma: allowlist secret
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,14 +18,19 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
@@ -42,7 +48,7 @@ fun AlertsScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Service alerts") },
+                title = { Text("Service alerts", modifier = Modifier.semantics { heading() }) },
                 actions = {
                     TextButton(
                         onClick = viewModel::refresh,
@@ -155,6 +161,7 @@ private fun AlertsContent(
 
 @Composable
 private fun AlertRow(alert: ServiceAlert) {
+    val freshness = parseFreshness(alert.freshness)
     val header =
         alert.headerText?.takeIf { it.isNotBlank() }
             ?: alert.effect?.takeIf { it.isNotBlank() }
@@ -163,25 +170,43 @@ private fun AlertRow(alert: ServiceAlert) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics {
+                .clearAndSetSemantics {
                     contentDescription =
-                        "Alert $header. Freshness ${alert.freshness}." +
-                            (alert.descriptionText?.let { " $it" } ?: "")
+                        buildString {
+                            append("Alert: $header. ${freshness.userLabel()}.")
+                            alert.descriptionText?.takeIf { it.isNotBlank() }?.let { append(" $it") }
+                            alert.effect?.let { append(" Effect $it.") }
+                            if (alert.routeIds.isNotEmpty()) append(" Routes ${alert.routeIds.joinToString()}.")
+                            if (alert.stopIds.isNotEmpty()) append(" Stops ${alert.stopIds.joinToString()}.")
+                        }
                 },
     ) {
-        Text(header, style = MaterialTheme.typography.titleMedium)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                header,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f, fill = false), // pragma: allowlist secret
+            )
+            FreshnessBadge(freshness)
+        }
         alert.descriptionText?.takeIf { it.isNotBlank() }?.let { body ->
             Text(body, style = MaterialTheme.typography.bodyMedium)
         }
-        Text(
-            buildString {
-                append(alert.freshness)
-                alert.cause?.let { append(" · cause $it") }
-                alert.effect?.let { append(" · effect $it") }
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        val causeEffect =
+            listOfNotNull(
+                alert.cause?.let { "cause $it" },
+                alert.effect?.let { "effect $it" },
+            ).joinToString(" · ")
+        if (causeEffect.isNotEmpty()) {
+            Text(
+                causeEffect,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (alert.routeIds.isNotEmpty() || alert.stopIds.isNotEmpty()) {
             Text(
                 buildString {
