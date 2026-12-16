@@ -23,9 +23,8 @@ struct JourneyServiceBackend {
         toLon: Double
     ) async throws -> JourneyPlanResponse {
         #if canImport(VoyneloShared) // pragma: allowlist secret
-        let baseUrl = ProcessInfo.processInfo.environment["API_BASE_URL"] ?? "http://127.0.0.1:8080"
-        let koin = SharedSdk.shared.start(apiBaseUrl: baseUrl) { _ in } // pragma: allowlist secret
-        let useCase = SharedSdk.shared.planJourneyUseCase(koin: koin)
+        // Room-backed SharedSdk (favouritesDatabaseBuilder) — same host as favourites/coverage.
+        let useCase = SharedSdkHost.planJourneyUseCase()
         let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
             JourneyIosFacade().plan(
                 useCase: useCase,

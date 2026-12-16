@@ -5,7 +5,7 @@ struct StopDeparturesScreen: View {
     let stopName: String
 
     @State private var phase: LoadPhase<StopDeparturesResponse> = .loading
-    @State private var favourites = LocalFavouritesStore.shared
+    @State private var favourites = DeviceFavouritesStore.shared
 
     var body: some View {
         VStack(spacing: 0) {

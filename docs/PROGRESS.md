@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `abff2c7` on `cursor/mvp-integration-886f`
+Tip: integration base + T5-IOS-FAV branch `cursor/phase-5-ios-fav-886f`
 
 ## Integrated
 
@@ -12,7 +12,25 @@ Tip: `abff2c7` on `cursor/mvp-integration-886f`
 - T6-QA (#19) feed bounds + smoke/deps hardening
 - T6-OBS (#22): structured HTTP logs, readiness, Micrometer, OPS_RUNBOOK
 
-## Verification (local)
+## T5-IOS-FAV (this branch)
+
+### Design
+
+- iOS `SharedSdkIos.start` always passes `favouritesDatabaseBuilder()` (Room file under Documents).
+- Swift `SharedSdkHost` + `DeviceFavouritesStore` observe/mutate via `FavouritesIosFacade`.
+- `FavouritesScreen`, Nearby star toggles, Departures toolbar star all use `DeviceFavouritesStore`.
+- Ephemeral `LocalFavouritesStore` removed. Coverage + Journey start through the same Room-backed host so a later `SharedSdk.start` does not drop persistence.
+- Privacy: favourites never leave the device / no server sync.
+
+### Verification
+
+| Gate | Result |
+| --- | --- |
+| `./gradlew :shared:testDebugUnitTest --tests '*FavouritesRepositoryTest*'` | PASS |
+| iOS xcodebuild / simulator | NOT RUN — Linux cannot compile iOS; macOS CI (`.github/workflows/ios.yml`) required |
+| JourneyService + ExperimentalForeignApi on `DatabaseBuilder.ios.kt` | Preserved (pbx + OptIn untouched) |
+
+## Verification (local, prior tip)
 
 | Gate | Result |
 | --- | --- |
@@ -20,19 +38,14 @@ Tip: `abff2c7` on `cursor/mvp-integration-886f`
 | `make smoke` | PASS — 1 LIVE vehicle, 1 LIVE alert, journey 503 UNAVAILABLE |
 | Shared + Android after #20/#21 | PASS |
 
-## Tip CI (`abff2c7`)
-
-- gitleaks + dependency-scan: SUCCESS
-- backend test / android-and-shared: IN PROGRESS
-- ios: awaiting / reconfirm (historically green on `82a1058`)
-
 ## Capability set (honest)
 
-Implemented: coverage, favourites_local, nearby_stops, search, departures,
+Implemented: coverage, favourites_local (Android Room + **iOS Room facade wired**), nearby_stops, search, departures,
 journey_planning, live_vehicles, disruptions (local/synthetic RT only).
 Live NTA polling remains disabled. `xx-aurora` is SYNTHETIC/DEMO only. <!-- pragma: allowlist secret -->
+Android Favourites tab still out of scope (T5-AND-FAV).
 
 ## Next
 
-1. Wait for tip CI including ios on `abff2c7`
+1. Land T5-IOS-FAV into `cursor/mvp-integration-886f` after review/CI
 2. Humans: licence / NTA key before live enablement; no merge to main

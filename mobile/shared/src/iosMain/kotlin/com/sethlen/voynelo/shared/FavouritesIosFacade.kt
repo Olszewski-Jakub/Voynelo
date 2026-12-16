@@ -54,6 +54,26 @@ class FavouritesIosFacade(
         }
     }
 
+    fun toggleStop(
+        stopId: String,
+        name: String,
+        providerId: String?,
+        feedId: String?,
+        callback: (Exception?) -> Unit,
+    ) {
+        scope.launch {
+            runCatching {
+                if (repository.isStopFavourite(stopId)) {
+                    repository.removeStop(stopId)
+                } else {
+                    repository.addStop(stopId, name, providerId, feedId)
+                }
+            }
+                .onSuccess { callback(null) }
+                .onFailure { callback(Exception(it.message ?: "toggleStop failed")) }
+        }
+    }
+
     fun addRoute(
         routeId: String,
         shortName: String?,

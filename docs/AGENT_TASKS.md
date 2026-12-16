@@ -16,7 +16,7 @@ Concurrency cap: 4 specialist cloud agents
 | Tip CI ios | macOS Actions | PENDING | PR #4 run 49834020863 | waiting; stale e534173 still holds runner (cancel 403) |
 | T5-AND-RT | launching | QUEUED | cursor/phase-5-android-rt-886f | vehicles + alerts Compose screens |
 | T5-IOS-RT | launching | QUEUED | cursor/phase-5-ios-rt-886f | vehicles + alerts SwiftUI screens |
-| T5-IOS-FAV | launching | QUEUED | cursor/phase-5-ios-fav-886f | wire SharedSdk Room favourites; drop ephemeral store |
+| T5-IOS-FAV | specialist | PR READY | cursor/phase-5-ios-fav-886f | Room via FavouritesIosFacade; ephemeral store removed |
 | T5-AND-FAV | launching | QUEUED | cursor/phase-5-android-fav-886f | Favourites tab/list + reorder |
 
 ## Human blockers

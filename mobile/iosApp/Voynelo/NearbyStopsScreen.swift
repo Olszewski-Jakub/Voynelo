@@ -4,7 +4,7 @@ import SwiftUI
 struct NearbyStopsScreen: View {
     @State private var phase: LoadPhase<[NearbyStop]> = .loading
     @State private var origin = ApiEnvironment.demoOrigin
-    @State private var favourites = LocalFavouritesStore.shared
+    @State private var favourites = DeviceFavouritesStore.shared
 
     var body: some View {
         NavigationStack {

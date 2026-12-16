@@ -60,6 +60,23 @@ class FavouritesRepositoryTest {
         }
 
     @Test
+    fun `toggle stop favourite add then remove locally`() =
+        runTest {
+            val repo = InMemoryFavouritesRepository(clock)
+            val stopId = "xx-aurora/transit/aurora:harbour"
+            // Mirrors FavouritesIosFacade.toggleStop — local only, no server.
+            if (!repo.isStopFavourite(stopId)) {
+                repo.addStop(stopId, "Aurora Harbour")
+            }
+            assertTrue(repo.isStopFavourite(stopId))
+            if (repo.isStopFavourite(stopId)) {
+                repo.removeStop(stopId)
+            }
+            assertFalse(repo.isStopFavourite(stopId)) // pragma: allowlist secret
+            assertTrue(repo.listStops().isEmpty())
+        }
+
+    @Test
     fun `cache policy marks soft ttl as cache and hard as stale`() {
         val policy =
             ScheduleCachePolicy(

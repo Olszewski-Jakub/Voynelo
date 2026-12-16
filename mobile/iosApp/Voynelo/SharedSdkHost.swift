@@ -1,0 +1,27 @@
+import Foundation
+
+#if canImport(VoyneloShared) // pragma: allowlist secret
+import VoyneloShared // pragma: allowlist secret
+#endif
+
+/// Single iOS entry for SharedSdk. Always starts with Room favourites persistence
+/// (`favouritesDatabaseBuilder`) so Coverage/Journey/Favourites share one Koin graph.
+enum SharedSdkHost {
+    static var apiBaseUrl: String {
+        ProcessInfo.processInfo.environment["API_BASE_URL"] ?? "http://127.0.0.1:8080"
+    }
+
+    #if canImport(VoyneloShared) // pragma: allowlist secret
+    static func favouritesFacade() -> FavouritesIosFacade {
+        SharedSdkIos.shared.favouritesFacade(apiBaseUrl: apiBaseUrl)
+    }
+
+    static func coverageUseCase() -> GetCoverageUseCase {
+        SharedSdkIos.shared.coverageUseCase(apiBaseUrl: apiBaseUrl)
+    }
+
+    static func planJourneyUseCase() -> PlanJourneyUseCase {
+        SharedSdkIos.shared.planJourneyUseCase(apiBaseUrl: apiBaseUrl)
+    }
+    #endif
+}

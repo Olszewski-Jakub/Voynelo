@@ -15,7 +15,8 @@
 		C10000000000000000000006 /* ApiEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* ApiEnvironment.swift */; };
 		C10000000000000000000007 /* ApiModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* ApiModels.swift */; };
 		C10000000000000000000008 /* VoyneloApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* VoyneloApiClient.swift */; }; /* pragma: allowlist secret */
-		C10000000000000000000009 /* LocalFavouritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* LocalFavouritesStore.swift */; };
+		C10000000000000000000009 /* DeviceFavouritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* DeviceFavouritesStore.swift */; };
+		C10000000000000000000012 /* SharedSdkHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* SharedSdkHost.swift */; };
 		C1000000000000000000000A /* NearbyStopsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* NearbyStopsScreen.swift */; };
 		C1000000000000000000000B /* StopDeparturesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000B /* StopDeparturesScreen.swift */; };
 		C1000000000000000000000C /* SearchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000C /* SearchScreen.swift */; };
@@ -36,7 +37,8 @@
 		B10000000000000000000006 /* ApiEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiEnvironment.swift; sourceTree = "<group>"; };
 		B10000000000000000000007 /* ApiModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiModels.swift; sourceTree = "<group>"; };
 		B10000000000000000000008 /* VoyneloApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoyneloApiClient.swift; sourceTree = "<group>"; }; /* pragma: allowlist secret */
-		B10000000000000000000009 /* LocalFavouritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFavouritesStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000009 /* DeviceFavouritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceFavouritesStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000012 /* SharedSdkHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSdkHost.swift; sourceTree = "<group>"; };
 		B1000000000000000000000A /* NearbyStopsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyStopsScreen.swift; sourceTree = "<group>"; };
 		B1000000000000000000000B /* StopDeparturesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopDeparturesScreen.swift; sourceTree = "<group>"; };
 		B1000000000000000000000C /* SearchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchScreen.swift; sourceTree = "<group>"; };
@@ -81,10 +83,11 @@
 				B10000000000000000000002 /* CoverageScreen.swift */,
 				B10000000000000000000003 /* CoverageService.swift */,
 				B10000000000000000000011 /* JourneyService.swift */,
+				B10000000000000000000012 /* SharedSdkHost.swift */,
 				B10000000000000000000006 /* ApiEnvironment.swift */,
 				B10000000000000000000007 /* ApiModels.swift */,
 				B10000000000000000000008 /* VoyneloApiClient.swift */, /* pragma: allowlist secret */
-				B10000000000000000000009 /* LocalFavouritesStore.swift */,
+				B10000000000000000000009 /* DeviceFavouritesStore.swift */,
 				B10000000000000000000004 /* Components.swift */,
 				B10000000000000000000005 /* Theme.swift */,
 				B10000000000000000000020 /* Info.plist */,
@@ -174,10 +177,11 @@
 				C10000000000000000000002 /* CoverageScreen.swift in Sources */,
 				C10000000000000000000003 /* CoverageService.swift in Sources */,
 				C10000000000000000000011 /* JourneyService.swift in Sources */,
+				C10000000000000000000012 /* SharedSdkHost.swift in Sources */,
 				C10000000000000000000006 /* ApiEnvironment.swift in Sources */,
 				C10000000000000000000007 /* ApiModels.swift in Sources */,
 				C10000000000000000000008 /* VoyneloApiClient.swift in Sources */, /* pragma: allowlist secret */
-				C10000000000000000000009 /* LocalFavouritesStore.swift in Sources */,
+				C10000000000000000000009 /* DeviceFavouritesStore.swift in Sources */,
 				C10000000000000000000004 /* Components.swift in Sources */,
 				C10000000000000000000005 /* Theme.swift in Sources */,
 			);
