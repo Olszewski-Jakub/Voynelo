@@ -2,10 +2,10 @@ import Foundation
 
 /// Thin URLSession client against the versioned OpenAPI surface.
 ///
-/// Coverage / journey / vehicles / alerts prefer SharedSdk when VoyneloShared // pragma: allowlist secret
-/// is linked (`CoverageService`, `JourneyService`, `RealtimeService`).
-/// Nearby/departures/search/route still use this client until those screens
-/// switch. Keep decoding models aligned with `contracts/openapi` + Jackson DTOs.
+/// Coverage / journey / vehicles / alerts / nearby / departures prefer SharedSdk when
+/// VoyneloShared is linked (`CoverageService`, `JourneyService`, `RealtimeService`, // pragma: allowlist secret
+/// `ScheduleService`). Search/route still use this client. Keep decoding models aligned
+/// with `contracts/openapi` + Jackson DTOs.
 actor VoyneloApiClient { // pragma: allowlist secret
     static let shared = VoyneloApiClient() // pragma: allowlist secret
 

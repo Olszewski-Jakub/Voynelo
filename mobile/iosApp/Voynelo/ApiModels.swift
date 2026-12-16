@@ -184,6 +184,30 @@ struct ServiceAlert: Decodable, Identifiable, Sendable {
     var id: String { entityId }
 }
 
+// MARK: - Schedule provenance (SharedSdk ScheduleDataSource)
+
+/// Offline schedule cache provenance from SharedSdk — distinct from board/row observation freshness.
+enum ScheduleProvenance: String, Decodable, Sendable {
+    case network = "NETWORK"
+    case cache = "CACHE"
+    case stale = "STALE"
+
+    init(raw: String) {
+        self = ScheduleProvenance(rawValue: raw.uppercased()) ?? .network
+    }
+
+    var isFromCache: Bool {
+        self == .cache || self == .stale
+    }
+}
+
+/// Envelope returned by `ScheduleService` / `ScheduleIosFacade` JSON.
+struct ScheduleFetchEnvelope<Payload: Decodable>: Decodable, Sendable {
+    let source: ScheduleProvenance
+    let fetchedAtEpochMs: Int64
+    let data: Payload
+}
+
 // MARK: - Freshness
 
 enum ObservationFreshness: String, Sendable {

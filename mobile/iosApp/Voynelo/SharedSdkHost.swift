@@ -31,5 +31,13 @@ enum SharedSdkHost {
     static func serviceAlertsUseCase() -> GetServiceAlertsUseCase {
         SharedSdkIos.shared.serviceAlertsUseCase(apiBaseUrl: apiBaseUrl)
     }
+
+    static func nearbyStopsUseCase() -> GetNearbyStopsUseCase {
+        SharedSdkIos.shared.nearbyStopsUseCase(apiBaseUrl: apiBaseUrl)
+    }
+
+    static func stopDeparturesUseCase() -> GetStopDeparturesUseCase {
+        SharedSdkIos.shared.stopDeparturesUseCase(apiBaseUrl: apiBaseUrl)
+    }
     #endif
 }

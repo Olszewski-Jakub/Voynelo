@@ -4,9 +4,15 @@ struct StopDeparturesScreen: View {
     let stopId: String
     let stopName: String
 
-    @State private var phase: LoadPhase<StopDeparturesResponse> = .loading
+    @State private var phase: LoadPhase<DeparturesScheduleBoard> = .loading
     @State private var favourites = DeviceFavouritesStore.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Departures board plus SharedSdk schedule provenance (NETWORK / CACHE / STALE).
+    struct DeparturesScheduleBoard: Sendable {
+        let board: StopDeparturesResponse
+        let source: ScheduleProvenance
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -55,9 +61,11 @@ struct StopDeparturesScreen: View {
             ErrorStateView(message: message) {
                 Task { await refresh() }
             }
-        case .content(let board):
+        case .content(let payload):
+            let board = payload.board
             let boardFreshness = ObservationFreshness(raw: board.freshness)
             VStack(spacing: 0) {
+                ScheduleProvenanceBannerView(source: payload.source, surface: .departures)
                 boardHeader(board, freshness: boardFreshness)
                 StaleBannerView(freshness: boardFreshness)
                 if board.departures.isEmpty {
@@ -137,12 +145,18 @@ struct StopDeparturesScreen: View {
     private func refresh() async {
         phase = .loading
         do {
-            let board = try await VoyneloApiClient.shared.stopDepartures(stopId: stopId) // pragma: allowlist secret
-            phase = .content(board)
+            let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId)
+            phase = .content(DeparturesScheduleBoard(board: fetch.data, source: fetch.source))
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
-            phase = .error(error.localizedDescription)
+            let message = error.localizedDescription
+            let offlineHints = ["not connected", "network", "offline", "timed out", "could not connect"]
+            if offlineHints.contains(where: { message.localizedCaseInsensitiveContains($0) }) {
+                phase = .offline(message)
+            } else {
+                phase = .error(message)
+            }
         }
     }
 }

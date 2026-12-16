@@ -1,0 +1,51 @@
+package com.sethlen.voynelo.shared.domain // pragma: allowlist secret
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/**
+ * JSON envelopes for iOS schedule facades. Expose [ScheduleDataSource] provenance so SwiftUI
+ * can render CACHE/STALE banners without inventing freshness or GPS.
+ */
+@Serializable
+data class NearbyScheduleFetchDto(
+    val source: String,
+    val fetchedAtEpochMs: Long,
+    val data: NearbyStopsResponse,
+)
+
+@Serializable
+data class DeparturesScheduleFetchDto(
+    val source: String,
+    val fetchedAtEpochMs: Long,
+    val data: StopDeparturesResponse,
+)
+
+object ScheduleFetchJson {
+    val json: Json =
+        Json {
+            encodeDefaults = true
+            ignoreUnknownKeys = true
+        }
+
+    fun encodeNearby(fetch: ScheduleFetch<NearbyStopsResponse>): String =
+        json.encodeToString(
+            NearbyScheduleFetchDto.serializer(),
+            NearbyScheduleFetchDto(
+                source = fetch.source.name,
+                fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                data = fetch.data,
+            ),
+        )
+
+    fun encodeDepartures(fetch: ScheduleFetch<StopDeparturesResponse>): String =
+        json.encodeToString(
+            DeparturesScheduleFetchDto.serializer(),
+            DeparturesScheduleFetchDto(
+                source = fetch.source.name,
+                fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                data = fetch.data,
+            ),
+        )
+}

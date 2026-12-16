@@ -1,0 +1,86 @@
+package com.sethlen.voynelo.shared // pragma: allowlist secret
+
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleFetchJson // pragma: allowlist secret
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/**
+ * Callback facade for Swift nearby/departures screens.
+ * Returns a JSON envelope with [ScheduleDataSource] provenance (NETWORK / CACHE / STALE).
+ * Never invents stops, ETAs, or freshness — payloads come from SharedSdk schedule cache/API only.
+ */
+class ScheduleIosFacade {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    fun nearbyStops(
+        useCase: GetNearbyStopsUseCase,
+        lat: Double,
+        lon: Double,
+        radiusM: Int,
+        limit: Int,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(
+                NearbyQuery(
+                    lat = lat,
+                    lon = lon,
+                    radiusM = radiusM,
+                    limit = limit,
+                ),
+            ).onSuccess { fetch ->
+                callback(ScheduleFetchJson.encodeNearby(fetch), null)
+            }.onFailure { throwable ->
+                callback(null, Exception(throwable.toScheduleUserMessage()))
+            }
+        }
+    }
+
+    fun stopDepartures(
+        useCase: GetStopDeparturesUseCase,
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        limit: Int,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(
+                DeparturesQuery(
+                    providerId = providerId,
+                    feedId = feedId,
+                    externalId = externalId,
+                    serviceDate = serviceDate,
+                    limit = limit,
+                ),
+            ).onSuccess { fetch ->
+                callback(ScheduleFetchJson.encodeDepartures(fetch), null)
+            }.onFailure { throwable ->
+                callback(null, Exception(throwable.toScheduleUserMessage()))
+            }
+        }
+    }
+}
+
+private fun Throwable.toScheduleUserMessage(): String =
+    (this as? RepositoryException)?.error?.toScheduleUserMessage()
+        ?: (message ?: "Schedule request failed")
+
+private fun AppError.toScheduleUserMessage(): String =
+    when (this) {
+        is AppError.Network -> message
+        is AppError.Http -> "HTTP $status"
+        is AppError.Serialization -> message
+        is AppError.NotFound -> message
+        is AppError.Offline -> message
+        is AppError.Unknown -> message
+    }

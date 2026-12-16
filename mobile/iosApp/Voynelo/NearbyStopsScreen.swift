@@ -20,7 +20,7 @@ struct NearbyStopsScreen: View {
 
     private static let radiusM = 800
 
-    @State private var phase: LoadPhase<[NearbyStop]> = .loading
+    @State private var phase: LoadPhase<NearbyScheduleBoard> = .loading
     @State private var mode: DisplayMode = .map
     @State private var selectedStopId: String?
     @State private var mapStyleError: String?
@@ -28,6 +28,13 @@ struct NearbyStopsScreen: View {
     @StateObject private var location = LocationPermissionModel()
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
+
+    /// Nearby payload plus SharedSdk schedule provenance (NETWORK / CACHE / STALE).
+    struct NearbyScheduleBoard: Sendable {
+        let stops: [NearbyStop]
+        let radiusM: Int
+        let source: ScheduleProvenance
+    }
 
     private var origin: DemoCoordinate {
         location.deviceOrigin ?? ApiEnvironment.demoOrigin
@@ -180,12 +187,15 @@ struct NearbyStopsScreen: View {
             ErrorStateView(message: message) {
                 Task { await refresh() }
             }
-        case .content(let stops):
-            switch mode {
-            case .map:
-                mapContent(stops)
-            case .list:
-                stopList(stops)
+        case .content(let board):
+            VStack(spacing: 0) {
+                ScheduleProvenanceBannerView(source: board.source, surface: .nearby)
+                switch mode {
+                case .map:
+                    mapContent(board.stops)
+                case .list:
+                    stopList(board.stops)
+                }
             }
         }
     }
@@ -328,23 +338,36 @@ struct NearbyStopsScreen: View {
         selectedStopId = nil
         let queryOrigin = origin
         do {
-            let response = try await VoyneloApiClient.shared.nearbyStops( // pragma: allowlist secret
+            let fetch = try await ScheduleService.shared.nearbyStops(
                 lat: queryOrigin.lat,
                 lon: queryOrigin.lon,
                 radiusM: Self.radiusM
             )
+            let response = fetch.data
             if response.stops.isEmpty {
                 phase = .empty(
                     title: "No stops nearby",
                     detail: "The API returned no stops within \(response.radiusM) m of \(queryOrigin.label)."
                 )
             } else {
-                phase = .content(response.stops)
+                phase = .content(
+                    NearbyScheduleBoard(
+                        stops: response.stops,
+                        radiusM: response.radiusM,
+                        source: fetch.source
+                    )
+                )
             }
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
-            phase = .error(error.localizedDescription)
+            let message = error.localizedDescription
+            let offlineHints = ["not connected", "network", "offline", "timed out", "could not connect"]
+            if offlineHints.contains(where: { message.localizedCaseInsensitiveContains($0) }) {
+                phase = .offline(message)
+            } else {
+                phase = .error(message)
+            }
         }
     }
 }

@@ -26,6 +26,7 @@
 		C10000000000000000000010 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* RootTabView.swift */; };
 		C10000000000000000000011 /* JourneyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* JourneyService.swift */; };
 		C10000000000000000000012 /* RealtimeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* RealtimeService.swift */; };
+		C1000000000000000000001B /* ScheduleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001B /* ScheduleService.swift */; };
 		C10000000000000000000013 /* LiveHubScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* LiveHubScreen.swift */; };
 		C10000000000000000000014 /* VehiclesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* VehiclesScreen.swift */; };
 		C10000000000000000000015 /* ServiceAlertsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* ServiceAlertsScreen.swift */; };
@@ -57,6 +58,7 @@
 		B10000000000000000000010 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		B10000000000000000000011 /* JourneyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyService.swift; sourceTree = "<group>"; };
 		B10000000000000000000012 /* RealtimeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeService.swift; sourceTree = "<group>"; };
+		B1000000000000000000001B /* ScheduleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleService.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* LiveHubScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHubScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* VehiclesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclesScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000015 /* ServiceAlertsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceAlertsScreen.swift; sourceTree = "<group>"; };
@@ -109,6 +111,7 @@
 				B10000000000000000000003 /* CoverageService.swift */,
 				B10000000000000000000011 /* JourneyService.swift */,
 				B10000000000000000000012 /* RealtimeService.swift */,
+				B1000000000000000000001B /* ScheduleService.swift */,
 				B10000000000000000000016 /* SharedSdkHost.swift */,
 				B10000000000000000000006 /* ApiEnvironment.swift */,
 				B10000000000000000000007 /* ApiModels.swift */,
@@ -217,6 +220,7 @@
 				C10000000000000000000003 /* CoverageService.swift in Sources */,
 				C10000000000000000000011 /* JourneyService.swift in Sources */,
 				C10000000000000000000012 /* RealtimeService.swift in Sources */,
+				C1000000000000000000001B /* ScheduleService.swift in Sources */,
 				C10000000000000000000016 /* SharedSdkHost.swift in Sources */,
 				C10000000000000000000006 /* ApiEnvironment.swift in Sources */,
 				C10000000000000000000007 /* ApiModels.swift in Sources */,

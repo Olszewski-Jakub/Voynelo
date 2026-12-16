@@ -9,16 +9,17 @@ Native SwiftUI application (`com.sethlen.voynelo`). <!-- pragma: allowlist secre
 - Nearby stops: Map/List toggle. Map = MapLibre Native iOS 7.1.0 (SPM) with markers only for API stop coordinates + query origin; no vehicle markers, GPS puck or ETAs. Tiles: OpenFreeMap positron/dark (demo only, ADR 0013), attribution always visible
 - Optional one-shot "Use my location"; denied/restricted/failed falls back to the synthetic demo origin
 - Live hub → vehicles (GPS-only rows) + service alerts/disruptions
-- Stop departures board with freshness badges + STALE/CANCELLED banners
+- Stop departures board with freshness badges + STALE/CANCELLED banners + schedule CACHE/STALE provenance banners
+- Nearby schedule CACHE/STALE honesty banners (SharedSdk Room cache; matches Android OfflineBanner copy)
 - Search → stop departures / route detail
 - Journey planner → `POST /v1/journeys/plan` (ITINERARIES / NO_ROUTE / UNAVAILABLE)
 - Loading / empty / offline / error / stale UI states
-- VoiceOver labels; system light/dark colours
+- VoiceOver labels; system light/dark colours; a11y headings preserved (#37)
 - Local Room favourites via SharedSdk (device-only; no server sync)
 - Demo API base URL: `API_BASE_URL` env or `http://127.0.0.1:8080`
-- Thin `URLSession` OpenAPI client; coverage / journey / realtime prefer SharedSdk facades
+- Thin `URLSession` OpenAPI client; coverage / journey / realtime / schedule prefer SharedSdk facades
 
-Coverage, journey, vehicles, alerts and Settings attributions use the shared KMP `VoyneloShared` bridge when linked. <!-- pragma: allowlist secret -->
+Coverage, journey, vehicles, alerts, nearby, departures and Settings attributions use the shared KMP `VoyneloShared` bridge when linked. <!-- pragma: allowlist secret -->
 
 ## Verified
 

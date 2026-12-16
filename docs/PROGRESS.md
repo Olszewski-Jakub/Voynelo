@@ -7,6 +7,7 @@ Updated: 16 December 2026 (Europe/Dublin)
 - iOS MapLibre nearby map/list (#36); a11y (#37); Android MapLibre (#38)
 - Tip `8df1476`: iOS NearbyStopsScreen brace fix, Android location denial fallback, backup/privacy/secrets + OTP rollback docs, ios cancel-in-progress disabled
 - T6-COV Phase 6 coverage honesty (#39): `docs/IRELAND_COVERAGE.md`, `make coverage-report`, registry honesty tests — no live NTA HTTP
+- Tip merge `5a8046c` includes #39 on `cursor/mvp-integration-886f`
 
 ## Verification
 
@@ -26,8 +27,18 @@ Updated: 16 December 2026 (Europe/Dublin)
 2. Production tile licensing review (OpenFreeMap is demo-only)
 3. No merge to main / deploy / store publish without approval
 
+## T5-IOS-OFFLINE (this branch / #42)
+
+- Rebased onto tip `5a8046c` (preserves NearbyStopsScreen brace fix; includes T6-COV #39)
+- iOS Nearby + Departures load via SharedSdk `ScheduleService` / `ScheduleIosFacade` JSON envelope
+- Surfaces `ScheduleDataSource` NETWORK / CACHE / STALE with banners matching Android nearby copy
+- Board/row observation freshness STALE/CANCELLED still via existing `StaleBannerView` (no invented GPS/ETAs)
+- MapLibre map/list UX and a11y headings (#37) preserved; content braces balanced (no extra `}`)
+- Shared unit test: `ScheduleFetchJsonTest` (Linux JVM)
+- `scripts/check-ios-pbxproj.sh` PASS; `xcodebuild` NOT RUN on Linux
+
 ## Next
 
 1. Await tip ios green after brace fix (MapLibre SPM xcodebuild)
-2. Integrate T7-QA-MAP / T7-SEC / T5-IOS-OFFLINE PRs when ready
+2. Integrate T7-QA-MAP / T7-SEC / T5-IOS-OFFLINE #42 when ready
 3. Hold live Ireland validation until NTA key + licence confirmation

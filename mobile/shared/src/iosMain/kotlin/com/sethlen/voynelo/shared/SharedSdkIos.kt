@@ -2,7 +2,9 @@ package com.sethlen.voynelo.shared // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.local.favouritesDatabaseBuilder // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
 import org.koin.core.Koin
@@ -11,6 +13,8 @@ import org.koin.dsl.KoinAppDeclaration
 /**
  * iOS entry for SharedSdk that always attaches the Room favourites database.
  * Favourites stay in the app Documents directory; never synced to a server.
+ * Schedule cache (nearby/departures) uses the same Room graph so CACHE/STALE
+ * provenance is available to SwiftUI without inventing data.
  */
 object SharedSdkIos { // pragma: allowlist secret
     fun start(
@@ -39,4 +43,10 @@ object SharedSdkIos { // pragma: allowlist secret
 
     fun serviceAlertsUseCase(apiBaseUrl: String): GetServiceAlertsUseCase =
         SharedSdk.getServiceAlertsUseCase(start(apiBaseUrl))
+
+    fun nearbyStopsUseCase(apiBaseUrl: String): GetNearbyStopsUseCase =
+        SharedSdk.getNearbyStopsUseCase(start(apiBaseUrl))
+
+    fun stopDeparturesUseCase(apiBaseUrl: String): GetStopDeparturesUseCase =
+        SharedSdk.getStopDeparturesUseCase(start(apiBaseUrl))
 }

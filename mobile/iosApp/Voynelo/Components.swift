@@ -126,6 +126,71 @@ struct StaleBannerView: View {
     }
 }
 
+/// Matches Android `OfflineBanner` for schedule CACHE / schedule-cache STALE surfaces.
+struct OfflineBannerView: View {
+    var message: String =
+        "Offline — showing cached UI only. Connect to the synthetic API to load schedule data."
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let fill = colorScheme == .dark
+            ? Color(red: 0x60 / 255, green: 0x14 / 255, blue: 0x10 / 255)
+            : Color(red: 0xF9 / 255, green: 0xDE / 255, blue: 0xDC / 255)
+        let text = colorScheme == .dark
+            ? Color(red: 0xF9 / 255, green: 0xDE / 255, blue: 0xDC / 255)
+            : Color(red: 0x8C / 255, green: 0x1D / 255, blue: 0x18 / 255)
+        Text(message)
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(text)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(10)
+            .background(fill)
+            .accessibilityLabel(message)
+            .accessibilityAddTraits(.isStaticText)
+    }
+}
+
+/// Renders SharedSdk `ScheduleDataSource` honesty banners (CACHE / STALE). NETWORK is silent.
+struct ScheduleProvenanceBannerView: View {
+    let source: ScheduleProvenance
+    let surface: Surface
+
+    enum Surface {
+        case nearby
+        case departures
+    }
+
+    var body: some View {
+        switch source {
+        case .stale:
+            OfflineBannerView(message: staleMessage)
+        case .cache:
+            OfflineBannerView(message: cacheMessage)
+        case .network:
+            EmptyView()
+        }
+    }
+
+    private var staleMessage: String {
+        switch surface {
+        case .nearby:
+            return "Nearby schedule cache is stale — reconnect for a fresh snapshot."
+        case .departures:
+            return "Departures schedule cache is stale — reconnect for a fresh snapshot."
+        }
+    }
+
+    private var cacheMessage: String {
+        switch surface {
+        case .nearby:
+            return "Showing last-fetched nearby cache — reconnect for a fresh schedule snapshot."
+        case .departures:
+            return "Showing last-fetched departures cache — reconnect for a fresh schedule snapshot."
+        }
+    }
+}
+
 struct DistanceLabel: View {
     let meters: Double
     var body: some View {

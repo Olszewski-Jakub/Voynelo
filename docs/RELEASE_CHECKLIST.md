@@ -37,7 +37,7 @@ or publish apps without explicit human approval.
 - [x] Disruptions/alerts from RT when present — smoke: `1 freshness LIVE_OPERATOR`
 - [x] Journey plan returns real OTP legs or explicit NO_ROUTE/UNAVAILABLE — smoke: HTTP 503 UNAVAILABLE with OTP disabled; `make smoke-otp` PASS WALK+B1
 - [x] Favourites local-only on **both** apps — Android Room + Favourites tab (#24); iOS `DeviceFavouritesStore` via SharedSdk Room (#26); comments state no server sync
-- [x] Offline/empty/error/stale state views present on primary screens — Android CACHE + STALE nearby banners + shared StateViews; iOS empty/offline/error + RT stale banner; schedule CACHE/STALE not yet shared on iOS (residual polish, not P0 blocker)
+- [x] Offline/empty/error/stale state views present on primary screens — Android CACHE + STALE nearby banners + shared StateViews; iOS empty/offline/error + RT stale banner + schedule CACHE/STALE provenance banners via SharedSdk `ScheduleService` (T5-IOS-OFFLINE)
 - [x] Live vehicles + disruptions/alerts product surfaces on both apps — iOS SwiftUI Live tab (#25); Android Compose (#27)
 - [x] Settings / About / Attribution on both apps — #28 iOS, #29 Android
 - [x] Native Android Compose + SwiftUI UIs (not shared UI kits) for nearby/search/departures/route/journey/coverage/favourites/live/settings
