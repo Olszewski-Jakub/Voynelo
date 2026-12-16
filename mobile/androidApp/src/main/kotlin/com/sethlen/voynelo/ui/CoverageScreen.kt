@@ -12,6 +12,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -35,7 +36,11 @@ import org.koin.core.Koin
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CoverageScreen(modifier: Modifier = Modifier) {
+fun CoverageScreen(
+    onOpenVehicles: (() -> Unit)? = null,
+    onOpenAlerts: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
     val koin: Koin = koinInject()
     val scope = rememberCoroutineScope()
     val controller = remember(koin) { SharedSdk.coverageController(koin, scope) }
@@ -78,7 +83,12 @@ fun CoverageScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(padding),
                 )
             is CoverageUiState.Content ->
-                CoverageContent(ui, modifier = Modifier.padding(padding))
+                CoverageContent(
+                    state = ui,
+                    onOpenVehicles = onOpenVehicles,
+                    onOpenAlerts = onOpenAlerts,
+                    modifier = Modifier.padding(padding),
+                )
         }
     }
 }
@@ -86,6 +96,8 @@ fun CoverageScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun CoverageContent(
     state: CoverageUiState.Content,
+    onOpenVehicles: (() -> Unit)?,
+    onOpenAlerts: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -100,6 +112,35 @@ private fun CoverageContent(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
             )
+            if (onOpenVehicles != null || onOpenAlerts != null) {
+                Text(
+                    "Realtime (synthetic Aurora only)",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                if (onOpenVehicles != null) {
+                    TextButton(
+                        onClick = onOpenVehicles,
+                        modifier =
+                            Modifier.semantics {
+                                contentDescription = "Open synthetic live vehicles list"
+                            },
+                    ) {
+                        Text("Live vehicles")
+                    }
+                }
+                if (onOpenAlerts != null) {
+                    TextButton(
+                        onClick = onOpenAlerts,
+                        modifier =
+                            Modifier.semantics {
+                                contentDescription = "Open synthetic service alerts list"
+                            },
+                    ) {
+                        Text("Service alerts")
+                    }
+                }
+            }
         }
         items(state.coverage.regions, key = { it.id }) { region ->
             Column(

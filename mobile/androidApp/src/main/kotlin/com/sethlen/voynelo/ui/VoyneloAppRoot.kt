@@ -17,12 +17,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.sethlen.voynelo.ui.alerts.AlertsScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.departures.DeparturesScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.favourites.FavouritesScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.JourneyPlannerScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteDetailScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchScreen // pragma: allowlist secret
+import com.sethlen.voynelo.ui.vehicles.VehiclesScreen // pragma: allowlist secret
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -35,6 +37,8 @@ private enum class TopDest(
     Favourites("favourites", "Favourites"),
     Search("search", "Search"),
     Journey("journey", "Plan"),
+    Vehicles("vehicles", "Vehicles"),
+    Alerts("alerts", "Alerts"),
     Coverage("coverage", "Coverage"),
 }
 
@@ -113,8 +117,25 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
             composable(TopDest.Journey.route) {
                 JourneyPlannerScreen()
             }
+            composable(TopDest.Vehicles.route) {
+                VehiclesScreen()
+            }
+            composable(TopDest.Alerts.route) {
+                AlertsScreen()
+            }
             composable(TopDest.Coverage.route) {
-                CoverageScreen()
+                CoverageScreen(
+                    onOpenVehicles = {
+                        navController.navigate(TopDest.Vehicles.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenAlerts = {
+                        navController.navigate(TopDest.Alerts.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                )
             }
             composable(
                 route = "departures/{stopId}?name={name}",

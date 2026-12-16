@@ -1,23 +1,14 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
 Updated: 16 December 2026 (Europe/Dublin)
-Tip: `97215c4`
 
-## Just integrated
+## Integrating
 
-- #25 T5-IOS-RT: Live tab, GPS-only vehicles, service alerts, RealtimeIosFacade
-- #26 T5-IOS-FAV: DeviceFavouritesStore + SharedSdk Room; LocalFavouritesStore removed
-- pbxproj: SharedSdkHost id 16 (avoid collision with RealtimeService 12)
+- #27 T5-AND-RT: Compose Vehicles + Alerts (GPS-only; synthetic demo feeds)
 
-## Remaining P0
+## P0 native UI status
 
-- T5-AND-RT Android vehicles/alerts Compose
-- Tip macOS ios CI green on `97215c4`
-
-## Verification
-
-| Gate | Result |
-| --- | --- |
-| pbxproj source coherence | PASS (22 Swift sources) |
-| FavouritesRepositoryTest + RealtimeRepositoryTest | PASS |
-| xcodebuild | NOT RUN — Linux; macOS CI |
+| Surface | Android | iOS |
+| --- | --- | --- |
+| Favourites | DONE #24 | DONE #26 |
+| Vehicles + alerts | integrating #27 | DONE #25 |
