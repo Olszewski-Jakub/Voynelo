@@ -66,23 +66,48 @@ docker --version  # 29.10.2
 - iOS shared framework linking unverified on macOS CI
 - No live provider verification
 
-## T0-IOS (this branch)
+## CI status (orchestrator, 16 Dec 2026 Europe/Dublin)
 
-**Finding:** main ios run [49819938009](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49819938009) <!-- pragma: allowlist secret -->
+### `main` @ `72242af` (Phase 0 CI harden #3)
+
+| Check | Result |
+| --- | --- |
+| backend `test` | success |
+| `android-and-shared` | success |
+| `gitleaks` | success |
+| `dependency-scan` | success |
+| `submit-gradle` | success |
+| `ios` | cancelled — annotation: configuration `macos-14-arm64-us-default` is not supported (runner never assigned) |
+| Dependabot update jobs | failure — dependency snapshot mismatch / allow-rules (non-blocking for MVP gates; track separately) |
+
+### PR #4 `cursor/mvp-integration-886f` @ `8b39fd1`
+
+| Check | Result |
+| --- | --- |
+| backend `test` | success |
+| `gitleaks` | success |
+| `dependency-scan` | success |
+| `android-and-shared` / `submit-gradle` | in progress at last check |
+| `ios` | cancelled (same runner-config issue) |
+
+## T0-IOS (PR #5 / `cursor/phase-0-ios-ci-886f`)
+
+**Prior finding:** main ios run [49819938009](https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49819938009) <!-- pragma: allowlist secret -->
 job `153499251389` cancelled in ~1s with empty steps. Annotation:
 
 > The configuration 'macos-14-arm64-us-default' is not supported
 
-**Fixes on `cursor/phase-0-ios-ci-886f`:**
+**Workflow fixes shipped:**
 
-- `runs-on: macos-latest` (was `macos-14`)
+- Probe `macos-latest`, `macos-15`, and `macos-13` (matrix) after `macos-14` unsupported
 - Removed `# pragma` comments after `xcodebuild` `\` continuations (bash bug)
-- Stage `VoyneloShared.framework` into `shared/build/xcode-frameworks/Debug/...` <!-- pragma: allowlist secret -->
+- Stage shared framework into `shared/build/xcode-frameworks/Debug/...`
 - Xcode `FRAMEWORK_SEARCH_PATHS` + `OTHER_LDFLAGS=-framework VoyneloShared` <!-- pragma: allowlist secret -->
 - Android SDK setup so `:shared` configures under KMP
 - Destination `generic/platform=iOS Simulator`
+- Job remains enabled (not disabled to go green)
 
-CI conclusion for this PR will be recorded here after the Actions run finishes.
+**CI conclusions (fill from actual Actions logs):** pending re-push with runner matrix.
 
 ## Next work
 

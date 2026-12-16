@@ -5,18 +5,28 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency:
-  group: ios-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
   ios:
-    # Prior macos-14 runs cancelled immediately with annotation:
+    # macos-14 cancelled immediately with:
     # "The configuration 'macos-14-arm64-us-default' is not supported"
-    # Start with macos-latest; swap to macos-15 / macos-13 if this label is also unsupported.
-    runs-on: macos-latest
+    # Probe commonly available hosted labels. Unsupported labels cancel in ~1s
+    # (empty steps); a working label should assign a runner and execute steps.
+    strategy:
+      fail-fast: false # pragma: allowlist secret
+      matrix:
+        runner: [macos-latest, macos-15, macos-13]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    # Require macos-latest for the workflow to succeed when it can run; other
+    # labels are discovery fallbacks and must not hide a latest failure.
+    continue-on-error: ${{ matrix.runner != 'macos-latest' }}
+    concurrency:
+      group: ios-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ matrix.runner }}
+      cancel-in-progress: true
     steps:
+      - name: Record runner label
+        run: echo "matrix.runner=${{ matrix.runner }}"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
