@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `499eec9`
+Tip: `ead5dc6`
 Concurrency: **4/4** specialist cloud agents
 
 | Task | Owner | Status | Branch / PR | Notes |
@@ -15,9 +15,9 @@ Concurrency: **4/4** specialist cloud agents
 | JourneyService pbx (#23) | bc-37364df7 | DONE | closed; cherry-picked | + ExperimentalForeignApi OptIn |
 | JourneyPlanIT | orchestrator | DONE | tip `499eec9` | OTP-off UNAVAILABLE + validation |
 | Nearby STALE banner | orchestrator | DONE | tip `499eec9` | Android CACHE vs STALE |
-| Tip CI | Actions | WATCH | PR #4 @ 499eec9 | backend green; ios queued behind stale e534173 run |
+| Tip CI | Actions | WATCH | PR #4 @ ead5dc6 | ios cancel-in-progress enabled |
 | T5-AND-RT | bc-2f65d228 | RUNNING | cursor/phase-5-android-rt-886f | vehicles + alerts Compose |
-| T5-IOS-RT | bc-affb1e21 | RUNNING | cursor/phase-5-ios-rt-886f | vehicles + alerts SwiftUI |
+| T5-IOS-RT | bc-affb1e21 | IN REVIEW | PR #25 | SwiftUI Live vehicles + alerts; macOS CI must compile |
 | T5-IOS-FAV | bc-c3e6aae0 | RUNNING | cursor/phase-5-ios-fav-886f | SharedSdk Room favourites |
 | T5-AND-FAV | bc-9c051aa6 | RUNNING | cursor/phase-5-android-fav-886f | Favourites tab/list |
 

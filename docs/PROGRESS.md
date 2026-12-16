@@ -2,7 +2,8 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `187ef6f` on `cursor/mvp-integration-886f`
+Tip: `ead5dc6` on `cursor/mvp-integration-886f`
+Specialist: T5-IOS-RT on `cursor/phase-5-ios-rt-886f`
 
 ## Integrated
 
@@ -13,14 +14,35 @@ Tip: `187ef6f` on `cursor/mvp-integration-886f`
 - T6-OBS (#22): structured HTTP logs, readiness, Micrometer, OPS_RUNBOOK
 - #23 JourneyService pbx + JSON facade cherry-picked; Room iOS `ExperimentalForeignApi` OptIn
 
-## Honest product gaps (P0 wave in flight)
+## T5-IOS-RT (this branch)
 
-- No vehicles / alerts Compose or SwiftUI screens yet (SharedSdk ready)
+SwiftUI Live tab: vehicles (GPS-only rows) + service alerts/disruptions.
+SharedSdk `RealtimeIosFacade` mirrors Journey/Coverage facades. Demo banner
+and `xx-aurora.transit` feed defaults live in the iOS app layer only — no
+Ireland/NTA rules in shared modules; live NTA remains off.
+
+### Verification
+
+| Gate | Result |
+| --- | --- |
+| pbxproj ↔ all iosApp Swift sources (21 files) | PASS — Linux coherence script | <!-- pragma: allowlist secret -->
+| `:shared:compileKotlinIosSimulatorArm64` | PASS (includes `RealtimeIosFacade`) |
+| `:shared:testDebugUnitTest --tests '*RealtimeRepositoryTest'` | PASS |
+| `xcodebuild` iOS Simulator | NOT RUN — Linux agent; macOS CI required (`.github/workflows/ios.yml`) |
+
+### Known limitations
+
+- MapLibre markers out of scope — list rows only; finite GPS required
+- Empty alert list is not shown as “all clear”; stale notes remain visible
+- Android Compose RT surfaces still pending (T5-AND-RT)
+
+## Honest product gaps (remaining)
+
+- Android vehicles / alerts Compose screens still pending (T5-AND-RT)
 - iOS favourites still ephemeral (`LocalFavouritesStore`); SharedSdk Room unused on iOS
 - Android Room favourites exist but no Favourites tab
-- RELEASE_CHECKLIST §C corrected to match
 
-## Verification
+## Verification (integration tip)
 
 | Gate | Result |
 | --- | --- |
@@ -35,7 +57,7 @@ Tip: `187ef6f` on `cursor/mvp-integration-886f`
 | Task | Agent | Status |
 | --- | --- | --- |
 | T5-AND-RT vehicles/alerts Compose | `bc-2f65d228` | RUNNING |
-| T5-IOS-RT vehicles/alerts SwiftUI | `bc-affb1e21` | RUNNING |
+| T5-IOS-RT vehicles/alerts SwiftUI | `bc-affb1e21` | IN REVIEW (PR #25) |
 | T5-IOS-FAV Room wire | `bc-c3e6aae0` | RUNNING |
 | T5-AND-FAV Favourites tab | `bc-9c051aa6` | RUNNING |
 
@@ -43,7 +65,8 @@ Tip: `187ef6f` on `cursor/mvp-integration-886f`
 
 Implemented backend/synthetic: coverage, nearby_stops, search, departures,
 journey_planning, live_vehicles API, disruptions API, favourites persistence (Android).
-Native UI incomplete for vehicles/alerts/favourites list (iOS persist).
+iOS SwiftUI Live vehicles/alerts surfaces: this branch (T5-IOS-RT).
+Native UI still incomplete for Android vehicles/alerts and Favourites list (iOS persist).
 Live NTA polling remains disabled. `xx-aurora` is SYNTHETIC/DEMO only. <!-- pragma: allowlist secret -->
 
 ## Added on tip this wave
@@ -53,6 +76,6 @@ Live NTA polling remains disabled. `xx-aurora` is SYNTHETIC/DEMO only. <!-- prag
 
 ## Next
 
-1. Await tip CI on `187ef6f` including ios (OptIn should unblock K/N)
-2. Integrate specialist PRs when green
+1. macOS CI must compile this PR’s Swift + SharedSdk framework
+2. Integrate specialist PRs when green (T5-AND-RT for Android parity)
 3. Humans: licence / NTA key; no merge to main
