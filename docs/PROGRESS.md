@@ -38,8 +38,11 @@ Updated: 16 December 2026 (Europe/Dublin) — Liquid Glass + Material UX polish 
 | T6-COV `make coverage-report` | PASS offline (exit 0; networkCalls=0) |
 | T6-COV `:registry:test` honesty | PASS |
 | Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) | <!-- pragma: allowlist secret -->
-| Live NTA | NOT VERIFIED — human-gated; `make nta-dry-run` NOT RUN without key |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets | <!-- pragma: allowlist secret -->
+| NTA HTTPS reachability (no key) | HTTP 401 from `api.nationaltransport.ie` — egress/DNS/TLS OK; auth not claimed | <!-- pragma: allowlist secret -->
+| tip mobile+backend @ 0b8c53c | PASS (CI) |
 | tip `make test` @ 0b8c53c lineage | PASS (backend + shared + androidApp unit) | <!-- pragma: allowlist secret -->
+| `LiveRtOneShotHttpIT` | PASS (loopback NTA-style auth + Aurora GTFS-RT → store) |
 | Android Google Maps unit/assemble | PASS (`:androidApp:testDebugUnitTest` + `assembleDebug`) |
 
 ## Human blockers

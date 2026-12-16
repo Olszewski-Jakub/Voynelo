@@ -34,6 +34,12 @@ is **not** started. `enabledInLiveMode` stays off in git until you intentionally
 labelled synthetic Aurora GTFS-RT bytes on loopback. That proves the pipeline; it is
 **not** a live National Transport call. <!-- pragma: allowlist secret -->
 
+## Reachability vs auth <!-- pragma: allowlist secret -->
+
+A keyless GET to `https://api.nationaltransport.ie/gtfsr/v2/TripUpdates` returning **HTTP 401**
+proves DNS/TLS/egress only. It does **not** verify subscription entitlement. Auth proof
+requires `NTA_API_KEY` + `NTA_DRY_RUN_CONFIRM=1 make nta-dry-run`. <!-- pragma: allowlist secret -->
+
 ## Honesty <!-- pragma: allowlist secret -->
 
 - `licenseStatus: verify-before-publication` until redistribution is cleared. <!-- pragma: allowlist secret -->
