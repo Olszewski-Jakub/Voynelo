@@ -8,6 +8,10 @@ settings:
   BASE_SDK: iphoneos
   SWIFT_VERSION: "5.10"
   TARGETED_DEVICE_FAMILY: "1,2"
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 7.1.0
 targets:
   Voynelo: # pragma: allowlist secret
     type: application
@@ -37,6 +41,8 @@ targets:
       path: Voynelo/Info.plist # pragma: allowlist secret
       properties:
         UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: Optional. Find stops near you. Used once per request for the nearby search and never stored as a history.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-    dependencies: []
+    dependencies:
+      - package: MapLibre

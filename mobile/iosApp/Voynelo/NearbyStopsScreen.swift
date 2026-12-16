@@ -1,20 +1,54 @@
 import SwiftUI
+import UIKit
 
-/// List-first nearby stops. MapLibre is not wired yet — never invent map GPS markers.
+/// Nearby stops with a MapLibre map / list toggle. Markers come only from stop coordinates the API
+/// publishes; vehicles, GPS tracks and ETAs are never invented on this screen.
 struct NearbyStopsScreen: View {
+    enum DisplayMode: String, CaseIterable, Identifiable {
+        case map
+        case list
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .map: return "Map"
+            case .list: return "List"
+            }
+        }
+    }
+
+    private static let radiusM = 800
+
     @State private var phase: LoadPhase<[NearbyStop]> = .loading
-    @State private var origin = ApiEnvironment.demoOrigin
+    @State private var mode: DisplayMode = .map
+    @State private var selectedStopId: String?
+    @State private var mapStyleError: String?
     @State private var favourites = DeviceFavouritesStore.shared
+    @StateObject private var location = LocationPermissionModel()
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.openURL) private var openURL
+
+    private var origin: DemoCoordinate {
+        location.deviceOrigin ?? ApiEnvironment.demoOrigin
+    }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 DemoBannerView()
+                modePicker
                 originCaption
                 content
             }
             .navigationTitle("Nearby")
+            .navigationDestination(for: NearbyStop.self) { stop in
+                StopDeparturesScreen(stopId: stop.id, stopName: stop.name)
+            }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    locationButton
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         Task { await refresh() }
@@ -25,7 +59,44 @@ struct NearbyStopsScreen: View {
                 }
             }
             .task { await refresh() }
+            .onChange(of: origin) { _, _ in
+                Task { await refresh() }
+            }
         }
+    }
+
+    // MARK: - Header
+
+    private var modePicker: some View {
+        Picker("Display mode", selection: $mode) {
+            ForEach(DisplayMode.allCases) { mode in
+                Text(mode.title)
+                    .tag(mode)
+                    .accessibilityLabel(mode == .map ? "Map view" : "List view")
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal)
+        .padding(.top, 8)
+        .accessibilityLabel("Nearby display mode")
+        .accessibilityHint("Switches between the map and the list of nearby stops")
+    }
+
+    private var locationButton: some View {
+        Button {
+            location.requestOneShotLocation()
+        } label: {
+            if location.isBusy {
+                ProgressView()
+            } else {
+                Image(systemName: location.deviceOrigin == nil ? "location" : "location.fill")
+            }
+        }
+        .disabled(location.isBusy)
+        .accessibilityLabel(location.deviceOrigin == nil ? "Use my location" : "Update my location")
+        .accessibilityHint(
+            "Asks for location permission once. If denied, the synthetic demo origin stays in use."
+        )
     }
 
     private var originCaption: some View {
@@ -35,19 +106,64 @@ struct NearbyStopsScreen: View {
                 .foregroundStyle(.secondary)
             Text(origin.label)
                 .font(.subheadline)
-            Text(String(format: "%.5f, %.5f · radius 800 m", origin.lat, origin.lon))
+            Text(String(format: "%.5f, %.5f · radius %d m", origin.lat, origin.lon, Self.radiusM))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Text("Device GPS not used unless a future permission flow is enabled. No vehicle markers.")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
+            locationNotice
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal)
         .padding(.vertical, 8)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Demo origin \(origin.label)")
+        .accessibilityElement(children: .contain)
     }
+
+    @ViewBuilder
+    private var locationNotice: some View {
+        switch location.status {
+        case .notRequested:
+            Text("Location is optional. Stops are queried around the synthetic demo origin. No vehicle markers.")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        case .requesting, .locating:
+            Text("Getting a single location fix…")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        case .located:
+            HStack(spacing: 8) {
+                Text("One-shot device fix, kept in memory only. Not a live tracking position.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                Button("Use demo origin") {
+                    location.useDemoOrigin()
+                }
+                .font(.caption2.weight(.semibold))
+                .accessibilityHint("Queries stops around the synthetic demo origin again")
+            }
+        case .denied, .restricted:
+            HStack(spacing: 8) {
+                Text(
+                    location.status == .denied
+                        ? "Location permission denied. Showing the synthetic demo origin; search still works."
+                        : "Location is restricted on this device. Showing the synthetic demo origin."
+                )
+                .font(.caption2)
+                .foregroundStyle(.orange)
+                Spacer(minLength: 4)
+                if location.status == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button("Settings") { openURL(url) }
+                        .font(.caption2.weight(.semibold))
+                        .accessibilityLabel("Open iOS Settings to allow location")
+                }
+            }
+        case .failed(let message):
+            Text("Could not get a location fix (\(message)). Showing the synthetic demo origin.")
+                .font(.caption2)
+                .foregroundStyle(.orange)
+        }
+    }
+
+    // MARK: - Content
 
     @ViewBuilder
     private var content: some View {
@@ -65,55 +181,156 @@ struct NearbyStopsScreen: View {
                 Task { await refresh() }
             }
         case .content(let stops):
-            List(stops) { stop in
-                NavigationLink(value: stop) {
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(stop.name)
-                                .font(.headline)
-                            Text(stop.id)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                            DistanceLabel(meters: stop.distanceM)
-                        }
-                        Spacer(minLength: 8)
-                        Button {
-                            favourites.toggle(id: stop.id, name: stop.name)
-                        } label: {
-                            Image(systemName: favourites.contains(stop.id) ? "star.fill" : "star")
-                                .foregroundStyle(VoyneloColors.teal) // pragma: allowlist secret
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityLabel(
-                            favourites.contains(stop.id)
-                                ? "Remove \(stop.name) from favourites"
-                                : "Add \(stop.name) to favourites"
-                        )
-                    }
-                    .padding(.vertical, 4)
-                }
-                .accessibilityLabel("\(stop.name), \(Int(stop.distanceM)) metres away")
-            }
-            .listStyle(.plain)
-            .navigationDestination(for: NearbyStop.self) { stop in
-                StopDeparturesScreen(stopId: stop.id, stopName: stop.name)
+            switch mode {
+            case .map:
+                mapContent(stops)
+            case .list:
+                stopList(stops)
             }
         }
     }
 
+    private func mapContent(_ stops: [NearbyStop]) -> some View {
+        let plotted = stops.filter { $0.mapCoordinate != nil }
+        let unplotted = stops.count - plotted.count
+        let selected = plotted.first { $0.id == selectedStopId }
+        return VStack(spacing: 0) {
+            mapNotices(plottedCount: plotted.count, unplottedCount: unplotted)
+            ZStack(alignment: .bottom) {
+                NearbyStopsMapView(
+                    stops: plotted,
+                    origin: origin,
+                    originIsDevice: location.deviceOrigin != nil,
+                    styleURL: MapStyleConfig.styleURL(dark: colorScheme == .dark),
+                    selectedStopId: $selectedStopId,
+                    onStyleLoadResult: { mapStyleError = $0 }
+                )
+                .accessibilityLabel("Map of \(plotted.count) nearby stops")
+                if let selected {
+                    selectedStopCard(selected)
+                        .padding()
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: selectedStopId)
+            MapAttributionBar()
+        }
+    }
+
+    @ViewBuilder
+    private func mapNotices(plottedCount: Int, unplottedCount: Int) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let mapStyleError {
+                Text("Map tiles unavailable (\(mapStyleError)). Stop markers may be missing a basemap; the list view still works.")
+                    .foregroundStyle(.orange)
+            }
+            if plottedCount == 0 {
+                Text("The API published no coordinates for these stops, so nothing is plotted. Use the list view.")
+                    .foregroundStyle(.secondary)
+            } else if unplottedCount > 0 {
+                Text("\(unplottedCount) stop(s) have no published coordinates and appear only in the list.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .font(.caption)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal)
+        .padding(.bottom, mapStyleError == nil && unplottedCount == 0 && plottedCount > 0 ? 0 : 6)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func selectedStopCard(_ stop: NearbyStop) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(stop.name)
+                        .font(.headline)
+                    DistanceLabel(meters: stop.distanceM)
+                    Text("Stop position as published by the API. Departures show schedule or feed status.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                favouriteButton(stop)
+                Button {
+                    selectedStopId = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Close stop details")
+            }
+            NavigationLink(value: stop) {
+                Label("Departures", systemImage: "clock")
+                    .frame(maxWidth: .infinity)
+                    .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(VoyneloColors.accent) // pragma: allowlist secret
+            .accessibilityLabel("Departures for \(stop.name)")
+        }
+        .padding()
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .contain)
+    }
+
+    private func stopList(_ stops: [NearbyStop]) -> some View {
+        List(stops) { stop in
+            NavigationLink(value: stop) {
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(stop.name)
+                            .font(.headline)
+                        Text(stop.id)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        DistanceLabel(meters: stop.distanceM)
+                    }
+                    Spacer(minLength: 8)
+                    favouriteButton(stop)
+                }
+                .padding(.vertical, 4)
+            }
+            .accessibilityLabel("\(stop.name), \(Int(stop.distanceM)) metres away")
+        }
+        .listStyle(.plain)
+    }
+
+    private func favouriteButton(_ stop: NearbyStop) -> some View {
+        Button {
+            favourites.toggle(id: stop.id, name: stop.name)
+        } label: {
+            Image(systemName: favourites.contains(stop.id) ? "star.fill" : "star")
+                .foregroundStyle(VoyneloColors.accent) // pragma: allowlist secret
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(
+            favourites.contains(stop.id)
+                ? "Remove \(stop.name) from favourites"
+                : "Add \(stop.name) to favourites"
+        )
+    }
+
+    // MARK: - Loading
+
     @MainActor
     private func refresh() async {
         phase = .loading
+        selectedStopId = nil
+        let queryOrigin = origin
         do {
             let response = try await VoyneloApiClient.shared.nearbyStops( // pragma: allowlist secret
-                lat: origin.lat,
-                lon: origin.lon
+                lat: queryOrigin.lat,
+                lon: queryOrigin.lon,
+                radiusM: Self.radiusM
             )
             if response.stops.isEmpty {
                 phase = .empty(
                     title: "No stops nearby",
-                    detail: "The demo API returned no stops within \(response.radiusM) m of the synthetic origin."
+                    detail: "The API returned no stops within \(response.radiusM) m of \(queryOrigin.label)."
                 )
             } else {
                 phase = .content(response.stops)
@@ -123,5 +340,28 @@ struct NearbyStopsScreen: View {
         } catch {
             phase = .error(error.localizedDescription)
         }
+    }
+}
+
+/// Always-visible tile/data attribution under the map (MapLibre's own "i" button stays enabled too).
+struct MapAttributionBar: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(MapStyleConfig.attribution)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            Link("Licence", destination: MapStyleConfig.osmCopyrightURL)
+                .fontWeight(.semibold)
+                .accessibilityLabel("OpenStreetMap copyright and licence")
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
+        .background(VoyneloColors.bannerFill) // pragma: allowlist secret
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(MapStyleConfig.attributionAccessibilityLabel)
     }
 }
