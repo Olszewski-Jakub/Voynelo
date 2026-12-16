@@ -2,7 +2,7 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `b582b44`
+Tip: `39e8627`
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
@@ -11,7 +11,8 @@ Tip: `b582b44`
 | T5-IOS-FAV | bc-c3e6aae0 | DONE | #26 closed | Room favourites |
 | T5-AND-RT | bc-2f65d228 | DONE | #27 closed | Compose vehicles + alerts |
 | Tip CI | Actions | WATCH | PR #4 @b582b44 | backend/android/ios/security |
-| P1 Settings/attribution | — | NEXT | — | when slot free after CI |
+| T5-IOS-SET | this agent | IN PR | `cursor/phase-5-ios-settings-886f` | Settings/About/Attribution SwiftUI; PR → integration |
+| P1 Settings/attribution (Android) | — | NEXT | — | mirror iOS after tip CI |
 
 ## Human blockers
 
