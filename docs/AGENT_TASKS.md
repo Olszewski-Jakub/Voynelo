@@ -2,20 +2,20 @@
 
 Updated: 16 December 2026 (Europe/Dublin)
 Orchestrator: `bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`
-Tip: `3b30c1d` on `cursor/mvp-integration-886f`
+Tip: `8df1476` + T6-COV #39 merge on `cursor/mvp-integration-886f`
 
 | Task | Owner | Status | Branch / PR | Notes |
 | --- | --- | --- | --- | --- |
-| Tip ios @ 34f7a39 | Actions | DONE | PR #4 | PASS 49839722571 |
-| CoverageRepositoryTest | orchestrator | FIXED | tip `95a777e` | local unit PASS |
-| Tip CI reconfirm @ 3b30c1d | Actions | IN FLIGHT | PR #4 | security PASS; backend/mobile/ios running (billing cleared) |
+| Tip CI @ 3b30c1d | Actions | PARTIAL | PR #4 | backend+mobile+security PASS; ios FAIL brace — fixed |
+| Tip CI @ 8df1476 | Actions | IN FLIGHT | PR #4 | Reconfirm ios MapLibre after brace fix |
 | T5-IOS-MAP | bc-1e4141fd | DONE | #36 → tip | MapLibre 7.1.0 nearby |
-| T5-AND-MAP | bc-a7dafc88 | DONE | #38 → tip `07cf281` | MapLibre Android 13.8.0; stood down |
-| T5-A11Y | bc-a2cb0abe | DONE | #37 → tip | contrast/a11y polish; stood down |
-| T6-COV | bc-537c821e | IN FLIGHT | `cursor/phase-6-coverage-report-886f` | Config + demo data honesty (no live NTA) <!-- pragma: allowlist secret --> |
-| T7-QA-MAP | bc-191eeeda | IN FLIGHT | `cursor/phase-7-qa-maplibre-886f` | Fresh local gates + RELEASE after MapLibre |
-| T7-SEC | bc-2a6a4f36 | IN FLIGHT | `cursor/phase-7-security-residual-886f` | MapLibre/security residual audit |
-| T5-IOS-OFFLINE | bc-c5f28aca | IN FLIGHT | `cursor/phase-5-ios-offline-stale-886f` | CACHE/STALE banners parity |
+| T5-AND-MAP | bc-a7dafc88 | DONE | #38 → tip | MapLibre Android 13.8.0 |
+| T5-A11Y | bc-a2cb0abe | DONE | #37 → tip | contrast/a11y polish |
+| T6-OPS-LOC | orchestrator | DONE | #40 → tip | iOS brace + Android location + ops docs |
+| T6-COV | bc-537c821e | DONE | #39 → tip | Offline coverage honesty; `make coverage-report` PASS |
+| T7-QA-MAP | bc-191eeeda | IN FLIGHT | `cursor/phase-7-qa-maplibre-886f` | Fresh local gates after MapLibre |
+| T7-SEC | bc-2a6a4f36 | IN FLIGHT | `cursor/phase-7-security-residual-886f` | Security residual audit |
+| T5-IOS-OFFLINE | bc-c5f28aca | IN FLIGHT | `cursor/phase-5-ios-offline-stale-886f` | CACHE/STALE; rebase after brace fix |
 
 ## Human blockers
 

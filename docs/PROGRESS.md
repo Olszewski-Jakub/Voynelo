@@ -4,22 +4,21 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 ## Landed
 
-- iOS MapLibre nearby map/list (#36) — MapLibre 7.1.0 + OpenFreeMap; API stop markers only
-- T5-A11Y accessibility + dark-mode polish (#37)
-- Android MapLibre nearby map/list (#38) — MapLibre Native 13.8.0 Compose; stop markers from API only; GPS vehicles only when LIVE_OPERATOR + finite coords
-- Tip docs checkpoint `3b30c1d`; MapLibre merge commit `07cf281`
-- ios CI GREEN on tip `34f7a39` after SharedSdkHost fix; CoverageRepositoryTest fixed on `95a777e`
+- iOS MapLibre nearby map/list (#36); a11y (#37); Android MapLibre (#38)
+- Tip `8df1476`: iOS NearbyStopsScreen brace fix, Android location denial fallback, backup/privacy/secrets + OTP rollback docs, ios cancel-in-progress disabled
+- T6-COV Phase 6 coverage honesty (#39): `docs/IRELAND_COVERAGE.md`, `make coverage-report`, registry honesty tests — no live NTA HTTP
 
 ## Verification
 
 | Gate | Result |
 | --- | --- |
-| tip ios @ 34f7a39 | PASS (run 49839722571) |
-| `make test` / `smoke` / `verify` / `smoke-otp` | PASS locally on tip |
-| Android MapLibre local gradle | PASS (assembleDebug + Nearby/Contrast tests) |
-| tip CI @ 3b30c1d | **IN FLIGHT** — security success; backend/mobile/ios in progress |
-| Android MapLibre emulator | NOT RUN — no KVM on agent |
-| Live NTA | NOT RUN — credentials/licence human-gated |
+| tip ios @ 34f7a39 | PASS (pre-MapLibre SharedSdkHost) |
+| tip CI @ 3b30c1d | backend/mobile/security PASS; ios FAIL (brace — fixed on tip) |
+| tip CI @ 8df1476 | IN FLIGHT after brace + location + ops |
+| T6-COV `make coverage-report` | PASS offline (exit 0; networkCalls=0) |
+| T6-COV `:registry:test` honesty | PASS |
+| Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) |
+| Live NTA | NOT VERIFIED — human-gated |
 
 ## Human blockers
 
@@ -29,6 +28,6 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 ## Next
 
-1. Await tip CI @ `3b30c1d` (esp. ios MapLibre SPM xcodebuild + android MapLibre)
-2. T6 coverage honesty report (config + demo data only) + T7 QA refresh <!-- pragma: allowlist secret -->
+1. Await tip ios green after brace fix (MapLibre SPM xcodebuild)
+2. Integrate T7-QA-MAP / T7-SEC / T5-IOS-OFFLINE PRs when ready
 3. Hold live Ireland validation until NTA key + licence confirmation
