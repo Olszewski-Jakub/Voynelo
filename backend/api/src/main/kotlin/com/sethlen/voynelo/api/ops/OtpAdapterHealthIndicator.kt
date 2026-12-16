@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component
 
 /**
  * Honest OTP adapter readiness. Disabled OTP reports UP with available=false so // pragma: allowlist secret
- * default local-demo profiles stay ready. Enabled OTP reflects RoutingEngine.health().
+ * default local profiles stay ready. Enabled OTP reflects RoutingEngine.health().
  */
 @Component("otpHealthIndicator")
 class OtpAdapterHealthIndicator(
