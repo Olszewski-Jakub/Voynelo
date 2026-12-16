@@ -1,9 +1,9 @@
 package com.sethlen.voynelo.shared.data.local // pragma: allowlist secret
 
 /**
- * Local-only favourites persistence boundary.
- * Phase 0 ships an in-memory store; Room-backed implementation is wired when KSP
- * codegen is available on all targets. Data never leaves the device.
+ * Narrow stop-id favourites boundary retained for early callers.
+ * Prefer [FavouritesRepository] for stop/route CRUD with metadata.
+ * Data never leaves the device.
  */
 interface FavouritesStore {
     suspend fun listStopIds(): List<String>
@@ -13,16 +13,27 @@ interface FavouritesStore {
     suspend fun removeStop(id: String)
 }
 
-class InMemoryFavouritesStore : FavouritesStore {
-    private val stops = linkedSetOf<String>()
-
-    override suspend fun listStopIds(): List<String> = stops.toList()
+class FavouritesStoreAdapter(
+    private val repository: FavouritesRepository,
+) : FavouritesStore {
+    override suspend fun listStopIds(): List<String> = repository.listStops().map { it.stopId }
 
     override suspend fun addStop(id: String) {
-        stops += id
+        repository.addStop(stopId = id, name = id)
     }
 
     override suspend fun removeStop(id: String) {
-        stops -= id
+        repository.removeStop(id)
     }
+}
+
+@Deprecated("Use InMemoryFavouritesRepository", replaceWith = ReplaceWith("InMemoryFavouritesRepository"))
+class InMemoryFavouritesStore : FavouritesStore {
+    private val delegate = InMemoryFavouritesRepository()
+
+    override suspend fun listStopIds(): List<String> = FavouritesStoreAdapter(delegate).listStopIds()
+
+    override suspend fun addStop(id: String) = FavouritesStoreAdapter(delegate).addStop(id)
+
+    override suspend fun removeStop(id: String) = FavouritesStoreAdapter(delegate).removeStop(id)
 }

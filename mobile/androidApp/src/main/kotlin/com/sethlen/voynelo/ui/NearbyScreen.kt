@@ -96,6 +96,7 @@ private fun NearbyContent(
         when (state.fetch.source) {
             ScheduleDataSource.NETWORK -> "network"
             ScheduleDataSource.CACHE -> "offline cache"
+            ScheduleDataSource.STALE -> "stale cache"
         }
     LazyColumn(
         modifier = modifier.fillMaxSize(),

@@ -13,6 +13,7 @@ Prefer ≤4 concurrent specialist cloud VMs.
 | ID | Phase | Owner | Status |
 | --- | --- | --- | --- |
 | T1-* / T2-RTFX / T2-RT / T3-OTP / T0-IOS / T4-KMP | 0–4 | specialists | DONE (integrated) |
+| T4-FAV | 4 | specialist | PR open (Room favourites + stale cache) |
 | T5-IOS | 5 | `bc-8df37a86-e69f-539c-9785-bd1e16652d16` | DONE (PR #15 → integration `6605ba8`) |
 | T5-AND | 5 | `bc-3399c724-0dda-5b96-a65e-cfed0e21e65a` | RUNNING (Compose UI + SharedSdk) |
 | T6-QA | 6/7 | `bc-39e25be7-b5cc-572c-93f1-72023d2e9899` | RUNNING |

@@ -7,6 +7,7 @@ Updated: 16 December 2026 (Europe/Dublin)
 - T1 schedule stack; T2-RT local adapter; T3-OTP journey plan
 - T0-IOS GREEN: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49825021727 <!-- pragma: allowlist secret -->
 - T4-KMP SharedSdk nearby/departures
+- **T4-FAV** Room KMP local favourites + offline/stale cache policy (PR → integration)
 - **T5-IOS** SwiftUI nearby/departures/search/planner/favourites (PR #15 @ `6605ba8`)
 - Release checklist scaffold
 
@@ -17,6 +18,7 @@ Updated: 16 December 2026 (Europe/Dublin)
 
 ## In flight
 
+- T4-FAV favourites PR pending merge to integration
 - T5-AND Android Compose product UI (rebasing onto integration)
 - T6-QA security/release audit
 - Tip CI after T5-IOS merge (`6605ba8`)

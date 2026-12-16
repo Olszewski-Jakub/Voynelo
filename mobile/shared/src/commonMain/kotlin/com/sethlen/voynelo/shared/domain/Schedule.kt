@@ -97,7 +97,13 @@ data class ScheduledDeparture(
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */
 enum class ScheduleDataSource {
     NETWORK,
+    /** Last-fetched offline cache still within the soft TTL. */
     CACHE,
+    /**
+     * Last-fetched offline cache past the soft TTL but within the hard TTL.
+     * Payload is unmodified provider/synthetic data — never invented GPS or ETAs.
+     */
+    STALE,
 }
 
 data class ScheduleFetch<T>(

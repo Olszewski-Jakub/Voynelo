@@ -5,5 +5,6 @@ plugins {
     alias(libs.plugins.android.library) apply false // pragma: allowlist secret
     alias(libs.plugins.kotlin.serialization) apply false // pragma: allowlist secret
     alias(libs.plugins.room) apply false // pragma: allowlist secret
+    alias(libs.plugins.ksp) apply false // pragma: allowlist secret
     alias(libs.plugins.spotless) apply false // pragma: allowlist secret
 }
