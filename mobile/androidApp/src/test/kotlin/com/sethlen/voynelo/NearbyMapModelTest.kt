@@ -93,23 +93,26 @@ class NearbyMapModelTest {
     }
 
     @Test
-    fun styleConfigAcceptsOnlyHttpsWithAttribution() {
-        val ok = MapStyleConfig.validated("https://tiles.example.org/light", "https://tiles.example.org/dark", "© OSM")
-        assertNotNull(ok)
-        assertEquals("https://tiles.example.org/dark", ok!!.styleUrl(dark = true))
-        assertEquals("https://tiles.example.org/light", ok.styleUrl(dark = false)) // pragma: allowlist secret
-        assertNull(MapStyleConfig.validated("http://tiles.example.org/light", "https://tiles.example.org/dark", "© OSM"))
-        assertNull(MapStyleConfig.validated("https://user@tiles.example.org/x", "https://tiles.example.org/dark", "© OSM"))
-        assertNull(MapStyleConfig.validated("file:///sdcard/style.json", "https://tiles.example.org/dark", "© OSM"))
-        assertNull(MapStyleConfig.validated("https://tiles.example.org/light", "https://tiles.example.org/dark", " "))
+    fun styleConfigRequiresAttributionAndTracksKeyPresence() {
+        val withKey = MapStyleConfig.validated(mapsApiKey = "demo-key", attribution = "Maps © Google")
+        assertNotNull(withKey)
+        assertTrue(withKey!!.mapsApiKeyPresent)
+        assertEquals("Maps © Google", withKey.attribution)
+
+        val withoutKey = MapStyleConfig.validated(mapsApiKey = "  ", attribution = "Maps © Google")
+        assertNotNull(withoutKey)
+        assertTrue(!withoutKey!!.mapsApiKeyPresent)
+
+        assertNull(MapStyleConfig.validated(mapsApiKey = "demo-key", attribution = " "))
     }
 
     @Test
-    fun buildConfigDefaultsAreValidAndAttributeOpenStreetMap() {
+    fun buildConfigDefaultsAttributeGoogleMaps() {
         val config = MapStyleConfig.fromBuildConfig()
         assertNotNull(config)
-        assertTrue(config!!.attribution.contains("OpenStreetMap"))
-        assertTrue(config.attribution.contains("MapLibre"))
+        assertTrue(config!!.attribution.contains("Google"))
+        // Debug CI builds ship without a Maps key; list UI must still work.
+        assertTrue(!config.mapsApiKeyPresent)
     }
 
     private fun stop(

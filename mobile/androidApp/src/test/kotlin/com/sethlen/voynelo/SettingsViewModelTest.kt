@@ -96,9 +96,21 @@ class SettingsViewModelTest {
         val state = vm.state.value as SettingsUiState.Content
         assertEquals(LOCAL_FAVOURITES_PRIVACY_NOTE, state.privacyNote)
         assertTrue(state.regions.single().syntheticLabelled)
-        assertEquals("synthetic-unverified", state.regions.single().providers.single().licenseStatus)
+        assertEquals(
+            "synthetic-unverified",
+            state.regions
+                .single()
+                .providers
+                .single()
+                .licenseStatus,
+        )
         assertEquals("xx-aurora", state.capabilityLoads.single().regionId)
-        assertTrue(state.capabilityLoads.single().licenseStatuses.isNotEmpty())
+        assertTrue(
+            state.capabilityLoads
+                .single()
+                .licenseStatuses
+                .isNotEmpty(),
+        )
         assertTrue(state.capabilityErrors.isEmpty())
     }
 

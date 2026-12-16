@@ -106,8 +106,7 @@ private class AlertsFakeRealtimeRepository(
     override suspend fun vehiclePositions(
         providerId: String,
         feedId: String,
-    ): Result<VehiclePositionsResponse> =
-        Result.failure(RepositoryException(AppError.Unknown("vehicles unused")))
+    ): Result<VehiclePositionsResponse> = Result.failure(RepositoryException(AppError.Unknown("vehicles unused")))
 
     override suspend fun serviceAlerts(
         providerId: String,

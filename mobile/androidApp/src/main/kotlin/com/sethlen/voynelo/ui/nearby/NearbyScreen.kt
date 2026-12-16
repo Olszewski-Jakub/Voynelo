@@ -294,21 +294,30 @@ private fun NearbyContent(
                     }
                 }
             NearbyViewMode.MAP ->
-                if (mapConfig == null) {
-                    EmptyView(
-                        title = "Map unavailable",
-                        body =
-                            "No trusted HTTPS map style is configured for this build. " +
-                                "All ${ui.stops.size} stops remain available in List view.",
-                    )
-                } else {
-                    NearbyMapPanel(
-                        ui = ui,
-                        mapConfig = mapConfig,
-                        onOpenStop = onOpenStop,
-                        onToggleFavourite = onToggleFavourite,
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                when {
+                    mapConfig == null ->
+                        EmptyView(
+                            title = "Map unavailable",
+                            body =
+                                "Map attribution is not configured for this build. " +
+                                    "All ${ui.stops.size} stops remain available in List view.",
+                        )
+                    !mapConfig.mapsApiKeyPresent ->
+                        EmptyView(
+                            title = "Google Maps key required",
+                            body =
+                                "Set MAPS_API_KEY in mobile/local.properties or pass -PmapsApiKey=… " +
+                                    "for a local Google Maps SDK key. List view still shows all " +
+                                    "${ui.stops.size} stops without a key.",
+                        )
+                    else ->
+                        NearbyMapPanel(
+                            ui = ui,
+                            mapConfig = mapConfig,
+                            onOpenStop = onOpenStop,
+                            onToggleFavourite = onToggleFavourite,
+                            modifier = Modifier.fillMaxSize(),
+                        )
                 }
         }
     }
@@ -324,12 +333,11 @@ private fun NearbyMapPanel(
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val colors = remember(dark) { nearbyMapColors(dark) }
-    val styleUrl = mapConfig.styleUrl(dark)
     val stopMarkers = ui.stopMarkers
     val vehicleMarkers = (ui.vehicles as? NearbyVehiclesState.Shown)?.markers.orEmpty()
     val unmappedCount = ui.stops.size - stopMarkers.size
     var selectedStopId by remember { mutableStateOf<String?>(null) }
-    var mapLoadFailed by remember(styleUrl) { mutableStateOf(false) } // pragma: allowlist secret
+    var mapLoadFailed by remember { mutableStateOf(false) } // pragma: allowlist secret
     val selectedStop = ui.stops.firstOrNull { it.id == selectedStopId }
 
     Column(modifier = modifier) {
@@ -350,7 +358,6 @@ private fun NearbyMapPanel(
                     .padding(top = 8.dp),
         ) {
             NearbyMap(
-                styleUrl = styleUrl,
                 pinLat = ui.pinLat,
                 pinLon = ui.pinLon,
                 stops = stopMarkers,
@@ -380,7 +387,7 @@ private fun NearbyMapPanel(
                 ) {
                     Text(
                         text =
-                            "Base map could not load — offline or tile host unreachable. " +
+                            "Google Maps could not load — offline, key invalid, or Play Services unavailable. " +
                                 "Stops remain available in List view.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer,

@@ -62,15 +62,20 @@ iOS compile acceptance is macOS CI (`.github/workflows/ios.yml`) or local Xcode.
 Do **not** enable until licence + quota are confirmed:
 
 1. Add `NTA_API_KEY` via [Apps > App Secrets](https://cursor.com/dashboard/apps/security/secrets) (never paste into chat). <!-- pragma: allowlist secret -->
-2. Set `VOYNELO_ENABLE_LIVE_POLLING=true` only in a private local `.env`. <!-- pragma: allowlist secret -->
-3. Flip `enabledInLiveMode` for the intended feeds in `config/regions/ie.yaml` only after review.
-4. Expect `licenseStatus: verify-before-publication` until redistribution is cleared.
+2. Bounded auth check (one GET, no polling): `NTA_API_KEY=… NTA_DRY_RUN_CONFIRM=1 make nta-dry-run` <!-- pragma: allowlist secret -->
+3. Set `VOYNELO_ENABLE_LIVE_POLLING=true` only in a private local `.env` after the dry-run passes. <!-- pragma: allowlist secret -->
+4. Flip `enabledInLiveMode` for the intended feeds in `config/regions/ie.yaml` only after review.
+5. Expect `licenseStatus: verify-before-publication` until redistribution is cleared.
 
 See `docs/IRELAND_COVERAGE.md` and `docs/SECRETS.md`. Default CI and `make stack` stay on synthetic fixtures. <!-- pragma: allowlist secret -->
 
 ## 6. Maps keys
 
 - **iOS:** Apple Maps / MapKit — no Google key. <!-- pragma: allowlist secret -->
-- **Android:** Google Maps SDK key via `local.properties` / `-PmapsApiKey=` / App Secret `GOOGLE_MAPS_API_KEY` (never commit the key). List-only UI must still work without a key. <!-- pragma: allowlist secret -->
+- **Android:** Google Maps via `maps-compose`. Put a debug-restricted key in `mobile/local.properties`:
 
-<!-- pragma: allowlist secret -->
+```properties
+MAPS_API_KEY=your-debug-key
+```
+
+  Or pass `-PmapsApiKey=…` / App Secret `GOOGLE_MAPS_API_KEY`. Without a key, Nearby Map mode shows an honest empty state; List/Search keep working. <!-- pragma: allowlist secret -->

@@ -149,9 +149,7 @@ class SettingsViewModel(
         }
     }
 
-    private suspend fun loadCapabilitiesForRegions(
-        regionIds: List<String>,
-    ): List<Pair<String, Result<CapabilitiesSnapshot>>> =
+    private suspend fun loadCapabilitiesForRegions(regionIds: List<String>): List<Pair<String, Result<CapabilitiesSnapshot>>> =
         coroutineScope {
             regionIds
                 .map { regionId ->

@@ -121,6 +121,8 @@ iOS: open `mobile/iosApp/Voynelo.xcodeproj` after `make stack`. The **Stage Voyn
 
 Android Studio: sync `mobile/`, run the `androidApp` debug configuration against the emulator while `make stack` is up.
 
+Google Maps (Android): set `MAPS_API_KEY` in `mobile/local.properties` or `-PmapsApiKey=` for the Nearby map. Keyless builds keep List/Search. iOS uses Apple Maps / MapKit (no Google key).
+
 
 ## Limits
 

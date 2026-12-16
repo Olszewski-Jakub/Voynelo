@@ -139,7 +139,6 @@ private fun readLastKnownLocation(context: Context): Location? {
                     null
                 }
             }.getOrNull()
-        }
-        .filter { it.latitude.isFinite() && it.longitude.isFinite() }
+        }.filter { it.latitude.isFinite() && it.longitude.isFinite() }
         .maxByOrNull { it.time }
 }

@@ -6,10 +6,34 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
+import java.util.Properties
+
+fun localProperties(): Properties {
+    val props = Properties()
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.reader().use { props.load(it) }
+    }
+    return props
+}
+
 fun mapProperty(
     name: String,
     default: String,
-): String = (providers.gradleProperty(name).orNull ?: default).replace("\"", "")
+): String {
+    val local = localProperties()
+    // Prefer -P, then local.properties (camelCase or SCREAMING_SNAKE), then default.
+    val fromGradle = providers.gradleProperty(name).orNull
+    val snake =
+        buildString {
+            name.forEachIndexed { index, c ->
+                if (c.isUpperCase() && index > 0) append('_')
+                append(c.uppercaseChar())
+            }
+        }
+    val fromLocal = local.getProperty(name) ?: local.getProperty(snake)
+    return (fromGradle ?: fromLocal ?: default).replace("\"", "")
+}
 
 android {
     namespace = "com.sethlen.voynelo" // pragma: allowlist secret
@@ -34,14 +58,18 @@ android {
             "API_BASE_URL",
             "\"${mapProperty("apiBaseUrl", "http://10.0.2.2:8080")}\"", // pragma: allowlist secret
         )
-        // Keyless OSM-derived vector styles; override per region/deployment with -P properties. // pragma: allowlist secret
-        buildConfigField("String", "MAP_STYLE_URL_LIGHT", "\"${mapProperty("mapStyleUrlLight", "https://tiles.openfreemap.org/styles/positron")}\"") // pragma: allowlist secret
-        buildConfigField("String", "MAP_STYLE_URL_DARK", "\"${mapProperty("mapStyleUrlDark", "https://tiles.openfreemap.org/styles/dark")}\"") // pragma: allowlist secret
-        buildConfigField( // pragma: allowlist secret
+        // Google Maps key: -PmapsApiKey= / local.properties MAPS_API_KEY= (never commit a real key). // pragma: allowlist secret
+        buildConfigField(
+            "String",
+            "MAPS_API_KEY",
+            "\"${mapProperty("mapsApiKey", "")}\"",
+        ) // pragma: allowlist secret
+        buildConfigField(
             "String",
             "MAP_ATTRIBUTION",
-            "\"${mapProperty("mapAttribution", "© OpenStreetMap contributors · © OpenMapTiles · OpenFreeMap · MapLibre")}\"",
+            "\"Maps © Google · Transit data as shown in Coverage / Settings\"",
         )
+        manifestPlaceholders["mapsApiKey"] = mapProperty("mapsApiKey", "")
     }
 
     buildFeatures {
@@ -83,7 +111,7 @@ dependencies { // pragma: allowlist secret
     implementation(libs.control.core)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
-    implementation(libs.maplibre.android.sdk)
+    implementation(libs.maps.compose)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

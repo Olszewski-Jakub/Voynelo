@@ -1,5 +1,6 @@
 package com.sethlen.voynelo // pragma: allowlist secret
 
+import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RealtimeRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
@@ -22,7 +23,6 @@ import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: all
 import com.sethlen.voynelo.ui.nearby.NearbyUiState // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyVehiclesState // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyViewMode // pragma: allowlist secret
-import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyViewModel // pragma: allowlist secret
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -139,7 +139,6 @@ class NearbyViewModelTest {
         assertEquals(harbour.label, state.pinLabel)
         assertTrue(state.usingDeviceOrigin)
     }
-
 
     private fun viewModel(
         source: ScheduleDataSource = ScheduleDataSource.NETWORK,

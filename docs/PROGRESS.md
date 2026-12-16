@@ -1,13 +1,15 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — UX / DX / compose stack in progress on tip
+Updated: 16 December 2026 (Europe/Dublin) — Android Google Maps + NTA dry-run on tip
 
 ## Landed
 
+- **Android Google Maps:** `maps-compose` 10.0.0; MapLibre removed; ADR 0016; keyless empty state; `assembleDebug` + unit tests PASS
+- **NTA dry-run:** `make nta-dry-run` (needs `NTA_API_KEY` + `NTA_DRY_RUN_CONFIRM=1`); default path unchanged / NOT VERIFIED without key
 - **iOS Apple Maps:** MapKit Nearby map; MapLibre SPM removed; ADR 0015; materials on tab/attribution (tip)
 - **iOS local build:** Stage VoyneloShared Xcode script + versioned SDK search paths; `ScheduleFetchEnvelope` `Payload: Decodable & Sendable` <!-- pragma: allowlist secret -->
 - **Compose stack:** `api` service in `compose.yaml` (`make stack`); host networking so API reaches loopback-published PostGIS; health UP + `/v1/coverage` smoked
-- **Local DX docs:** `docs/ENVIRONMENT.md` mobile localhost table; iOS README; Android `-PapiBaseUrl` <!-- pragma: allowlist secret -->
+- **Local DX docs:** `docs/ENVIRONMENT.md` mobile endpoints table; iOS README; Android `-PapiBaseUrl` <!-- pragma: allowlist secret -->
 - iOS MapLibre nearby map/list (#36); a11y (#37); Android MapLibre (#38)
 - Tip `8df1476`: iOS NearbyStopsScreen brace fix, Android location denial fallback, backup/privacy/secrets + OTP rollback docs, ios cancel-in-progress disabled
 - T6-COV Phase 6 coverage honesty (#39): `docs/IRELAND_COVERAGE.md`, `make coverage-report`, registry honesty tests — no live NTA HTTP
@@ -29,12 +31,13 @@ Updated: 16 December 2026 (Europe/Dublin) — UX / DX / compose stack in progres
 | T6-COV `make coverage-report` | PASS offline (exit 0; networkCalls=0) |
 | T6-COV `:registry:test` honesty | PASS |
 | Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) | <!-- pragma: allowlist secret -->
-| Live NTA | NOT VERIFIED — human-gated |
+| Live NTA | NOT VERIFIED — human-gated; `make nta-dry-run` NOT RUN without key |
+| Android Google Maps unit/assemble | PASS (`:androidApp:testDebugUnitTest` + `assembleDebug`) |
 
 ## Human blockers
 
 1. NTA credentials + licence/`verify-before-publication`
-2. Production tile licensing review (OpenFreeMap is demo-only) <!-- pragma: allowlist secret -->
+2. Google Maps Android key (debug SHA-1) for local map preview; iOS uses Apple Maps
 3. No merge to main / deploy / store publish without approval
 
 ## T5-IOS-OFFLINE (this branch / #42)
