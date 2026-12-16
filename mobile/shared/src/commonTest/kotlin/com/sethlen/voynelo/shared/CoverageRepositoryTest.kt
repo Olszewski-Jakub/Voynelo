@@ -29,7 +29,14 @@ class CoverageRepositoryTest {
             val repo = KtorCoverageRepository(client)
             val snapshot = repo.fetchCoverage().getOrThrow()
             assertEquals(1, snapshot.regions.size)
-            assertEquals("ie", snapshot.regions.first().id)
+            val region = snapshot.regions.first()
+            assertEquals("ie", region.id)
+            assertEquals(listOf("Contains Irish public transport data."), region.attributions)
+            val provider = region.providers.single()
+            assertEquals("ie.nta", provider.id)
+            assertEquals("verify-before-publication", provider.licenseStatus)
+            assertEquals(false, provider.liveFeedsVerified) // pragma: allowlist secret
+            assertTrue(provider.attribution!!.contains("Irish public transport"))
         }
 
     @Test
@@ -92,7 +99,18 @@ class CoverageRepositoryTest {
                   "locales": ["en-IE"],
                   "currency": "EUR",
                   "coveragePolicy": "validated-provider-service-area",
-                  "providers": []
+                  "attributions": ["Contains Irish public transport data."],
+                  "providers": [
+                    {
+                      "id": "ie.nta",
+                      "name": "National Transport Authority",
+                      "enabled": true,
+                      "attribution": "Contains Irish public transport data. Verify licence before publication.",
+                      "licenseStatus": "verify-before-publication",
+                      "feedCount": 2,
+                      "livePollingEnabledFeeds": 0
+                    }
+                  ]
                 }
               ]
             }
