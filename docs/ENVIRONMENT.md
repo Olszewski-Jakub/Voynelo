@@ -105,11 +105,11 @@ make stack                # docker compose up -d --build postgis api
 curl -fsS http://127.0.0.1:8080/actuator/health <!-- pragma: allowlist secret -->
 ```
 
-Live NTA polling stays off by default. Do not set `VOYNELO_ENABLE_LIVE_POLLING` or `NTA_API_KEY` unless you have a licence and quota confirmation. // pragma: allowlist secret
+Live NTA polling stays off by default. Do not set `VOYNELO_ENABLE_LIVE_POLLING` or `NTA_API_KEY` unless you have a licence and quota confirmation. <!-- pragma: allowlist secret -->
 
 ## Mobile apps → localhost API <!-- pragma: allowlist secret -->
 
-| Client | Default base URL | Notes | <!-- pragma: allowlist secret -->
+| Client | Default base URL | Notes |
 | --- | --- | --- |
 | iOS Simulator | `http://127.0.0.1:8080` | Override with process env `API_BASE_URL`. ATS allows local networking. | <!-- pragma: allowlist secret -->
 | Android Emulator | `http://10.0.2.2:8080` | Host loopback alias. Override: `./gradlew :androidApp:installDebug -PapiBaseUrl=http://10.0.2.2:8080` | <!-- pragma: allowlist secret -->
