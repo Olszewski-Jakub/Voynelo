@@ -25,6 +25,7 @@ dependencies {
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.flyway.core)
     implementation(libs.flyway.database.postgresql)
+    implementation(libs.micrometer.registry.prometheus)
     runtimeOnly(libs.postgresql)
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.testcontainers.junit)

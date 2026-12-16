@@ -39,11 +39,21 @@ data class RegisteredFeed(
     val refreshSeconds: Int?,
     val maxAgeSeconds: Int?,
     val secretEnv: String?,
+    val overlaps: List<String>,
     val capabilities: List<String>,
-)
+) {
+    /** Freshness threshold from the manifest; null when the feed has no proposed max age. */
+    fun freshnessThresholdSeconds(): Int? = maxAgeSeconds
+}
 
 data class CoverageSnapshot(
     val regions: List<CoverageRegion>,
+    val notes: List<String> =
+        listOf(
+            "Attribution and licenceStatus are declarative config metadata, not verification proof.",
+            "Live provider feeds remain unverified until an explicit opt-in live validation run succeeds.",
+            "Synthetic regions are demo-only and must not be treated as production coverage.",
+        ),
 )
 
 data class CoverageRegion(
@@ -55,6 +65,7 @@ data class CoverageRegion(
     val currency: String,
     val coveragePolicy: String,
     val providers: List<CoverageProvider>,
+    val attributions: List<String>,
 )
 
 data class CoverageProvider(
@@ -62,8 +73,21 @@ data class CoverageProvider(
     val name: String,
     val enabled: Boolean,
     val attribution: String?,
+    val licenseStatus: String?,
+    val liveFeedsVerified: Boolean,
     val feedCount: Int,
     val livePollingEnabledFeeds: Int,
+    val feeds: List<CoverageFeed>,
+)
+
+data class CoverageFeed(
+    val id: String,
+    val type: String,
+    val capabilities: List<String>,
+    val enabledInLiveMode: Boolean, // pragma: allowlist secret
+    val freshnessThresholdSeconds: Int?,
+    val overlaps: List<String>,
+    val liveVerification: String,
 )
 
 class ProviderRegistry(
@@ -72,6 +96,16 @@ class ProviderRegistry(
     fun allRegions(): List<RegisteredRegion> = regions
 
     fun findRegion(id: RegionId): RegisteredRegion? = regions.find { it.id == id }
+
+    fun findFeed(
+        providerId: ProviderId,
+        feedId: String,
+    ): RegisteredFeed? =
+        regions.asSequence()
+            .flatMap { it.providers.asSequence() }
+            .firstOrNull { it.id == providerId }
+            ?.feeds
+            ?.firstOrNull { it.id == feedId }
 
     fun coverage(): CoverageSnapshot =
         CoverageSnapshot(
@@ -85,15 +119,42 @@ class ProviderRegistry(
                         locales = region.locales,
                         currency = region.currency,
                         coveragePolicy = region.coveragePolicy,
+                        attributions =
+                            region.providers
+                                .mapNotNull { it.attribution?.takeIf(String::isNotBlank) }
+                                .distinct(),
                         providers =
                             region.providers.map { provider ->
+                                val liveVerified =
+                                    provider.licenseStatus?.equals("verified", ignoreCase = true) == true &&
+                                        provider.feeds.any { it.enabledInLiveMode } // pragma: allowlist secret
                                 CoverageProvider(
                                     id = provider.id.value,
                                     name = provider.name,
                                     enabled = provider.enabled,
                                     attribution = provider.attribution,
+                                    licenseStatus = provider.licenseStatus,
+                                    liveFeedsVerified = liveVerified,
                                     feedCount = provider.feeds.size,
-                                    livePollingEnabledFeeds = provider.feeds.count { it.enabledInLiveMode }, // pragma: allowlist secret
+                                    livePollingEnabledFeeds =
+                                        provider.feeds.count { it.enabledInLiveMode }, // pragma: allowlist secret
+                                    feeds =
+                                        provider.feeds.map { feed ->
+                                            CoverageFeed(
+                                                id = feed.id,
+                                                type = feed.type.name.lowercase(),
+                                                capabilities = feed.capabilities,
+                                                enabledInLiveMode = feed.enabledInLiveMode, // pragma: allowlist secret
+                                                freshnessThresholdSeconds = feed.freshnessThresholdSeconds(),
+                                                overlaps = feed.overlaps,
+                                                liveVerification =
+                                                    when {
+                                                        !feed.enabledInLiveMode -> "live-disabled" // pragma: allowlist secret
+                                                        liveVerified -> "verified"
+                                                        else -> "unverified"
+                                                    },
+                                            )
+                                        },
                                 )
                             },
                     )
@@ -137,6 +198,7 @@ class ProviderRegistry(
                                                 refreshSeconds = feed.proposedRefreshSeconds,
                                                 maxAgeSeconds = feed.proposedMaxAgeSeconds,
                                                 secretEnv = feed.authentication?.secretEnv,
+                                                overlaps = feed.overlaps,
                                                 capabilities = feed.capabilities,
                                             )
                                         },
@@ -155,7 +217,7 @@ class ProviderRegistry(
 }
 
 object ImplementedCapabilities {
-    /** Honest Phase 0 capability surface — only what is actually implemented. */
+    /** Honest Phase 0/1 capability surface — only what is actually implemented. */
     val phase0: Set<Capability> =
         setOf(
             Capability.COVERAGE,
@@ -171,10 +233,26 @@ object ImplementedCapabilities {
                 Capability.entries
                     .filterNot { it in phase0 }
                     .map { it.name.lowercase() },
+            "attributions" to region?.providers?.mapNotNull { it.attribution }?.distinct().orEmpty(),
+            "licenseStatuses" to
+                region?.providers?.mapNotNull { provider ->
+                    provider.licenseStatus?.let { status ->
+                        mapOf(
+                            "providerId" to provider.id.value,
+                            "licenseStatus" to status,
+                            "liveFeedsVerified" to
+                                (
+                                    status.equals("verified", ignoreCase = true) &&
+                                        provider.feeds.any { it.enabledInLiveMode } // pragma: allowlist secret
+                                ),
+                        )
+                    }
+                }.orEmpty(),
             "notes" to
                 listOf(
-                    "Journey planning, departures, search and live vehicles are not implemented in Phase 0.",
+                    "Journey planning, departures, search and live vehicles are not implemented yet.",
                     "Live provider polling is disabled by default.",
+                    "Licence/attribution strings are config metadata; live feeds are unverified until validated.",
                     "Favourites are local-only on mobile clients; no server-side account store.",
                 ),
         )
