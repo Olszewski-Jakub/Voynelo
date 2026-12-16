@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.realtime // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
+import com.sethlen.voynelo.registry.PublicVehicleHistorySample // pragma: allowlist secret
 import java.time.Instant
 import java.time.LocalDate
 
@@ -118,3 +119,26 @@ data class ServiceAlertDto(
     val activeEnd: Instant?,
     val freshness: String,
 )
+
+fun ParsedRtFeed.toHistorySamples(): List<PublicVehicleHistorySample> {
+    if (vehicles.isEmpty()) return emptyList()
+    return vehicles.map { v ->
+        PublicVehicleHistorySample(
+            providerId = providerId,
+            feedId = feedId,
+            entityId = v.entityId,
+            vehicleId = v.vehicleId,
+            vehicleLabel = v.vehicleLabel,
+            tripExternalId = v.tripExternalId,
+            routeExternalId = v.routeExternalId,
+            // Preserve null GPS — never invent coordinates.
+            latitude = v.position?.latitude,
+            longitude = v.position?.longitude,
+            bearing = v.bearing,
+            freshness = freshness.name,
+            sourceTimestamp = v.entityTimestamp ?: headerTimestamp,
+            receivedAt = receivedAt,
+        )
+    }
+}
+

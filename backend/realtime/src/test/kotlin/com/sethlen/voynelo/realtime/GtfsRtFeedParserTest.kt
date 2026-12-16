@@ -2,6 +2,7 @@ package com.sethlen.voynelo.realtime // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
 import com.sethlen.voynelo.registry.FeedImportStatusReporter // pragma: allowlist secret
+import com.sethlen.voynelo.registry.NoOpVehicleHistoryRecorder // pragma: allowlist secret
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -23,7 +24,7 @@ class GtfsRtFeedParserTest {
 
     /** 30s after Aurora pack header — fresh packs LIVE, stale pack STALE. */ // pragma: allowlist secret
     private val clock: Clock =
-        Clock.fixed(Instant.parse("2024-12-16T12:00:30Z"), ZoneOffset.UTC)
+        Clock.fixed(Instant.parse("2024-12-16T16:00:30Z"), ZoneOffset.UTC)
 
     private lateinit var parser: GtfsRtFeedParser
     private lateinit var source: TrustedRtFeedSource
@@ -42,6 +43,7 @@ class GtfsRtFeedParserTest {
                 store = store,
                 reporter = NoOpReporter,
                 clock = clock,
+                vehicleHistory = NoOpVehicleHistoryRecorder(),
             )
     }
 

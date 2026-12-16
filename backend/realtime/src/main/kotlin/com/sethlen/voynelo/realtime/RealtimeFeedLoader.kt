@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.realtime // pragma: allowlist secret
 
 import com.sethlen.voynelo.registry.FeedImportStatusReporter // pragma: allowlist secret
+import com.sethlen.voynelo.registry.VehicleHistoryRecorder // pragma: allowlist secret
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.time.Clock
@@ -21,6 +22,7 @@ class RealtimeFeedLoader(
     private val store: RealtimeFeedStore,
     private val reporter: FeedImportStatusReporter,
     private val clock: Clock,
+    private val vehicleHistory: VehicleHistoryRecorder,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -41,6 +43,7 @@ class RealtimeFeedLoader(
                     receivedAt = receivedAt,
                 )
             store.put(parsed)
+            vehicleHistory.record(parsed.toHistorySamples())
             reporter.recordSucceeded(
                 providerId = request.providerId,
                 feedId = request.feedId,

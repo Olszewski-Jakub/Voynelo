@@ -52,6 +52,10 @@ voynelo:  # pragma: allowlist secret
     sources: []
   realtime:
     on-startup: true
+  vehicle-history:
+    enabled: true
+    retention-days: 14
+    purge-on-startup: true
   routing:
     otp:
       enabled: ${VOYNELO_OTP_ENABLED:false}  # pragma: allowlist secret

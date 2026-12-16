@@ -21,6 +21,7 @@ data class VoyneloProperties( // pragma: allowlist secret
     val exposeFeedHealthDetails: Boolean = false, // pragma: allowlist secret
     val scheduleImport: ScheduleImportProperties = ScheduleImportProperties(),
     val realtime: RealtimeProperties = RealtimeProperties(),
+    val vehicleHistory: VehicleHistoryProperties = VehicleHistoryProperties(),
 )
 
 data class ScheduleImportProperties(
@@ -49,4 +50,13 @@ data class RealtimeProperties(
      * timestamp 2024-12-16T12:00:00Z — pin near that for deterministic STALE checks.
      */
     val evaluationInstant: Instant? = null, // pragma: allowlist secret
+)
+
+data class VehicleHistoryProperties(
+    /** When true, persist public vehicle samples from trusted RT loads. */
+    val enabled: Boolean = true,
+    /** Bounded retention for public vehicle observations (days). */
+    val retentionDays: Int = 14,
+    /** Purge expired rows once on startup after RT import. */
+    val purgeOnStartup: Boolean = true,
 )
