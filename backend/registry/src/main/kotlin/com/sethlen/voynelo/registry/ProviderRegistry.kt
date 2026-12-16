@@ -225,6 +225,7 @@ object ImplementedCapabilities {
             Capability.NEARBY_STOPS,
             Capability.SEARCH,
             Capability.DEPARTURES,
+            Capability.JOURNEY_PLANNING,
         )
 
     fun forRegion(region: RegisteredRegion?): Map<String, Any?> {
@@ -254,7 +255,8 @@ object ImplementedCapabilities {
             "notes" to
                 listOf(
                     "Nearby, search, routes and stop departures use published GTFS schedule snapshots only.",
-                    "Live vehicles, disruptions and journey planning are not implemented yet.",
+                    "Journey planning is available via OTP when the routing engine is enabled; otherwise UNAVAILABLE.",
+                    "Live vehicles and disruptions await the realtime adapter; never invent GPS or ETAs.",
                     "Live provider polling is disabled by default.",
                     "Licence/attribution strings are config metadata; live feeds are unverified until validated.",
                     "Favourites are local-only on mobile clients; no server-side account store.",
