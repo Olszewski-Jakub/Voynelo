@@ -23,6 +23,7 @@
 		C1000000000000000000000E /* JourneyPlannerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* JourneyPlannerScreen.swift */; };
 		C1000000000000000000000F /* FavouritesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* FavouritesScreen.swift */; };
 		C10000000000000000000010 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* RootTabView.swift */; };
+		C10000000000000000000011 /* JourneyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* JourneyService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +44,7 @@
 		B1000000000000000000000E /* JourneyPlannerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyPlannerScreen.swift; sourceTree = "<group>"; };
 		B1000000000000000000000F /* FavouritesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouritesScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000010 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		B10000000000000000000011 /* JourneyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyService.swift; sourceTree = "<group>"; };
 		B10000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -78,6 +80,7 @@
 				B1000000000000000000000F /* FavouritesScreen.swift */,
 				B10000000000000000000002 /* CoverageScreen.swift */,
 				B10000000000000000000003 /* CoverageService.swift */,
+				B10000000000000000000011 /* JourneyService.swift */,
 				B10000000000000000000006 /* ApiEnvironment.swift */,
 				B10000000000000000000007 /* ApiModels.swift */,
 				B10000000000000000000008 /* VoyneloApiClient.swift */, /* pragma: allowlist secret */
@@ -170,6 +173,7 @@
 				C1000000000000000000000F /* FavouritesScreen.swift in Sources */,
 				C10000000000000000000002 /* CoverageScreen.swift in Sources */,
 				C10000000000000000000003 /* CoverageService.swift in Sources */,
+				C10000000000000000000011 /* JourneyService.swift in Sources */,
 				C10000000000000000000006 /* ApiEnvironment.swift in Sources */,
 				C10000000000000000000007 /* ApiModels.swift in Sources */,
 				C10000000000000000000008 /* VoyneloApiClient.swift in Sources */, /* pragma: allowlist secret */

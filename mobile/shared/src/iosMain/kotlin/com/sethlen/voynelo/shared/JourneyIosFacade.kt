@@ -9,13 +9,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 
 /**
  * Callback facade for Swift journey planning (mirrors CoverageIosFacade).
- * Passes through honest ITINERARIES / NO_ROUTE / UNAVAILABLE; never invents legs.
+ * Returns JSON so Swift can decode into its own JourneyPlanResponse without
+ * colliding with the KMP type name. Never invents legs.
  */
 class JourneyIosFacade {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val json =
+        Json {
+            encodeDefaults = true
+            ignoreUnknownKeys = true
+        }
 
     fun plan(
         useCase: PlanJourneyUseCase,
@@ -25,7 +32,7 @@ class JourneyIosFacade {
         toLon: Double,
         departAt: String?,
         arriveBy: String?,
-        callback: (JourneyPlanResponse?, Exception?) -> Unit,
+        callback: (String?, Exception?) -> Unit,
     ) {
         scope.launch {
             useCase(
@@ -37,13 +44,14 @@ class JourneyIosFacade {
                     departAt = departAt,
                     arriveBy = arriveBy,
                 ),
-            ).onSuccess { response -> callback(response, null) }
-                .onFailure { throwable ->
-                    val message =
-                        (throwable as? RepositoryException)?.error?.toJourneyUserMessage()
-                            ?: (throwable.message ?: "Journey plan failed")
-                    callback(null, Exception(message))
-                }
+            ).onSuccess { response ->
+                callback(json.encodeToString(JourneyPlanResponse.serializer(), response), null)
+            }.onFailure { throwable ->
+                val message =
+                    (throwable as? RepositoryException)?.error?.toJourneyUserMessage()
+                        ?: (throwable.message ?: "Journey plan failed")
+                callback(null, Exception(message))
+            }
         }
     }
 }
