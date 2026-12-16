@@ -12,7 +12,7 @@ Tip: `3b30c1d` (`origin/cursor/mvp-integration-886f`)
 | T5-IOS-MAP | bc-1e4141fd | DONE | #36 → tip | MapLibre 7.1.0 nearby; pbxproj PASS; macOS xcodebuild pending billing |
 | T5-AND-MAP | bc-a7dafc88 | MERGING | #38 | MapLibre Android 13.8.0; local assemble + 29 unit tests PASS |
 | T5-A11Y | bc-a2cb0abe | DONE | #37 → tip | contrast/a11y polish |
-| T6-COV | T6-COV | IN PR | `cursor/phase-6-coverage-report-886f` | Offline `docs/IRELAND_COVERAGE.md` + `make coverage-report`; no live NTA; Aurora SYNTHETIC only |
+| T6-COV | T6-COV | IN PR | #39 → `cursor/mvp-integration-886f` | Offline `docs/IRELAND_COVERAGE.md` + `make coverage-report`; no live NTA; Aurora SYNTHETIC only |
 
 ## Human blockers
 
