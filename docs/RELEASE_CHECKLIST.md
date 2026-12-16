@@ -1,8 +1,8 @@
 # Voynelo Ireland MVP — release readiness checklist <!-- pragma: allowlist secret -->
 
 **Status:** DRAFT — do not treat as production approval.  
-**Integration tip:** `34f7a39` (`origin/cursor/mvp-integration-886f`) — SharedSdkHost fix + Settings #28/#29  
-**QA evidence base:** T7-QA-FINAL (local gates) + tip CI reconfirm in flight  
+**Integration tip:** `3b30c1d` (`origin/cursor/mvp-integration-886f`) — MapLibre #36/#38 + a11y #37 + docs checkpoint  
+**QA evidence base:** T7-QA-FINAL (local gates) + tip CI reconfirm @ `3b30c1d` in flight  
 **Updated:** 16 December 2026 (Europe/Dublin)
 
 This checklist records what must be true before humans approve merge to `main`,
@@ -20,12 +20,12 @@ or publish apps without explicit human approval.
 - [x] `make build-otp-graph-aurora` (via smoke-otp) + `make smoke-otp` PASS WALK+B1 — log `/opt/cursor/artifacts/t7-smoke-otp.log`
 - [x] `make down` cleans Compose services — T7-QA-FINAL; PostGIS restarted afterward with `make dev`
 
-## B. CI gates (PR #4 / integration tip `34f7a39`)
+## B. CI gates (PR #4 / integration tip `3b30c1d`)
 
-- [x] backend `test` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722481 <!-- pragma: allowlist secret -->
-- [ ] `android-and-shared` green after CoverageRepositoryTest fix on tip `95a777e` — local unit PASS; **CI reconfirm BLOCKED** by GitHub billing/spending limit (jobs not started). Prior fail @ 34f7a39: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722478 <!-- pragma: allowlist secret -->
-- [x] `ios` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 (K/N + xcodebuild; SharedSdkHost fix verified) <!-- pragma: allowlist secret -->
-- [x] `gitleaks` + `dependency-scan` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722506 <!-- pragma: allowlist secret -->
+- [x] backend `test` green on tip `34f7a39` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722481 (reconfirm @ 3b30c1d in flight) <!-- pragma: allowlist secret -->
+- [ ] `android-and-shared` / mobile green on tip `3b30c1d` after CoverageRepositoryTest + MapLibre — local unit PASS; CI in flight: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49844782380 <!-- pragma: allowlist secret -->
+- [ ] `ios` green on tip `3b30c1d` (first MapLibre SPM xcodebuild) — in flight: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49844782449; prior green @ 34f7a39: https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49839722571 <!-- pragma: allowlist secret -->
+- [x] `gitleaks` + `dependency-scan` / security green on tip `3b30c1d` — https://github.com/Olszewski-Jakub/Voynelo/actions/runs/49844782551 <!-- pragma: allowlist secret -->
 - [x] No required check disabled to force green
 
 ## C. Product surfaces (MVP)
@@ -80,21 +80,21 @@ or publish apps without explicit human approval.
 - Nearby refresh control has `accessibilityLabel("Refresh nearby stops")`; demo origin caption is combined.
 - `DemoBannerView` exposes the synthetic/demo banner via `accessibilityLabel`.
 - Settings gear / attribution controls labelled.
-- Gaps: VoiceOver pass on device/simulator **NOT RUN** (Linux host; needs macOS CI / human). Dynamic Type stress not measured. T5-A11Y polish in flight.
+- Gaps: VoiceOver pass on device/simulator **NOT RUN** (Linux host; needs macOS CI / human). Dynamic Type stress not measured. T5-A11Y (#37) landed on tip.
 
 ### Android (Compose)
 
 - Nearby/Coverage/Favourites/Vehicles/Alerts/Settings screens use Material 3 scaffold + explicit Loading/Empty/Error components + contentDescription on primary controls.
 - Demo copy labels synthetic coordinates; device GPS not assumed.
-- Gaps: TalkBack pass on device **NOT RUN** this session. T5-A11Y polish in flight.
+- Gaps: TalkBack pass on device **NOT RUN** this session. T5-A11Y (#37) landed on tip.
 
 ## H. Human / tip blockers
 
 | Item | Why |
 | --- | --- |
 | macOS CI `ios` green on tip `34f7a39` | **DONE** — run 49839722571 success |
-| MapLibre nearby map/list | Product gap vs MVP_SPEC; Android+iOS specialists in flight |
-| **GitHub Actions billing / spending limit** | Tip `95a777e` CI jobs not started — payments failed or spending limit; clear Billing & plans then re-run |
+| MapLibre nearby map/list | **DONE** on tip (#36 iOS, #38 Android); emulator/device render NOT RUN |
+| Tip CI @ `3b30c1d` | Reconfirm in flight after billing cleared (ios + mobile critical) |
 | `NTA_API_KEY` + provider quota/terms confirmation | Required before any live Ireland feed enablement |
 | Licence / redistribution verification | `ie.yaml` feeds marked `verify-before-publication` |
 | Production TLS + actuator lockdown | Before non-loopback deploy |

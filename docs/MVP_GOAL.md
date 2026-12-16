@@ -4,13 +4,13 @@
 **Orchestrator:** principal engineering agent (`bc-d6a865d6-7d9f-46fb-9973-3fd5018b886f`)
 **Integration branch:** `cursor/mvp-integration-886f`
 **Base:** `main` @ `72242af` (Phase 0 env + engineering foundation + CI hardening)
-**Updated:** 16 December 2026 (Europe/Dublin) — tip `07cf281` (MapLibre both platforms + a11y)
+**Updated:** 16 December 2026 (Europe/Dublin) — tip `3b30c1d` (MapLibre both platforms + a11y; CI reconfirm in flight)
 
 ## Latest checkpoint
 
 - MapLibre nearby on iOS (#36) + Android (#38); a11y polish (#37); Settings; SharedSdkHost ios green on `34f7a39`
-- Local make test/smoke/verify/smoke-otp PASS; Actions billing blocks CI reconfirm (incl. first MapLibre xcodebuild)
-- Remaining human: GitHub billing, NTA licence/credentials, tile licensing, no main merge
+- Local make test/smoke/verify/smoke-otp PASS; tip CI @ `3b30c1d` in flight (security already green)
+- Remaining human: NTA licence/credentials, tile licensing, device a11y/emulator map, no main merge
 
 ## Objective
 
@@ -44,7 +44,7 @@ licensing, irreversible decisions, or genuine blockers.
 | 4 | KMP shared architecture depth | DONE on tip (#20 favourites + #21 journey/vehicles; reconfirm CI) |
 | 5 | Native Android + iOS product UI | DONE for MVP surfaces (MapLibre both platforms + a11y; device a11y NOT RUN) |
 | 6 | Irish provider validation, ops, security, observability | PARTIAL (ops done; live NTA + tile licence human-gated) |
-| 7 | Full QA / regression / a11y / security audit | PARTIAL (local gates PASS; Actions billing blocks tip CI reconfirm) |
+| 7 | Full QA / regression / a11y / security audit | PARTIAL (local gates PASS; tip CI @ 3b30c1d in flight) |
 
 ## Orchestration rules
 
