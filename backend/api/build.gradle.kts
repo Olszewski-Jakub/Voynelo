@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.springdoc.openapi)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.micrometer.registry.prometheus)

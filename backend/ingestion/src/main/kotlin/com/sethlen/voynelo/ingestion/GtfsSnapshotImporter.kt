@@ -1,12 +1,15 @@
 package com.sethlen.voynelo.ingestion // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
+import com.sethlen.voynelo.registry.FeedImportStatusReporter // pragma: allowlist secret
 import com.sethlen.voynelo.domain.ProviderId // pragma: allowlist secret
 import org.slf4j.LoggerFactory
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionTemplate
 import java.io.ByteArrayInputStream
+import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -29,17 +32,49 @@ data class GtfsImportResult(
 class GtfsSnapshotImporter(
     private val jdbcTemplate: JdbcTemplate,
     private val feedSourceFactory: GtfsFeedSourceFactory,
+    private val importStatusReporter: FeedImportStatusReporter,
+    transactionManager: PlatformTransactionManager,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
+    private val transactionTemplate = TransactionTemplate(transactionManager)
 
     /**
      * Atomically imports a GTFS schedule snapshot. On any failure the transaction rolls back so no
      * DRAFT/partial rows remain and the previously PUBLISHED snapshot (if any) stays published.
+     * Status reporting runs outside the import transaction so failure metrics persist.
      */
-    @Transactional
     fun importSnapshot(request: GtfsImportRequest): GtfsImportResult {
         val providerId = ProviderId(request.providerId).value
         require(request.feedId.isNotBlank()) { "feedId must not be blank" }
+        importStatusReporter.recordStarted(providerId, request.feedId)
+        val receivedAt = Instant.now()
+        return try {
+            val result =
+                transactionTemplate.execute { _ ->
+                    doImportSnapshot(request, providerId)
+                } ?: error("Schedule import transaction returned null")
+            importStatusReporter.recordSucceeded(
+                providerId = providerId,
+                feedId = request.feedId,
+                sourceTimestamp = null,
+                receivedAt = receivedAt,
+            )
+            result
+        } catch (ex: Exception) {
+            importStatusReporter.recordFailed(
+                providerId = providerId,
+                feedId = request.feedId,
+                errorMessage = ex.message ?: ex.javaClass.simpleName,
+                receivedAt = receivedAt,
+            )
+            throw ex
+        }
+    }
+
+    private fun doImportSnapshot(
+        request: GtfsImportRequest,
+        providerId: String,
+    ): GtfsImportResult {
         ensureFeedExists(providerId, request.feedId)
 
         val tableSet = feedSourceFactory.create().open(request.sourceUriOrPath)

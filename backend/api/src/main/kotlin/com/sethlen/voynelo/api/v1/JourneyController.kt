@@ -4,6 +4,7 @@ import com.sethlen.voynelo.routing.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.routing.JourneyLeg // pragma: allowlist secret
 import com.sethlen.voynelo.routing.JourneyPlanRequest // pragma: allowlist secret
 import com.sethlen.voynelo.routing.JourneyPlanResult // pragma: allowlist secret
+import com.sethlen.voynelo.api.ops.JourneyPlanMetrics // pragma: allowlist secret
 import com.sethlen.voynelo.routing.RoutingEngine // pragma: allowlist secret
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -24,6 +25,7 @@ import java.time.Instant
 @Tag(name = "Journeys")
 class JourneyController(
     private val routingEngine: RoutingEngine,
+    private val journeyPlanMetrics: JourneyPlanMetrics,
 ) {
     @PostMapping("/journeys/plan")
     @Operation(
@@ -50,6 +52,7 @@ class JourneyController(
                     arriveBy = body.arriveBy,
                 ),
             )
+        journeyPlanMetrics.record(result)
 
         return when (result) {
             is JourneyPlanResult.Itineraries ->
