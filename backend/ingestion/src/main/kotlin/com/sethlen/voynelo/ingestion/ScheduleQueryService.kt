@@ -16,6 +16,7 @@ class ScheduleNotFoundException(
 @Service
 class ScheduleQueryService(
     private val jdbcTemplate: JdbcTemplate,
+    private val publishedScheduleScope: PublishedScheduleScope,
 ) {
     fun nearbyStops(
         lat: Double,
@@ -27,6 +28,11 @@ class ScheduleQueryService(
         require(lon in -180.0..180.0) { "lon must be between -180 and 180" }
         require(radiusM in 1..50_000) { "radiusM must be between 1 and 50000" }
         require(limit in 1..200) { "limit must be between 1 and 200" }
+
+        val (providerClause, providerArgs) = publishedScheduleScope.sqlAndArgs()
+        val nearbyArgs = mutableListOf<Any>(lon, lat, lon, lat, radiusM.toDouble())
+        nearbyArgs.addAll(providerArgs)
+        nearbyArgs += limit
 
         val stops =
             jdbcTemplate.query(
@@ -43,6 +49,7 @@ class ScheduleQueryService(
                         ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography,
                         ?
                       )
+                  $providerClause
                 ORDER BY distance_m ASC, s.stop_name ASC
                 LIMIT ?
                 """.trimIndent(),
@@ -58,12 +65,7 @@ class ScheduleQueryService(
                         feedId = rs.getString("feed_id"),
                     )
                 },
-                lon,
-                lat,
-                lon,
-                lat,
-                radiusM.toDouble(),
-                limit,
+                *nearbyArgs.toTypedArray(),
             )
 
         return NearbyStopsResponse(lat = lat, lon = lon, radiusM = radiusM, stops = stops)
@@ -77,6 +79,11 @@ class ScheduleQueryService(
         require(q.length in 1..100) { "q must be between 1 and 100 characters" }
         require(limit in 1..100) { "limit must be between 1 and 100" }
         val like = "%${q.lowercase()}%"
+        val (providerClause, providerArgs) = publishedScheduleScope.sqlAndArgs()
+
+        val stopArgs = mutableListOf<Any>(like, like, like)
+        stopArgs.addAll(providerArgs)
+        stopArgs += limit
 
         val stops =
             jdbcTemplate.query(
@@ -90,6 +97,7 @@ class ScheduleQueryService(
                     OR lower(s.stop_id) LIKE ?
                     OR lower(s.canonical_id) LIKE ?
                   )
+                  $providerClause
                 ORDER BY s.stop_name ASC
                 LIMIT ?
                 """.trimIndent(),
@@ -103,11 +111,12 @@ class ScheduleQueryService(
                         feedId = rs.getString("feed_id"),
                     )
                 },
-                like,
-                like,
-                like,
-                limit,
+                *stopArgs.toTypedArray(),
             )
+
+        val routeArgs = mutableListOf<Any>(like, like, like, like)
+        routeArgs.addAll(providerArgs)
+        routeArgs += limit
 
         val routes =
             jdbcTemplate.query(
@@ -123,6 +132,7 @@ class ScheduleQueryService(
                     OR lower(r.route_id) LIKE ?
                     OR lower(r.canonical_id) LIKE ?
                   )
+                  $providerClause
                 ORDER BY coalesce(r.route_short_name, r.route_long_name, r.route_id) ASC
                 LIMIT ?
                 """.trimIndent(),
@@ -136,11 +146,7 @@ class ScheduleQueryService(
                         feedId = rs.getString("feed_id"),
                     )
                 },
-                like,
-                like,
-                like,
-                like,
-                limit,
+                *routeArgs.toTypedArray(),
             )
 
         return SearchResponse(query = q, stops = stops, routes = routes)

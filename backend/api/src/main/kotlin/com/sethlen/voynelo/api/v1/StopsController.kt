@@ -23,7 +23,12 @@ class StopsController(
     private val departuresMergeService: DeparturesMergeService,
 ) {
     @GetMapping("/stops/nearby")
-    @Operation(summary = "Nearest published stops by walking radius (schedule snapshot)")
+    @Operation(
+        summary = "Nearest published stops by walking radius (schedule snapshot)",
+        description =
+            "Prefers published snapshots for the default region's providers when any exist; " +
+                "otherwise falls back to other published snapshots.",
+    )
     fun nearby(
         @RequestParam lat: Double,
         @RequestParam lon: Double,

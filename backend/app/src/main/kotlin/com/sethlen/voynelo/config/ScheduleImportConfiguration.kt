@@ -1,17 +1,35 @@
 package com.sethlen.voynelo.config // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.FeedType // pragma: allowlist secret
+import com.sethlen.voynelo.domain.RegionId // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.PublishedScheduleScope // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduleImportRuntimeProperties // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduleImportSource // pragma: allowlist secret
 import com.sethlen.voynelo.registry.ProviderRegistry // pragma: allowlist secret
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order
+import org.springframework.jdbc.core.JdbcTemplate
 import java.nio.file.Files
 import java.nio.file.Path
 
 @Configuration
 class ScheduleImportConfiguration {
+    @Bean
+    fun publishedScheduleScope(
+        jdbcTemplate: JdbcTemplate,
+        properties: VoyneloProperties, // pragma: allowlist secret
+        providerRegistry: ProviderRegistry,
+    ): PublishedScheduleScope {
+        val preferred =
+            providerRegistry
+                .findRegion(RegionId(properties.defaultRegion))
+                ?.providers
+                ?.map { it.id.value }
+                .orEmpty()
+        return PublishedScheduleScope(jdbcTemplate, preferred)
+    }
+
     @Bean
     @Order(150)
     fun scheduleImportRuntimeProperties(

@@ -49,6 +49,17 @@ class IrelandGtfsImportIT { // pragma: allowlist secret
         val cached = cacheDir.resolve("ie.nta_schedules_probe.zip")
         Files.copy(sourceZip, cached, StandardCopyOption.REPLACE_EXISTING)
 
+        val auroraZip =
+            TestSupport.repoRoot.resolve("fixtures/synthetic/aurora/dist/aurora-gtfs.zip").toAbsolutePath() // pragma: allowlist secret
+        importer.importSnapshot(
+            GtfsImportRequest(
+                providerId = "xx-aurora.transit",
+                feedId = "schedules",
+                sourceUriOrPath = auroraZip.toString(),
+                versionLabel = "probe-aurora-alongside-ireland",
+            ),
+        )
+
         val result =
             importer.importSnapshot(
                 GtfsImportRequest(
@@ -76,12 +87,22 @@ class IrelandGtfsImportIT { // pragma: allowlist secret
         assertThat(publishedStops ?: 0L).isGreaterThan(1000L)
 
         val nearby = scheduleQueryService.nearbyStops(53.349913, -6.252387, 250)
-        val irelandStops = nearby.stops.filter { it.providerId == "ie.nta" }
-        assertThat(irelandStops).isNotEmpty()
-        assertThat(irelandStops.map { it.name }).anyMatch { it.contains("Busáras") || it.contains("Busaras") }
+        assertThat(nearby.stops).isNotEmpty()
+        assertThat(nearby.stops.map { it.providerId }).containsOnly("ie.nta")
+        assertThat(nearby.stops.map { it.name }).anyMatch { it.contains("Busáras") || it.contains("Busaras") }
+
+        val collegeGreen = scheduleQueryService.nearbyStops(53.34440, -6.25970, 500)
+        assertThat(collegeGreen.stops).isNotEmpty()
+        assertThat(collegeGreen.stops.map { it.providerId }).containsOnly("ie.nta")
+        assertThat(collegeGreen.stops.map { it.name }).doesNotContain("Aurora College Green")
 
         val search = scheduleQueryService.search("Busáras")
-        assertThat(search.stops.map { it.providerId }).contains("ie.nta")
+        assertThat(search.stops).isNotEmpty()
+        assertThat(search.stops.map { it.providerId }).containsOnly("ie.nta")
+
+        val mixedSearch = scheduleQueryService.search("College")
+        assertThat(mixedSearch.stops.map { it.providerId }).doesNotContain("xx-aurora.transit")
+        assertThat(mixedSearch.stops.map { it.name }).doesNotContain("Aurora College Green")
     }
 
     companion object {

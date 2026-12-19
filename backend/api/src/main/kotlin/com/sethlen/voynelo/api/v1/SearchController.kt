@@ -16,7 +16,12 @@ class SearchController(
     private val scheduleQueryService: ScheduleQueryService,
 ) {
     @GetMapping("/search")
-    @Operation(summary = "Search published stops and routes by name or id")
+    @Operation(
+        summary = "Search published stops and routes by name or id",
+        description =
+            "Prefers published snapshots for the default region's providers when any exist; " +
+                "otherwise falls back to other published snapshots.",
+    )
     fun search(
         @RequestParam q: String,
         @RequestParam(defaultValue = "25") limit: Int,
