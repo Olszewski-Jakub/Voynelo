@@ -34,9 +34,9 @@ class JourneyLegObservationServiceTest {
                 removedServiceDates = listOf("2026-03-28"),
                 stops =
                     listOf(
-                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)", arrivalTime = "09:00:00", departureTime = "09:00:00", plannedArrivalAt = Instant.parse("2026-12-19T09:00:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:00:00Z")),
-                        stop("aurora:trinity", 2, delay = null, translatedStopName = "Geata na Tríonóide Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:06:00", departureTime = "09:06:00", stopCode = "SYN-TRINITY", pickupType = 0, dropOffType = 0, timepoint = 1, plannedArrivalAt = Instant.parse("2026-12-19T09:06:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:06:00Z")),
-                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:12:00", departureTime = "09:14:00", plannedArrivalAt = Instant.parse("2026-12-19T09:12:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:14:00Z")),
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)", arrivalTime = "09:00:00", departureTime = "09:00:00", plannedArrivalAt = Instant.parse("2026-12-19T09:00:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:00:00Z"), lat = 53.3444, lon = -6.2597),
+                        stop("aurora:trinity", 2, delay = null, translatedStopName = "Geata na Tríonóide Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:06:00", departureTime = "09:06:00", stopCode = "SYN-TRINITY", pickupType = 0, dropOffType = 0, timepoint = 1, plannedArrivalAt = Instant.parse("2026-12-19T09:06:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:06:00Z"), lat = 53.3439, lon = -6.2546),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:12:00", departureTime = "09:14:00", plannedArrivalAt = Instant.parse("2026-12-19T09:12:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:14:00Z"), lat = 53.3475, lon = -6.25),
                     ),
             )
 
@@ -58,6 +58,10 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.toPlatformCode).isNull()
         assertThat(observation?.fromStopCode).isEqualTo("SYN-CG")
         assertThat(observation?.toStopCode).isEqualTo("SYN-HARBOUR")
+        assertThat(observation?.fromLat).isEqualTo(53.3444)
+        assertThat(observation?.fromLon).isEqualTo(-6.2597)
+        assertThat(observation?.toLat).isEqualTo(53.3475)
+        assertThat(observation?.toLon).isEqualTo(-6.25)
         assertThat(observation?.fromStopHeadsign).isNull()
         assertThat(observation?.toStopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
         assertThat(observation?.fromArrivalTime).isEqualTo("09:00:00")
@@ -110,6 +114,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.intermediateStops?.single()?.dropOffType).isEqualTo(0)
         assertThat(observation?.intermediateStops?.single()?.timepoint).isEqualTo(1)
         assertThat(observation?.intermediateStops?.single()?.plannedDepartureAt).isEqualTo(Instant.parse("2026-12-19T09:06:00Z"))
+        assertThat(observation?.intermediateStops?.single()?.lat).isEqualTo(53.3439)
+        assertThat(observation?.intermediateStops?.single()?.lon).isEqualTo(-6.2546)
         assertThat(observation?.intermediateStopsTruncated).isFalse() // pragma: allowlist secret
     }
 
@@ -172,6 +178,12 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
         assertThat(observation?.fromStopCode).isNull()
         assertThat(observation?.toStopCode).isNull()
+        assertThat(observation?.fromLat).isNull()
+        assertThat(observation?.fromLon).isNull()
+        assertThat(observation?.toLat).isNull()
+        assertThat(observation?.toLon).isNull()
+        assertThat(observation?.intermediateStops?.single()?.lat).isNull()
+        assertThat(observation?.intermediateStops?.single()?.lon).isNull()
         assertThat(observation?.fromStopHeadsign).isNull()
         assertThat(observation?.toStopHeadsign).isNull()
         assertThat(observation?.fromArrivalTime).isNull()
@@ -386,12 +398,14 @@ class JourneyLegObservationServiceTest {
         departureTime: String? = null,
         plannedArrivalAt: Instant? = null,
         plannedDepartureAt: Instant? = null,
+        lat: Double? = null,
+        lon: Double? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
         name = externalId,
-        lat = null,
-        lon = null,
+        lat = lat,
+        lon = lon,
         stopSequence = sequence,
         arrivalTime = arrivalTime,
         arrivalTimeSeconds = null,

@@ -54,6 +54,7 @@ import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDistinctPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedOvernightPlanned // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
@@ -637,6 +638,18 @@ private fun ItineraryCard(
             if (itinerary.legs.any { it.geometryTruncated }) {
                 Text(
                     stringResource(R.string.plan_geometry_bounded),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            val markedStops = itinerary.legs.any { leg ->
+                publishedStopCoordinate(leg.fromLat, leg.fromLon) != null ||
+                    publishedStopCoordinate(leg.toLat, leg.toLon) != null ||
+                    leg.intermediateStops.orEmpty().any { publishedStopCoordinate(it.lat, it.lon) != null }
+            }
+            if (markedStops) {
+                Text(
+                    stringResource(R.string.plan_stop_markers),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 4.dp),
                 )

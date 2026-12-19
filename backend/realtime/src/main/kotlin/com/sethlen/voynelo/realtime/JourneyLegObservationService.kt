@@ -50,6 +50,10 @@ class JourneyLegObservationService(
             toPlatformCode = toStop?.platformCode,
             fromStopCode = fromStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
             toStopCode = toStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
+            fromLat = publishedStopCoordinate(fromStop)?.first,
+            fromLon = publishedStopCoordinate(fromStop)?.second,
+            toLat = publishedStopCoordinate(toStop)?.first,
+            toLon = publishedStopCoordinate(toStop)?.second,
             fromStopHeadsign = fromStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             toStopHeadsign = toStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             fromArrivalTime = publishedClock(fromStop?.arrivalTime),
@@ -230,6 +234,14 @@ data class JourneyLegObservation(
     val intermediateStops: List<JourneyIntermediateStop>? = null,
     /** True when more intermediate stops exist past the published cap. */
     val intermediateStopsTruncated: Boolean = false, // pragma: allowlist secret
+    /** Published boarding stop latitude. Missing or invalid stays null. */
+    val fromLat: Double? = null,
+    /** Published boarding stop longitude. Missing or invalid stays null. */
+    val fromLon: Double? = null,
+    /** Published alighting stop latitude. Missing or invalid stays null. */
+    val toLat: Double? = null,
+    /** Published alighting stop longitude. Missing or invalid stays null. */
+    val toLon: Double? = null,
 )
 
 /** Published stop between the matched boarding and alighting stops. */
@@ -262,6 +274,10 @@ data class JourneyIntermediateStop(
     val plannedArrivalAt: Instant? = null,
     /** Published planned departure instant. Missing stays null. */
     val plannedDepartureAt: Instant? = null,
+    /** Published stop latitude. Missing or invalid stays null. */
+    val lat: Double? = null,
+    /** Published stop longitude. Missing or invalid stays null. */
+    val lon: Double? = null,
 )
 
 /** Irish stop name only when the matched stop publishes one that differs from its published name. */
@@ -274,6 +290,15 @@ private fun publishedIrishStopName(stop: TripStopTime?): String? {
 
 /** GTFS timepoint is 0 approximate or 1 exact. Blank, missing, and other values stay unpublished. */
 private fun publishedTimepoint(value: Int?): Int? = value?.takeIf { it == 0 || it == 1 }
+
+/** Published stop coordinates only when both values are finite and inside the geographic range. */
+private fun publishedStopCoordinate(stop: TripStopTime?): Pair<Double, Double>? {
+    val lat = stop?.lat ?: return null
+    val lon = stop.lon ?: return null
+    if (!lat.isFinite() || !lon.isFinite()) return null
+    if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+    return lat to lon
+}
 
 /** Publish GTFS agency_lang only when the stored value is nonblank and has no whitespace. */
 private fun publishedAgencyLang(raw: String?): String? {
@@ -331,6 +356,8 @@ private fun publishedIntermediateStops(
                     timepoint = publishedTimepoint(stop.timepoint),
                     plannedArrivalAt = stop.plannedArrivalAt,
                     plannedDepartureAt = stop.plannedDepartureAt,
+                    lat = publishedStopCoordinate(stop)?.first,
+                    lon = publishedStopCoordinate(stop)?.second,
                 )
             }
     if (between.isEmpty()) return null to false // pragma: allowlist secret

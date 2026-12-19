@@ -258,6 +258,15 @@ func publishedDistinctArrival(_ arrivalTime: String?, _ departureTime: String?) 
     return arrival
 }
 
+func publishedStopCoordinate(_ lat: Double?, _ lon: Double?) -> (Double, Double)? {
+    guard let lat, let lon, lat.isFinite, lon.isFinite,
+          (-90.0 ... 90.0).contains(lat), (-180.0 ... 180.0).contains(lon)
+    else {
+        return nil
+    }
+    return (lat, lon)
+}
+
 func publishedOvernightPlanned(_ clock: String?, _ plannedAt: String?) -> String? {
     let published = clock?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let planned = plannedAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -1086,6 +1095,8 @@ struct JourneyIntermediateStop: Decodable, Sendable {
     var timepoint: Int? = nil
     var plannedArrivalAt: String? = nil
     var plannedDepartureAt: String? = nil
+    var lat: Double? = nil
+    var lon: Double? = nil
 }
 
 struct JourneyLeg: Decodable, Identifiable, Sendable {
@@ -1156,6 +1167,10 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var addedServiceDates: [String]? = nil
     var removedServiceDates: [String]? = nil
     var serviceExceptionsTruncated: Bool? = nil
+    var fromLat: Double? = nil
+    var fromLon: Double? = nil
+    var toLat: Double? = nil
+    var toLon: Double? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

@@ -334,6 +334,7 @@
     <string name="plan_transfers"> · %1$d transfers</string>
     <string name="plan_geometry_key">OTP published geometry for %1$d leg(s), %2$d points. Google Maps key required to draw it; the leg list below still uses OTP modes and times.</string>
     <string name="plan_geometry_bounded">Geometry is bounded at 2000 points per leg. Extra OTP points were omitted.</string>
+    <string name="plan_stop_markers">Stop markers use published schedule coordinates.</string>
     <string name="plan_geometry_missing">OTP did not return drawable leg geometry. Walking and transit paths are not inferred from stop coordinates.</string>
     <string name="plan_leave_now">Leave now</string>
     <string name="plan_depart_at">Depart at</string>
@@ -570,7 +571,7 @@
     <string name="settings_provider_line">• %1$s (%2$s)</string>
     <string name="settings_provider_licence_line"> — licence: %1$s</string>
     <string name="settings_provider_live_line"> — live verified: %1$s</string>
-    <string name="map_journey_geometry_a11y">Published OTP journey geometry</string>
+    <string name="map_journey_geometry_a11y">Published OTP journey geometry and schedule stop markers</string>
     <string name="map_nearby_a11y">Map of nearby stops and live vehicle markers</string>
     <string name="map_route_shape_a11y">Published route shape and stop sequence</string>
     <string name="plan_leg_a11y">%1$s from %2$s to %3$s, %4$s</string>

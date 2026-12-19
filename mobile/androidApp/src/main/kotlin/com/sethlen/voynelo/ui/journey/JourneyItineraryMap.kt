@@ -14,9 +14,12 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.publishedMapStroke // pragma: allowlist secret
 
 /**
@@ -46,7 +49,23 @@ fun JourneyItineraryMap(
                 null
             }
         }
-    val allPoints = legs.flatMap { it.first }
+    val stopMarkers =
+        itinerary.legs.flatMap { leg ->
+            buildList {
+                publishedStopCoordinate(leg.fromLat, leg.fromLon)?.let { (lat, lon) ->
+                    add((leg.fromName ?: leg.fromStopId ?: "Stop") to LatLng(lat, lon))
+                }
+                leg.intermediateStops.orEmpty().forEach { stop ->
+                    publishedStopCoordinate(stop.lat, stop.lon)?.let { (lat, lon) ->
+                        add(stop.name to LatLng(lat, lon))
+                    }
+                }
+                publishedStopCoordinate(leg.toLat, leg.toLon)?.let { (lat, lon) ->
+                    add((leg.toName ?: leg.toStopId ?: "Stop") to LatLng(lat, lon))
+                }
+            }
+        }.distinctBy { it.first to it.second }
+    val allPoints = legs.flatMap { it.first } + stopMarkers.map { it.second }
     val cameraPositionState =
         rememberCameraPositionState {
             val first = allPoints.firstOrNull() ?: LatLng(0.0, 0.0)
@@ -77,6 +96,12 @@ fun JourneyItineraryMap(
     ) {
         legs.forEach { (points, color) ->
             Polyline(points = points, color = color, width = 8f)
+        }
+        stopMarkers.forEach { (name, position) ->
+            Marker(
+                state = MarkerState(position = position),
+                title = name,
+            )
         }
     }
 }

@@ -360,6 +360,7 @@
 "plan_transfers" = " · %d transfers";
 "plan_geometry_key" = "OTP published geometry for %d leg(s).";
 "plan_geometry_bounded" = "Geometry is bounded at 2000 points per leg. Extra OTP points were omitted.";
+"plan_stop_markers" = "Stop markers use published schedule coordinates.";
 "plan_geometry_missing" = "OTP did not return drawable leg geometry. Walking and transit paths are not inferred from stop coordinates.";
 "plan_leave_now" = "Leave now";
 "plan_depart_at" = "Depart at";
@@ -569,7 +570,7 @@
 "settings_provider_line" = "• %@ (%@)";
 "settings_provider_licence_line" = " — licence: %@";
 "settings_provider_live_line" = " — live verified: %@";
-"map_journey_geometry_a11y" = "Published OTP journey geometry";
+"map_journey_geometry_a11y" = "Published OTP journey geometry and schedule stop markers";
 "map_nearby_a11y" = "Map of nearby stops and live vehicle markers";
 "map_route_shape_a11y" = "Published route shape and stop sequence";
 "plan_leg_a11y" = "%@ from %@ to %@, %@";

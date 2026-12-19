@@ -58,6 +58,8 @@ data class JourneyIntermediateStop(
     val timepoint: Int? = null,
     val plannedArrivalAt: String? = null,
     val plannedDepartureAt: String? = null,
+    val lat: Double? = null,
+    val lon: Double? = null,
 )
 
 @Serializable
@@ -129,7 +131,19 @@ data class JourneyLeg(
     val addedServiceDates: List<String>? = null,
     val removedServiceDates: List<String>? = null,
     val serviceExceptionsTruncated: Boolean? = null,
+    val fromLat: Double? = null,
+    val fromLon: Double? = null,
+    val toLat: Double? = null,
+    val toLon: Double? = null,
 )
+
+/** Published stop coordinates only when both values are finite and inside the geographic range. */
+fun publishedStopCoordinate(lat: Double?, lon: Double?): Pair<Double, Double>? {
+    if (lat == null || lon == null) return null
+    if (!lat.isFinite() || !lon.isFinite()) return null
+    if (lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+    return lat to lon
+}
 
 /** Published planner timezone. Blank or missing stays absent. */
 fun publishedPlannerTimeZone(raw: String?): String? =

@@ -904,6 +904,15 @@ struct JourneyPlannerScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if itinerary.legs.contains(where: { leg in
+                publishedStopCoordinate(leg.fromLat, leg.fromLon) != nil
+                    || publishedStopCoordinate(leg.toLat, leg.toLon) != nil
+                    || (leg.intermediateStops ?? []).contains { publishedStopCoordinate($0.lat, $0.lon) != nil }
+            }) {
+                Text(L10n.t("plan_stop_markers"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
