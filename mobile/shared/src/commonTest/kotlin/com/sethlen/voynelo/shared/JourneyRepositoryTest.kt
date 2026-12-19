@@ -6,6 +6,7 @@ import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyPlanRequest // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyStatus // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.itineraryClockTimeZone // pragma: allowlist secret
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -65,6 +66,7 @@ class JourneyRepositoryTest {
             assertEquals("Harbour via Trinity", response.itineraries[0].legs[1].headsign)
             assertEquals("gtfs-rt-trip-update", response.itineraries[0].legs[1].provenance)
             assertEquals("Europe/Dublin", response.itineraries[0].legs[1].timeZone)
+            assertEquals("Europe/Dublin", itineraryClockTimeZone(response.itineraries[0]))
             assertEquals(true, response.itineraries[0].legs[1].operatesOnServiceDate) // pragma: allowlist secret
             assertEquals(null, response.itineraries[0].legs[0].operatesOnServiceDate)
             assertEquals(null, response.itineraries[0].legs[0].fromPlatformCode)

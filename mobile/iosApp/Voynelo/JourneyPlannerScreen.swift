@@ -400,7 +400,7 @@ struct JourneyPlannerScreen: View {
                     }
                     ForEach(Array(response.itineraries.enumerated()), id: \.offset) { index, itinerary in
                         Section(itineraryTitle(index: index, itinerary: itinerary)) {
-                            if let window = clockWindow(start: itinerary.startTime, end: itinerary.endTime) {
+                            if let window = clockWindow(start: itinerary.startTime, end: itinerary.endTime, timeZone: itineraryClockTimeZone(itinerary)) {
                                 Text(window)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -412,7 +412,7 @@ struct JourneyPlannerScreen: View {
                             }
                             if !itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }),
                                let estimatedEnd = itinerary.estimatedEndTime,
-                               let estimatedClock = formatClock(estimatedEnd),
+                               let estimatedClock = formatClock(estimatedEnd, timeZone: itineraryClockTimeZone(itinerary)),
                                let estimatedDuration = itinerary.estimatedDurationSeconds {
                                 Text(L10n.format("plan_estimated_arrival", estimatedClock, formatDuration(estimatedDuration)))
                                     .font(.caption)
@@ -519,7 +519,7 @@ struct JourneyPlannerScreen: View {
                                     NavigationLink {
                                         TripDetailScreen(
                                             tripId: canonicalTripId,
-                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime)
+                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
                                         )
                                     } label: {
                                         Text(L10n.t("plan_open_trip"))
@@ -564,11 +564,11 @@ struct JourneyPlannerScreen: View {
         return leg.mode
     }
 
-    private func planServiceDate(itineraryStart: String?) -> String {
+    private func planServiceDate(itineraryStart: String?, timeZone: String? = nil) -> String {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(identifier: "Europe/Dublin") ?? .gmt
+        formatter.timeZone = TimeZone(identifier: plannerDisplayTimeZone(timeZone)) ?? .gmt
         formatter.dateFormat = "yyyy-MM-dd"
         if let itineraryStart, let start = ISO8601DateFormatter().date(from: itineraryStart) {
             return formatter.string(from: start)
@@ -581,14 +581,14 @@ struct JourneyPlannerScreen: View {
 
     private func legDetail(_ leg: JourneyLeg) -> String {
         let duration = formatDuration(leg.durationSeconds)
-        if let window = clockWindow(start: leg.startTime, end: leg.endTime) {
+        if let window = clockWindow(start: leg.startTime, end: leg.endTime, timeZone: leg.timeZone) {
             return "\(duration) · \(window)"
         }
         return duration
     }
 
     private func estimatedWindow(_ leg: JourneyLeg) -> String? {
-        clockWindow(start: leg.estimatedStartTime, end: leg.estimatedEndTime)
+        clockWindow(start: leg.estimatedStartTime, end: leg.estimatedEndTime, timeZone: leg.timeZone)
     }
 
     private func isoWindow(start: String?, end: String?) -> (String, String)? {
@@ -623,19 +623,19 @@ struct JourneyPlannerScreen: View {
         }
     }
 
-    private func clockWindow(start: String?, end: String?) -> String? {
-        guard let startClock = formatClock(start), let endClock = formatClock(end) else {
+    private func clockWindow(start: String?, end: String?, timeZone: String?) -> String? {
+        guard let startClock = formatClock(start, timeZone: timeZone), let endClock = formatClock(end, timeZone: timeZone) else {
             return nil
         }
-        return L10n.format("plan_window", startClock, endClock)
+        return L10n.format("plan_window", startClock, endClock, plannerDisplayTimeZone(timeZone))
     }
 
-    private func formatClock(_ raw: String?) -> String? {
+    private func formatClock(_ raw: String?, timeZone: String? = nil) -> String? {
         guard let raw, let date = ISO8601DateFormatter().date(from: raw) else {
             return nil
         }
         let formatter = DateFormatter()
-        formatter.timeZone = TimeZone(identifier: "Europe/Dublin")
+        formatter.timeZone = TimeZone(identifier: plannerDisplayTimeZone(timeZone))
         formatter.dateFormat = "HH:mm"
         return formatter.string(from: date)
     }

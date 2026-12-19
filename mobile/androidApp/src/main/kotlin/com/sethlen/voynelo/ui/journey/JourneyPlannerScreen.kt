@@ -40,12 +40,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.Instant
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.itineraryClockTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
@@ -494,10 +494,11 @@ private fun ItineraryCard(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() },
         )
-        val window = listOfNotNull(formatClock(itinerary.startTime), formatClock(itinerary.endTime))
+        val itineraryZone = plannerDisplayTimeZone(itineraryClockTimeZone(itinerary))
+        val window = listOfNotNull(formatClock(itinerary.startTime, itineraryZone), formatClock(itinerary.endTime, itineraryZone))
         if (window.size == 2) {
             Text(
-                stringResource(R.string.plan_window, window[0], window[1]),
+                stringResource(R.string.plan_window, window[0], window[1], itineraryZone),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -512,7 +513,7 @@ private fun ItineraryCard(
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
-        val estimatedArrival = formatClock(itinerary.estimatedEndTime)
+        val estimatedArrival = formatClock(itinerary.estimatedEndTime, itineraryZone)
         val estimatedDuration = itinerary.estimatedDurationSeconds
         val cancelled = itinerary.legs.any { it.freshness == "CANCELLED" }
         if (!cancelled && estimatedArrival != null && estimatedDuration != null) {
@@ -579,10 +580,11 @@ private fun ItineraryCard(
         }
         itinerary.legs.forEach { leg ->
             val route = leg.routeShortName?.let { " $it" }.orEmpty()
+            val legZone = plannerDisplayTimeZone(leg.timeZone)
             val times =
-                listOfNotNull(formatClock(leg.startTime), formatClock(leg.endTime))
+                listOfNotNull(formatClock(leg.startTime, legZone), formatClock(leg.endTime, legZone))
                     .takeIf { it.size == 2 }
-                    ?.let { " · ${it[0]}–${it[1]}" }
+                    ?.let { " · ${it[0]}–${it[1]} $legZone" }
                     .orEmpty()
             Text(
                 stringResource(
@@ -659,7 +661,7 @@ private fun ItineraryCard(
                 )
             } else {
                 val estimated =
-                    listOfNotNull(formatClock(leg.estimatedStartTime), formatClock(leg.estimatedEndTime))
+                    listOfNotNull(formatClock(leg.estimatedStartTime, legZone), formatClock(leg.estimatedEndTime, legZone))
                         .takeIf { it.size == 2 }
                         ?.let { "${it[0]}–${it[1]}" }
                 val delayMinutes = leg.delaySeconds?.takeIf { it > 0 }?.let { (it + 59) / 60 }
@@ -695,7 +697,7 @@ private fun ItineraryCard(
     }
         itinerary.legs.forEach { leg ->
             val canonicalTripId = leg.canonicalTripId?.takeIf { it.isNotBlank() } ?: return@forEach
-            val serviceDate = leg.serviceDate ?: itineraryServiceDate(leg.startTime ?: itinerary.startTime)
+            val serviceDate = leg.serviceDate ?: itineraryServiceDate(leg.startTime ?: itinerary.startTime, leg.timeZone ?: itineraryClockTimeZone(itinerary))
             OutlinedButton(
                 onClick = { onOpenTrip(canonicalTripId, serviceDate) },
                 modifier = Modifier.padding(top = 4.dp),
@@ -733,12 +735,17 @@ private fun PlanWhenChips(
 }
 
 private val dublinClock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-private val dublinZone: ZoneId = ZoneId.of("Europe/Dublin")
 
-internal fun formatClock(raw: String?): String? {
+internal fun plannerDisplayTimeZone(timeZone: String?): String =
+    plannerZone(timeZone).id
+
+internal fun formatClock(
+    raw: String?,
+    timeZone: String? = null,
+): String? {
     if (raw.isNullOrBlank()) return null
     return try {
-        dublinClock.format(Instant.parse(raw).atZone(dublinZone))
+        dublinClock.format(Instant.parse(raw).atZone(plannerZone(timeZone)))
     } catch (_: Exception) {
         null
     }

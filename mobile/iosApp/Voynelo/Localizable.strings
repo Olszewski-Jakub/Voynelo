@@ -538,7 +538,7 @@
 "duration_minutes" = "%d min";
 "duration_minutes_seconds" = "%d min %d s";
 "duration_seconds" = "%d s";
-"plan_window" = "%@ – %@ Europe/Dublin";
+"plan_window" = "%@ – %@ %@";
 "plan_planned_iso" = "Planned %@ – %@";
 "plan_estimated_iso" = "Estimated %@ – %@";
 "plan_estimated_arrival_iso" = "Estimated arrival %@";

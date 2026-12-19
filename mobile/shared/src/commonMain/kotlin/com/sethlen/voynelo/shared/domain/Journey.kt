@@ -69,6 +69,19 @@ data class JourneyLeg(
     val timeZone: String? = null,
 )
 
+/** Published planner timezone. Blank or missing stays absent. */
+fun publishedPlannerTimeZone(raw: String?): String? =
+    raw?.trim()?.takeIf { it.isNotEmpty() }
+
+/**
+ * Shared published timezone for an itinerary clock.
+ * Mixed or missing leg timezones stay absent.
+ */
+fun itineraryClockTimeZone(itinerary: JourneyItinerary): String? {
+    val published = itinerary.legs.mapNotNull { publishedPlannerTimeZone(it.timeZone) }.distinct()
+    return published.singleOrNull()
+}
+
 @Serializable
 data class JourneyGeometryPoint(
     val lat: Double,

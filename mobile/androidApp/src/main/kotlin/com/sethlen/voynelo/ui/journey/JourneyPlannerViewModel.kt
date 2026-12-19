@@ -424,12 +424,21 @@ internal fun JourneyPlannerForm.toRequest(): JourneyPlanRequest {
     )
 }
 
-internal fun itineraryServiceDate(startTime: String?): String? {
+internal fun itineraryServiceDate(
+    startTime: String?,
+    timeZone: String? = null,
+): String? {
     val raw = startTime?.trim().orEmpty()
     if (raw.isEmpty()) return null
     return runCatching {
-        java.time.Instant.parse(raw).atZone(DUBLIN).toLocalDate().toString()
+        java.time.Instant.parse(raw).atZone(plannerZone(timeZone)).toLocalDate().toString()
     }.getOrNull()
+}
+
+internal fun plannerZone(timeZone: String?): ZoneId {
+    val published = timeZone?.trim().orEmpty()
+    if (published.isEmpty()) return DUBLIN
+    return runCatching { ZoneId.of(published) }.getOrDefault(DUBLIN)
 }
 
 internal fun dublinDate(raw: String): LocalDate =

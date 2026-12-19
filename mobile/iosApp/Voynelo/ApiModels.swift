@@ -931,6 +931,23 @@ func cachedTripTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> Str
     )
 }
 
+func publishedPlannerTimeZone(_ raw: String?) -> String? {
+    let zone = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return zone.isEmpty ? nil : zone
+}
+
+func itineraryClockTimeZone(_ itinerary: JourneyItinerary) -> String? {
+    let published = Array(Set(itinerary.legs.compactMap { publishedPlannerTimeZone($0.timeZone) }))
+    return published.count == 1 ? published[0] : nil
+}
+
+func plannerDisplayTimeZone(_ raw: String?) -> String {
+    if let published = publishedPlannerTimeZone(raw), TimeZone(identifier: published) != nil {
+        return published
+    }
+    return "Europe/Dublin"
+}
+
 func searchCacheTimeZone(_ response: SearchResponse) -> String? {
     searchCacheTimeZone(response.stops.map(\.timeZone) + response.routes.map(\.timeZone))
 }

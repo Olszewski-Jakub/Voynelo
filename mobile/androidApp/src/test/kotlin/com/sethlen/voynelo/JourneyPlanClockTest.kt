@@ -67,7 +67,16 @@ class JourneyPlanClockTest {
     @Test
     fun formatsOtpInstantInDublin() {
         assertEquals("09:00", formatClock("2026-12-19T09:00:00Z"))
+        assertEquals("09:00", formatClock("2026-12-19T09:00:00Z", "Europe/Dublin"))
+        assertEquals("04:00", formatClock("2026-12-19T09:00:00Z", "America/New_York"))
+        assertEquals("09:00", formatClock("2026-12-19T09:00:00Z", "  "))
         assertEquals("2026-12-19T09:00:00Z", dublinInstant(LocalDate.of(2026, 12, 19), "09:00"))
+    }
+
+    @Test
+    fun itineraryStartUsesThePublishedServiceDate() {
+        assertEquals("2026-12-19", itineraryServiceDate("2026-12-20T02:30:00Z", "America/New_York"))
+        assertEquals("2026-12-20", itineraryServiceDate("2026-12-20T02:30:00Z", "Europe/Dublin"))
     }
 
     @Test
