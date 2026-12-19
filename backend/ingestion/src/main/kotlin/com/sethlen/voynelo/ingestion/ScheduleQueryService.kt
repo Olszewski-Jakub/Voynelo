@@ -1002,7 +1002,7 @@ class ScheduleQueryService(
         val rows =
             jdbcTemplate.query(
                 """
-                SELECT r.canonical_id, r.route_short_name, r.route_type, r.route_color, r.route_text_color
+                SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type, r.route_color, r.route_text_color
                 FROM gtfs_routes r
                 JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -1013,6 +1013,7 @@ class ScheduleQueryService(
                     PublishedRouteIdentity(
                         id = rs.getString("canonical_id"),
                         shortName = rs.getString("route_short_name")?.trim()?.takeIf { it.isNotEmpty() },
+                        longName = rs.getString("route_long_name")?.trim()?.takeIf { it.isNotEmpty() },
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),

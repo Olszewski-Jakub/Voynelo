@@ -257,6 +257,13 @@ private fun AlertRow(alert: ServiceAlert) {
                     }
                 }
             }
+            informedRoutes.mapNotNull { it.longName?.trim()?.takeIf { name -> name.isNotEmpty() } }.distinct().forEach { longName ->
+                Text(
+                    longName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         val routeLabels = alert.routeDisplayLabels()
         val stopLabels = alert.stopDisplayLabels()

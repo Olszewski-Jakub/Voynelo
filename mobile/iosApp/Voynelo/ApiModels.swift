@@ -811,6 +811,7 @@ struct ServiceAlert: Decodable, Identifiable, Sendable {
 struct AlertInformedRoute: Decodable, Sendable {
     let id: String
     let shortName: String?
+    var longName: String? = nil
     let mode: String?
     let color: String?
     let textColor: String?

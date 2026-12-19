@@ -207,6 +207,7 @@ class AlertQueryService(
             AlertInformedRoute(
                 id = id,
                 shortName = published?.shortName,
+                longName = published?.longName,
                 mode = published?.mode,
                 color = published?.color,
                 textColor = published?.textColor,

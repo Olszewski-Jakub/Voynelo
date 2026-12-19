@@ -208,6 +208,14 @@ private struct AlertRow: View {
                         }
                     }
                 }
+                ForEach(informedRoutes.compactMap { route -> String? in
+                    let name = route.longName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    return name.isEmpty ? nil : name
+                }, id: \.self) { longName in
+                    Text(longName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             } else if !alert.routeDisplayLabels.isEmpty {
                 Text(L10n.format("routes_list", alert.routeDisplayLabels.joined(separator: ", ")))
                     .font(.caption)

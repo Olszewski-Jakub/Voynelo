@@ -257,6 +257,7 @@ fun ParsedRtFeed.toHistorySamples(): List<PublicVehicleHistorySample> {
 data class AlertInformedRoute(
     val id: String,
     val shortName: String? = null,
+    val longName: String? = null,
     val mode: String? = null,
     val color: String? = null,
     val textColor: String? = null,

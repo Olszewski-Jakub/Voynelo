@@ -453,6 +453,13 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
+                        alert.informedRoutes.mapNotNull { it.longName?.trim()?.takeIf { name -> name.isNotEmpty() } }.distinct().forEach { longName ->
+                            Text(
+                                longName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (stopLabels.isNotEmpty()) {
                             Text(
                                 stringResource(R.string.stops_list, stopLabels.joinToString()),

@@ -60,6 +60,7 @@ class AlertScheduleEnrichmentTest {
             PublishedRouteIdentity(
                 id = "xx-aurora.transit/schedules/aurora:bus1",
                 shortName = "B1",
+                longName = "College Green City Loop (SYNTHETIC)",
                 mode = "BUS",
                 color = "1F6FEB",
                 textColor = "FFFFFF",
@@ -80,6 +81,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.routeIds).containsExactly("xx-aurora.transit/schedules/aurora:bus1")
         assertThat(alert.informedRoutes).hasSize(1)
         assertThat(alert.informedRoutes.single().shortName).isEqualTo("B1")
+        assertThat(alert.informedRoutes.single().longName).isEqualTo("College Green City Loop (SYNTHETIC)")
         assertThat(alert.informedRoutes.single().mode).isEqualTo("BUS")
         assertThat(alert.informedRoutes.single().color).isEqualTo("1F6FEB")
         assertThat(alert.informedRoutes.single().textColor).isEqualTo("FFFFFF")
@@ -101,6 +103,7 @@ class AlertScheduleEnrichmentTest {
 
         assertThat(alert.informedRoutes.single().id).isEqualTo("xx-aurora.transit/schedules/aurora:bus1")
         assertThat(alert.informedRoutes.single().shortName).isNull()
+        assertThat(alert.informedRoutes.single().longName).isNull()
         assertThat(alert.informedRoutes.single().color).isNull()
         assertThat(alert.informedStops.single().name).isNull()
     }

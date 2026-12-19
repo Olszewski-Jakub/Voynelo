@@ -484,6 +484,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].receivedAt") { value("2024-12-16T16:00:30Z") }
                 jsonPath("$.alerts[0].provenance") { value("gtfs-rt-service-alert") }
                 jsonPath("$.alerts[0].informedRoutes[0].shortName") { value("B1") }
+                jsonPath("$.alerts[0].informedRoutes[0].longName") { value("College Green City Loop (SYNTHETIC)") }
                 jsonPath("$.alerts[0].informedRoutes[0].color") { value("1F6FEB") }
                 jsonPath("$.alerts[0].informedRoutes[0].textColor") { value("FFFFFF") }
                 jsonPath("$.alerts[0].informedStops[0].name") { value("Aurora Harbour Terminal") }

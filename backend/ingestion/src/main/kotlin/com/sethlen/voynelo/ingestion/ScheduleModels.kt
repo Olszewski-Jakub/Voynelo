@@ -384,6 +384,7 @@ data class RouteDeparturesResponse(
 data class PublishedRouteIdentity(
     val id: String,
     val shortName: String?,
+    val longName: String?,
     val mode: String?,
     val color: String?,
     val textColor: String?,
