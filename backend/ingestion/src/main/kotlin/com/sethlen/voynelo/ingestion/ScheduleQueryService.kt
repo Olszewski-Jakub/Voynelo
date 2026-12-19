@@ -401,6 +401,7 @@ class ScheduleQueryService(
                 .getOrDefault(java.time.ZoneOffset.UTC)
         val date = serviceDate ?: route.serviceDate ?: LocalDate.now(zone)
         val activeServices = activeServiceIds(route.snapshotId, date)
+        val exceptions = serviceExceptions(route.snapshotId, date)
         if (activeServices.isEmpty()) {
             return RouteDeparturesResponse(
                 routeId = route.id,
@@ -505,6 +506,7 @@ class ScheduleQueryService(
                         timepoint = publishedTimepoint(rs.getObject("timepoint")),
                         wheelchairAccessible = publishedAccessFlag(rs.getObject("wheelchair_accessible")),
                         bikesAllowed = publishedAccessFlag(rs.getObject("bikes_allowed")),
+                        serviceException = exceptions[rs.getString("service_id")],
                     )
                 },
                 *params.toTypedArray(),
@@ -648,6 +650,7 @@ class ScheduleQueryService(
         return trip.copy(
             serviceDate = date,
             operatesOnServiceDate = operates,
+            serviceException = serviceExceptions(trip.snapshotId, date)[trip.serviceId],
             stopTimes = stopLoad.stopTimes,
             stopTimesTruncated = stopLoad.truncated,
             shape = shapeLoad.points,
@@ -851,6 +854,7 @@ class ScheduleQueryService(
                 ?: java.time.ZoneOffset.UTC
         val date = serviceDate ?: LocalDate.now(zone)
         val activeServices = activeServiceIds(stop.snapshotId, date)
+        val exceptions = serviceExceptions(stop.snapshotId, date)
         if (activeServices.isEmpty()) {
             return StopDeparturesResponse(
                 stopId = canonical.value,
@@ -967,6 +971,7 @@ class ScheduleQueryService(
                         timepoint = publishedTimepoint(rs.getObject("timepoint")),
                         wheelchairAccessible = publishedAccessFlag(rs.getObject("wheelchair_accessible")),
                         bikesAllowed = publishedAccessFlag(rs.getObject("bikes_allowed")),
+                        serviceException = exceptions[rs.getString("service_id")],
                     )
                 },
                 *params.toTypedArray(),
@@ -1053,6 +1058,7 @@ class ScheduleQueryService(
         stopOffset: Int,
     ): DirectionsLoad {
         val active = activeServiceIds(route.snapshotId, serviceDate).toSet()
+        val exceptions = serviceExceptions(route.snapshotId, serviceDate)
         val trips =
             jdbcTemplate.query(
                 """
@@ -1111,6 +1117,7 @@ class ScheduleQueryService(
                     canonicalTripId = CanonicalId.of(route.providerId, route.feedId, trip.tripId).value,
                     shapeId = trip.shapeId,
                     operatesOnServiceDate = operates,
+                    serviceException = exceptions[trip.serviceId],
                     stops = stopLoad.stops,
                     stopsTruncated = stopLoad.truncated,
                     shape = shapeLoad.points,
@@ -1414,6 +1421,31 @@ class ScheduleQueryService(
 
     /** GTFS wheelchair and bike flags are 1 or 2. Blank, 0, and other values stay unpublished. */
     private fun publishedAccessFlag(raw: Any?): Int? {
+        val value = (raw as? Number)?.toInt() ?: return null
+        return value.takeIf { it == 1 || it == 2 }
+    }
+
+    private fun serviceExceptions(
+        snapshotId: UUID,
+        date: LocalDate,
+    ): Map<String, Int> =
+        jdbcTemplate
+            .query(
+                """
+                SELECT service_id, exception_type
+                FROM gtfs_calendar_dates
+                WHERE snapshot_id = ? AND date = ?
+                """.trimIndent(),
+                { rs, _ ->
+                    rs.getString("service_id") to publishedServiceException(rs.getObject("exception_type"))
+                },
+                snapshotId,
+                date,
+            ).mapNotNull { (serviceId, exception) -> exception?.let { serviceId to it } }
+            .toMap()
+
+    /** GTFS calendar_dates exception_type is 1 added or 2 removed. Other values stay unpublished. */
+    private fun publishedServiceException(raw: Any?): Int? {
         val value = (raw as? Number)?.toInt() ?: return null
         return value.takeIf { it == 1 || it == 2 }
     }

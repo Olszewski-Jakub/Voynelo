@@ -460,6 +460,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let label = publishedServiceExceptionLabel(stop.nextDeparture?.serviceException) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(nearbyNextDepartureLabel(stop))
                         .font(.caption)
                     if let caption = departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt) {
@@ -603,6 +608,11 @@ struct NearbyStopsScreen: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let label = publishedServiceExceptionLabel(stop.nextDeparture?.serviceException) {
+                            Text(label)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         Text(nearbyNextDepartureLabel(stop))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -638,7 +648,7 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(
-                [stop.name, publishedStopCodeLabel(stop.stopCode), L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), nearbyAgencyNameLabel(stop), nearbyTripShortNameLabel(stop), nearbyBlockIdLabel(stop), nearbyApproximateTimepointLabel(stop), nearbyWheelchairLabel(stop), nearbyBikesLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
+                [stop.name, publishedStopCodeLabel(stop.stopCode), L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), nearbyAgencyNameLabel(stop), nearbyTripShortNameLabel(stop), nearbyBlockIdLabel(stop), nearbyApproximateTimepointLabel(stop), nearbyWheelchairLabel(stop), nearbyBikesLabel(stop), publishedServiceExceptionLabel(stop.nextDeparture?.serviceException), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )

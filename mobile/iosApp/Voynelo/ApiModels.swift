@@ -93,6 +93,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var timepoint: Int? = nil
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
+    var serviceException: Int? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -224,6 +225,14 @@ func publishedBikesLabel(_ value: Int?) -> String? {
     switch value {
     case 1: return L10n.t("bikes_allowed")
     case 2: return L10n.t("bikes_not_allowed")
+    default: return nil
+    }
+}
+
+func publishedServiceExceptionLabel(_ value: Int?) -> String? {
+    switch value {
+    case 1: return L10n.t("service_added")
+    case 2: return L10n.t("service_removed")
     default: return nil
     }
 }
@@ -515,6 +524,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var timepoint: Int? = nil
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
+    var serviceException: Int? = nil
     var translatedStopName: String? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
@@ -639,6 +649,7 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     var blockId: String? = nil
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
+    var serviceException: Int? = nil
 
     var id: String { tripId }
 
@@ -663,7 +674,8 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             tripShortName: tripShortName,
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
-            bikesAllowed: bikesAllowed
+            bikesAllowed: bikesAllowed,
+            serviceException: serviceException
         )
     }
 
@@ -688,7 +700,8 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             tripShortName: tripShortName,
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
-            bikesAllowed: bikesAllowed
+            bikesAllowed: bikesAllowed,
+            serviceException: serviceException
         )
     }
 }
@@ -726,6 +739,7 @@ struct TripDetailResponse: Decodable, Sendable {
     var blockId: String? = nil
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
+    var serviceException: Int? = nil
     let stopTimes: [TripStopTime]?
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
@@ -765,6 +779,7 @@ struct TripDetailResponse: Decodable, Sendable {
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,
+            serviceException: serviceException,
             stopTimes: stopTimes,
             stopTimesTruncated: truncated,
             shape: shape,
@@ -806,6 +821,7 @@ struct TripDetailResponse: Decodable, Sendable {
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,
+            serviceException: serviceException,
             stopTimes: stopTimes,
             stopTimesTruncated: stopTimesTruncated,
             shape: shape,

@@ -114,6 +114,11 @@ struct TripDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let label = publishedServiceExceptionLabel(trip.serviceException) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let agencyName = publishedAgencyName(trip.agencyName) {
                         Text(agencyName)
                             .font(.caption)

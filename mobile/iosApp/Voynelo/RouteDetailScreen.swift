@@ -231,6 +231,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let label = publishedServiceExceptionLabel(row.serviceException) {
+                                Text(label)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let label = publishedBikesLabel(row.bikesAllowed) {
                                 Text(label)
                                     .font(.caption)
@@ -347,6 +352,11 @@ struct RouteDetailScreen: View {
                             .foregroundStyle(.secondary)
                     }
                     if let label = publishedBikesLabel(direction.bikesAllowed) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let label = publishedServiceExceptionLabel(direction.serviceException) {
                         Text(label)
                             .font(.caption)
                             .foregroundStyle(.secondary)

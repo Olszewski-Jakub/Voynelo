@@ -708,4 +708,6 @@
     <string name="translated_stop_name">Irish name: %1$s</string>
     <string name="shape_distance">Published shape distance: %1$s</string>
     <string name="shape_distance_partial">Last shown shape distance: %1$s</string>
+    <string name="service_added">Added by calendar exception</string>
+    <string name="service_removed">Removed by calendar exception</string>
 </resources>

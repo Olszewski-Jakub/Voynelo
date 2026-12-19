@@ -357,6 +357,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let label = publishedServiceExceptionLabel(next.serviceException) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let label = publishedBikesLabel(next.bikesAllowed) {
                 Text(label)
                     .font(.caption)
@@ -495,6 +500,11 @@ struct FavouritesScreen: View {
                     .foregroundStyle(.secondary)
             }
             if let label = publishedWheelchairLabel(next.wheelchairAccessible) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let label = publishedServiceExceptionLabel(next.serviceException) {
                 Text(label)
                     .font(.caption)
                     .foregroundStyle(.secondary)

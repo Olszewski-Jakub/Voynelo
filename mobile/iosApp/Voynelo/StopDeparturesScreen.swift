@@ -235,6 +235,11 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let label = publishedServiceExceptionLabel(row.serviceException) {
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let pickup = publishedPickupLabel(row.pickupType) {
                     Text(pickup)
                         .font(.caption)

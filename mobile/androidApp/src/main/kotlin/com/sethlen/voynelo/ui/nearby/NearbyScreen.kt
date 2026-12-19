@@ -73,6 +73,7 @@ import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: all
 import com.sethlen.voynelo.shared.domain.nearbyBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyBikesLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
@@ -722,6 +723,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            nearbyServiceExceptionLabel(stop, scheduleCopy())?.let { label ->
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedPickupLabel(stop.nextDeparture?.pickupType, scheduleCopy())?.let { pickup ->
                 Text(
                     pickup,
@@ -887,6 +895,7 @@ private fun NearbyStopRow(
             nearbyApproximateTimepointLabel(stop, scheduleCopy()),
             nearbyWheelchairLabel(stop, scheduleCopy()),
             nearbyBikesLabel(stop, scheduleCopy()),
+            nearbyServiceExceptionLabel(stop, scheduleCopy()),
             publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
             nearbyNextDepartureLabel(stop, scheduleCopy()),
         ).joinToString(", ")
@@ -977,6 +986,13 @@ private fun NearbyStopRow(
                 )
             }
             nearbyBikesLabel(stop, scheduleCopy())?.let { label ->
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            nearbyServiceExceptionLabel(stop, scheduleCopy())?.let { label ->
                 Text(
                     label,
                     style = MaterialTheme.typography.bodySmall,

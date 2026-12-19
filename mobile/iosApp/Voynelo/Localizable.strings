@@ -707,3 +707,5 @@
 "translated_stop_name" = "Irish name: %@";
 "shape_distance" = "Published shape distance: %@";
 "shape_distance_partial" = "Last shown shape distance: %@";
+"service_added" = "Added by calendar exception";
+"service_removed" = "Removed by calendar exception";

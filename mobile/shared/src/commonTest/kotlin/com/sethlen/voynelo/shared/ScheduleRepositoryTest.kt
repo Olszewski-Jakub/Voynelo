@@ -24,6 +24,7 @@ import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowl
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
@@ -429,6 +430,10 @@ class ScheduleRepositoryTest {
             assertEquals("SCHEDULED", route.directions.first().stops.first().freshness)
             assertEquals("gtfs-schedule", route.directions.first().stops.first().provenance)
             assertEquals(true, route.directions.first().operatesOnServiceDate)
+            assertEquals(2, route.directions.first().serviceException)
+            assertEquals("Removed by calendar exception", publishedServiceExceptionLabel(2))
+            assertEquals("Added by calendar exception", publishedServiceExceptionLabel(1))
+            assertEquals(null, publishedServiceExceptionLabel(0))
             assertEquals("Aurora College Green", route.directions.first().stops.first().name)
             assertEquals(2, route.directions.first().shape.size)
             assertEquals(53.34440, route.directions.first().shape.first().lat)
@@ -597,6 +602,7 @@ class ScheduleRepositoryTest {
             assertEquals("https://example.invalid/aurora", trip.agencyUrl)
             assertEquals("2026-12-19", trip.serviceDate)
             assertEquals(true, trip.operatesOnServiceDate)
+            assertEquals(1, trip.serviceException)
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
             assertEquals("2026-12-20T01:15:00Z", trip.stopTimes.last().plannedDepartureAt)
             assertEquals("gtfs-schedule", trip.stopTimes.first().provenance)
@@ -1275,6 +1281,7 @@ class ScheduleRepositoryTest {
                   "tripShortName": "SYN-WD-OUT",
                   "wheelchairAccessible": 1,
                   "bikesAllowed": 1,
+                  "serviceException": 2,
                   "tripId": "aurora:bus1:wd:out",
                   "shapeId": "aurora:shape:bus1:out",
                   "operatesOnServiceDate": true,
@@ -1350,6 +1357,7 @@ class ScheduleRepositoryTest {
               "blockId": "SYN-BLOCK-B1",
               "wheelchairAccessible": 1,
               "bikesAllowed": 1,
+              "serviceException": 1,
               "directionId": 0,
               "serviceId": "aurora:overnight",
               "shapeId": "aurora:shape:bus1:out",

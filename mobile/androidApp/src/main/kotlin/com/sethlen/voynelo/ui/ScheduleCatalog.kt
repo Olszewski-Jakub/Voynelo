@@ -55,6 +55,8 @@ fun scheduleCopy(): ScheduleCopy {
         wheelchairNotAccessible = wheelchairNotAccessible,
         bikesAllowed = bikesAllowed,
         bikesNotAllowed = bikesNotAllowed,
+        serviceAdded = stringResource(R.string.service_added),
+        serviceRemoved = stringResource(R.string.service_removed),
         pickupNone = stringResource(R.string.pickup_none),
         pickupPhone = stringResource(R.string.pickup_phone),
         pickupCoordinate = stringResource(R.string.pickup_coordinate),

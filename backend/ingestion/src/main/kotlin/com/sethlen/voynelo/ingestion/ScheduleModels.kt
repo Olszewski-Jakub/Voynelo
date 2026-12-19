@@ -89,6 +89,8 @@ data class NearbyNextDeparture(
     val wheelchairAccessible: Int? = null,
     /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
     val bikesAllowed: Int? = null,
+    /** Published GTFS calendar_dates exception 1 or 2 for this service date. Missing stays null. */
+    val serviceException: Int? = null,
 )
 
 data class StopDetailResponse(
@@ -235,6 +237,8 @@ data class RouteDirection(
     val wheelchairAccessible: Int? = null,
     /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
     val bikesAllowed: Int? = null,
+    /** Published GTFS calendar_dates exception 1 or 2 for this service date. Missing stays null. */
+    val serviceException: Int? = null,
 )
 
 data class TripDetailResponse(
@@ -284,6 +288,8 @@ data class TripDetailResponse(
     val wheelchairAccessible: Int? = null,
     /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
     val bikesAllowed: Int? = null,
+    /** Published GTFS calendar_dates exception 1 or 2 for this service date. Missing stays null. */
+    val serviceException: Int? = null,
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
@@ -486,6 +492,8 @@ data class ScheduledDeparture(
     val bikesAllowed: Int? = null,
     /** Published Irish stop_name translation for the boarded stop. Missing or identical stays null. */
     val translatedStopName: String? = null,
+    /** Published GTFS calendar_dates exception 1 or 2 for this row's service date. Missing stays null. */
+    val serviceException: Int? = null,
 )
 
 data class RouteDeparturesResponse(

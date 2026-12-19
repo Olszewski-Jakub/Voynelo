@@ -31,6 +31,8 @@ data class ScheduleCopy(
     val wheelchairNotAccessible: String = "Not wheelchair accessible",
     val bikesAllowed: String = "Bikes allowed",
     val bikesNotAllowed: String = "Bikes not allowed",
+    val serviceAdded: String = "Added by calendar exception",
+    val serviceRemoved: String = "Removed by calendar exception",
     val pickupNone: String = "No pickup",
     val pickupPhone: String = "Pickup by phone",
     val pickupCoordinate: String = "Coordinate pickup with driver",

@@ -44,6 +44,7 @@ import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
@@ -396,6 +397,13 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    publishedServiceExceptionLabel(board.next?.serviceException, scheduleCopy())?.let { label ->
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedBlockIdLabel(board.next?.blockId, scheduleCopy())?.let { block ->
         Text(
             block,
@@ -551,6 +559,13 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
         )
     }
     publishedBikesLabel(board.next?.bikesAllowed, scheduleCopy())?.let { label ->
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedServiceExceptionLabel(board.next?.serviceException, scheduleCopy())?.let { label ->
         Text(
             label,
             style = MaterialTheme.typography.bodySmall,

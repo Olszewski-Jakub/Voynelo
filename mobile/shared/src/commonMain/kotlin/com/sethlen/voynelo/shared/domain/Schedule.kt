@@ -61,6 +61,7 @@ data class NearbyNextDeparture(
     val timepoint: Int? = null,
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
+    val serviceException: Int? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -245,6 +246,22 @@ fun nearbyWheelchairLabel(
     stop: NearbyStop,
     copy: ScheduleCopy = ScheduleCopy(),
 ): String? = publishedWheelchairLabel(stop.nextDeparture?.wheelchairAccessible, copy)
+
+/** Calendar exception label only for published GTFS 1 or 2. Other values stay unmarked. */
+fun publishedServiceExceptionLabel(
+    value: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? =
+    when (value) {
+        1 -> copy.serviceAdded
+        2 -> copy.serviceRemoved
+        else -> null
+    }
+
+fun nearbyServiceExceptionLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedServiceExceptionLabel(stop.nextDeparture?.serviceException, copy)
 
 fun nearbyBikesLabel(
     stop: NearbyStop,
@@ -447,6 +464,7 @@ data class RouteDirection(
     val blockId: String? = null,
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
+    val serviceException: Int? = null,
 )
 
 @Serializable
@@ -483,6 +501,7 @@ data class TripDetail(
     val blockId: String? = null,
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
+    val serviceException: Int? = null,
     val stopTimes: List<TripStopTime> = emptyList(),
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
@@ -631,6 +650,7 @@ data class ScheduledDeparture(
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
     val translatedStopName: String? = null,
+    val serviceException: Int? = null,
 )
 
 @Serializable

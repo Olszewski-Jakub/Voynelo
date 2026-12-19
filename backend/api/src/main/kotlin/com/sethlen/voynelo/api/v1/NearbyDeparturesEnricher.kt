@@ -96,6 +96,7 @@ class NearbyDeparturesEnricher(
                     timepoint = next.timepoint,
                     wheelchairAccessible = next.wheelchairAccessible,
                     bikesAllowed = next.bikesAllowed,
+                    serviceException = next.serviceException,
                 ),
         )
     }

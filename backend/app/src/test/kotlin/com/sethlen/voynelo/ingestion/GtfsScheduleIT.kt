@@ -519,6 +519,26 @@ class GtfsScheduleIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.operatesOnServiceDate") { value(false) } // pragma: allowlist secret
+                jsonPath("$.serviceException") { value(2) }
+            }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:dst:out") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-03-28")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.operatesOnServiceDate") { value(true) }
+                jsonPath("$.serviceException") { value(1) }
+            }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:sa:out") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-19")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.serviceException") { value(org.hamcrest.Matchers.nullValue()) }
             }
 
         mockMvc
@@ -584,6 +604,8 @@ class GtfsScheduleIT {
         // saturday removed, dst-bridge added (calendar_dates-only service)
         assertThat(dstBridge.departures.map { it.tripId }.none { it.contains(":sa:") }).isTrue()
         assertThat(dstBridge.departures.any { it.tripId.endsWith("aurora:bus1:dst:out") }).isTrue()
+        assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:dst:out") }.serviceException).isEqualTo(1)
+        assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:owl:out") }.serviceException).isNull()
 
         val saturdayFirst =
             scheduleQueryService.stopDepartures(
