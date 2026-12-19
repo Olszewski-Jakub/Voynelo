@@ -300,6 +300,9 @@
 "plan_alight_arrives" = "Alighting arrives %@";
 "plan_board_planned" = "Boarding planned %@";
 "plan_alight_planned" = "Alighting planned %@";
+"plan_intermediate_stop" = "%@ · %@";
+"plan_intermediate_stop_name" = "%@";
+"plan_intermediate_truncated" = "More intermediate stops omitted";
 "pickup_none" = "No pickup";
 "pickup_phone" = "Pickup by phone";
 "pickup_coordinate" = "Coordinate pickup with driver";

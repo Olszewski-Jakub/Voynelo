@@ -35,6 +35,7 @@ class JourneyLegObservationServiceTest {
                 stops =
                     listOf(
                         stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)", arrivalTime = "09:00:00", departureTime = "09:00:00", plannedArrivalAt = Instant.parse("2026-12-19T09:00:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:00:00Z")),
+                        stop("aurora:trinity", 2, delay = null, translatedStopName = "Geata na Tríonóide Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:06:00", departureTime = "09:06:00"),
                         stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:12:00", departureTime = "09:14:00", plannedArrivalAt = Instant.parse("2026-12-19T09:12:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:14:00Z")),
                     ),
             )
@@ -96,6 +97,13 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.addedServiceDates).isNull()
         assertThat(observation?.removedServiceDates).containsExactly("2026-03-28")
         assertThat(observation?.serviceExceptionsTruncated).isFalse() // pragma: allowlist secret
+        assertThat(observation?.intermediateStops).hasSize(1)
+        assertThat(observation?.intermediateStops?.single()?.name).isEqualTo("aurora:trinity")
+        assertThat(observation?.intermediateStops?.single()?.stopSequence).isEqualTo(2)
+        assertThat(observation?.intermediateStops?.single()?.departureTime).isEqualTo("09:06:00")
+        assertThat(observation?.intermediateStops?.single()?.translatedStopName).isEqualTo("Geata na Tríonóide Aurora (SYNTHETIC)")
+        assertThat(observation?.intermediateStops?.single()?.stopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
+        assertThat(observation?.intermediateStopsTruncated).isFalse() // pragma: allowlist secret
     }
 
     @Test
@@ -158,6 +166,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.fromPlannedDepartureAt).isNull()
         assertThat(observation?.toPlannedArrivalAt).isNull()
         assertThat(observation?.toPlannedDepartureAt).isNull()
+        assertThat(observation?.intermediateStops).isNull()
+        assertThat(observation?.intermediateStopsTruncated).isFalse() // pragma: allowlist secret
         assertThat(observation?.fromPickupType).isNull()
         assertThat(observation?.fromDropOffType).isNull()
         assertThat(observation?.toPickupType).isNull()

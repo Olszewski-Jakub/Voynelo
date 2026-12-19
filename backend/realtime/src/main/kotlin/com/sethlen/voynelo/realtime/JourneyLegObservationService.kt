@@ -36,6 +36,7 @@ class JourneyLegObservationService(
         val detail = tripForLeg(tripId, localDate) ?: return null
         val fromStop = matchStop(detail.stopTimes, fromStopId)
         val toStop = matchStop(detail.stopTimes, toStopId)
+        val intermediate = publishedIntermediateStops(detail.stopTimes, fromStop, toStop)
         return JourneyLegObservation(
             serviceDate = detail.serviceDate?.toString(),
             freshness = detail.freshness,
@@ -88,6 +89,8 @@ class JourneyLegObservationService(
             addedServiceDates = publishedDates(detail.addedServiceDates),
             removedServiceDates = publishedDates(detail.removedServiceDates),
             serviceExceptionsTruncated = detail.serviceExceptionsTruncated,
+            intermediateStops = intermediate.first,
+            intermediateStopsTruncated = intermediate.second,
         )
     }
 
@@ -223,6 +226,22 @@ data class JourneyLegObservation(
     val fromTranslatedStopName: String? = null,
     /** Published Irish alighting stop name. Missing or identical to the published name stays null. */
     val toTranslatedStopName: String? = null,
+    /** Published stops strictly between boarding and alighting. Missing or empty stays null. */
+    val intermediateStops: List<JourneyIntermediateStop>? = null,
+    /** True when more intermediate stops exist past the published cap. */
+    val intermediateStopsTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+/** Published stop between the matched boarding and alighting stops. */
+data class JourneyIntermediateStop(
+    val id: String,
+    val name: String,
+    val stopSequence: Int,
+    val arrivalTime: String? = null,
+    val departureTime: String? = null,
+    val translatedStopName: String? = null,
+    val platformCode: String? = null,
+    val stopHeadsign: String? = null,
 )
 
 /** Irish stop name only when the matched stop publishes one that differs from its published name. */
@@ -257,3 +276,34 @@ private fun publishedDates(dates: List<String>?): List<String>? =
 
 private fun publishedClock(raw: String?): String? =
     raw?.trim()?.takeIf { it.isNotEmpty() }
+
+internal const val MAX_INTERMEDIATE_STOPS = 40
+
+private fun publishedIntermediateStops(
+    stops: List<TripStopTime>,
+    fromStop: TripStopTime?,
+    toStop: TripStopTime?,
+): Pair<List<JourneyIntermediateStop>?, Boolean> {
+    if (fromStop == null || toStop == null) return null to false // pragma: allowlist secret
+    if (fromStop.stopSequence >= toStop.stopSequence) return null to false // pragma: allowlist secret
+    val between =
+        stops
+            .filter { it.stopSequence > fromStop.stopSequence && it.stopSequence < toStop.stopSequence }
+            .sortedBy { it.stopSequence }
+            .mapNotNull { stop ->
+                val name = stop.name.trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                JourneyIntermediateStop(
+                    id = stop.id,
+                    name = name,
+                    stopSequence = stop.stopSequence,
+                    arrivalTime = publishedClock(stop.arrivalTime),
+                    departureTime = publishedClock(stop.departureTime),
+                    translatedStopName = publishedIrishStopName(stop),
+                    platformCode = stop.platformCode?.trim()?.takeIf { it.isNotEmpty() },
+                    stopHeadsign = stop.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
+                )
+            }
+    if (between.isEmpty()) return null to false // pragma: allowlist secret
+    val truncated = between.size > MAX_INTERMEDIATE_STOPS
+    return between.take(MAX_INTERMEDIATE_STOPS) to truncated
+}

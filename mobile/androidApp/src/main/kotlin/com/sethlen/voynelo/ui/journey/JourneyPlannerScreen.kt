@@ -879,6 +879,33 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            leg.intermediateStops.orEmpty().forEach { stop ->
+                val clock = stop.departureTime?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: stop.arrivalTime?.trim()?.takeIf { it.isNotEmpty() }
+                Text(
+                    if (clock != null) {
+                        stringResource(R.string.plan_intermediate_stop, stop.name, clock)
+                    } else {
+                        stringResource(R.string.plan_intermediate_stop_name, stop.name)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
+                    Text(
+                        stringResource(R.string.translated_stop_name, translated),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (leg.intermediateStopsTruncated == true) {
+                Text(
+                    stringResource(R.string.plan_intermediate_truncated),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedTranslatedStopName(leg.fromName, leg.fromTranslatedStopName)?.let { translated ->
                 Text(
                     stringResource(R.string.translated_stop_name, translated),

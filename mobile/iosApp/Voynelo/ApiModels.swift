@@ -1058,6 +1058,17 @@ struct JourneyGeometryPoint: Decodable, Sendable {
     let lon: Double
 }
 
+struct JourneyIntermediateStop: Decodable, Sendable {
+    let id: String
+    let name: String
+    let stopSequence: Int
+    var arrivalTime: String? = nil
+    var departureTime: String? = nil
+    var translatedStopName: String? = nil
+    var platformCode: String? = nil
+    var stopHeadsign: String? = nil
+}
+
 struct JourneyLeg: Decodable, Identifiable, Sendable {
     let mode: String
     let fromName: String?
@@ -1097,6 +1108,8 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var toPlannedDepartureAt: String? = nil
     var fromTranslatedStopName: String? = nil
     var toTranslatedStopName: String? = nil
+    var intermediateStops: [JourneyIntermediateStop]? = nil
+    var intermediateStopsTruncated: Bool? = nil
     var headsign: String? = nil
     var routeLongName: String? = nil
     var provenance: String? = nil

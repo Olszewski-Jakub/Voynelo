@@ -264,6 +264,9 @@
     <string name="plan_alight_arrives">Alighting arrives %1$s</string>
     <string name="plan_board_planned">Boarding planned %1$s</string>
     <string name="plan_alight_planned">Alighting planned %1$s</string>
+    <string name="plan_intermediate_stop">%1$s · %2$s</string>
+    <string name="plan_intermediate_stop_name">%1$s</string>
+    <string name="plan_intermediate_truncated">More intermediate stops omitted</string>
     <string name="pickup_none">No pickup</string>
     <string name="pickup_phone">Pickup by phone</string>
     <string name="pickup_coordinate">Coordinate pickup with driver</string>

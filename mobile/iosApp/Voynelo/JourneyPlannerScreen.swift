@@ -635,6 +635,14 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    ForEach(leg.intermediateStops ?? [], id: \.stopSequence) { stop in
+                                        intermediateStopRow(stop)
+                                    }
+                                    if leg.intermediateStopsTruncated == true {
+                                        Text(L10n.t("plan_intermediate_truncated"))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let translated = publishedTranslatedStopNameLabel(leg.fromName, leg.fromTranslatedStopName) {
                                         Text(translated)
                                             .font(.caption)
@@ -784,6 +792,34 @@ struct JourneyPlannerScreen: View {
             return formatter.string(from: Date())
         }
         return formatter.string(from: when)
+    }
+
+
+    @ViewBuilder
+    private func intermediateStopRow(_ stop: JourneyIntermediateStop) -> some View {
+        let clock = publishedIntermediateClock(stop)
+        if let clock {
+            Text(L10n.format("plan_intermediate_stop", stop.name, clock))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else {
+            Text(L10n.format("plan_intermediate_stop_name", stop.name))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
+            Text(translated)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func publishedIntermediateClock(_ stop: JourneyIntermediateStop) -> String? {
+        let departure = stop.departureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !departure.isEmpty { return departure } // pragma: allowlist secret
+        let arrival = stop.arrivalTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !arrival.isEmpty { return arrival } // pragma: allowlist secret
+        return nil
     }
 
     private func legDetail(_ leg: JourneyLeg) -> String {

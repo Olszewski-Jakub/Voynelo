@@ -39,6 +39,18 @@ data class JourneyItinerary(
 )
 
 @Serializable
+data class JourneyIntermediateStop(
+    val id: String,
+    val name: String,
+    val stopSequence: Int,
+    val arrivalTime: String? = null,
+    val departureTime: String? = null,
+    val translatedStopName: String? = null,
+    val platformCode: String? = null,
+    val stopHeadsign: String? = null,
+)
+
+@Serializable
 data class JourneyLeg(
     val mode: String,
     val fromName: String? = null,
@@ -78,6 +90,8 @@ data class JourneyLeg(
     val toPlannedDepartureAt: String? = null,
     val fromTranslatedStopName: String? = null,
     val toTranslatedStopName: String? = null,
+    val intermediateStops: List<JourneyIntermediateStop>? = null,
+    val intermediateStopsTruncated: Boolean? = null,
     val headsign: String? = null,
     val routeLongName: String? = null,
     val provenance: String? = null,
