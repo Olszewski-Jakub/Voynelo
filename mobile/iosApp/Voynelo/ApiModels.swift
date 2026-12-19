@@ -491,6 +491,24 @@ enum ScheduleProvenance: String, Decodable, Sendable {
     }
 }
 
+/// Visible timestamp for cached departure boards. A missing fetch time is never invented.
+func cachedDeparturesTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    guard fetchedAtEpochMs > 0 else {
+        return "Cache timestamp unavailable"
+    }
+    let zoneName = {
+        let trimmed = timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? "UTC" : trimmed
+    }()
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+    formatter.timeZone = TimeZone(identifier: zoneName) ?? TimeZone(secondsFromGMT: 0)
+    let date = Date(timeIntervalSince1970: TimeInterval(fetchedAtEpochMs) / 1000)
+    let zoneLabel = formatter.timeZone?.identifier ?? "UTC"
+    return "Cached departures fetched at \(formatter.string(from: date)) \(zoneLabel)"
+}
+
 /// Envelope returned by `ScheduleService` / `ScheduleIosFacade` JSON.
 /// `Payload` must be `Sendable` so this type stays Swift 6–safe under strict concurrency.
 struct ScheduleFetchEnvelope<Payload: Decodable & Sendable>: Decodable, Sendable {

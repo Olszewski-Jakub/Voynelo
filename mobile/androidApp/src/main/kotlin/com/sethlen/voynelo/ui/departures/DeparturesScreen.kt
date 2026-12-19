@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -120,13 +121,20 @@ fun DeparturesScreen(
                     modifier = Modifier.padding(padding),
                 )
             is DeparturesUiState.Empty ->
-                EmptyView(
-                    title = "No departures",
-                    body =
-                        "No ${ui.freshness.userLabel().lowercase()} departures for " +
-                            "${ui.serviceDate ?: "today"} (${ui.timeZone ?: "agency TZ"}).",
-                    modifier = Modifier.padding(padding),
-                )
+                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+                    CachedDeparturesHonesty(
+                        fromCache = ui.fromCache,
+                        scheduleCacheStale = ui.scheduleCacheStale,
+                        fetchedAtEpochMs = ui.fetchedAtEpochMs,
+                        timeZone = ui.timeZone,
+                    )
+                    EmptyView(
+                        title = "No departures",
+                        body =
+                            "No ${ui.freshness.userLabel().lowercase()} departures for " +
+                                "${ui.serviceDate ?: "today"} (${ui.timeZone ?: "agency TZ"}).",
+                    )
+                }
             is DeparturesUiState.Error ->
                 Column(modifier = Modifier.padding(padding)) {
                     if (ui.offline) OfflineBanner()
@@ -138,11 +146,12 @@ fun DeparturesScreen(
                 }
             is DeparturesUiState.Content ->
                 Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-                    if (ui.fromCache) {
-                        OfflineBanner(
-                            message = "Showing last-fetched departures cache — reconnect for a fresh schedule snapshot.",
-                        )
-                    }
+                    CachedDeparturesHonesty(
+                        fromCache = ui.fromCache,
+                        scheduleCacheStale = ui.scheduleCacheStale,
+                        fetchedAtEpochMs = ui.fetchedAtEpochMs,
+                        timeZone = ui.timeZone,
+                    )
                     if (ui.showStaleBanner) StaleBanner()
                     Text(
                         "${ui.freshness.userLabel()} · ${ui.serviceDate} · ${ui.timeZone}",
@@ -166,6 +175,35 @@ fun DeparturesScreen(
                 }
         }
     }
+}
+
+@Composable
+private fun CachedDeparturesHonesty(
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
+    timeZone: String?,
+) {
+    if (!fromCache && !scheduleCacheStale) return
+    if (scheduleCacheStale) {
+        OfflineBanner(
+            message = "Departures schedule cache is stale — reconnect for a fresh snapshot.",
+        )
+    } else {
+        OfflineBanner(
+            message = "Showing last-fetched departures cache — reconnect for a fresh schedule snapshot.",
+        )
+    }
+    val timestamp = cachedScheduleTimestampLabel(fetchedAtEpochMs, timeZone)
+    Text(
+        timestamp,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier =
+            Modifier
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .semantics { contentDescription = timestamp },
+    )
 }
 
 @Composable

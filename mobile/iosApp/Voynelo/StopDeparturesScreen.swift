@@ -12,6 +12,7 @@ struct StopDeparturesScreen: View {
     struct DeparturesScheduleBoard: Sendable {
         let board: StopDeparturesResponse
         let source: ScheduleProvenance
+        let fetchedAtEpochMs: Int64
     }
 
     var body: some View {
@@ -66,6 +67,21 @@ struct StopDeparturesScreen: View {
             let boardFreshness = ObservationFreshness(raw: board.freshness)
             VStack(spacing: 0) {
                 ScheduleProvenanceBannerView(source: payload.source, surface: .departures)
+                if payload.source.isFromCache {
+                    Text(cachedDeparturesTimestampLabel(
+                        fetchedAtEpochMs: payload.fetchedAtEpochMs,
+                        timeZone: board.timeZone
+                    ))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal)
+                    .accessibilityLabel(
+                        cachedDeparturesTimestampLabel(
+                            fetchedAtEpochMs: payload.fetchedAtEpochMs,
+                            timeZone: board.timeZone
+                        )
+                    )
+                }
                 boardHeader(board, freshness: boardFreshness)
                 StaleBannerView(freshness: boardFreshness)
                 if board.departures.isEmpty {
@@ -150,7 +166,13 @@ struct StopDeparturesScreen: View {
         phase = .loading
         do {
             let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId)
-            phase = .content(DeparturesScheduleBoard(board: fetch.data, source: fetch.source))
+            phase = .content(
+                DeparturesScheduleBoard(
+                    board: fetch.data,
+                    source: fetch.source,
+                    fetchedAtEpochMs: fetch.fetchedAtEpochMs
+                )
+            )
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {

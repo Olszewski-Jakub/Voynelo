@@ -29,6 +29,8 @@ sealed interface DeparturesUiState {
         val timeZone: String?,
         val isFavourite: Boolean,
         val fromCache: Boolean,
+        val scheduleCacheStale: Boolean,
+        val fetchedAtEpochMs: Long,
     ) : DeparturesUiState
 
     data class Error(
@@ -45,6 +47,8 @@ sealed interface DeparturesUiState {
         val isFavourite: Boolean,
         val showStaleBanner: Boolean,
         val fromCache: Boolean,
+        val scheduleCacheStale: Boolean,
+        val fetchedAtEpochMs: Long,
     ) : DeparturesUiState
 }
 
@@ -90,6 +94,7 @@ class DeparturesViewModel(
                             parseFreshness(it.freshness) == FreshnessKind.STALE
                         }
                     val fromCache = fetch.source == ScheduleDataSource.CACHE
+                    val scheduleCacheStale = fetch.source == ScheduleDataSource.STALE
                     if (response.departures.isEmpty()) {
                         _state.value =
                             DeparturesUiState.Empty(
@@ -99,6 +104,8 @@ class DeparturesViewModel(
                                 timeZone = response.timeZone,
                                 isFavourite = favourited,
                                 fromCache = fromCache,
+                                scheduleCacheStale = scheduleCacheStale,
+                                fetchedAtEpochMs = fetch.fetchedAtEpochMs,
                             )
                     } else {
                         _state.value =
@@ -112,6 +119,8 @@ class DeparturesViewModel(
                                 showStaleBanner =
                                     freshness == FreshnessKind.STALE || rowStale,
                                 fromCache = fromCache,
+                                scheduleCacheStale = scheduleCacheStale,
+                                fetchedAtEpochMs = fetch.fetchedAtEpochMs,
                             )
                     }
                 },

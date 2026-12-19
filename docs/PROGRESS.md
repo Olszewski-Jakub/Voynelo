@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — destination favourites <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — cached departure timestamps <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Cached departure timestamps:** Android and iOS departure boards now show the last fetch time when the board came from CACHE or STALE schedule cache. The timestamp uses the board timezone. A missing or zero fetch time stays `Cache timestamp unavailable` and is never invented. NETWORK boards stay untimestamped. Empty cached boards keep the same honesty line. Schedule CACHE/STALE banners remain distinct from observation STALE banners.
 - **Destination favourites:** Local Room favourites now save, delete, and reorder destinations as well as stops and routes. A destination is a published stop or labelled demo pin with coordinates. Device location is not stored. Room migrates schema 1 to 2 without dropping existing favourites. Android and iOS can save a destination from stop detail or the planner destination, then open it from Favourites.
 - **Stop details:** `GET /v1/stops/{providerId}/{feedId}/{externalId}` returns published stop fields and bounded routes that call at the stop. Missing stops stay 404. Missing coordinates stay null. Platform stays omitted because `platform_code` is not imported; `stop_code` is shown only as a stop code when present. Android and iOS open stop details from nearby, search, favourites, and trip stop times, then offer the departure board and route detail. Serving-route lists are bounded at 40.
 - **Live vehicle route filter:** Android and iOS live vehicle lists can filter GPS rows by published route id. Vehicles without a route id stay hidden while a route is selected. Missing GPS still means no row.
@@ -201,6 +202,13 @@ Updated: 19 December 2026 (Europe/Dublin) — destination favourites <!-- pragma
 | `gitleaks detect --no-git` | PASS — no leaks |
 | iOS `xcodebuild` (destination favourites) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (destination favourites) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (cached departure timestamps) | PASS — shared 56 / Android 48, 0 failures; `CachedScheduleTimestampTest` 3, `DeparturesViewModelTest` 4 |
+| Compose College Green departures | PASS — HTTP 200, service date 2026-12-19, timezone Europe/Dublin, freshness SCHEDULED |
+| `scripts/check-ios-pbxproj.sh` (cached departure timestamps) | PASS — 31 Swift sources |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| iOS `xcodebuild` (cached departure timestamps) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (cached departure timestamps) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers
