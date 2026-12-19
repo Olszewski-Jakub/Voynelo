@@ -147,7 +147,10 @@ class KtorScheduleRepository(
             cache.putNearby(query, body, fetchedAt)
             Result.success(ScheduleFetch(body, ScheduleDataSource.NETWORK, fetchedAt))
         } catch (ex: SerializationException) {
-            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad nearby payload"), ex))
+            failureOrCacheNearby(
+                query,
+                RepositoryException(AppError.Serialization(ex.message ?: "Bad nearby payload"), ex),
+            )
         } catch (ex: Throwable) {
             when (ex) {
                 is RepositoryException -> failureOrCacheNearby(query, ex)
@@ -438,7 +441,10 @@ class KtorScheduleRepository(
             cache.putDepartures(query, body, fetchedAt)
             Result.success(ScheduleFetch(body, ScheduleDataSource.NETWORK, fetchedAt))
         } catch (ex: SerializationException) {
-            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad departures payload"), ex))
+            failureOrCacheDepartures(
+                query,
+                RepositoryException(AppError.Serialization(ex.message ?: "Bad departures payload"), ex),
+            )
         } catch (ex: Throwable) {
             when (ex) {
                 is RepositoryException -> failureOrCacheDepartures(query, ex)

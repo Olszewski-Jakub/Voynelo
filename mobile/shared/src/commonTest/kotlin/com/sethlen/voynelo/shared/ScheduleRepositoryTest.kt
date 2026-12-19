@@ -141,6 +141,33 @@ class ScheduleRepositoryTest {
     }
 
     @Test
+    fun `nearby falls back to cache when the payload cannot be read`() =
+        runTest {
+            val cache = InMemoryScheduleCache()
+            val seeded =
+                KtorScheduleRepository(mockClient(HttpStatusCode.OK, NEARBY_JSON), cache, clock)
+                    .nearbyStops(DEMO_NEARBY_QUERY)
+                    .getOrThrow()
+            assertEquals(ScheduleDataSource.NETWORK, seeded.source)
+
+            val cached =
+                KtorScheduleRepository(mockClient(HttpStatusCode.OK, "{"), cache, clock)
+                    .nearbyStops(DEMO_NEARBY_QUERY)
+                    .getOrThrow()
+            assertEquals(ScheduleDataSource.CACHE, cached.source)
+            assertEquals("Aurora College Green", cached.data.stops.first().name)
+            assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
+
+            val missing =
+                KtorScheduleRepository(
+                    mockClient(HttpStatusCode.OK, "{"),
+                    InMemoryScheduleCache(),
+                    clock,
+                ).nearbyStops(DEMO_NEARBY_QUERY)
+            assertTrue(missing.isFailure)
+        }
+
+    @Test
     fun `nearby falls back to last-fetched cache on network failure`() =
         runTest {
             val cache = InMemoryScheduleCache()
@@ -601,6 +628,33 @@ class ScheduleRepositoryTest {
                     row.delaySeconds,
                 ),
             )
+        }
+
+    @Test
+    fun `departures fall back to cache when the payload cannot be read`() =
+        runTest {
+            val cache = InMemoryScheduleCache()
+            val seeded =
+                KtorScheduleRepository(mockClient(HttpStatusCode.OK, DEPARTURES_JSON), cache, clock)
+                    .stopDepartures(DEMO_DEPARTURES_QUERY)
+                    .getOrThrow()
+            assertEquals(ScheduleDataSource.NETWORK, seeded.source)
+
+            val cached =
+                KtorScheduleRepository(mockClient(HttpStatusCode.OK, "{"), cache, clock)
+                    .stopDepartures(DEMO_DEPARTURES_QUERY)
+                    .getOrThrow()
+            assertEquals(ScheduleDataSource.CACHE, cached.source)
+            assertEquals("Aurora Harbour", cached.data.stopName)
+            assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
+
+            val missing =
+                KtorScheduleRepository(
+                    mockClient(HttpStatusCode.OK, "{"),
+                    InMemoryScheduleCache(),
+                    clock,
+                ).stopDepartures(DEMO_DEPARTURES_QUERY)
+            assertTrue(missing.isFailure)
         }
 
     @Test
