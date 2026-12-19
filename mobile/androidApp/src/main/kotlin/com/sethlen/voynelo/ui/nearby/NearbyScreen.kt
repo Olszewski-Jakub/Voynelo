@@ -626,6 +626,18 @@ private fun SelectedStopCard(
                         contentDescription = nextDepartureLabel
                     },
             )
+            stop.nextDeparture?.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+                Text(
+                    stringResource(
+                        R.string.source_received,
+                        source,
+                        stop.nextDeparture?.receivedAt?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.freshness_unknown).lowercase(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             nearbyPlatformLabel(stop, scheduleCopy())?.let { platform ->
                 Text(
                     platform,
@@ -733,6 +745,18 @@ private fun NearbyStopRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            stop.nextDeparture?.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+                Text(
+                    stringResource(
+                        R.string.source_received,
+                        source,
+                        stop.nextDeparture?.receivedAt?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.freshness_unknown).lowercase(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             nearbyPlatformLabel(stop, scheduleCopy())?.let { platform ->
                 Text(
                     platform,

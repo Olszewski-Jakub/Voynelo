@@ -146,6 +146,19 @@ fun DeparturesScreen(
                         fetchedAtEpochMs = ui.fetchedAtEpochMs,
                         timeZone = ui.timeZone,
                     )
+                    ui.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+                        Text(
+                            stringResource(
+                                R.string.source_received,
+                                source,
+                                ui.receivedAt?.takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.freshness_unknown).lowercase(),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     EmptyView(
                         title = stringResource(R.string.no_departures),
                         body =
@@ -201,6 +214,19 @@ stringResource(
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                                 .semantics { contentDescription = boardA11y },
                     )
+                    ui.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+                        Text(
+                            stringResource(
+                                R.string.source_received,
+                                source,
+                                ui.receivedAt?.takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.freshness_unknown).lowercase(),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     LazyColumn(
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),

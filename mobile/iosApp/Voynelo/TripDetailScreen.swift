@@ -158,6 +158,11 @@ struct TripDetailScreen: View {
                     Text(tripUpdateNote(trip))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    if let source = trip.sourceTimestamp, !source.isEmpty {
+                        Text(L10n.format("source_received", source, trip.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)

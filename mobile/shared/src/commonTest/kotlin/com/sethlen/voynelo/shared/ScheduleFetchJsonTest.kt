@@ -62,6 +62,8 @@ class ScheduleFetchJsonTest {
                         serviceDate = "2026-12-16",
                         timeZone = "Europe/Dublin",
                         freshness = "SCHEDULED",
+                        sourceTimestamp = "2024-12-16T16:00:00Z",
+                        receivedAt = "2024-12-16T16:00:30Z",
                         departures =
                             listOf(
                                 ScheduledDeparture(
@@ -88,6 +90,8 @@ class ScheduleFetchJsonTest {
         assertEquals("STALE", decoded.source)
         assertEquals("SCHEDULED", decoded.data.freshness)
         assertEquals("SCHEDULED", decoded.data.departures.first().freshness)
+        assertEquals("2024-12-16T16:00:00Z", decoded.data.sourceTimestamp)
+        assertEquals("2024-12-16T16:00:30Z", decoded.data.receivedAt)
         assertTrue(encoded.contains("\"source\":\"STALE\""))
         // Envelope must not invent LIVE_OPERATOR when the board is schedule-only.
         assertTrue(!encoded.contains("LIVE_OPERATOR"))

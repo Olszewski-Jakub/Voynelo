@@ -54,6 +54,9 @@ data class NearbyNextDeparture(
     val estimatedDepartureAt: Instant? = null,
     /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
     val mode: String? = null,
+    /** Observation time copied from the merged departure. Null for schedule-only rows. */
+    val sourceTimestamp: Instant? = null,
+    val receivedAt: Instant? = null,
 )
 
 data class StopDetailResponse(

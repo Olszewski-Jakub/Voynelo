@@ -295,6 +295,8 @@ class GtfsRtDeparturesIT {
         assertThat(nearbyDelayed.departureTime).isEqualTo("08:03:00")
         assertThat(nearbyDelayed.freshness).isEqualTo("LIVE_OPERATOR")
         assertThat(nearbyDelayed.delaySeconds).isEqualTo(180)
+        assertThat(nearbyDelayed.sourceTimestamp).isEqualTo(Instant.parse("2024-12-16T16:00:00Z"))
+        assertThat(nearbyDelayed.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
 
         val nearbyAfterEstimate =
             nearbyEnricher.enrich(

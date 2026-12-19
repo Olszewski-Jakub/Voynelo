@@ -36,6 +36,8 @@ sealed interface DeparturesUiState {
         val fromCache: Boolean,
         val scheduleCacheStale: Boolean,
         val fetchedAtEpochMs: Long,
+        val sourceTimestamp: String? = null,
+        val receivedAt: String? = null,
     ) : DeparturesUiState
 
     data class Error(
@@ -54,6 +56,8 @@ sealed interface DeparturesUiState {
         val fromCache: Boolean,
         val scheduleCacheStale: Boolean,
         val fetchedAtEpochMs: Long,
+        val sourceTimestamp: String? = null,
+        val receivedAt: String? = null,
     ) : DeparturesUiState
 }
 
@@ -163,6 +167,8 @@ class DeparturesViewModel(
                                 fromCache = fromCache,
                                 scheduleCacheStale = scheduleCacheStale,
                                 fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                                sourceTimestamp = response.sourceTimestamp,
+                                receivedAt = response.receivedAt,
                             )
                     } else {
                         _state.value =
@@ -178,6 +184,8 @@ class DeparturesViewModel(
                                 fromCache = fromCache,
                                 scheduleCacheStale = scheduleCacheStale,
                                 fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                                sourceTimestamp = response.sourceTimestamp,
+                                receivedAt = response.receivedAt,
                             )
                     }
                 },

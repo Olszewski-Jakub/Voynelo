@@ -61,6 +61,8 @@ class NearbyDeparturesEnricherTest {
         assertThat(next.minutesUntil).isEqualTo(7 * 60 + 45)
         assertThat(next.freshness).isEqualTo("SCHEDULED")
         assertThat(next.serviceDate).isEqualTo("2026-12-19")
+        assertThat(next.sourceTimestamp).isNull()
+        assertThat(next.receivedAt).isNull()
     }
 
     @Test
@@ -88,6 +90,8 @@ class NearbyDeparturesEnricherTest {
                             stopSequence = 1,
                             serviceId = "saturday",
                             freshness = "CANCELLED",
+                            sourceTimestamp = Instant.parse("2024-12-16T16:00:00Z"),
+                            receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
                         ),
                         ScheduledDeparture(
                             tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
@@ -110,6 +114,8 @@ class NearbyDeparturesEnricherTest {
         assertThat(next!!.tripId).endsWith("aurora:bus1:sa:out")
         assertThat(next.freshness).isEqualTo("CANCELLED")
         assertThat(next.departureTime).isEqualTo("16:08:00")
+        assertThat(next.sourceTimestamp).isEqualTo(Instant.parse("2024-12-16T16:00:00Z"))
+        assertThat(next.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
     }
 
     @Test

@@ -93,6 +93,10 @@ class GtfsScheduleIT {
             assertThat(next["freshness"].asText()).isIn("SCHEDULED", "LIVE_OPERATOR", "PREDICTED", "STALE", "CANCELLED", "UNKNOWN")
             assertThat(next["minutesUntil"].asInt()).isGreaterThanOrEqualTo(0)
             assertThat(next["routeId"].asText()).contains("aurora:")
+            if ("gtfs-schedule".equals(next.path("provenance").asText(null))) {
+                assertThat(next.path("sourceTimestamp").isMissingNode() || next.path("sourceTimestamp").isNull()).isTrue()
+                assertThat(next.path("receivedAt").isMissingNode() || next.path("receivedAt").isNull()).isTrue()
+            }
         }
     }
 

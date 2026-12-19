@@ -43,6 +43,8 @@ data class NearbyNextDeparture(
     val plannedDepartureAt: String? = null,
     val estimatedDepartureAt: String? = null,
     val mode: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -304,6 +306,8 @@ data class StopDeparturesResponse(
     val timeZone: String,
     val freshness: String,
     val departures: List<ScheduledDeparture> = emptyList(),
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
 )
 
 @Serializable

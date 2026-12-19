@@ -271,5 +271,18 @@ private fun TripDetailContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 16.dp),
         )
+        trip.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+            Text(
+                stringResource(
+                    R.string.source_received,
+                    source,
+                    trip.receivedAt?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.freshness_unknown).lowercase(),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }

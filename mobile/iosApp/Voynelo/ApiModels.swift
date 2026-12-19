@@ -69,6 +69,8 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     let plannedDepartureAt: String?
     let estimatedDepartureAt: String?
     let mode: String?
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -181,7 +183,9 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
         serviceDate: board.serviceDate,
         timeZone: board.timeZone,
         freshness: remainingBoardFreshness(sourceFreshness: board.freshness, remaining: remaining),
-        departures: remaining
+        departures: remaining,
+        sourceTimestamp: board.sourceTimestamp,
+        receivedAt: board.receivedAt
     )
 }
 
@@ -218,6 +222,8 @@ struct StopDeparturesResponse: Decodable, Sendable {
     let timeZone: String
     let freshness: String
     let departures: [ScheduledDeparture]
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
 }
 
 struct ScheduledDeparture: Decodable, Identifiable, Sendable {
