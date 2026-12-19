@@ -132,6 +132,8 @@ class JourneyController(
             estimatedStartTime = observation?.estimatedStartTime?.toString(),
             estimatedEndTime = observation?.estimatedEndTime?.toString(),
             operatesOnServiceDate = observation?.operatesOnServiceDate,
+            sourceTimestamp = observation?.sourceTimestamp?.toString(),
+            receivedAt = observation?.receivedAt?.toString(),
         )
     }
 }
@@ -195,6 +197,8 @@ data class JourneyLegHttp(
     val estimatedStartTime: String? = null,
     val estimatedEndTime: String? = null,
     val operatesOnServiceDate: Boolean? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
 )
 
 data class JourneyGeometryPointHttp(

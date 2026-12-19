@@ -71,6 +71,7 @@ class JourneyRepositoryTest {
             assertEquals(53.3444, response.itineraries[0].legs[1].geometry[0].lat)
             assertEquals(-6.2597, response.itineraries[0].legs[1].geometry[0].lon)
             assertTrue(!response.itineraries[0].legs[1].geometryTruncated)
+            assertEquals(null, response.itineraries[0].legs[0].sourceTimestamp)
         }
 
     @Test
@@ -84,6 +85,8 @@ class JourneyRepositoryTest {
             assertEquals(840L, response.itineraries[0].durationSeconds)
             assertEquals("2026-12-18T08:14:00Z", response.itineraries[0].endTime)
             assertEquals(true, response.itineraries[0].estimatedMissesArriveBy)
+            assertEquals("2024-12-16T16:00:00Z", response.itineraries[0].legs[0].sourceTimestamp)
+            assertEquals("2024-12-16T16:00:30Z", response.itineraries[0].legs[0].receivedAt)
         }
 
     @Test
@@ -158,7 +161,7 @@ class JourneyRepositoryTest {
                   "estimatedMissesArriveBy":true,
                   "numberOfTransfers":0,
                   "legs":[
-                    {"mode":"BUS","fromName":"College Green","toName":"Harbour","durationSeconds":840,"routeShortName":"B1","freshness":"LIVE_OPERATOR","delaySeconds":180,"estimatedEndTime":"2026-12-18T08:17:00Z"}
+                    {"mode":"BUS","fromName":"College Green","toName":"Harbour","durationSeconds":840,"routeShortName":"B1","freshness":"LIVE_OPERATOR","delaySeconds":180,"estimatedEndTime":"2026-12-18T08:17:00Z","sourceTimestamp":"2024-12-16T16:00:00Z","receivedAt":"2024-12-16T16:00:30Z"}
                   ]
                 }
               ]

@@ -401,6 +401,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let source = leg.sourceTimestamp, !source.isEmpty {
+                                        Text(L10n.format("source_received", source, leg.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                                 .accessibilityElement(children: .combine)
                                 .accessibilityLabel(

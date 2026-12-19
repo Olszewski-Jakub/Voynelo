@@ -338,7 +338,9 @@ paths:
             Missing or unusable geometry stays an empty list. Geometry is never inferred from endpoints.
             Responses are bounded at 2000 geometry points per leg.
             A matched published trip also returns serviceDate, freshness, official delaySeconds,
-            estimated start and end times, and operatesOnServiceDate from the same trip-detail merge.
+            estimated start and end times, operatesOnServiceDate, and the trip observation
+            source and receipt times from the same trip-detail merge. Walk legs leave those
+            observation times absent.
             A cancelled trip stays in the itinerary and is marked CANCELLED. Missing updates stay schedule-only.
             When the final leg has an official estimated end time, the itinerary also returns estimatedEndTime
             and estimatedDurationSeconds from the itinerary start. A final walk does not inherit an earlier delay.

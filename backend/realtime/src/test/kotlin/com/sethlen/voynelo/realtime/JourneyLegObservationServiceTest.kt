@@ -25,6 +25,8 @@ class JourneyLegObservationServiceTest {
                 serviceDate = LocalDate.parse("2026-12-19"),
                 freshness = "CANCELLED",
                 operates = true,
+                sourceTimestamp = Instant.parse("2024-12-16T16:00:00Z"),
+                receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
                 stops =
                     listOf(
                         stop("aurora:college-green", 1, delay = null, estimatedDeparture = null),
@@ -44,6 +46,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.serviceDate).isEqualTo("2026-12-19")
         assertThat(observation?.delaySeconds).isNull()
         assertThat(observation?.estimatedStartTime).isNull()
+        assertThat(observation?.sourceTimestamp).isEqualTo(Instant.parse("2024-12-16T16:00:00Z"))
+        assertThat(observation?.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
     }
 
     @Test
@@ -55,6 +59,8 @@ class JourneyLegObservationServiceTest {
                 serviceDate = LocalDate.parse("2026-12-18"),
                 freshness = "LIVE_OPERATOR",
                 operates = true,
+                sourceTimestamp = Instant.parse("2024-12-16T16:00:00Z"),
+                receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
                 stops =
                     listOf(
                         stop(
@@ -84,6 +90,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.delaySeconds).isEqualTo(180)
         assertThat(observation?.estimatedStartTime).isEqualTo(Instant.parse("2026-12-18T08:09:00Z"))
         assertThat(observation?.estimatedEndTime).isEqualTo(Instant.parse("2026-12-18T08:23:00Z"))
+        assertThat(observation?.sourceTimestamp).isEqualTo(Instant.parse("2024-12-16T16:00:00Z"))
+        assertThat(observation?.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
     }
 
     @Test
@@ -117,6 +125,8 @@ class JourneyLegObservationServiceTest {
         freshness: String,
         operates: Boolean? = true,
         stops: List<TripStopTime> = emptyList(),
+        sourceTimestamp: Instant? = null,
+        receivedAt: Instant? = null,
     ) = TripDetailResponse(
         id = "xx-aurora.transit/schedules/aurora:bus1",
         externalId = "aurora:bus1",
@@ -135,6 +145,8 @@ class JourneyLegObservationServiceTest {
         serviceDate = serviceDate,
         operatesOnServiceDate = operates,
         freshness = freshness,
+        sourceTimestamp = sourceTimestamp,
+        receivedAt = receivedAt,
         stopTimes = stops,
         shape = emptyList(),
     )

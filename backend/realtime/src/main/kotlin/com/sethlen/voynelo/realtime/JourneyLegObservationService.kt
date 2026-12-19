@@ -43,6 +43,8 @@ class JourneyLegObservationService(
             estimatedStartTime = fromStop?.estimatedDepartureAt ?: fromStop?.estimatedArrivalAt,
             estimatedEndTime = toStop?.estimatedArrivalAt ?: toStop?.estimatedDepartureAt,
             operatesOnServiceDate = detail.operatesOnServiceDate,
+            sourceTimestamp = detail.sourceTimestamp,
+            receivedAt = detail.receivedAt,
         )
     }
 
@@ -90,4 +92,6 @@ data class JourneyLegObservation(
     val estimatedStartTime: Instant?,
     val estimatedEndTime: Instant?,
     val operatesOnServiceDate: Boolean?,
+    val sourceTimestamp: Instant? = null,
+    val receivedAt: Instant? = null,
 )

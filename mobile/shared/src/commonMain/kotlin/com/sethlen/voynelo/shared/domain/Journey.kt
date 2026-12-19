@@ -60,6 +60,8 @@ data class JourneyLeg(
     val estimatedStartTime: String? = null,
     val estimatedEndTime: String? = null,
     val operatesOnServiceDate: Boolean? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
 )
 
 @Serializable

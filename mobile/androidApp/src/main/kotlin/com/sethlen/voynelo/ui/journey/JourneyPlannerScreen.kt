@@ -555,6 +555,18 @@ private fun ItineraryCard(
                     )
                 }
             }
+            leg.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+                Text(
+                    stringResource(
+                        R.string.source_received,
+                        source,
+                        leg.receivedAt?.takeIf { it.isNotBlank() }
+                            ?: stringResource(R.string.freshness_unknown).lowercase(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
         itinerary.legs.forEach { leg ->
