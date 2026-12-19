@@ -491,6 +491,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let tripName = publishedTripShortName(leg.tripShortName) {
+                                        Text(tripName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let provenance = publishedProvenanceLabel(leg.provenance) {
                                         Text(provenance)
                                             .font(.caption)

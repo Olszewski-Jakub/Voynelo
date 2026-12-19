@@ -67,6 +67,7 @@ class VehicleScheduleEnrichmentTest {
         every { trip.timeZone } returns "Europe/Dublin"
         every { trip.color } returns "1F6FEB"
         every { trip.textColor } returns "FFFFFF"
+        every { trip.tripShortName } returns "SYN-WD-OUT"
         every {
             schedule.tripById("xx-aurora.transit/schedules/aurora:bus1:wd:out", serviceDate)
         } returns trip
@@ -86,6 +87,7 @@ class VehicleScheduleEnrichmentTest {
         assertThat(vehicle.timeZone).isEqualTo("Europe/Dublin")
         assertThat(vehicle.color).isEqualTo("1F6FEB")
         assertThat(vehicle.textColor).isEqualTo("FFFFFF")
+        assertThat(vehicle.tripShortName).isEqualTo("SYN-WD-OUT")
         assertThat(vehicle.provenance).isEqualTo("gtfs-rt-vehicle-position")
     }
 
@@ -110,6 +112,7 @@ class VehicleScheduleEnrichmentTest {
         assertThat(vehicle.timeZone).isNull()
         assertThat(vehicle.color).isNull()
         assertThat(vehicle.textColor).isNull()
+        assertThat(vehicle.tripShortName).isNull()
         assertThat(vehicle.provenance).isEqualTo("gtfs-rt-vehicle-position")
         assertThat(vehicle.lat).isNotNull()
     }

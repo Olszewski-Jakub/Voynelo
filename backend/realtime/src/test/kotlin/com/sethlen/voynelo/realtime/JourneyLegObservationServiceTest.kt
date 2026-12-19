@@ -60,6 +60,7 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.color).isEqualTo("1F6FEB")
         assertThat(observation?.textColor).isEqualTo("FFFFFF")
         assertThat(observation?.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
+        assertThat(observation?.tripShortName).isEqualTo("SYN-SA-OUT")
     }
 
     @Test
@@ -152,7 +153,7 @@ class JourneyLegObservationServiceTest {
         routeShortName = "B1",
         routeLongName = "Harbour",
         headsign = "Harbour",
-        tripShortName = null,
+        tripShortName = "SYN-SA-OUT",
         directionId = 0,
         serviceId = "aurora:saturday",
         shapeId = null,

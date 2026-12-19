@@ -17,6 +17,8 @@ import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.DeparturesUiState // pragma: allowlist secret
@@ -109,10 +111,12 @@ class ScheduleRepositoryTest {
                         mode = "BUS",
                         platformCode = "CG1",
                         agencyName = "Aurora Transit (SYNTHETIC DEMO)",
+                        tripShortName = "SYN-OWL",
                     ),
             )
         assertEquals("CG1", withNext.nextDeparture?.platformCode)
         assertEquals("Aurora Transit (SYNTHETIC DEMO)", nearbyAgencyNameLabel(withNext))
+        assertEquals("SYN-OWL", nearbyTripShortNameLabel(withNext))
         assertEquals(
             "Platform CG1",
             com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(withNext), // pragma: allowlist secret
@@ -365,6 +369,8 @@ class ScheduleRepositoryTest {
             assertEquals("2026-12-18", route.serviceDate)
             assertEquals("Europe/Dublin", route.timeZone)
             assertEquals("Harbour via Trinity", route.directions.first().headsign)
+            assertEquals("SYN-WD-OUT", route.directions.first().tripShortName)
+            assertEquals(null, publishedTripShortName("  "))
             assertEquals("08:00:00", route.directions.first().stops.first().departureTime)
             assertEquals("2026-12-18T08:00:00Z", route.directions.first().stops.first().plannedDepartureAt)
             assertEquals("Europe/Dublin", route.directions.first().stops.first().timeZone)
@@ -522,7 +528,7 @@ class ScheduleRepositoryTest {
             assertEquals("Harbour Night Owl (>24:00)", trip.headsign)
             assertEquals("Harbour Loop", trip.routeLongName)
             assertEquals(0, trip.directionId)
-            assertEquals(null, trip.tripShortName)
+            assertEquals("SYN-OWL", trip.tripShortName)
             assertEquals("BUS", trip.mode)
             assertEquals("1F6FEB", trip.color)
             assertEquals("FFFFFF", trip.textColor)
@@ -632,6 +638,7 @@ class ScheduleRepositoryTest {
             assertTrue(fetch.data.departures.any { it.departureTime == "25:15:00" })
             assertEquals("SCHEDULED", fetch.data.freshness)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
+            assertEquals("SYN-OWL", fetch.data.departures.first().tripShortName)
         }
 
     @Test
@@ -1174,6 +1181,7 @@ class ScheduleRepositoryTest {
                 {
                   "directionId": 0,
                   "headsign": "Harbour via Trinity",
+                  "tripShortName": "SYN-WD-OUT",
                   "tripId": "aurora:bus1:wd:out",
                   "shapeId": "aurora:shape:bus1:out",
                   "operatesOnServiceDate": true,
@@ -1241,7 +1249,7 @@ class ScheduleRepositoryTest {
               "routeShortName": "B1",
               "routeLongName": "Harbour Loop",
               "headsign": "Harbour Night Owl (>24:00)",
-              "tripShortName": null,
+              "tripShortName": "SYN-OWL",
               "directionId": 0,
               "serviceId": "aurora:overnight",
               "shapeId": "aurora:shape:bus1:out",
@@ -1388,7 +1396,8 @@ class ScheduleRepositoryTest {
                   "stopSequence": 1,
                   "serviceId": "weekday",
                   "freshness": "SCHEDULED",
-                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)"
+                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
+                  "tripShortName": "SYN-OWL"
                 }
               ]
             }

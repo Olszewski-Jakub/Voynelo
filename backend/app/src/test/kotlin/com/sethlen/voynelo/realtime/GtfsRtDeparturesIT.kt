@@ -232,11 +232,13 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].platformCode") { value("CG1") }
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
+                jsonPath("$.departures[0].tripShortName") { value("SYN-SA-OUT") }
                 jsonPath("$.departures[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.departures[0].sourceTimestamp") { exists() }
                 jsonPath("$.departures[1].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.departures[1].departureTime") { value("23:45:00") }
                 jsonPath("$.departures[1].tripId") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
+                jsonPath("$.departures[1].tripShortName") { value("SYN-OWL") }
             }
 
         mockMvc

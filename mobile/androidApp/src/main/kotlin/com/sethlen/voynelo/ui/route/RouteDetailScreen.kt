@@ -39,6 +39,7 @@ import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
@@ -370,6 +371,13 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedTripShortName(departure.tripShortName)?.let { tripName ->
+            Text(
+                tripName,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt, scheduleCopy())?.let { caption ->
             Text(
                 caption,
@@ -524,6 +532,13 @@ private fun RouteDirectionBlock(
         stringResource(R.string.route_sequence_trip, direction.tripId),
         style = MaterialTheme.typography.bodySmall,
     )
+    publishedTripShortName(direction.tripShortName)?.let { tripName ->
+        Text(
+            tripName,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (direction.operatesOnServiceDate == false) { // pragma: allowlist secret
         Text(
             stringResource(R.string.route_pattern_not_operating),

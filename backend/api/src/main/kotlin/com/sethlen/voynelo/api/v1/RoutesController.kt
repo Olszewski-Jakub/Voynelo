@@ -30,6 +30,7 @@ class RoutesController(
                 "from patterns that operate on the requested service date when one exists. " +
                 "serviceDate defaults to the agency local date. " +
                 "agencyName is the published operator name when the route agency is in the snapshot. Missing name stays null. " +
+                "Each direction includes the representative trip's published GTFS trip short name when that trip has one. Missing name stays null. " +
                 "Directions are returned 12 at a time. directionOffset skips earlier patterns. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points on each returned pattern. " +
                 "Stop calls are returned 400 at a time. stopOffset skips earlier stops on each returned pattern. " +
@@ -66,7 +67,8 @@ class RoutesController(
                 "Each row includes the published stop code of the first stop when the snapshot has one. Missing stop code stays null. " +
                 "Each row includes the agency timezone used to interpret its departure clock. Blank timezone stays null. " +
                 "Each row includes the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
-                "Each row includes the published agency name when the route agency is in the snapshot. Missing name stays null.",
+                "Each row includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
+                "Each row includes the published GTFS trip short name when the trip has one. Missing name stays null.",
     )
     fun departures(
         @PathVariable providerId: String,

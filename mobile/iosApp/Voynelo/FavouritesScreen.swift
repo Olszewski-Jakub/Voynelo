@@ -322,6 +322,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let tripName = publishedTripShortName(next.tripShortName) {
+                Text(tripName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)
                     .font(.caption)
@@ -409,6 +414,11 @@ struct FavouritesScreen: View {
             }
             if let agencyName = publishedAgencyName(next.agencyName) {
                 Text(agencyName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let tripName = publishedTripShortName(next.tripShortName) {
+                Text(tripName)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

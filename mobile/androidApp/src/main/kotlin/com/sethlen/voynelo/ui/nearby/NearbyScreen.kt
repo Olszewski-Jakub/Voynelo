@@ -67,6 +67,7 @@ import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -660,6 +661,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            nearbyTripShortNameLabel(stop)?.let { tripName ->
+                Text(
+                    tripName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             val nextDepartureLabel = nearbyNextDepartureLabel(stop, scheduleCopy())
             Text(
                 nextDepartureLabel,
@@ -792,6 +800,7 @@ private fun NearbyStopRow(
             nearbyPlatformLabel(stop, scheduleCopy()),
             nearbyRouteLongNameLabel(stop),
             nearbyAgencyNameLabel(stop),
+            nearbyTripShortNameLabel(stop),
             publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
             nearbyNextDepartureLabel(stop, scheduleCopy()),
         ).joinToString(", ")
@@ -835,6 +844,13 @@ private fun NearbyStopRow(
             nearbyAgencyNameLabel(stop)?.let { agencyName ->
                 Text(
                     agencyName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            nearbyTripShortNameLabel(stop)?.let { tripName ->
+                Text(
+                    tripName,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

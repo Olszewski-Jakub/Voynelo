@@ -201,6 +201,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let tripName = publishedTripShortName(row.tripShortName) {
+                                Text(tripName)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             FreshnessBadge(freshness: freshness)
                             if let caption = departureInstantCaption(plannedDepartureAt: row.plannedDepartureAt, estimatedDepartureAt: row.estimatedDepartureAt) {
                                 Text(caption)
@@ -271,6 +276,11 @@ struct RouteDetailScreen: View {
                     Text(L10n.format("route_sequence_trip", direction.tripId))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if let tripName = publishedTripShortName(direction.tripShortName) {
+                        Text(tripName)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if direction.operatesOnServiceDate == false { // pragma: allowlist secret
                         Text(L10n.t("route_pattern_not_operating"))
                             .font(.caption)

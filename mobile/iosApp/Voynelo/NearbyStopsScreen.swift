@@ -405,6 +405,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let tripName = nearbyTripShortNameLabel(stop) {
+                        Text(tripName)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(nearbyNextDepartureLabel(stop))
                         .font(.caption)
                     if let caption = departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt) {
@@ -493,6 +498,11 @@ struct NearbyStopsScreen: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let tripName = nearbyTripShortNameLabel(stop) {
+                            Text(tripName)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         Text(nearbyNextDepartureLabel(stop))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -528,7 +538,7 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(
-                [stop.name, publishedStopCodeLabel(stop.stopCode), L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), nearbyAgencyNameLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
+                [stop.name, publishedStopCodeLabel(stop.stopCode), L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), nearbyAgencyNameLabel(stop), nearbyTripShortNameLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )

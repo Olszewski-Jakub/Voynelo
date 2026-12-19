@@ -92,6 +92,7 @@ class VehicleQueryService(
                         provenance = PROVENANCE_VEHICLE_POSITION,
                         color = published.color,
                         textColor = published.textColor,
+                        tripShortName = published.tripShortName,
                     )
                 }
             }
@@ -220,6 +221,7 @@ class VehicleQueryService(
                         provenance = PROVENANCE_VEHICLE_POSITION,
                         color = published.color,
                         textColor = published.textColor,
+                        tripShortName = published.tripShortName,
                     )
             }
         }
@@ -283,6 +285,7 @@ class VehicleQueryService(
                     timeZone = trip.timeZone.publishedText(),
                     color = trip.color,
                     textColor = trip.textColor,
+                    tripShortName = trip.tripShortName.publishedText(),
                 )
             }
         }
@@ -347,6 +350,7 @@ class VehicleQueryService(
         val timeZone: String? = null,
         val color: String? = null,
         val textColor: String? = null,
+        val tripShortName: String? = null,
     )
 
     private enum class TripInstanceMatch {

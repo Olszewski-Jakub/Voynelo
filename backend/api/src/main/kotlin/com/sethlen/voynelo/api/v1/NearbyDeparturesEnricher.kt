@@ -85,6 +85,7 @@ class NearbyDeparturesEnricher(
                     color = next.color,
                     textColor = next.textColor,
                     agencyName = next.agencyName,
+                    tripShortName = next.tripShortName,
                 ),
         )
     }

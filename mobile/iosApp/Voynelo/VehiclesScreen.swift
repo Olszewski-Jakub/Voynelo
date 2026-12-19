@@ -452,6 +452,11 @@ private struct VehicleRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let tripName = publishedTripShortName(vehicle.tripShortName) {
+                    Text(tripName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let timeZone = vehicle.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
                     Text(L10n.format("timezone_value", timeZone))
                         .font(.caption)
@@ -508,6 +513,7 @@ private struct VehicleRow: View {
         if let mode = vehicle.mode, !mode.isEmpty { parts.append(mode) }
         if let headsign = vehicle.headsign, !headsign.isEmpty { parts.append(headsign) }
         if let longName = publishedRouteLongName(vehicle.routeLongName) { parts.append(longName) }
+        if let tripName = publishedTripShortName(vehicle.tripShortName) { parts.append(tripName) }
         if let timeZone = vehicle.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
             parts.append(L10n.format("timezone_value", timeZone))
         }

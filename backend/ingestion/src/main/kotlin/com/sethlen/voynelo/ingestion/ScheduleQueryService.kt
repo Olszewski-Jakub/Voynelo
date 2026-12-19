@@ -359,6 +359,7 @@ class ScheduleQueryService(
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
                        coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
+                       t.trip_short_name,
                        st.departure_time,
                        st.departure_time_seconds,
                        st.arrival_time,
@@ -408,6 +409,7 @@ class ScheduleQueryService(
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
+                        tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                     )
                 },
                 *params.toTypedArray(),
@@ -503,7 +505,7 @@ class ScheduleQueryService(
                         routeShortName = rs.getString("route_short_name"),
                         routeLongName = rs.getString("route_long_name"),
                         headsign = rs.getString("trip_headsign"),
-                        tripShortName = rs.getString("trip_short_name"),
+                        tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                         serviceId = rs.getString("service_id"),
                         shapeId = rs.getString("shape_id"),
@@ -716,6 +718,7 @@ class ScheduleQueryService(
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
                        coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
+                       t.trip_short_name,
                        st.departure_time,
                        st.departure_time_seconds,
                        st.arrival_time,
@@ -754,6 +757,7 @@ class ScheduleQueryService(
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
+                        tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                     )
                 },
                 *params.toTypedArray(),
@@ -842,7 +846,7 @@ class ScheduleQueryService(
         val trips =
             jdbcTemplate.query(
                 """
-                SELECT trip_id, direction_id, trip_headsign, shape_id, service_id
+                SELECT trip_id, direction_id, trip_headsign, trip_short_name, shape_id, service_id
                 FROM gtfs_trips
                 WHERE snapshot_id = ? AND route_id = ?
                 ORDER BY
@@ -856,6 +860,7 @@ class ScheduleQueryService(
                         tripId = rs.getString("trip_id"),
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                         headsign = rs.getString("trip_headsign"),
+                        tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                         shapeId = rs.getString("shape_id"),
                         serviceId = rs.getString("service_id"),
                     )
@@ -897,6 +902,7 @@ class ScheduleQueryService(
                     stopsTruncated = stopLoad.truncated,
                     shape = shapeLoad.points,
                     shapeTruncated = shapeLoad.truncated,
+                    tripShortName = trip.tripShortName,
                 )
             }
         return DirectionsLoad(directions, truncated)
@@ -1132,6 +1138,7 @@ class ScheduleQueryService(
         val tripId: String,
         val directionId: Int?,
         val headsign: String?,
+        val tripShortName: String?,
         val shapeId: String?,
         val serviceId: String,
     )

@@ -80,6 +80,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var color: String? = nil
     var textColor: String? = nil
     var agencyName: String? = nil
+    var tripShortName: String? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -168,9 +169,18 @@ func nearbyAgencyNameLabel(_ stop: NearbyStop) -> String? {
     publishedAgencyName(stop.nextDeparture?.agencyName)
 }
 
+func nearbyTripShortNameLabel(_ stop: NearbyStop) -> String? {
+    publishedTripShortName(stop.nextDeparture?.tripShortName)
+}
+
 func favouriteTimeZoneLabel(_ timeZone: String?) -> String? {
     let zone = timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return zone.isEmpty ? nil : L10n.format("timezone_value", zone)
+}
+
+func publishedTripShortName(_ raw: String?) -> String? {
+    let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return trimmed.isEmpty ? nil : trimmed
 }
 
 func publishedAgencyName(_ raw: String?) -> String? {
@@ -348,6 +358,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var color: String? = nil
     var textColor: String? = nil
     var agencyName: String? = nil
+    var tripShortName: String? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }
@@ -463,6 +474,7 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     var receivedAt: String? = nil
     var realtimeApplied: Bool? = nil
     var realtimeStaleRejected: Bool? = nil
+    var tripShortName: String? = nil
 
     var id: String { tripId }
 
@@ -483,7 +495,8 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             sourceTimestamp: sourceTimestamp,
             receivedAt: receivedAt,
             realtimeApplied: realtimeApplied,
-            realtimeStaleRejected: realtimeStaleRejected
+            realtimeStaleRejected: realtimeStaleRejected,
+            tripShortName: tripShortName
         )
     }
 
@@ -504,7 +517,8 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             sourceTimestamp: sourceTimestamp,
             receivedAt: receivedAt,
             realtimeApplied: realtimeApplied,
-            realtimeStaleRejected: realtimeStaleRejected
+            realtimeStaleRejected: realtimeStaleRejected,
+            tripShortName: tripShortName
         )
     }
 }
@@ -743,6 +757,7 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var color: String? = nil
     var textColor: String? = nil
     var agencyName: String? = nil
+    var tripShortName: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 
@@ -783,6 +798,7 @@ struct VehiclePosition: Decodable, Identifiable, Sendable {
     let provenance: String?
     var color: String? = nil
     var textColor: String? = nil
+    var tripShortName: String? = nil
 
     var id: String { entityId }
 
@@ -916,6 +932,7 @@ struct BboxVehiclePosition: Decodable, Sendable {
     let provenance: String?
     var color: String? = nil
     var textColor: String? = nil
+    var tripShortName: String? = nil
 
     var asVehiclePosition: VehiclePosition {
         VehiclePosition(
@@ -939,7 +956,8 @@ struct BboxVehiclePosition: Decodable, Sendable {
             timeZone: timeZone,
             provenance: provenance,
             color: color,
-            textColor: textColor
+            textColor: textColor,
+            tripShortName: tripShortName
         )
     }
 }

@@ -67,6 +67,8 @@ data class NearbyNextDeparture(
     val textColor: String? = null,
     /** Published agency name for this departure's route. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published GTFS trip short name. Blank or missing stays null. */
+    val tripShortName: String? = null,
 )
 
 data class StopDetailResponse(
@@ -194,6 +196,8 @@ data class RouteDirection(
     val receivedAt: Instant? = null,
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
+    /** Published GTFS trip short name of the representative trip. Blank or missing stays null. */
+    val tripShortName: String? = null,
 )
 
 data class TripDetailResponse(
@@ -390,6 +394,8 @@ data class ScheduledDeparture(
     val textColor: String? = null,
     /** Published agency name for this departure's route. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published GTFS trip short name. Blank or missing stays null. */
+    val tripShortName: String? = null,
 )
 
 data class RouteDeparturesResponse(

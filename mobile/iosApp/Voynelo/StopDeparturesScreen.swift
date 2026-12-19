@@ -195,6 +195,11 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let tripName = publishedTripShortName(row.tripShortName) {
+                    Text(tripName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if !accessibilitySize {
                     Spacer()
                 }

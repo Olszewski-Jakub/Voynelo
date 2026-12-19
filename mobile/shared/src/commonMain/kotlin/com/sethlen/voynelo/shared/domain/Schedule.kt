@@ -50,6 +50,7 @@ data class NearbyNextDeparture(
     val color: String? = null,
     val textColor: String? = null,
     val agencyName: String? = null,
+    val tripShortName: String? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -163,6 +164,13 @@ fun publishedStopCodeLabel(
 
 /** Published agency name. Blank or missing stays absent. */
 fun publishedAgencyName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Published GTFS trip short name. Blank or missing stays absent. */
+fun publishedTripShortName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Published nearby next-departure trip short name. Blank or missing stays absent. */
+fun nearbyTripShortNameLabel(stop: NearbyStop): String? =
+    publishedTripShortName(stop.nextDeparture?.tripShortName)
 
 /** Published platform label. Blank or missing platform stays absent. */
 fun publishedPlatformLabel(
@@ -301,6 +309,7 @@ data class RouteDirection(
     val receivedAt: String? = null,
     val realtimeApplied: Boolean? = null,
     val realtimeStaleRejected: Boolean? = null,
+    val tripShortName: String? = null,
 )
 
 @Serializable
@@ -447,6 +456,7 @@ data class ScheduledDeparture(
     val color: String? = null,
     val textColor: String? = null,
     val agencyName: String? = null,
+    val tripShortName: String? = null,
 )
 
 @Serializable
