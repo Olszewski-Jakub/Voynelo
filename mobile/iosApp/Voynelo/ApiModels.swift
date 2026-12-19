@@ -1176,6 +1176,7 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var toLon: Double? = nil
     var fromCanonicalStopId: String? = nil
     var toCanonicalStopId: String? = nil
+    var canonicalRouteId: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

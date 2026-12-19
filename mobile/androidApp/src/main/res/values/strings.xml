@@ -577,6 +577,7 @@
     <string name="plan_leg_a11y">%1$s from %2$s to %3$s, %4$s</string>
     <string name="plan_leg_line">%1$s%2$s: %3$s → %4$s · %5$s%6$s</string>
     <string name="plan_open_trip">Open trip</string>
+    <string name="plan_open_route">Open route</string>
     <string name="plan_open_board_stop">Open boarding stop</string>
     <string name="plan_open_alight_stop">Open alighting stop</string>
     <string name="plan_open_intermediate_stop">Open %1$s</string>

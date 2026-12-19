@@ -744,6 +744,13 @@ struct JourneyPlannerScreen: View {
                                         legDetail(leg)
                                     )
                                 )
+                                if let routeId = leg.canonicalRouteId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+                                    NavigationLink {
+                                        RouteDetailScreen(routeId: routeId, titleHint: leg.routeShortName)
+                                    } label: {
+                                        Text(L10n.t("plan_open_route"))
+                                    }
+                                }
                                 if let canonicalTripId = leg.canonicalTripId, !canonicalTripId.isEmpty {
                                     NavigationLink {
                                         TripDetailScreen(

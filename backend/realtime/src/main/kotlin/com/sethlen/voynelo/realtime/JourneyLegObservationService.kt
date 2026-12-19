@@ -56,6 +56,7 @@ class JourneyLegObservationService(
             toLon = publishedStopCoordinate(toStop)?.second,
             fromCanonicalStopId = fromStop?.id?.trim()?.takeIf { it.isNotEmpty() },
             toCanonicalStopId = toStop?.id?.trim()?.takeIf { it.isNotEmpty() },
+            canonicalRouteId = detail.routeId.trim().takeIf { it.isNotEmpty() },
             fromStopHeadsign = fromStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             toStopHeadsign = toStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             fromArrivalTime = publishedClock(fromStop?.arrivalTime),
@@ -248,6 +249,8 @@ data class JourneyLegObservation(
     val fromCanonicalStopId: String? = null,
     /** Canonical alighting stop id from the matched schedule stop. Missing stays null. */
     val toCanonicalStopId: String? = null,
+    /** Canonical route id from the matched schedule trip. Missing stays null. */
+    val canonicalRouteId: String? = null,
 )
 
 /** Published stop between the matched boarding and alighting stops. */

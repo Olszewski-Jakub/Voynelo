@@ -137,6 +137,9 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     onOpenStop = { stopId, stopName ->
                         navController.navigate(stopDetailRoute(stopId, stopName))
                     },
+                    onOpenRoute = { routeId ->
+                        navController.navigate(routeDetailRoute(routeId))
+                    },
                 )
             }
             composable(TopDest.Live.route) {
