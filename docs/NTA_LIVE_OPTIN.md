@@ -38,6 +38,14 @@ One-shot import is gated by `VOYNELO_ENABLE_LIVE_POLLING`, `VOYNELO_LIVE_ONE_SHO
 stay off until you intentionally claim live mode. Local Aurora fixture import still <!-- pragma: allowlist secret -->
 runs first so a missing key or failed download does not empty the schedule store. <!-- pragma: allowlist secret -->
 
+Nearby and search prefer published snapshots for the default region's providers
+(`VOYNELO_REGION`, default `ie`) once any of those providers has a published snapshot. <!-- pragma: allowlist secret -->
+Until then they fall back to other published snapshots, including the labelled Aurora demo.
+Canonical route and stop lookups stay available by id. Journey planning still uses the
+configured OTP graph; publishing an Ireland schedule snapshot does not by itself rebuild OTP.
+The importer refreshes planner statistics on stops and trips before loading stop times so a
+later large pack can follow the labelled Aurora snapshot without stalling.
+
 ## Offline proof (no live key) <!-- pragma: allowlist secret -->
 
 `LiveRtOneShotHttpIT` exercises HTTP + NTA-style auth header → importer → store using

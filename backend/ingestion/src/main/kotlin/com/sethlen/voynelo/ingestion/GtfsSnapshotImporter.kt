@@ -107,6 +107,11 @@ class GtfsSnapshotImporter(
         stats["calendar_dates"] = insertCalendarDates(snapshotId, tableSet)
         stats["shapes"] = insertShapes(snapshotId, tableSet)
         stats["trips"] = insertTrips(snapshotId, providerId, request.feedId, tableSet)
+        // stop_times FK checks need current stats. A previously published small snapshot
+        // otherwise leaves the planner treating trips/stops as tiny and makes the large
+        // insert crawl.
+        jdbcTemplate.execute("ANALYZE gtfs_stops")
+        jdbcTemplate.execute("ANALYZE gtfs_trips")
         stats["stop_times"] = insertStopTimes(snapshotId, tableSet)
 
         // Supersede previous published snapshot, then publish this one in the same transaction.

@@ -1,9 +1,11 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — Ireland GTFS packs exceed old 64 MiB import caps; streaming/batch import + raised bounds <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — nearby/search prefer default-region published providers; schedule import ANALYZE before stop_times <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Default-region nearby/search:** When any published snapshot exists for providers in `VOYNELO_REGION` (default `ie`), nearby and search return only those providers. Otherwise they fall back to other published snapshots, including the labelled Aurora demo. Canonical route/stop lookups stay unscoped. <!-- pragma: allowlist secret -->
+- **Import stats before stop_times:** `GtfsSnapshotImporter` runs `ANALYZE` on `gtfs_stops` and `gtfs_trips` before inserting stop times so a later large pack does not crawl after a small published snapshot.
 - **Ireland GTFS import bounds:** TFI `GTFS_All.zip` measured 161406568 bytes compressed / 922517678 uncompressed; `stop_times.txt` 589214583 bytes. Fetch/import caps raised to 192/768/1280 MiB. Tables stream from ZIP; CSV rows batch-insert. Opt-in `IrelandGtfsImportIT` imported TFI `GTFS_Realtime.zip` into PostGIS (default CI skips). Live NTA auth still unverified without `NTA_API_KEY`.
 - **Loopback bind:** Compose `api` + local profile set `SERVER_ADDRESS=127.0.0.1` so host networking no longer exposes `:8080` on LAN interfaces // pragma: allowlist secret
 - **Live schedule one-shot:** `LiveScheduleHttpFetcher` + `LiveScheduleOneShotImporter` download allowlisted HTTPS GTFS ZIPs into `data/live-cache/` when live polling + one-shot + `NTA_API_KEY` are set; fixture import stays on as fallback; continuous polling still off // pragma: allowlist secret
@@ -71,6 +73,10 @@ Updated: 19 December 2026 (Europe/Dublin) — Ireland GTFS packs exceed old 64 M
 | TFI GTFS_All.zip open probe | PASS — streamed under new bounds (`IrelandGtfsPackProbeTest`, 3.7s) |
 | TFI GTFS_Realtime.zip PostGIS import | PASS — `IrelandGtfsImportIT` published ie.nta/schedules in 8m27s; default CI skips without `VOYNELO_PROBE_GTFS_ZIP` | <!-- pragma: allowlist secret -->
 | Ireland nearby/search after import | PASS — nearby at Busáras returned `ie.nta` stops; search hit `ie.nta`; default API nearby still `xx-aurora.transit` only |
+| Default-region nearby/search scope | PASS — `PublishedScheduleScopeIT` falls back to Aurora, then prefers `ie.nta` once that provider is published |
+| Import after existing snapshot | PASS — `GtfsImportAfterExistingSnapshotIT` imports a generated 20k stop-time pack after Aurora |
+| Backend `./gradlew test` (this change) | PASS — 106 tests, 2 skipped, 0 failures |
+| TFI pack import after Aurora snapshot | PASS — `IrelandGtfsImportIT` published `ie.nta` after Aurora in 536s; nearby/search returned only `ie.nta` |
 | PR #4 CI @ e5e79be | **PASS** backend + mobile + security + **ios** |
 
 ## Human blockers
