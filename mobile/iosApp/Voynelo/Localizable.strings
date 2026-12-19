@@ -588,6 +588,7 @@
 "vehicles_list_truncated" = "Vehicle list truncated at %d markers.";
 "alerts_feed_stale_withheld" = "Feed marked STALE against proposedMaxAgeSeconds; alerts withheld.";
 "alerts_stale_feeds_withheld" = "%d alerts feed(s) marked STALE; those alerts were withheld.";
+"alerts_omitted_outside_window" = "%d alert(s) omitted because the active period does not include the current time.";
 "alerts_list_truncated" = "Alert list truncated at %d.";
 "coverage_note_licence_metadata" = "Attribution and licenceStatus are declarative config metadata, not verification proof.";
 "coverage_note_live_unverified" = "Live provider feeds remain unverified until an explicit opt-in live validation run succeeds.";

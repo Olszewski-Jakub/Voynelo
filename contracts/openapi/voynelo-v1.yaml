@@ -338,7 +338,8 @@ paths:
         Aggregates loaded service-alerts feeds. Prefers loaded default-region alert
         feeds; otherwise falls back to other loaded feeds, including the labelled
         Aurora demo. An unloaded feed is UNKNOWN and unavailable, not all-clear.
-        STALE feeds withhold alerts. Optional routeId and stopId filter informed entities.
+        STALE feeds withhold alerts. An alert whose active period does not include
+        the current time is omitted. Optional routeId and stopId filter informed entities.
       parameters:
         - name: routeId
           in: query
@@ -356,7 +357,8 @@ paths:
       summary: Service alerts from trusted local GTFS-RT
       operationId: getServiceAlerts
       description: >
-        Local protobuf packs only. STALE feeds withhold alerts. Live NTA polling
+        Local protobuf packs only. STALE feeds withhold alerts. An alert whose
+        active period does not include the current time is omitted. Live NTA polling
         is disabled.
       parameters:
         - name: providerId

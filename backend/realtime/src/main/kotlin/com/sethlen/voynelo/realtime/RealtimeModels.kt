@@ -69,6 +69,12 @@ data class AlertObservation(
     val informedStopExternalIds: List<String>,
     val activeStart: Instant?,
     val activeEnd: Instant?,
+    val activePeriods: List<AlertActivePeriod> = emptyList(),
+)
+
+data class AlertActivePeriod(
+    val start: Instant?,
+    val end: Instant?,
 )
 
 data class VehiclePositionsResponse(

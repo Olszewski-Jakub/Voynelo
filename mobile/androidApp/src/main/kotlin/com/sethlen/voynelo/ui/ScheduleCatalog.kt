@@ -157,6 +157,10 @@ fun localizedKnownCopy(raw: String): String {
             val count = trimmed.removePrefix("Vehicle list truncated at ").removeSuffix(" markers.").toIntOrNull()
             if (count != null) stringResource(R.string.vehicles_list_truncated, count) else raw
         }
+        trimmed.endsWith(" alert(s) omitted because the active period does not include the current time.") -> {
+            val count = trimmed.substringBefore(' ').toIntOrNull()
+            if (count != null) stringResource(R.string.alerts_omitted_outside_window, count) else raw
+        }
         trimmed.endsWith(" alerts feed(s) marked STALE; those alerts were withheld.") -> {
             val count = trimmed.substringBefore(' ').toIntOrNull()
             if (count != null) stringResource(R.string.alerts_stale_feeds_withheld, count) else raw

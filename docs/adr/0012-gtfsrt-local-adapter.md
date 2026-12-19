@@ -32,6 +32,10 @@ fresh, reject STALE feeds, never invent GPS or ETAs, and keep live NTA polling o
    omitted. Aurora demo vehicle trips omit `start_date` so the labelled GPS
    marker can appear on dates the weekday trip runs.
 6. **Alerts** exposed from local packs; STALE feeds withhold alerts.
+   An alert is returned only when the current wall-clock time falls inside at
+   least one published active period. A missing period stays active. The Aurora
+   demo alert window covers the 2026 calendar year; feed freshness still uses
+   the pinned header timestamp.
 7. **Feed health** reports load outcomes through `FeedImportStatusReporter`
    (source vs received timestamps). No live HTTP polling.
 

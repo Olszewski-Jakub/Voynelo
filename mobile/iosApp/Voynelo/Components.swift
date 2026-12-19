@@ -129,6 +129,10 @@ func localizedKnownCopy(_ raw: String) -> String {
        let count = Int(trimmed.dropFirst("Vehicle list truncated at ".count).dropLast(" markers.".count)) {
         return L10n.format("vehicles_list_truncated", count)
     }
+    if trimmed.hasSuffix(" alert(s) omitted because the active period does not include the current time."),
+       let count = Int(trimmed.prefix { $0.isNumber }) {
+        return L10n.format("alerts_omitted_outside_window", count)
+    }
     if trimmed.hasSuffix(" alerts feed(s) marked STALE; those alerts were withheld."),
        let count = Int(trimmed.prefix { $0.isNumber }) {
         return L10n.format("alerts_stale_feeds_withheld", count)

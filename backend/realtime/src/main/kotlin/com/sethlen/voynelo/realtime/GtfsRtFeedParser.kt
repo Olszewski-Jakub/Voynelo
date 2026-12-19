@@ -139,7 +139,24 @@ class GtfsRtFeedParser(
 
     private fun mapAlert(entity: GtfsRealtime.FeedEntity): AlertObservation {
         val alert = entity.alert
-        val period = alert.activePeriodList.firstOrNull()
+        val periods =
+            alert.activePeriodList.map { period ->
+                AlertActivePeriod(
+                    start =
+                        if (period.hasStart() && period.start > 0L) {
+                            Instant.ofEpochSecond(period.start)
+                        } else {
+                            null
+                        },
+                    end =
+                        if (period.hasEnd() && period.end > 0L) {
+                            Instant.ofEpochSecond(period.end)
+                        } else {
+                            null
+                        },
+                )
+            }
+        val period = periods.firstOrNull()
         return AlertObservation(
             entityId = entity.id,
             cause = if (alert.hasCause()) alert.cause.name else null,
@@ -150,18 +167,9 @@ class GtfsRtFeedParser(
                 alert.informedEntityList.mapNotNull { it.routeId.takeIf(String::isNotBlank) }.distinct(),
             informedStopExternalIds =
                 alert.informedEntityList.mapNotNull { it.stopId.takeIf(String::isNotBlank) }.distinct(),
-            activeStart =
-                if (period != null && period.hasStart() && period.start > 0L) {
-                    Instant.ofEpochSecond(period.start)
-                } else {
-                    null
-                },
-            activeEnd =
-                if (period != null && period.hasEnd() && period.end > 0L) {
-                    Instant.ofEpochSecond(period.end)
-                } else {
-                    null
-                },
+            activeStart = period?.start,
+            activeEnd = period?.end,
+            activePeriods = periods,
         )
     }
 

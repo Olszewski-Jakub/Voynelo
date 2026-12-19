@@ -20,6 +20,7 @@ class AlertsController(
         summary = "Service alerts from trusted local GTFS-RT",
         description =
             "Synthetic/local protobuf only. STALE feeds withhold alerts. " +
+                "An alert whose active period does not include the current time is omitted. " +
                 "Live NTA polling is disabled; coverage is not claimed.",
     )
     fun alerts(

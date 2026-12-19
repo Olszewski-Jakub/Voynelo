@@ -589,6 +589,7 @@
     <string name="vehicles_list_truncated">Vehicle list truncated at %1$d markers.</string>
     <string name="alerts_feed_stale_withheld">Feed marked STALE against proposedMaxAgeSeconds; alerts withheld.</string>
     <string name="alerts_stale_feeds_withheld">%1$d alerts feed(s) marked STALE; those alerts were withheld.</string>
+    <string name="alerts_omitted_outside_window">%1$d alert(s) omitted because the active period does not include the current time.</string>
     <string name="alerts_list_truncated">Alert list truncated at %1$d.</string>
     <string name="coverage_note_licence_metadata">Attribution and licenceStatus are declarative config metadata, not verification proof.</string>
     <string name="coverage_note_live_unverified">Live provider feeds remain unverified until an explicit opt-in live validation run succeeds.</string>

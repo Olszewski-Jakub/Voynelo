@@ -78,6 +78,11 @@ def main() -> int:
     a = alerts.entity[0].alert
     if a.effect != rt.Alert.STOP_MOVED:
         fail("expected STOP_MOVED effect")
+    if not a.active_period:
+        fail("service alert must publish an active period")
+    period = a.active_period[0]
+    if period.start != 1_767_225_600 or period.end != 1_798_761_600:
+        fail("demo alert active period must cover the 2026 Aurora calendar year")
     ok(f"service_alerts.pb entities={len(alerts.entity)}")
     print("Aurora GTFS-RT synthetic pack validation OK")
     return 0

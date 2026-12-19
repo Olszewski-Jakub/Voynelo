@@ -17,6 +17,9 @@ OUT = ROOT / "fixtures" / "synthetic" / "aurora" / "gtfsrt"  # pragma: allowlist
 # Fixed Unix times (Europe/Dublin labels documented in README; values are UTC epoch).
 HEADER_TS = 1_734_364_800  # 2024-12-16T16:00:00Z
 STALE_TS = 1_734_278_400  # 2024-12-15T16:00:00Z — intentionally old
+# Labelled demo alert stays active across the published Aurora calendar year.
+ALERT_ACTIVE_START = 1_767_225_600  # 2026-01-01T00:00:00Z
+ALERT_ACTIVE_END = 1_798_761_600  # 2027-01-01T00:00:00Z
 
 
 def write(path: pathlib.Path, msg: rt.FeedMessage) -> None:
@@ -128,8 +131,8 @@ def service_alerts() -> rt.FeedMessage:
     alert_entity.id = "aurora:alert:harbour-works"
     alert = alert_entity.alert
     period = alert.active_period.add()
-    period.start = HEADER_TS
-    period.end = HEADER_TS + 86400
+    period.start = ALERT_ACTIVE_START
+    period.end = ALERT_ACTIVE_END
     informed = alert.informed_entity.add()
     informed.route_id = "aurora:bus1"
     informed.stop_id = "aurora:harbour"

@@ -178,5 +178,7 @@ class GtfsRtFeedParserTest {
         assertThat(alert.informedStopExternalIds).contains("aurora:harbour")
         assertThat(alert.informedRouteExternalIds).contains("aurora:bus1")
         assertThat(alert.headerText).contains("SYNTHETIC")
+        assertThat(alert.activeStart).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"))
+        assertThat(alert.activeEnd).isEqualTo(Instant.parse("2027-01-01T00:00:00Z"))
     }
 }
