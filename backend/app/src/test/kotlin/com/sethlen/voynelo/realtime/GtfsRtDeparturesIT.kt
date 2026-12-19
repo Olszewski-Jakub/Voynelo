@@ -43,6 +43,9 @@ class GtfsRtDeparturesIT {
     @Autowired
     lateinit var mergeService: DeparturesMergeService
 
+    @Autowired
+    lateinit var scheduleQueryService: com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+
     private val auroraZip =
         TestSupport.repoRoot.resolve("fixtures/synthetic/aurora/dist/aurora-gtfs.zip").toAbsolutePath() // pragma: allowlist secret
 
@@ -204,8 +207,12 @@ class GtfsRtDeparturesIT {
                 accept = MediaType.APPLICATION_JSON
             }.andExpect {
                 status { isOk() }
-                jsonPath("$.vehicles.length()") { value(1) }
-                jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
+                jsonPath("$.vehicles.length()") { value(expectedGpsVehicles()) }
+                if (expectedGpsVehicles() == 1) {
+                    jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
+                } else {
+                    jsonPath("$.notes") { value(hasItem(containsString("does not operate on the service date"))) }
+                }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }
             }
 
@@ -228,8 +235,12 @@ class GtfsRtDeparturesIT {
                 accept = MediaType.APPLICATION_JSON
             }.andExpect {
                 status { isOk() }
-                jsonPath("$.vehicles.length()") { value(1) }
-                jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
+                jsonPath("$.vehicles.length()") { value(expectedGpsVehicles()) }
+                if (expectedGpsVehicles() == 1) {
+                    jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
+                } else {
+                    jsonPath("$.notes") { value(hasItem(containsString("does not operate on the service date"))) }
+                }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }
             }
 
@@ -291,6 +302,18 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.implemented") { value(hasItem("departures")) }
                 jsonPath("$.notes") { value(hasItem(containsString("unverified"))) }
             }
+    }
+
+    private fun expectedGpsVehicles(): Int {
+        val date = scheduleQueryService.currentServiceDate("xx-aurora.transit", "schedules")
+        val operates =
+            scheduleQueryService.tripOperates(
+                "xx-aurora.transit",
+                "schedules",
+                "aurora:bus1:wd:out",
+                date,
+            )
+        return if (operates == true) 1 else 0
     }
 
     companion object {

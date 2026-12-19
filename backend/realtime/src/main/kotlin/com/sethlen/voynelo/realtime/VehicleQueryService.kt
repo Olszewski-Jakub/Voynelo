@@ -2,6 +2,7 @@ package com.sethlen.voynelo.realtime // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.PublishedTripCalendar // pragma: allowlist secret
 import org.springframework.stereotype.Service
 
 /**
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service
 class VehicleQueryService(
     private val store: RealtimeFeedStore,
     private val providerScope: RealtimeProviderScope = RealtimeProviderScope { emptyList() },
+    private val tripCalendar: PublishedTripCalendar? = null,
 ) {
     fun positions(
         providerId: String,
@@ -34,12 +36,25 @@ class VehicleQueryService(
                 )
 
         val staticFeed = feed.staticFeedRef ?: "schedules"
+        var omittedStartDate = 0
+        var omittedNotOperating = 0
         val markers =
             if (feed.freshness == FreshnessState.STALE) {
                 emptyList()
             } else {
                 feed.vehicles.mapNotNull { vehicle ->
                     val pos = vehicle.position ?: return@mapNotNull null
+                    when (tripInstanceMatch(providerId, staticFeed, vehicle)) {
+                        TripInstanceMatch.START_DATE_MISMATCH -> {
+                            omittedStartDate += 1
+                            return@mapNotNull null
+                        }
+                        TripInstanceMatch.NOT_OPERATING -> {
+                            omittedNotOperating += 1
+                            return@mapNotNull null
+                        }
+                        TripInstanceMatch.KEEP -> Unit
+                    }
                     VehiclePositionDto(
                         entityId = vehicle.entityId,
                         tripId =
@@ -76,6 +91,12 @@ class VehicleQueryService(
                 }
                 if (omittedWithoutGps > 0) {
                     add("$omittedWithoutGps vehicle entit(y/ies) omitted because GPS position was absent.")
+                }
+                if (omittedStartDate > 0) {
+                    add("$omittedStartDate vehicle(s) omitted because start_date does not match the service date.")
+                }
+                if (omittedNotOperating > 0) {
+                    add("$omittedNotOperating vehicle(s) omitted because the trip does not operate on the service date.")
                 }
             }
 
@@ -116,6 +137,8 @@ class VehicleQueryService(
         var omittedWithoutGps = 0
         var omittedOutsideBbox = 0
         var omittedStale = 0
+        var omittedStartDate = 0
+        var omittedNotOperating = 0
         for (feed in feeds) {
             if (feed.freshness == FreshnessState.STALE) {
                 omittedStale += 1
@@ -131,6 +154,17 @@ class VehicleQueryService(
                 if (!bbox.contains(pos.latitude, pos.longitude)) {
                     omittedOutsideBbox += 1
                     continue
+                }
+                when (tripInstanceMatch(feed.providerId, staticFeed, vehicle)) {
+                    TripInstanceMatch.START_DATE_MISMATCH -> {
+                        omittedStartDate += 1
+                        continue
+                    }
+                    TripInstanceMatch.NOT_OPERATING -> {
+                        omittedNotOperating += 1
+                        continue
+                    }
+                    TripInstanceMatch.KEEP -> Unit
                 }
                 val canonicalRoute =
                     vehicle.routeExternalId?.let {
@@ -181,6 +215,12 @@ class VehicleQueryService(
                 if (omittedOutsideBbox > 0) {
                     add("$omittedOutsideBbox GPS vehicle(s) omitted because they were outside the bbox.")
                 }
+                if (omittedStartDate > 0) {
+                    add("$omittedStartDate vehicle(s) omitted because start_date does not match the service date.")
+                }
+                if (omittedNotOperating > 0) {
+                    add("$omittedNotOperating vehicle(s) omitted because the trip does not operate on the service date.")
+                }
                 if (truncated) {
                     add("Vehicle list truncated at $MAX_BBOX_VEHICLES markers.")
                 }
@@ -195,6 +235,25 @@ class VehicleQueryService(
         )
     }
 
+    private fun tripInstanceMatch(
+        providerId: String,
+        staticFeed: String,
+        vehicle: VehicleObservation,
+    ): TripInstanceMatch {
+        val calendar = tripCalendar ?: return TripInstanceMatch.KEEP
+        val serviceDate = calendar.currentServiceDate(providerId, staticFeed)
+        if (vehicle.startDate != null && vehicle.startDate != serviceDate) {
+            return TripInstanceMatch.START_DATE_MISMATCH
+        }
+        val tripExternalId = vehicle.tripExternalId ?: return TripInstanceMatch.KEEP
+        val operates = calendar.tripOperates(providerId, staticFeed, tripExternalId, serviceDate)
+        return if (operates == false) { // pragma: allowlist secret
+            TripInstanceMatch.NOT_OPERATING
+        } else {
+            TripInstanceMatch.KEEP
+        }
+    }
+
     private fun scopedVehicleFeeds(): List<ParsedRtFeed> {
         val all = store.vehicleFeeds()
         val preferred = providerScope.preferredProviderIds().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
@@ -205,6 +264,12 @@ class VehicleQueryService(
 
     companion object {
         const val MAX_BBOX_VEHICLES = 200
+    }
+
+    private enum class TripInstanceMatch {
+        KEEP,
+        START_DATE_MISMATCH,
+        NOT_OPERATING,
     }
 }
 

@@ -67,6 +67,9 @@ def main() -> int:
         fail("expected GPS on aurora:vp:bus1:wd:out")
     if no_gps.vehicle.HasField("position"):
         fail("no-gps vehicle must omit position (do not invent coordinates)")
+    for entity in vp.entity:
+        if entity.vehicle.trip.HasField("start_date"):
+            fail(f"{entity.id} still pins start_date {entity.vehicle.trip.start_date}")
     ok(f"vehicle_positions.pb entities={len(vp.entity)} (gps + no-gps)")
 
     alerts = load("service_alerts.pb")

@@ -141,6 +141,14 @@ fun localizedKnownCopy(raw: String): String {
             val count = trimmed.substringBefore(' ').toIntOrNull()
             if (count != null) stringResource(R.string.vehicles_stale_feeds_withheld, count) else raw
         }
+        trimmed.endsWith(" vehicle(s) omitted because start_date does not match the service date.") -> {
+            val count = trimmed.substringBefore(' ').toIntOrNull()
+            if (count != null) stringResource(R.string.vehicles_omitted_start_date, count) else raw
+        }
+        trimmed.endsWith(" vehicle(s) omitted because the trip does not operate on the service date.") -> {
+            val count = trimmed.substringBefore(' ').toIntOrNull()
+            if (count != null) stringResource(R.string.vehicles_omitted_not_operating, count) else raw
+        }
         trimmed.endsWith(" GPS vehicle(s) omitted because they were outside the bbox.") -> {
             val count = trimmed.substringBefore(' ').toIntOrNull()
             if (count != null) stringResource(R.string.vehicles_omitted_outside_bbox, count) else raw

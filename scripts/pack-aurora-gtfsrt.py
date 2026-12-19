@@ -88,7 +88,7 @@ def vehicle_positions() -> rt.FeedMessage:
     vp = with_gps.vehicle
     vp.trip.trip_id = "aurora:bus1:wd:out"
     vp.trip.route_id = "aurora:bus1"
-    vp.trip.start_date = "20260316"
+    # Omit start_date so the labelled GPS vehicle can appear on dates this trip runs.
     vp.trip.schedule_relationship = rt.TripDescriptor.SCHEDULED
     vp.vehicle.id = "aurora:vehicle:1001"
     vp.vehicle.label = "SYNTH-1001"
@@ -107,7 +107,6 @@ def vehicle_positions() -> rt.FeedMessage:
     vp2 = no_gps.vehicle
     vp2.trip.trip_id = "aurora:tram1:wd:out"
     vp2.trip.route_id = "aurora:tram1"
-    vp2.trip.start_date = "20260316"
     vp2.vehicle.id = "aurora:vehicle:2002"
     vp2.vehicle.label = "SYNTH-2002"
     vp2.current_stop_sequence = 1

@@ -288,6 +288,8 @@ paths:
       description: >
         bbox is required as minLat,minLon,maxLat,maxLon. Returns only GPS markers
         inside the box. Missing GPS means no marker. STALE feeds withhold markers.
+        A vehicle whose start_date does not match the agency service date is omitted.
+        A vehicle whose published trip does not operate that day is omitted.
         Prefers loaded default-region vehicle feeds; otherwise falls back to other
         loaded feeds, including the labelled Aurora demo. Live coverage is not claimed.
       parameters:
@@ -311,8 +313,10 @@ paths:
       operationId: getVehiclePositions
       description: >
         Returns only entities that include GPS coordinates. Missing position means
-        no marker (never invented). STALE feeds yield an empty list. Synthetic/local
-        packs only; live coverage is not claimed.
+        no marker (never invented). STALE feeds yield an empty list. A vehicle whose
+        start_date does not match the agency service date is omitted. A vehicle whose
+        published trip does not operate that day is omitted. Synthetic/local packs only;
+        live coverage is not claimed.
       parameters:
         - name: providerId
           in: path

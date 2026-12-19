@@ -22,7 +22,9 @@ class VehiclesController(
         summary = "Vehicle positions from trusted local GTFS-RT",
         description =
             "Returns only entities that include GPS coordinates. Missing position means no marker. " +
-                "STALE feeds yield an empty vehicle list. Live NTA polling is disabled.",
+                "STALE feeds yield an empty vehicle list. A start_date that does not match the " +
+                "agency service date is omitted. A trip that does not operate that day is omitted. " +
+                "Live NTA polling is disabled.",
     )
     fun vehicles(
         @PathVariable providerId: String,
@@ -34,8 +36,10 @@ class VehiclesController(
         summary = "Viewport vehicle positions from trusted local GTFS-RT",
         description =
             "bbox is required as minLat,minLon,maxLat,maxLon. Returns only GPS markers inside the box. " +
-                "Missing GPS means no marker. STALE feeds withhold markers. Prefers loaded default-region " +
-                "vehicle feeds and otherwise falls back to other loaded feeds, including the labelled Aurora demo.",
+                "Missing GPS means no marker. STALE feeds withhold markers. A start_date that does not " +
+                "match the agency service date is omitted. A trip that does not operate that day is omitted. " +
+                "Prefers loaded default-region vehicle feeds and otherwise falls back to other loaded feeds, " +
+                "including the labelled Aurora demo.",
     )
     fun vehiclesInBbox(
         @RequestParam bbox: String,

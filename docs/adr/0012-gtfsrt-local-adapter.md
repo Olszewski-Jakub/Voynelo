@@ -27,6 +27,10 @@ fresh, reject STALE feeds, never invent GPS or ETAs, and keep live NTA polling o
    - mark `CANCELED` trips as `CANCELLED`
    - leave schedule `SCHEDULED` when RT is absent or STALE (stale rejected)
 5. **Vehicles** omit entities without a position field — no fabricated markers.
+   A vehicle with `start_date` is kept only when that date matches the agency
+   service date. A vehicle whose published trip does not operate that day is
+   omitted. Aurora demo vehicle trips omit `start_date` so the labelled GPS
+   marker can appear on dates the weekday trip runs.
 6. **Alerts** exposed from local packs; STALE feeds withhold alerts.
 7. **Feed health** reports load outcomes through `FeedImportStatusReporter`
    (source vs received timestamps). No live HTTP polling.

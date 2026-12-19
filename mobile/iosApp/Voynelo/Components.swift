@@ -113,6 +113,14 @@ func localizedKnownCopy(_ raw: String) -> String {
        let count = Int(trimmed.prefix { $0.isNumber }) {
         return L10n.format("vehicles_stale_feeds_withheld", count)
     }
+    if trimmed.hasSuffix(" vehicle(s) omitted because start_date does not match the service date."),
+       let count = Int(trimmed.prefix { $0.isNumber }) {
+        return L10n.format("vehicles_omitted_start_date", count)
+    }
+    if trimmed.hasSuffix(" vehicle(s) omitted because the trip does not operate on the service date."),
+       let count = Int(trimmed.prefix { $0.isNumber }) {
+        return L10n.format("vehicles_omitted_not_operating", count)
+    }
     if trimmed.hasSuffix(" GPS vehicle(s) omitted because they were outside the bbox."),
        let count = Int(trimmed.prefix { $0.isNumber }) {
         return L10n.format("vehicles_omitted_outside_bbox", count)

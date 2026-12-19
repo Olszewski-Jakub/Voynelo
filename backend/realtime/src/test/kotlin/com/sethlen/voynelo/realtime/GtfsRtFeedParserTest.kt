@@ -139,6 +139,7 @@ class GtfsRtFeedParserTest {
         assertThat(feed.vehicles).hasSize(2)
 
         val withGps = feed.vehicles.single { it.entityId.contains("bus1") }
+        assertThat(withGps.startDate).isNull()
         assertThat(withGps.position).isNotNull
         // Protobuf stores lat/lon as float — compare with tolerance, do not invent values.
         assertThat(withGps.position!!.latitude).isCloseTo(53.34410, org.assertj.core.data.Offset.offset(0.0001))

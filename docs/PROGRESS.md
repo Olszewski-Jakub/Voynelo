@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — route patterns choose trips that operate on the service date <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — vehicle markers match the service date <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Vehicle markers match the service date:** GPS vehicle markers are omitted when `start_date` does not match the agency service date, and when the published trip does not operate that day. Missing GPS still means no marker. Aurora demo vehicle trips omit `start_date`, so the labelled GPS marker can appear on dates `aurora:bus1:wd:out` runs. On Saturday 2026-12-19 that weekday trip does not operate, and both `GET /v1/vehicles?bbox=` and the feed vehicle endpoint return no marker with an honest omission note. Android and iOS map those omission notes onto English catalog strings. Unit tests without a schedule calendar keep the previous GPS behaviour.
 - **Route pattern service date:** `GET /v1/routes/{id}` accepts optional `serviceDate` and defaults to the agency local date. Each published pattern prefers a trip whose calendar runs that day. A pattern with no operating trip stays visible, keeps its published stops and shape, and sets `operatesOnServiceDate` to not true. Friday 2026-12-18 Harbour via Trinity now uses `aurora:bus1:wd:out`. Saturday 2026-12-19 uses `aurora:bus1:sa:out`. The weekday inbound pattern stays listed on Saturday and is marked as not operating. Android and iOS route screens show the service date, say when a pattern does not operate, and open trip detail for that same date.
 - **Trip detail service calendar:** `GET /v1/trips/{id}` now returns `operatesOnServiceDate` from the published GTFS calendar and `calendar_dates` exceptions. A fresh trip update is applied only when that trip runs on the requested service date. A weekday trip queried on Saturday, a Saturday trip queried on Friday, and the weekday Christmas exception stay `SCHEDULED` with published times and no delay or cancellation. Friday weekday delay and Saturday cancellation still merge. Android departure boards pass the board service date into trip detail. Android and iOS trip screens say the trip does not operate on that date and do not apply a live update.
 - **Trip detail trip-update merge:** `GET /v1/trips/{id}` now merges a fresh matching GTFS-RT trip update. Published stop times stay unchanged. A delay adds `delaySeconds` and estimated ISO arrival and departure times. A cancellation marks the trip and its stops `CANCELLED` and leaves estimated times null. A stale feed is rejected and the timetable stays schedule-only with freshness `STALE`. Trips with no matching update stay `SCHEDULED`. Uncertainty stays absent. Android and iOS trip screens show the estimated time, delay, cancellation, and an honest freshness note.
@@ -77,6 +78,17 @@ Updated: 19 December 2026 (Europe/Dublin) — route patterns choose trips that o
 
 | Gate | Result |
 | --- | --- |
+| `VehicleTripDateFilterTest` + `GtfsRtFeedParserTest` + `RealtimeAliasQueryTest` (vehicle service date) | PASS — 3 + 4 + 5 tests; operating Friday keeps `aurora:vehicle:1001`; non-operating date and mismatched `start_date` omit the marker; parser sees vehicle `startDate` absent |
+| `GtfsRtDeparturesIT` + `GtfsScheduleIT` (vehicle service date) | PASS — 5 + 7 tests; Saturday vehicle counts are date-aware and the non-operating note is present |
+| Compose vehicles (vehicle service date) | PASS — Saturday 2026-12-19 bbox and feed endpoints return 0 GPS vehicles; notes say the trip does not operate; weekday trip `operatesOnServiceDate` is not true; Saturday trip still operates; OTP UP; live polling off |
+| `make pack-aurora-gtfsrt` / `make validate-aurora-gtfsrt` (vehicle service date) | PASS — vehicle entities omit `start_date` |
+| `scripts/check-string-catalogs.sh` (vehicle service date) | PASS — 623 Android keys and 623 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (vehicle service date) | PASS — shared 59 / Android 54, 0 failures |
+| APK resource dump (vehicle service date) | PASS — debug APK contains `vehicles_omitted_start_date` and `vehicles_omitted_not_operating` |
+| `scripts/check-ios-pbxproj.sh` (vehicle service date) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (vehicle service date) | PASS — no leaks |
+| iOS `xcodebuild` (vehicle service date) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (vehicle service date) | NOT RUN — no system image / emulator binary on this agent |
 | `GtfsScheduleIT` (route service date) | PASS — 7 tests; Friday Harbour via Trinity uses `aurora:bus1:wd:out`; Saturday uses `aurora:bus1:sa:out`; Saturday inbound pattern does not operate |
 | Compose route detail (route service date) | PASS — default Saturday route uses `aurora:bus1:sa:out`; Friday uses `aurora:bus1:wd:out` and opening that trip stays `LIVE_OPERATOR`; DST bridge operates on 2026-03-28 while the Saturday pattern does not; Christmas weekday patterns do not operate and Night Owl still does; OTP UP; live polling off |
 | `scripts/check-string-catalogs.sh` (route service date) | PASS — 621 Android keys and 621 iOS keys; identical key sets |

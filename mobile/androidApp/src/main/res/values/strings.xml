@@ -583,6 +583,8 @@
     <string name="vehicles_omitted_no_gps">%1$d vehicle entit(y/ies) omitted because GPS position was absent.</string>
     <string name="vehicles_stale_feeds_withheld">%1$d vehicle feed(s) marked STALE; those markers were withheld.</string>
     <string name="vehicles_omitted_outside_bbox">%1$d GPS vehicle(s) omitted because they were outside the bbox.</string>
+    <string name="vehicles_omitted_start_date">%1$d vehicle(s) omitted because start_date does not match the service date.</string>
+    <string name="vehicles_omitted_not_operating">%1$d vehicle(s) omitted because the trip does not operate on the service date.</string>
     <string name="vehicles_list_truncated">Vehicle list truncated at %1$d markers.</string>
     <string name="alerts_feed_stale_withheld">Feed marked STALE against proposedMaxAgeSeconds; alerts withheld.</string>
     <string name="alerts_stale_feeds_withheld">%1$d alerts feed(s) marked STALE; those alerts were withheld.</string>

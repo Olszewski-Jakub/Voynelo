@@ -17,7 +17,62 @@ class ScheduleNotFoundException(
 class ScheduleQueryService(
     private val jdbcTemplate: JdbcTemplate,
     private val publishedScheduleScope: PublishedScheduleScope,
-) {
+) : PublishedTripCalendar {
+    override fun currentServiceDate(
+        providerId: String,
+        feedId: String,
+    ): LocalDate {
+        val zoneId =
+            jdbcTemplate.query(
+                """
+                SELECT coalesce(
+                         (SELECT a.agency_timezone FROM gtfs_agencies a
+                          WHERE a.snapshot_id = snap.id LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
+                FROM gtfs_snapshots snap
+                WHERE snap.status = 'PUBLISHED'
+                  AND snap.provider_id = ?
+                  AND snap.feed_id = ?
+                LIMIT 1
+                """.trimIndent(),
+                { rs, _ -> rs.getString("time_zone") },
+                providerId,
+                feedId,
+            ).firstOrNull() ?: "UTC"
+        val zone =
+            runCatching { ZoneId.of(zoneId) }
+                .getOrDefault(java.time.ZoneOffset.UTC)
+        return LocalDate.now(zone)
+    }
+
+    override fun tripOperates(
+        providerId: String,
+        feedId: String,
+        tripExternalId: String,
+        serviceDate: LocalDate,
+    ): Boolean? {
+        val rows =
+            jdbcTemplate.query(
+                """
+                SELECT t.service_id, snap.id AS snapshot_id
+                FROM gtfs_trips t
+                JOIN gtfs_snapshots snap ON snap.id = t.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND snap.provider_id = ?
+                  AND snap.feed_id = ?
+                  AND t.trip_id = ?
+                LIMIT 1
+                """.trimIndent(),
+                { rs, _ -> rs.getString("service_id") to rs.getObject("snapshot_id", UUID::class.java) },
+                providerId,
+                feedId,
+                tripExternalId,
+            )
+        val row = rows.firstOrNull() ?: return null
+        return row.first in activeServiceIds(row.second, serviceDate)
+    }
+
     fun nearbyStops(
         lat: Double,
         lon: Double,

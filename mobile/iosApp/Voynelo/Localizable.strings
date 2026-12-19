@@ -582,6 +582,8 @@
 "vehicles_omitted_no_gps" = "%d vehicle entit(y/ies) omitted because GPS position was absent.";
 "vehicles_stale_feeds_withheld" = "%d vehicle feed(s) marked STALE; those markers were withheld.";
 "vehicles_omitted_outside_bbox" = "%d GPS vehicle(s) omitted because they were outside the bbox.";
+"vehicles_omitted_start_date" = "%d vehicle(s) omitted because start_date does not match the service date.";
+"vehicles_omitted_not_operating" = "%d vehicle(s) omitted because the trip does not operate on the service date.";
 "vehicles_list_truncated" = "Vehicle list truncated at %d markers.";
 "alerts_feed_stale_withheld" = "Feed marked STALE against proposedMaxAgeSeconds; alerts withheld.";
 "alerts_stale_feeds_withheld" = "%d alerts feed(s) marked STALE; those alerts were withheld.";
