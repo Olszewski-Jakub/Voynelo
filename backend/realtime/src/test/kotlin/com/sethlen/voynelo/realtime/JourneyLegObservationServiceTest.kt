@@ -34,8 +34,8 @@ class JourneyLegObservationServiceTest {
                 removedServiceDates = listOf("2026-03-28"),
                 stops =
                     listOf(
-                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)"),
-                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)"),
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)", arrivalTime = "09:00:00", departureTime = "09:00:00"),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:12:00", departureTime = "09:14:00"),
                     ),
             )
 
@@ -59,6 +59,10 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.toStopCode).isEqualTo("SYN-HARBOUR")
         assertThat(observation?.fromStopHeadsign).isNull()
         assertThat(observation?.toStopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
+        assertThat(observation?.fromArrivalTime).isEqualTo("09:00:00")
+        assertThat(observation?.fromDepartureTime).isEqualTo("09:00:00")
+        assertThat(observation?.toArrivalTime).isEqualTo("09:12:00")
+        assertThat(observation?.toDepartureTime).isEqualTo("09:14:00")
         assertThat(observation?.fromTranslatedStopName).isEqualTo("Coláiste Aurora (SYNTHETIC)")
         assertThat(observation?.toTranslatedStopName).isEqualTo("Críochfort Cuain Aurora (SYNTHETIC)")
         assertThat(observation?.headsign).isEqualTo("Harbour")
@@ -142,6 +146,10 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.toStopCode).isNull()
         assertThat(observation?.fromStopHeadsign).isNull()
         assertThat(observation?.toStopHeadsign).isNull()
+        assertThat(observation?.fromArrivalTime).isNull()
+        assertThat(observation?.fromDepartureTime).isNull()
+        assertThat(observation?.toArrivalTime).isNull()
+        assertThat(observation?.toDepartureTime).isNull()
         assertThat(observation?.fromPickupType).isNull()
         assertThat(observation?.fromDropOffType).isNull()
         assertThat(observation?.toPickupType).isNull()
@@ -336,6 +344,8 @@ class JourneyLegObservationServiceTest {
         timepoint: Int? = null,
         translatedStopName: String? = null,
         stopHeadsign: String? = null,
+        arrivalTime: String? = null,
+        departureTime: String? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
@@ -343,9 +353,9 @@ class JourneyLegObservationServiceTest {
         lat = null,
         lon = null,
         stopSequence = sequence,
-        arrivalTime = null,
+        arrivalTime = arrivalTime,
         arrivalTimeSeconds = null,
-        departureTime = null,
+        departureTime = departureTime,
         departureTimeSeconds = null,
         delaySeconds = delay,
         estimatedArrivalAt = estimatedArrival,

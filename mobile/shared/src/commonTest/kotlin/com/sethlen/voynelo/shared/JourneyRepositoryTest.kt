@@ -16,6 +16,7 @@ import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: all
 import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDateList // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -111,6 +112,9 @@ class JourneyRepositoryTest {
             assertEquals("Stop headsign: Harbour via Trinity (SYNTHETIC STOP)", publishedStopHeadsignLabel(response.itineraries[0].legs[1].toStopHeadsign))
             assertEquals(null, response.itineraries[0].legs[1].fromStopHeadsign)
             assertEquals(null, publishedStopHeadsignLabel(response.itineraries[0].legs[0].toStopHeadsign))
+            assertEquals("09:12:00", publishedDistinctArrival(response.itineraries[0].legs[1].toArrivalTime, response.itineraries[0].legs[1].toDepartureTime))
+            assertEquals(null, publishedDistinctArrival(response.itineraries[0].legs[1].fromArrivalTime, response.itineraries[0].legs[1].fromDepartureTime))
+            assertEquals(null, response.itineraries[0].legs[0].toArrivalTime)
             assertEquals(null, publishedServiceDayNames(response.itineraries[0].legs[0].serviceDays))
             assertEquals(null, publishedServiceDates(response.itineraries[0].legs[0].serviceStartDate, response.itineraries[0].legs[0].serviceEndDate))
             assertEquals("Added by calendar exception", publishedServiceExceptionLabel(response.itineraries[0].legs[1].serviceException))
@@ -256,7 +260,7 @@ class JourneyRepositoryTest {
                   "numberOfTransfers":0,
                   "legs":[
                     {"mode":"WALK","fromName":"Origin","toName":"Stop","durationSeconds":120},
-                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","fromStopCode":"SYN-CG","toStopCode":"SYN-HARBOUR","toStopHeadsign":"Harbour via Trinity (SYNTHETIC STOP)","fromTranslatedStopName":"Coláiste Aurora (SYNTHETIC)","toTranslatedStopName":"Críochfort Cuain Aurora (SYNTHETIC)","headsign":"Harbour via Trinity","routeLongName":"College Green City Loop (SYNTHETIC)","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","agencyUrl":"https://example.invalid/aurora","agencyLang":"en","tripShortName":"SYN-SA-OUT","directionId":0,"fromPickupType":0,"fromDropOffType":1,"toPickupType":0,"toDropOffType":0,"blockId":"SYN-BLOCK-B1","fromTimepoint":0,"toTimepoint":1,"wheelchairAccessible":1,"bikesAllowed":1,"serviceException":1,"serviceDays":["saturday"],"serviceStartDate":"2026-01-01","serviceEndDate":"2026-12-31","removedServiceDates":["2026-03-28"],"operatesOnServiceDate":true,"geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
+                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","fromStopCode":"SYN-CG","toStopCode":"SYN-HARBOUR","toStopHeadsign":"Harbour via Trinity (SYNTHETIC STOP)","fromArrivalTime":"09:00:00","fromDepartureTime":"09:00:00","toArrivalTime":"09:12:00","toDepartureTime":"09:14:00","fromTranslatedStopName":"Coláiste Aurora (SYNTHETIC)","toTranslatedStopName":"Críochfort Cuain Aurora (SYNTHETIC)","headsign":"Harbour via Trinity","routeLongName":"College Green City Loop (SYNTHETIC)","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","agencyUrl":"https://example.invalid/aurora","agencyLang":"en","tripShortName":"SYN-SA-OUT","directionId":0,"fromPickupType":0,"fromDropOffType":1,"toPickupType":0,"toDropOffType":0,"blockId":"SYN-BLOCK-B1","fromTimepoint":0,"toTimepoint":1,"wheelchairAccessible":1,"bikesAllowed":1,"serviceException":1,"serviceDays":["saturday"],"serviceStartDate":"2026-01-01","serviceEndDate":"2026-12-31","removedServiceDates":["2026-03-28"],"operatesOnServiceDate":true,"geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
                   ]
                 }
               ]

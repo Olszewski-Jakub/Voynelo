@@ -46,7 +46,7 @@ class JourneyController(
                 "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "A matched published trip also carries its published GTFS trip short name. Missing name stays null. " +
                 "A matched published trip also carries its published direction when the trip has one. " +
-                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. Boarding and alighting stop headsigns come from the matched published stop times. Blank or missing stays null. The API does not invent a stop headsign from the trip headsign. " +
+                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. Boarding and alighting stop headsigns come from the matched published stop times. Blank or missing stays null. The API does not invent a stop headsign from the trip headsign. Boarding and alighting arrival and departure clocks come from the matched published stop times. Blank or missing stays null. The API does not invent an arrival from the departure. GTFS hours beyond 24:00 stay on the service date. " +
                 "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
                 "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. A matched published trip also carries published calendar weekdays and start and end dates when the snapshot has a calendar row. A missing calendar row stays null. A matched published trip also carries stored calendar_dates type 1 dates as addedServiceDates and type 2 dates as removedServiceDates. A missing list stays null. The API publishes at most 40 stored exception dates and sets serviceExceptionsTruncated when more exist. Walk legs leave these fields absent. The API does not invent weekdays or exception dates from the weekday calendar. " +
@@ -153,6 +153,10 @@ class JourneyController(
             toStopCode = observation?.toStopCode,
             fromStopHeadsign = observation?.fromStopHeadsign,
             toStopHeadsign = observation?.toStopHeadsign,
+            fromArrivalTime = observation?.fromArrivalTime,
+            fromDepartureTime = observation?.fromDepartureTime,
+            toArrivalTime = observation?.toArrivalTime,
+            toDepartureTime = observation?.toDepartureTime,
             fromTranslatedStopName = observation?.fromTranslatedStopName,
             toTranslatedStopName = observation?.toTranslatedStopName,
             headsign = observation?.headsign,
@@ -255,6 +259,14 @@ data class JourneyLegHttp(
     val fromStopHeadsign: String? = null,
     /** Published alighting stop headsign. Blank or missing stays null. */
     val toStopHeadsign: String? = null,
+    /** Published boarding arrival clock. Blank or missing stays null. GTFS hours beyond 24:00 stay on the service date. */
+    val fromArrivalTime: String? = null,
+    /** Published boarding departure clock. Blank or missing stays null. */
+    val fromDepartureTime: String? = null,
+    /** Published alighting arrival clock. Blank or missing stays null. */
+    val toArrivalTime: String? = null,
+    /** Published alighting departure clock. Blank or missing stays null. */
+    val toDepartureTime: String? = null,
     /** Published Irish boarding stop name. Missing or identical to the published name stays null. */
     val fromTranslatedStopName: String? = null,
     /** Published Irish alighting stop name. Missing or identical to the published name stays null. */

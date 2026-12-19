@@ -51,6 +51,10 @@ class JourneyLegObservationService(
             toStopCode = toStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
             fromStopHeadsign = fromStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             toStopHeadsign = toStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
+            fromArrivalTime = publishedClock(fromStop?.arrivalTime),
+            fromDepartureTime = publishedClock(fromStop?.departureTime),
+            toArrivalTime = publishedClock(toStop?.arrivalTime),
+            toDepartureTime = publishedClock(toStop?.departureTime),
             fromTranslatedStopName = publishedIrishStopName(fromStop),
             toTranslatedStopName = publishedIrishStopName(toStop),
             headsign = detail.headsign?.trim()?.takeIf { it.isNotEmpty() },
@@ -141,6 +145,14 @@ data class JourneyLegObservation(
     val fromStopHeadsign: String? = null,
     /** Published alighting stop headsign. Blank or missing stays null. */
     val toStopHeadsign: String? = null,
+    /** Published boarding arrival clock. Blank or missing stays null. */
+    val fromArrivalTime: String? = null,
+    /** Published boarding departure clock. Blank or missing stays null. */
+    val fromDepartureTime: String? = null,
+    /** Published alighting arrival clock. Blank or missing stays null. */
+    val toArrivalTime: String? = null,
+    /** Published alighting departure clock. Blank or missing stays null. */
+    val toDepartureTime: String? = null,
     /** Published trip headsign. Blank or missing stays null. */
     val headsign: String? = null,
     /** Published route long name from the matched trip. Blank or missing stays null. */
@@ -230,3 +242,6 @@ private fun publishedAgencyUrl(raw: String?): String? {
 
 private fun publishedDates(dates: List<String>?): List<String>? =
     dates?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+
+private fun publishedClock(raw: String?): String? =
+    raw?.trim()?.takeIf { it.isNotEmpty() }

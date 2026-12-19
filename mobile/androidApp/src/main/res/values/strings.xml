@@ -260,6 +260,8 @@
     <string name="stop_headsign_value">Stop headsign: %1$s</string>
     <string name="plan_board_stop_headsign">Boarding stop headsign: %1$s</string>
     <string name="plan_alight_stop_headsign">Alighting stop headsign: %1$s</string>
+    <string name="plan_board_arrives">Boarding arrives %1$s</string>
+    <string name="plan_alight_arrives">Alighting arrives %1$s</string>
     <string name="pickup_none">No pickup</string>
     <string name="pickup_phone">Pickup by phone</string>
     <string name="pickup_coordinate">Coordinate pickup with driver</string>

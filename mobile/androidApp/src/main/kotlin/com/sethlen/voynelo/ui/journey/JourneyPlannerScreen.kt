@@ -51,6 +51,7 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
@@ -845,6 +846,20 @@ private fun ItineraryCard(
             leg.toStopHeadsign?.trim()?.takeIf { it.isNotEmpty() }?.let { headsign ->
                 Text(
                     stringResource(R.string.plan_alight_stop_headsign, headsign),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedDistinctArrival(leg.fromArrivalTime, leg.fromDepartureTime)?.let { arrival ->
+                Text(
+                    stringResource(R.string.plan_board_arrives, arrival),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedDistinctArrival(leg.toArrivalTime, leg.toDepartureTime)?.let { arrival ->
+                Text(
+                    stringResource(R.string.plan_alight_arrives, arrival),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

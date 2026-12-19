@@ -1079,6 +1079,10 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var toStopCode: String? = nil
     var fromStopHeadsign: String? = nil
     var toStopHeadsign: String? = nil
+    var fromArrivalTime: String? = nil
+    var fromDepartureTime: String? = nil
+    var toArrivalTime: String? = nil
+    var toDepartureTime: String? = nil
     var fromTranslatedStopName: String? = nil
     var toTranslatedStopName: String? = nil
     var headsign: String? = nil
