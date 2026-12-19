@@ -56,6 +56,11 @@ private struct PlannerStopPicker: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(stop.name)
+                                if let platform = publishedPlatformLabel(stop.platformCode) {
+                                    Text(platform)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 Text(stop.providerId)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)

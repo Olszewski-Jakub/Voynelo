@@ -325,6 +325,7 @@ struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {
     let lon: Double?
     let providerId: String
     let feedId: String
+    var platformCode: String? = nil
 }
 
 struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {

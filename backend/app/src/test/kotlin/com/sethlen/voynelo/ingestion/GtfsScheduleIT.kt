@@ -109,6 +109,7 @@ class GtfsScheduleIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.stops[0].name") { value("Aurora Harbour Terminal") }
+                jsonPath("$.stops[0].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.routes[0].shortName") { value("T1") }
                 jsonPath("$.stopsTruncated") { value(false) } // pragma: allowlist secret
                 jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
@@ -126,6 +127,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stopsTruncated") { value(true) }
                 jsonPath("$.routesTruncated") { value(true) }
                 jsonPath("$.stops[0].name") { value("Aurora College Green") }
+                jsonPath("$.stops[0].platformCode") { value("CG1") }
                 jsonPath("$.routes[0].shortName") { value("B1") }
             }
 

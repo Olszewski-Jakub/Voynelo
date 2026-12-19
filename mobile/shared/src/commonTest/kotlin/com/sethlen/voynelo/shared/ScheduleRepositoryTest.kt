@@ -164,6 +164,8 @@ class ScheduleRepositoryTest {
             assertEquals("B1", search.query)
             assertEquals(1, search.routes.size)
             assertEquals("B1", search.routes.first().shortName)
+            assertEquals("CG1", search.stops.first().platformCode)
+            assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
         }
@@ -948,7 +950,17 @@ class ScheduleRepositoryTest {
             """
             {
               "query": "B1",
-              "stops": [],
+              "stops": [
+                {
+                  "id": "xx-aurora/transit/aurora:college-green",
+                  "name": "Aurora College Green",
+                  "lat": 53.3444,
+                  "lon": -6.2597,
+                  "providerId": "xx-aurora",
+                  "feedId": "transit",
+                  "platformCode": "CG1"
+                }
+              ],
               "routes": [
                 {
                   "id": "xx-aurora/transit/aurora:bus1",

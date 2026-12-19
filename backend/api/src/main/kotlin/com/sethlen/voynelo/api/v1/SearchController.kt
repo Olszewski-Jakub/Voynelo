@@ -23,7 +23,8 @@ class SearchController(
                 "otherwise falls back to other published snapshots. " +
                 "Stops and routes are each capped by limit (1 to 100). " +
                 "stopOffset and routeOffset skip earlier matches in each list. " +
-                "stopsTruncated and routesTruncated are true when more matches exist past that page.",
+                "stopsTruncated and routesTruncated are true when more matches exist past that page. " +
+                "Each stop includes the published platform when the snapshot has one. Missing platform stays null.",
     )
     fun search(
         @RequestParam q: String,

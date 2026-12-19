@@ -104,6 +104,8 @@ data class SearchStopHit(
     val lon: Double?,
     val providerId: String,
     val feedId: String,
+    /** Published platform code for this stop. Blank or missing stays null. */
+    val platformCode: String? = null,
 )
 
 data class SearchRouteHit(

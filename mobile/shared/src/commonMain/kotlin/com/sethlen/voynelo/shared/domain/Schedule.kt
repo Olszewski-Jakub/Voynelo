@@ -185,6 +185,7 @@ data class SearchStopHit(
     val lon: Double? = null,
     val providerId: String,
     val feedId: String,
+    val platformCode: String? = null,
 )
 
 @Serializable

@@ -156,7 +156,8 @@ class ScheduleQueryService(
         val stopRows =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, snap.provider_id, snap.feed_id
+                SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code,
+                       snap.provider_id, snap.feed_id
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -177,6 +178,7 @@ class ScheduleQueryService(
                         lon = rs.getObject("stop_lon") as Double?,
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
+                        platformCode = publishedPlatform(rs.getString("platform_code")),
                     )
                 },
                 *stopArgs.toTypedArray(),

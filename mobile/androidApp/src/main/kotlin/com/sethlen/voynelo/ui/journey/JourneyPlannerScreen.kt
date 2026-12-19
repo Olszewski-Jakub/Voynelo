@@ -45,6 +45,7 @@ import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -330,6 +331,13 @@ fun JourneyPlannerScreen(
                                                 .semantics { contentDescription = useStopA11y },
                                     ) {
                                         Text(stop.name, style = MaterialTheme.typography.titleSmall)
+                                        publishedPlatformLabel(stop.platformCode, scheduleCopy())?.let { platform ->
+                                            Text(
+                                                platform,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
                                         Text(endpoint.note, style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
