@@ -575,6 +575,9 @@
 "map_route_shape_a11y" = "Published route shape and stop sequence";
 "plan_leg_a11y" = "%@ from %@ to %@, %@";
 "plan_open_trip" = "Open trip";
+"plan_open_board_stop" = "Open boarding stop";
+"plan_open_alight_stop" = "Open alighting stop";
+"plan_open_intermediate_stop" = "Open %@";
 "plan_leg_cancelled" = "Cancelled · scheduled %@";
 "plan_leg_delayed" = "%@ · +%d min";
 "plan_itinerary_cancelled" = "This itinerary includes a cancelled trip.";

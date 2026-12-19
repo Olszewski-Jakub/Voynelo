@@ -635,8 +635,22 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let stopId = leg.fromCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                        NavigationLink {
+                                            StopDetailScreen(stopId: stopId, stopName: leg.fromName)
+                                        } label: {
+                                            Text(L10n.t("plan_open_board_stop"))
+                                        }
+                                    }
                                     ForEach(leg.intermediateStops ?? [], id: \.stopSequence) { stop in
                                         intermediateStopRow(stop, timeZone: leg.timeZone)
+                                    }
+                                    if let stopId = leg.toCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                        NavigationLink {
+                                            StopDetailScreen(stopId: stopId, stopName: leg.toName)
+                                        } label: {
+                                            Text(L10n.t("plan_open_alight_stop"))
+                                        }
                                     }
                                     if leg.intermediateStopsTruncated == true {
                                         Text(L10n.t("plan_intermediate_truncated"))
@@ -852,6 +866,27 @@ struct JourneyPlannerScreen: View {
             Text(L10n.format("plan_intermediate_estimated", clock))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+        if let freshness = stop.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
+            FreshnessBadge(freshness: ObservationFreshness(raw: freshness))
+        }
+        if let provenance = publishedProvenanceLabel(stop.provenance) {
+            Text(provenance)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let source = stop.sourceTimestamp?.trimmingCharacters(in: .whitespacesAndNewlines), !source.isEmpty {
+            Text(L10n.format("source_received", source, stop.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        let stopId = stop.id.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !stopId.isEmpty {
+            NavigationLink {
+                StopDetailScreen(stopId: stopId, stopName: stop.name)
+            } label: {
+                Text(L10n.format("plan_open_intermediate_stop", stop.name))
+            }
         }
     }
 

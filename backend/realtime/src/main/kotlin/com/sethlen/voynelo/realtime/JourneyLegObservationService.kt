@@ -54,6 +54,8 @@ class JourneyLegObservationService(
             fromLon = publishedStopCoordinate(fromStop)?.second,
             toLat = publishedStopCoordinate(toStop)?.first,
             toLon = publishedStopCoordinate(toStop)?.second,
+            fromCanonicalStopId = fromStop?.id?.trim()?.takeIf { it.isNotEmpty() },
+            toCanonicalStopId = toStop?.id?.trim()?.takeIf { it.isNotEmpty() },
             fromStopHeadsign = fromStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             toStopHeadsign = toStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             fromArrivalTime = publishedClock(fromStop?.arrivalTime),
@@ -242,6 +244,10 @@ data class JourneyLegObservation(
     val toLat: Double? = null,
     /** Published alighting stop longitude. Missing or invalid stays null. */
     val toLon: Double? = null,
+    /** Canonical boarding stop id from the matched schedule stop. Missing stays null. */
+    val fromCanonicalStopId: String? = null,
+    /** Canonical alighting stop id from the matched schedule stop. Missing stays null. */
+    val toCanonicalStopId: String? = null,
 )
 
 /** Published stop between the matched boarding and alighting stops. */
@@ -278,6 +284,12 @@ data class JourneyIntermediateStop(
     val lat: Double? = null,
     /** Published stop longitude. Missing or invalid stays null. */
     val lon: Double? = null,
+    /** Data origin for this stop after the trip-update merge. Blank stays null. */
+    val provenance: String? = null,
+    /** Observation time of the applied trip update. Null when this stop stayed schedule-only. */
+    val sourceTimestamp: Instant? = null,
+    /** Receipt time of the trip-update feed. Null when this stop stayed schedule-only. */
+    val receivedAt: Instant? = null,
 )
 
 /** Irish stop name only when the matched stop publishes one that differs from its published name. */
@@ -358,6 +370,9 @@ private fun publishedIntermediateStops(
                     plannedDepartureAt = stop.plannedDepartureAt,
                     lat = publishedStopCoordinate(stop)?.first,
                     lon = publishedStopCoordinate(stop)?.second,
+                    provenance = stop.provenance.trim().takeIf { it.isNotEmpty() },
+                    sourceTimestamp = stop.sourceTimestamp,
+                    receivedAt = stop.receivedAt,
                 )
             }
     if (between.isEmpty()) return null to false // pragma: allowlist secret

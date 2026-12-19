@@ -60,6 +60,9 @@ data class JourneyIntermediateStop(
     val plannedDepartureAt: String? = null,
     val lat: Double? = null,
     val lon: Double? = null,
+    val provenance: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
 )
 
 @Serializable
@@ -135,6 +138,8 @@ data class JourneyLeg(
     val fromLon: Double? = null,
     val toLat: Double? = null,
     val toLon: Double? = null,
+    val fromCanonicalStopId: String? = null,
+    val toCanonicalStopId: String? = null,
 )
 
 /** Published stop coordinates only when both values are finite and inside the geographic range. */

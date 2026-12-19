@@ -89,6 +89,7 @@ fun JourneyPlannerScreen(
     modifier: Modifier = Modifier,
     viewModel: JourneyPlannerViewModel = koinViewModel(),
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit = { _, _ -> },
+    onOpenStop: (stopId: String, stopName: String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsState()
     val form by viewModel.form.collectAsState()
@@ -253,6 +254,7 @@ fun JourneyPlannerScreen(
                         ui,
                         disruptions = disruptions,
                         onOpenTrip = onOpenTrip,
+                        onOpenStop = onOpenStop,
                         modifier = Modifier.padding(top = 16.dp),
                     )
             }
@@ -405,6 +407,7 @@ private fun JourneyResult(
     ui: JourneyUiState.Result,
     disruptions: PlannerDisruptionState,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
+    onOpenStop: (stopId: String, stopName: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (ui.response.status) {
@@ -435,7 +438,7 @@ private fun JourneyResult(
                 ) {
                     DisruptionBlock(disruptions)
                     ui.response.itineraries.forEachIndexed { index, itinerary ->
-                        ItineraryCard(index + 1, itinerary, onOpenTrip)
+                        ItineraryCard(index + 1, itinerary, onOpenTrip, onOpenStop)
                     }
                 }
             }
@@ -553,6 +556,7 @@ private fun ItineraryCard(
     index: Int,
     itinerary: JourneyItinerary,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
+    onOpenStop: (stopId: String, stopName: String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
     Column(
@@ -969,6 +973,36 @@ private fun ItineraryCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                stop.freshness?.trim()?.takeIf { it.isNotEmpty() }?.let { freshness ->
+                    FreshnessBadge(parseFreshness(freshness))
+                }
+                publishedProvenanceLabel(stop.provenance, scheduleCopy())?.let { provenance ->
+                    Text(
+                        provenance,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                stop.sourceTimestamp?.trim()?.takeIf { it.isNotEmpty() }?.let { source ->
+                    Text(
+                        stringResource(
+                            R.string.source_received,
+                            source,
+                            stop.receivedAt?.trim()?.takeIf { it.isNotEmpty() }
+                                ?: stringResource(R.string.freshness_unknown).lowercase(),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                stop.id.trim().takeIf { it.isNotEmpty() }?.let { stopId ->
+                    OutlinedButton(
+                        onClick = { onOpenStop(stopId, stop.name) },
+                        modifier = Modifier.padding(top = 2.dp),
+                    ) {
+                        Text(stringResource(R.string.plan_open_intermediate_stop, stop.name))
+                    }
+                }
             }
             if (leg.intermediateStopsTruncated == true) {
                 Text(
@@ -1095,6 +1129,22 @@ private fun ItineraryCard(
         }
     }
         itinerary.legs.forEach { leg ->
+            leg.fromCanonicalStopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
+                OutlinedButton(
+                    onClick = { onOpenStop(stopId, leg.fromName ?: stopId) },
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    Text(stringResource(R.string.plan_open_board_stop))
+                }
+            }
+            leg.toCanonicalStopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
+                OutlinedButton(
+                    onClick = { onOpenStop(stopId, leg.toName ?: stopId) },
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    Text(stringResource(R.string.plan_open_alight_stop))
+                }
+            }
             val canonicalTripId = leg.canonicalTripId?.takeIf { it.isNotBlank() } ?: return@forEach
             val serviceDate = leg.serviceDate ?: itineraryServiceDate(leg.startTime ?: itinerary.startTime, leg.timeZone ?: itineraryClockTimeZone(itinerary))
             OutlinedButton(

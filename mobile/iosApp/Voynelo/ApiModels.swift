@@ -1097,6 +1097,9 @@ struct JourneyIntermediateStop: Decodable, Sendable {
     var plannedDepartureAt: String? = nil
     var lat: Double? = nil
     var lon: Double? = nil
+    var provenance: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
 }
 
 struct JourneyLeg: Decodable, Identifiable, Sendable {
@@ -1171,6 +1174,8 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var fromLon: Double? = nil
     var toLat: Double? = nil
     var toLon: Double? = nil
+    var fromCanonicalStopId: String? = nil
+    var toCanonicalStopId: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 
