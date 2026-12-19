@@ -140,11 +140,13 @@ struct StopDeparturesScreen: View {
             }
             if let timeZone = board.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
                 Text(L10n.format("service_date_named", "\(board.serviceDate) · \(timeZone)"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             } else {
                 Text(board.serviceDate)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-                .font(.caption)
-                .foregroundStyle(.secondary)
             Text(board.stopId)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
