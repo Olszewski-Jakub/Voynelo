@@ -7,6 +7,7 @@ import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteRouteBoard // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteStopBoard // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allowlist secret
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -43,6 +44,7 @@ class FavouriteStopBoardTest {
         assertTrue(board.fromCache)
         assertEquals(1_700_000_000_000L, board.fetchedAtEpochMs)
         assertEquals("Europe/Dublin", board.timeZone)
+        assertEquals("Europe/Dublin", favouriteTimeZoneLabel(board))
         assertEquals("CG1", board.platformCode)
     }
 
@@ -70,6 +72,8 @@ class FavouriteStopBoardTest {
             )
         assertNull(board.next)
         assertEquals("CG1", board.platformCode)
+        assertEquals("Europe/Dublin", favouriteTimeZoneLabel(board))
+        assertEquals(null, favouriteTimeZoneLabel(board.copy(timeZone = "  ")))
         assertTrue(board.fromCache.not())
     }
 

@@ -535,6 +535,10 @@ data class FavouriteStopBoard(
     val platformCode: String? = null,
 )
 
+/** Published favourite-board timezone. Blank or missing stays absent. */
+fun favouriteTimeZoneLabel(board: FavouriteStopBoard): String? =
+    board.timeZone?.trim()?.takeIf { it.isNotEmpty() }
+
 /**
  * Next remaining departure for a saved route.
  * The route timetable keeps the full day, so the current agency date drops rows already past.

@@ -316,6 +316,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+                Text(timeZone)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if board?.fromCache == true || board?.scheduleCacheStale == true {
                 Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
                     .font(.caption2)
@@ -332,6 +337,11 @@ struct FavouritesScreen: View {
             }
             if let platform = publishedPlatformLabel(board?.platformCode) {
                 Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+                Text(timeZone)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -373,6 +383,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+                Text(timeZone)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if board?.fromCache == true || board?.scheduleCacheStale == true {
                 Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
                     .font(.caption2)
@@ -389,6 +404,11 @@ struct FavouritesScreen: View {
             }
             if let platform = publishedPlatformLabel(board?.platformCode) {
                 Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+                Text(timeZone)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
