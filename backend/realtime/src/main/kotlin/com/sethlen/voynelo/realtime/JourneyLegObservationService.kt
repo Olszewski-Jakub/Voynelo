@@ -75,6 +75,9 @@ class JourneyLegObservationService(
             serviceDays = detail.serviceDays?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() },
             serviceStartDate = detail.serviceStartDate?.trim()?.takeIf { it.isNotEmpty() },
             serviceEndDate = detail.serviceEndDate?.trim()?.takeIf { it.isNotEmpty() },
+            addedServiceDates = publishedDates(detail.addedServiceDates),
+            removedServiceDates = publishedDates(detail.removedServiceDates),
+            serviceExceptionsTruncated = detail.serviceExceptionsTruncated,
         )
     }
 
@@ -180,6 +183,12 @@ data class JourneyLegObservation(
     val serviceStartDate: String? = null,
     /** Published calendar end date from the matched trip. Missing calendar row stays null. */
     val serviceEndDate: String? = null,
+    /** Published calendar_dates type 1 dates from the matched trip. Missing stays null. */
+    val addedServiceDates: List<String>? = null,
+    /** Published calendar_dates type 2 dates from the matched trip. Missing stays null. */
+    val removedServiceDates: List<String>? = null,
+    /** True when the matched trip has more stored exception dates than the published cap. */
+    val serviceExceptionsTruncated: Boolean = false, // pragma: allowlist secret
     /** Published Irish boarding stop name. Missing or identical to the published name stays null. */
     val fromTranslatedStopName: String? = null,
     /** Published Irish alighting stop name. Missing or identical to the published name stays null. */
@@ -212,3 +221,6 @@ private fun publishedAgencyUrl(raw: String?): String? {
     if (scheme != "http" && scheme != "https") return null
     return value
 }
+
+private fun publishedDates(dates: List<String>?): List<String>? =
+    dates?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }

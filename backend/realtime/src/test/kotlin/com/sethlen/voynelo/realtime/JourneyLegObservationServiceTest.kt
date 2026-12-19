@@ -31,6 +31,7 @@ class JourneyLegObservationServiceTest {
                 serviceDays = listOf("saturday"),
                 serviceStartDate = "2026-01-01",
                 serviceEndDate = "2026-12-31",
+                removedServiceDates = listOf("2026-03-28"),
                 stops =
                     listOf(
                         stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)"),
@@ -82,6 +83,9 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.serviceDays).containsExactly("saturday")
         assertThat(observation?.serviceStartDate).isEqualTo("2026-01-01")
         assertThat(observation?.serviceEndDate).isEqualTo("2026-12-31")
+        assertThat(observation?.addedServiceDates).isNull()
+        assertThat(observation?.removedServiceDates).containsExactly("2026-03-28")
+        assertThat(observation?.serviceExceptionsTruncated).isFalse() // pragma: allowlist secret
     }
 
     @Test
@@ -147,6 +151,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.serviceDays).isNull()
         assertThat(observation?.serviceStartDate).isNull()
         assertThat(observation?.serviceEndDate).isNull()
+        assertThat(observation?.addedServiceDates).isNull()
+        assertThat(observation?.removedServiceDates).isNull()
     }
 
     @Test
@@ -270,6 +276,9 @@ class JourneyLegObservationServiceTest {
         serviceDays: List<String>? = null,
         serviceStartDate: String? = null,
         serviceEndDate: String? = null,
+        addedServiceDates: List<String>? = null,
+        removedServiceDates: List<String>? = null,
+        serviceExceptionsTruncated: Boolean = false, // pragma: allowlist secret
     ) = TripDetailResponse(
         id = "xx-aurora.transit/schedules/aurora:bus1",
         externalId = "aurora:bus1",
@@ -303,6 +312,9 @@ class JourneyLegObservationServiceTest {
         serviceDays = serviceDays,
         serviceStartDate = serviceStartDate,
         serviceEndDate = serviceEndDate,
+        addedServiceDates = addedServiceDates,
+        removedServiceDates = removedServiceDates,
+        serviceExceptionsTruncated = serviceExceptionsTruncated,
         stopTimes = stops,
         shape = emptyList(),
     )

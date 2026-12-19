@@ -49,7 +49,7 @@ class JourneyController(
                 "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. " +
                 "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
-                "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. A matched published trip also carries published calendar weekdays and start and end dates when the snapshot has a calendar row. A missing calendar row stays null. Walk legs leave these fields absent. The API does not invent weekdays from calendar exceptions. " +
+                "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. A matched published trip also carries published calendar weekdays and start and end dates when the snapshot has a calendar row. A missing calendar row stays null. A matched published trip also carries stored calendar_dates type 1 dates as addedServiceDates and type 2 dates as removedServiceDates. A missing list stays null. The API publishes at most 40 stored exception dates and sets serviceExceptionsTruncated when more exist. Walk legs leave these fields absent. The API does not invent weekdays or exception dates from the weekday calendar. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
                 "A matched published trip also carries the agency URL when it is http or https. Blank, missing, and other schemes stay null. A matched published trip also carries published GTFS agency_lang when the stored value is nonblank and has no whitespace. Missing stays null. The API does not invent a language from feed_info. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
@@ -177,6 +177,9 @@ class JourneyController(
             serviceDays = observation?.serviceDays,
             serviceStartDate = observation?.serviceStartDate,
             serviceEndDate = observation?.serviceEndDate,
+            addedServiceDates = observation?.addedServiceDates,
+            removedServiceDates = observation?.removedServiceDates,
+            serviceExceptionsTruncated = observation?.serviceExceptionsTruncated,
         )
     }
 }
@@ -292,6 +295,12 @@ data class JourneyLegHttp(
     val serviceStartDate: String? = null,
     /** Published calendar end date from the matched trip. Missing calendar row stays null. */
     val serviceEndDate: String? = null,
+    /** Published calendar_dates type 1 dates from the matched trip. Missing stays null. */
+    val addedServiceDates: List<String>? = null,
+    /** Published calendar_dates type 2 dates from the matched trip. Missing stays null. */
+    val removedServiceDates: List<String>? = null,
+    /** True when the matched trip has more stored exception dates than the published cap. */
+    val serviceExceptionsTruncated: Boolean? = null,
 )
 
 data class JourneyGeometryPointHttp(

@@ -1097,6 +1097,9 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var serviceDays: [String]? = nil
     var serviceStartDate: String? = nil
     var serviceEndDate: String? = nil
+    var addedServiceDates: [String]? = nil
+    var removedServiceDates: [String]? = nil
+    var serviceExceptionsTruncated: Bool? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

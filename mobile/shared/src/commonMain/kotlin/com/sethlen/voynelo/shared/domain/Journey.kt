@@ -92,6 +92,9 @@ data class JourneyLeg(
     val serviceDays: List<String>? = null,
     val serviceStartDate: String? = null,
     val serviceEndDate: String? = null,
+    val addedServiceDates: List<String>? = null,
+    val removedServiceDates: List<String>? = null,
+    val serviceExceptionsTruncated: Boolean? = null,
 )
 
 /** Published planner timezone. Blank or missing stays absent. */

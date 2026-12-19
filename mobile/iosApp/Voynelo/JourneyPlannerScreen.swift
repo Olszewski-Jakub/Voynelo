@@ -555,6 +555,21 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let dates = publishedServiceDateList(leg.addedServiceDates) {
+                                        Text(L10n.format("service_added_dates", dates))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let dates = publishedServiceDateList(leg.removedServiceDates) {
+                                        Text(L10n.format("service_removed_dates", dates))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if leg.serviceExceptionsTruncated == true { // pragma: allowlist secret
+                                        Text(L10n.t("service_exceptions_truncated"))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let provenance = publishedProvenanceLabel(leg.provenance) {
                                         Text(provenance)
                                             .font(.caption)
