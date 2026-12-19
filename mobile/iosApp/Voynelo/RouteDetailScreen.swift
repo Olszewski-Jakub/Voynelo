@@ -187,12 +187,20 @@ struct RouteDetailScreen: View {
                 Text(L10n.t("route_timetable_unavailable"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-            } else if let timetable, timetable.departures.isEmpty {
-                Text(L10n.t("route_timetable_empty"))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             } else if let timetable {
-                ForEach(timetable.departures) { row in
+                let remainingOnly = routeDate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                let rows = remainingOnly ? remainingRouteDepartures(timetable) : timetable.departures
+                if remainingOnly {
+                    Text(L10n.t("route_timetable_remaining"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if rows.isEmpty {
+                    Text(L10n.t(remainingOnly ? "route_timetable_none_remaining" : "route_timetable_empty"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                ForEach(rows) { row in
                     let freshness = ObservationFreshness(raw: row.freshness)
                     NavigationLink {
                         TripDetailScreen(tripId: row.tripId, serviceDate: row.serviceDate ?? route.serviceDate)
@@ -358,6 +366,7 @@ struct RouteDetailScreen: View {
                             row.stopName ?? row.stopId ?? ""
                         )
                     )
+                }
                 }
             }
         }

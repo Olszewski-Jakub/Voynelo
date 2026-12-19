@@ -15,6 +15,10 @@ import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.sethlen.voynelo.shared.domain.remainingDepartures // pragma: allowlist secret
+import java.time.Clock
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 
 sealed interface RouteDetailUiState {
@@ -37,6 +41,7 @@ sealed interface RouteDetailUiState {
         val timetableFromCache: Boolean = false, // pragma: allowlist secret
         val timetableCacheStale: Boolean = false, // pragma: allowlist secret
         val timetableFetchedAtEpochMs: Long = 0L,
+        val timetableRemainingOnly: Boolean = false, // pragma: allowlist secret
     ) : RouteDetailUiState
 }
 
@@ -45,6 +50,7 @@ class RouteDetailViewModel(
     private val getRouteDepartures: GetRouteDeparturesFetchUseCase,
     private val routeIdRaw: String,
     private val initialServiceDate: String? = null,
+    private val clock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
     private val routeId = CanonicalId.parse(routeIdRaw)
 
@@ -114,16 +120,37 @@ class RouteDetailViewModel(
                             routeId.externalId,
                             requestedDate ?: fetch.data.serviceDate,
                         ).getOrNull()
+                    val remainingOnly = requestedDate == null
+                    val shownTimetable = timetable?.data?.let { board ->
+                        if (!remainingOnly) {
+                            board
+                        } else {
+                            val zone =
+                                runCatching { ZoneId.of(board.timeZone) }
+                                    .getOrDefault(ZoneOffset.UTC)
+                            val localNow = clock.instant().atZone(zone)
+                            board.copy(
+                                departures =
+                                    remainingDepartures(
+                                        departures = board.departures,
+                                        boardServiceDate = board.serviceDate,
+                                        currentServiceDate = localNow.toLocalDate().toString(),
+                                        afterSeconds = localNow.toLocalTime().toSecondOfDay(),
+                                    ),
+                            )
+                        }
+                    }
                     _state.value =
                         RouteDetailUiState.Content(
                             route = fetch.data,
-                            timetable = timetable?.data,
+                            timetable = shownTimetable,
                             routeFromCache = fetch.source == ScheduleDataSource.CACHE,
                             routeCacheStale = fetch.source == ScheduleDataSource.STALE,
                             routeFetchedAtEpochMs = fetch.fetchedAtEpochMs,
                             timetableFromCache = timetable?.source == ScheduleDataSource.CACHE,
                             timetableCacheStale = timetable?.source == ScheduleDataSource.STALE,
                             timetableFetchedAtEpochMs = timetable?.fetchedAtEpochMs ?: 0L,
+                            timetableRemainingOnly = remainingOnly && shownTimetable != null,
                         )
                 },
                 onFailure = { throwable ->

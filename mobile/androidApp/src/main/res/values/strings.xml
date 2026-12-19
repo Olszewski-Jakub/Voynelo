@@ -555,6 +555,8 @@
     <string name="route_date_help">Leave blank for today. YYYY-MM-DD shows that day patterns and timetable.</string>
     <string name="route_timetable">Route timetable</string>
     <string name="route_timetable_empty">No trips operate on this service date.</string>
+    <string name="route_timetable_remaining">Remaining departures on the current service date.</string>
+    <string name="route_timetable_none_remaining">No remaining departure on this service date.</string>
     <string name="route_timetable_unavailable">The route timetable could not be loaded.</string>
     <string name="route_timetable_row">%1$s · %2$s · %3$s</string>
     <string name="route_show_date">Show date</string>

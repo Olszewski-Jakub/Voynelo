@@ -198,6 +198,7 @@ fun RouteDetailScreen(
                     RouteTimetable(
                         timetable = ui.timetable,
                         serviceDate = route.serviceDate,
+                        remainingOnly = ui.timetableRemainingOnly,
                         fromCache = ui.timetableFromCache,
                         scheduleCacheStale = ui.timetableCacheStale,
                         fetchedAtEpochMs = ui.timetableFetchedAtEpochMs,
@@ -282,6 +283,7 @@ private fun CachedTimetableHonesty(
 private fun RouteTimetable(
     timetable: RouteDeparturesResponse?,
     serviceDate: String?,
+    remainingOnly: Boolean,
     fromCache: Boolean,
     scheduleCacheStale: Boolean,
     fetchedAtEpochMs: Long,
@@ -293,6 +295,14 @@ private fun RouteTimetable(
         modifier = Modifier.padding(top = 16.dp),
     )
     CachedTimetableHonesty(fromCache, scheduleCacheStale, fetchedAtEpochMs, timetable?.timeZone)
+    if (remainingOnly) {
+        Text(
+            stringResource(R.string.route_timetable_remaining),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
     if (timetable != null) {
         val freshness = parseFreshness(timetable.freshness)
         if (freshness == FreshnessKind.STALE) {
@@ -340,7 +350,7 @@ private fun RouteTimetable(
     }
     if (timetable.departures.isEmpty()) {
         Text(
-            stringResource(R.string.route_timetable_empty),
+            stringResource(if (remainingOnly) R.string.route_timetable_none_remaining else R.string.route_timetable_empty),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 8.dp),
         )
