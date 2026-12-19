@@ -428,6 +428,16 @@ struct JourneyPlannerScreen: View {
                                     Text("\(leg.fromName ?? L10n.t("plan_leg_origin")) → \(leg.toName ?? L10n.t("plan_leg_destination"))")
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
+                                    if let headsign = leg.headsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
+                                        Text(headsign)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let provenance = publishedProvenanceLabel(leg.provenance) {
+                                        Text(provenance)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let platform = leg.fromPlatformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
                                         Text(L10n.format("plan_board_platform", platform))
                                             .font(.caption)

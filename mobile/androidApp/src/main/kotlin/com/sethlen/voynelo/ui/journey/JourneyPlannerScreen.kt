@@ -46,6 +46,7 @@ import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -578,6 +579,20 @@ private fun ItineraryCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            leg.headsign?.trim()?.takeIf { it.isNotEmpty() }?.let { headsign ->
+                Text(
+                    headsign,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedProvenanceLabel(leg.provenance, scheduleCopy())?.let { provenance ->
+                Text(
+                    provenance,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             leg.fromPlatformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { platform ->
                 Text(
                     stringResource(R.string.plan_board_platform, platform),

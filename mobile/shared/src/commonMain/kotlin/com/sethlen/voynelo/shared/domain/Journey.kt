@@ -64,6 +64,8 @@ data class JourneyLeg(
     val receivedAt: String? = null,
     val fromPlatformCode: String? = null,
     val toPlatformCode: String? = null,
+    val headsign: String? = null,
+    val provenance: String? = null,
 )
 
 @Serializable

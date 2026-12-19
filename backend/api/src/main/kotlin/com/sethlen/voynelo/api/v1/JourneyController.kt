@@ -41,6 +41,7 @@ class JourneyController(
                 "Legs include OTP walking and transit geometry when OTP returns an encoded polyline. Missing geometry stays empty. " +
                 "A matched published trip also carries the trip-detail freshness, service date, official delay, and estimated times. " +
                 "Boarding and alighting platforms come from the matched published stop times. Missing platform stays null. " +
+                "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
     )
     fun plan(
@@ -137,6 +138,8 @@ class JourneyController(
             receivedAt = observation?.receivedAt?.toString(),
             fromPlatformCode = observation?.fromPlatformCode,
             toPlatformCode = observation?.toPlatformCode,
+            headsign = observation?.headsign,
+            provenance = observation?.provenance,
         )
     }
 }
@@ -204,6 +207,8 @@ data class JourneyLegHttp(
     val receivedAt: String? = null,
     val fromPlatformCode: String? = null,
     val toPlatformCode: String? = null,
+    val headsign: String? = null,
+    val provenance: String? = null,
 )
 
 data class JourneyGeometryPointHttp(

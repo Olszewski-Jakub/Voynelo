@@ -47,6 +47,8 @@ class JourneyLegObservationService(
             receivedAt = detail.receivedAt,
             fromPlatformCode = fromStop?.platformCode,
             toPlatformCode = toStop?.platformCode,
+            headsign = detail.headsign?.trim()?.takeIf { it.isNotEmpty() },
+            provenance = detail.provenance.trim().takeIf { it.isNotEmpty() },
         )
     }
 
@@ -100,4 +102,8 @@ data class JourneyLegObservation(
     val fromPlatformCode: String? = null,
     /** Published alighting platform. Blank or missing stays null. */
     val toPlatformCode: String? = null,
+    /** Published trip headsign. Blank or missing stays null. */
+    val headsign: String? = null,
+    /** Published trip data-origin token. Blank stays null. */
+    val provenance: String? = null,
 )

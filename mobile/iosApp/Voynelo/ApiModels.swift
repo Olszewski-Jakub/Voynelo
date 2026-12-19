@@ -626,6 +626,8 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var receivedAt: String? = nil
     var fromPlatformCode: String? = nil
     var toPlatformCode: String? = nil
+    var headsign: String? = nil
+    var provenance: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

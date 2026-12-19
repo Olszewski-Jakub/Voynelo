@@ -27,6 +27,7 @@ class JourneyLegObservationServiceTest {
                 operates = true,
                 sourceTimestamp = Instant.parse("2024-12-16T16:00:00Z"),
                 receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
+                provenance = "gtfs-rt-trip-update",
                 stops =
                     listOf(
                         stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1"),
@@ -50,6 +51,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
         assertThat(observation?.fromPlatformCode).isEqualTo("CG1")
         assertThat(observation?.toPlatformCode).isNull()
+        assertThat(observation?.headsign).isEqualTo("Harbour")
+        assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
     }
 
     @Test
@@ -63,6 +66,7 @@ class JourneyLegObservationServiceTest {
                 operates = true,
                 sourceTimestamp = Instant.parse("2024-12-16T16:00:00Z"),
                 receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
+                provenance = "gtfs-rt-trip-update",
                 stops =
                     listOf(
                         stop(
@@ -94,6 +98,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.estimatedEndTime).isEqualTo(Instant.parse("2026-12-18T08:23:00Z"))
         assertThat(observation?.sourceTimestamp).isEqualTo(Instant.parse("2024-12-16T16:00:00Z"))
         assertThat(observation?.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
+        assertThat(observation?.headsign).isEqualTo("Harbour")
+        assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
     }
 
     @Test
@@ -129,6 +135,7 @@ class JourneyLegObservationServiceTest {
         stops: List<TripStopTime> = emptyList(),
         sourceTimestamp: Instant? = null,
         receivedAt: Instant? = null,
+        provenance: String = "gtfs-schedule",
     ) = TripDetailResponse(
         id = "xx-aurora.transit/schedules/aurora:bus1",
         externalId = "aurora:bus1",
@@ -147,6 +154,7 @@ class JourneyLegObservationServiceTest {
         serviceDate = serviceDate,
         operatesOnServiceDate = operates,
         freshness = freshness,
+        provenance = provenance,
         sourceTimestamp = sourceTimestamp,
         receivedAt = receivedAt,
         stopTimes = stops,
