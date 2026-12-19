@@ -480,6 +480,21 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let dates = publishedServiceDateList(stop.nextDeparture?.addedServiceDates) {
+                        Text(L10n.format("service_added_dates", dates))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let dates = publishedServiceDateList(stop.nextDeparture?.removedServiceDates) {
+                        Text(L10n.format("service_removed_dates", dates))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if stop.nextDeparture?.serviceExceptionsTruncated == true { // pragma: allowlist secret
+                        Text(L10n.t("service_exceptions_truncated"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let arrival = publishedDistinctArrival(stop.nextDeparture?.arrivalTime, stop.nextDeparture?.departureTime) {
                         Text(L10n.format("arrival_differs", arrival))
                             .font(.caption)
@@ -645,6 +660,21 @@ struct NearbyStopsScreen: View {
                         }
                         if let label = publishedServiceDatesLabel(stop.nextDeparture?.serviceStartDate, stop.nextDeparture?.serviceEndDate) {
                             Text(label)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let dates = publishedServiceDateList(stop.nextDeparture?.addedServiceDates) {
+                            Text(L10n.format("service_added_dates", dates))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let dates = publishedServiceDateList(stop.nextDeparture?.removedServiceDates) {
+                            Text(L10n.format("service_removed_dates", dates))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if stop.nextDeparture?.serviceExceptionsTruncated == true { // pragma: allowlist secret
+                            Text(L10n.t("service_exceptions_truncated"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

@@ -51,6 +51,7 @@ import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDateList // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
@@ -508,6 +509,27 @@ private fun DepartureRow(
             publishedServiceDates(departure.serviceStartDate, departure.serviceEndDate)?.let { dates ->
                 Text(
                     stringResource(R.string.service_dates, dates.first, dates.second),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedServiceDateList(departure.addedServiceDates)?.let { dates ->
+                Text(
+                    stringResource(R.string.service_added_dates, dates),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedServiceDateList(departure.removedServiceDates)?.let { dates ->
+                Text(
+                    stringResource(R.string.service_removed_dates, dates),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (departure.serviceExceptionsTruncated == true) { // pragma: allowlist secret
+                Text(
+                    stringResource(R.string.service_exceptions_truncated),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

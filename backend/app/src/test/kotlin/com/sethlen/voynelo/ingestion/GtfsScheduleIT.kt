@@ -114,6 +114,8 @@ class GtfsScheduleIT {
                 if (next.path("tripId").asText("").endsWith("aurora:bus1:owl:out")) {
                     assertThat(next.path("serviceDays").map { it.asText() })
                         .containsExactly("monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
+                    assertThat(next.path("addedServiceDates").isNull).isTrue()
+                    assertThat(next.path("removedServiceDates").isNull).isTrue()
                 }
             }
         }
@@ -642,7 +644,12 @@ class GtfsScheduleIT {
         assertThat(dstBridge.departures.any { it.tripId.endsWith("aurora:bus1:dst:out") }).isTrue()
         assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:dst:out") }.serviceException).isEqualTo(1)
         assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:dst:out") }.serviceDays).isNull()
+        assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:dst:out") }.addedServiceDates)
+            .containsExactly("2026-03-28")
+        assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:dst:out") }.removedServiceDates).isNull()
         assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:owl:out") }.serviceException).isNull()
+        assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:owl:out") }.addedServiceDates).isNull()
+        assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:owl:out") }.removedServiceDates).isNull()
         assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:owl:out") }.serviceDays)
             .containsExactly("monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
 
@@ -689,6 +696,8 @@ class GtfsScheduleIT {
                 jsonPath("$.departures[0].serviceDays.length()") { value(6) }
                 jsonPath("$.departures[0].serviceStartDate") { value("2026-01-01") }
                 jsonPath("$.departures[0].serviceEndDate") { value("2026-12-31") }
+                jsonPath("$.departures[0].addedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.departures[0].removedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-OWL") }
                 jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.departures[0].timepoint") { value(1) }

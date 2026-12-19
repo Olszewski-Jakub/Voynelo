@@ -1478,18 +1478,23 @@ class ScheduleQueryService(
         return value.takeIf { it == 1 || it == 2 }
     }
 
-    /** Attach stored calendar weekdays and dates. A missing calendar row stays null. */
+    /** Attach stored calendar weekdays, dates, and exception date lists. A missing list stays null. */
     private fun withPublishedCalendar(
         snapshotId: UUID,
         departures: List<ScheduledDeparture>,
     ): List<ScheduledDeparture> {
         val calendars = mutableMapOf<String, PublishedServiceCalendar?>()
+        val exceptions = mutableMapOf<String, PublishedServiceExceptionDates>()
         return departures.map { row ->
             val calendar = calendars.getOrPut(row.serviceId) { publishedCalendar(snapshotId, row.serviceId) }
+            val dates = exceptions.getOrPut(row.serviceId) { publishedServiceExceptionDates(snapshotId, row.serviceId) }
             row.copy(
                 serviceDays = calendar?.days,
                 serviceStartDate = calendar?.startDate,
                 serviceEndDate = calendar?.endDate,
+                addedServiceDates = dates.added,
+                removedServiceDates = dates.removed,
+                serviceExceptionsTruncated = dates.truncated,
             )
         }
     }

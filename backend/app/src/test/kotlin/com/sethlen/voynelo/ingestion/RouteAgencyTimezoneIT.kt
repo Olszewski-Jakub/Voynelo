@@ -100,6 +100,8 @@ class RouteAgencyTimezoneIT {
             .containsExactly("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
         assertThat(westBoard.departures.single().serviceStartDate).isEqualTo("2024-01-01")
         assertThat(westBoard.departures.single().serviceEndDate).isEqualTo("2027-12-31")
+        assertThat(westBoard.departures.single().addedServiceDates).isNull()
+        assertThat(westBoard.departures.single().removedServiceDates).isNull()
         assertThat(sharedBoard.departures.single { it.timeZone == "Europe/Dublin" }.agencyUrl).isEqualTo("https://example.invalid/west")
         assertThat(sharedBoard.departures.single { it.timeZone == "Europe/London" }.agencyUrl).isNull()
         assertThat(sharedBoard.timeZone).isNull()

@@ -97,6 +97,12 @@ data class NearbyNextDeparture(
     val serviceDays: List<String>? = null,
     val serviceStartDate: String? = null,
     val serviceEndDate: String? = null,
+    /** Published calendar_dates type 1 dates. Missing stays null. */
+    val addedServiceDates: List<String>? = null,
+    /** Published calendar_dates type 2 dates. Missing stays null. */
+    val removedServiceDates: List<String>? = null,
+    /** True when more stored exception dates exist past the published cap. */
+    val serviceExceptionsTruncated: Boolean = false, // pragma: allowlist secret
     /** Published GTFS arrival time at the boarded stop. Blank stays null. */
     val arrivalTime: String? = null,
     val arrivalTimeSeconds: Int? = null,
@@ -543,6 +549,12 @@ data class ScheduledDeparture(
     val serviceStartDate: String? = null,
     /** Published calendar end date as ISO. Null when the snapshot has no calendar row. */
     val serviceEndDate: String? = null,
+    /** Published calendar_dates type 1 dates. Missing stays null. */
+    val addedServiceDates: List<String>? = null,
+    /** Published calendar_dates type 2 dates. Missing stays null. */
+    val removedServiceDates: List<String>? = null,
+    /** True when more stored exception dates exist past the published cap. */
+    val serviceExceptionsTruncated: Boolean = false, // pragma: allowlist secret
 )
 
 data class RouteDeparturesResponse(

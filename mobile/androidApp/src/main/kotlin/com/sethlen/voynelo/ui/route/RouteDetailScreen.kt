@@ -470,6 +470,27 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedServiceDateList(departure.addedServiceDates)?.let { dates ->
+            Text(
+                stringResource(R.string.service_added_dates, dates),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedServiceDateList(departure.removedServiceDates)?.let { dates ->
+            Text(
+                stringResource(R.string.service_removed_dates, dates),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (departure.serviceExceptionsTruncated == true) { // pragma: allowlist secret
+            Text(
+                stringResource(R.string.service_exceptions_truncated),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedPickupLabel(departure.pickupType, scheduleCopy())?.let { pickup ->
             Text(
                 pickup,

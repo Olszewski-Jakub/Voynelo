@@ -48,6 +48,7 @@ import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDateList // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
@@ -429,6 +430,27 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    publishedServiceDateList(board.next?.addedServiceDates)?.let { dates ->
+        Text(
+            stringResource(R.string.service_added_dates, dates),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedServiceDateList(board.next?.removedServiceDates)?.let { dates ->
+        Text(
+            stringResource(R.string.service_removed_dates, dates),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (board.next?.serviceExceptionsTruncated == true) { // pragma: allowlist secret
+        Text(
+            stringResource(R.string.service_exceptions_truncated),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedDistinctArrival(board.next?.arrivalTime, board.next?.departureTime)?.let { arrival ->
         Text(
             stringResource(R.string.arrival_differs, arrival),
@@ -621,6 +643,27 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
     publishedServiceDates(board.next?.serviceStartDate, board.next?.serviceEndDate)?.let { dates ->
         Text(
             stringResource(R.string.service_dates, dates.first, dates.second),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedServiceDateList(board.next?.addedServiceDates)?.let { dates ->
+        Text(
+            stringResource(R.string.service_added_dates, dates),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedServiceDateList(board.next?.removedServiceDates)?.let { dates ->
+        Text(
+            stringResource(R.string.service_removed_dates, dates),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (board.next?.serviceExceptionsTruncated == true) { // pragma: allowlist secret
+        Text(
+            stringResource(R.string.service_exceptions_truncated),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

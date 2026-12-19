@@ -243,7 +243,10 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].serviceDays[0]") { value("saturday") }
                 jsonPath("$.departures[0].serviceDays.length()") { value(1) }
                 jsonPath("$.departures[0].serviceStartDate") { value("2026-01-01") }
+                jsonPath("$.departures[0].removedServiceDates[0]") { value("2026-03-28") }
+                jsonPath("$.departures[0].addedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.departures[1].serviceDays.length()") { value(6) }
+                jsonPath("$.departures[1].removedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-SA-OUT") }
                 jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.departures[0].timepoint") { value(0) }
@@ -379,6 +382,8 @@ class GtfsRtDeparturesIT {
         assertThat(nearbyDelayed.serviceDays).containsExactly("monday", "tuesday", "wednesday", "thursday", "friday")
         assertThat(nearbyDelayed.serviceStartDate).isEqualTo("2026-01-01")
         assertThat(nearbyDelayed.serviceEndDate).isEqualTo("2026-12-31")
+        assertThat(nearbyDelayed.addedServiceDates).isNull()
+        assertThat(nearbyDelayed.removedServiceDates).containsExactly("2026-12-25")
 
         val nearbyAfterEstimate =
             nearbyEnricher.enrich(

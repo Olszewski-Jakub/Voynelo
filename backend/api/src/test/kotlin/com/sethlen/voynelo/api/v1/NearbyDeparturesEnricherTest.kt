@@ -63,6 +63,7 @@ class NearbyDeparturesEnricherTest {
                             serviceDays = listOf("monday", "tuesday", "wednesday", "thursday", "friday", "saturday"),
                             serviceStartDate = "2026-01-01",
                             serviceEndDate = "2026-12-31",
+                            removedServiceDates = listOf("2026-03-28"),
                         ),
                     ),
             )
@@ -93,6 +94,8 @@ class NearbyDeparturesEnricherTest {
         assertThat(next.serviceDays).containsExactly("monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
         assertThat(next.serviceStartDate).isEqualTo("2026-01-01")
         assertThat(next.serviceEndDate).isEqualTo("2026-12-31")
+        assertThat(next.addedServiceDates).isNull()
+        assertThat(next.removedServiceDates).containsExactly("2026-03-28")
         assertThat(next.stopHeadsign).isNull()
     }
 

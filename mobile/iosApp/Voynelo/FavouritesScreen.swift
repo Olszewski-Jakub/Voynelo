@@ -377,6 +377,21 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let dates = publishedServiceDateList(next.addedServiceDates) {
+                Text(L10n.format("service_added_dates", dates))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let dates = publishedServiceDateList(next.removedServiceDates) {
+                Text(L10n.format("service_removed_dates", dates))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if next.serviceExceptionsTruncated == true { // pragma: allowlist secret
+                Text(L10n.t("service_exceptions_truncated"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let arrival = publishedDistinctArrival(next.arrivalTime, next.departureTime) {
                 Text(L10n.format("arrival_differs", arrival))
                     .font(.caption)
@@ -541,6 +556,21 @@ struct FavouritesScreen: View {
             }
             if let label = publishedServiceDatesLabel(next.serviceStartDate, next.serviceEndDate) {
                 Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let dates = publishedServiceDateList(next.addedServiceDates) {
+                Text(L10n.format("service_added_dates", dates))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let dates = publishedServiceDateList(next.removedServiceDates) {
+                Text(L10n.format("service_removed_dates", dates))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if next.serviceExceptionsTruncated == true { // pragma: allowlist secret
+                Text(L10n.t("service_exceptions_truncated"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

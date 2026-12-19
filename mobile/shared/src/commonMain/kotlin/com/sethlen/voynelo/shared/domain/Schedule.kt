@@ -66,6 +66,9 @@ data class NearbyNextDeparture(
     val serviceDays: List<String>? = null,
     val serviceStartDate: String? = null,
     val serviceEndDate: String? = null,
+    val addedServiceDates: List<String>? = null,
+    val removedServiceDates: List<String>? = null,
+    val serviceExceptionsTruncated: Boolean? = null,
     val arrivalTime: String? = null,
     val arrivalTimeSeconds: Int? = null,
 )
@@ -732,6 +735,9 @@ data class ScheduledDeparture(
     val serviceDays: List<String>? = null,
     val serviceStartDate: String? = null,
     val serviceEndDate: String? = null,
+    val addedServiceDates: List<String>? = null,
+    val removedServiceDates: List<String>? = null,
+    val serviceExceptionsTruncated: Boolean? = null,
 )
 
 @Serializable

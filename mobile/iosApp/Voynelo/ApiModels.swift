@@ -99,6 +99,9 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var serviceDays: [String]? = nil
     var serviceStartDate: String? = nil
     var serviceEndDate: String? = nil
+    var addedServiceDates: [String]? = nil
+    var removedServiceDates: [String]? = nil
+    var serviceExceptionsTruncated: Bool? = nil
     var arrivalTime: String? = nil
     var arrivalTimeSeconds: Int? = nil
 }
@@ -587,6 +590,9 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var serviceDays: [String]? = nil
     var serviceStartDate: String? = nil
     var serviceEndDate: String? = nil
+    var addedServiceDates: [String]? = nil
+    var removedServiceDates: [String]? = nil
+    var serviceExceptionsTruncated: Bool? = nil
     var translatedStopName: String? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
