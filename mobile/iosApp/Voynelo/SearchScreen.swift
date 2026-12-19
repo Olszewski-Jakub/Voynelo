@@ -473,7 +473,7 @@ func stopDepartureLine(_ state: SearchStopNext?, serviceDate: String?) -> String
         let route = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines)
         let routeLabelBase = ((route?.isEmpty ?? true) ? nil : route) ?? next.routeId.split(separator: "/").last.map(String.init) ?? next.routeId
         let headsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let routeLabel = (!(headsign?.isEmpty ?? true)) ? "\(routeLabelBase) · \(headsign!)" : routeLabelBase
+        let routeLabel = [routeLabelBase, publishedModeLabel(next.mode), ((headsign?.isEmpty ?? true) ? nil : headsign)].compactMap { $0 }.joined(separator: " · ")
         return L10n.format("stop_dated_departure", dated, routeLabel, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel)
     }
 }
@@ -502,7 +502,7 @@ func stopRouteDepartureLine(
         let stopHeadsign = departure.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)
         let heading = (!(headsign?.isEmpty ?? true)) ? headsign : ((!(stopHeadsign?.isEmpty ?? true)) ? stopHeadsign : nil)
         let time = favouriteDepartureTimeLabel(departure)
-        let detail = heading.map { "\(time) · \($0)" } ?? time
+        let detail = [time, publishedModeLabel(departure.mode), heading].compactMap { $0 }.joined(separator: " · ")
         if hasDate {
             return L10n.format("stop_route_dated_departure", dated, detail, ObservationFreshness(raw: departure.freshness).displayLabel)
         }
@@ -523,7 +523,7 @@ func searchRouteNextDepartureLine(_ state: SearchStopNext?) -> String? {
         let stop = next.stopName?.trimmingCharacters(in: .whitespacesAndNewlines)
         let stopLabel = ((stop?.isEmpty ?? true) ? nil : stop) ?? next.stopId
         let headsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let fromParts = [stopLabel, ((headsign?.isEmpty ?? true) ? nil : headsign)].compactMap { $0 }
+        let fromParts = [stopLabel, publishedModeLabel(next.mode), ((headsign?.isEmpty ?? true) ? nil : headsign)].compactMap { $0 }
         let from = fromParts.isEmpty ? next.routeId : fromParts.joined(separator: " · ")
         let line = L10n.format("search_route_next_departure", from, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel)
         guard let platform = publishedPlatformLabel(next.platformCode) else { return line }
@@ -544,7 +544,7 @@ func searchNextDepartureLine(_ state: SearchStopNext?) -> String? {
         let route = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines)
         let routeLabelBase = ((route?.isEmpty ?? true) ? nil : route) ?? next.routeId.split(separator: "/").last.map(String.init) ?? next.routeId
         let headsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let routeLabel = (!(headsign?.isEmpty ?? true)) ? "\(routeLabelBase) · \(headsign!)" : routeLabelBase
+        let routeLabel = [routeLabelBase, publishedModeLabel(next.mode), ((headsign?.isEmpty ?? true) ? nil : headsign)].compactMap { $0 }.joined(separator: " · ")
         return L10n.format("search_next_departure", routeLabel, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel)
     }
 }

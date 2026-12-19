@@ -7,6 +7,7 @@ import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedOvernightPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedFreshnessLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
@@ -23,7 +24,7 @@ fun searchNextDepartureLine(state: SearchStopNext?): String? {
             val next = state.next ?: return stringResource(R.string.nearby_no_remaining)
             val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
             val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
-            val routeLabel = if (headsign == null) route else "$route · $headsign"
+            val routeLabel = listOfNotNull(route, publishedModeLabel(next.mode, scheduleCopy()), headsign).joinToString(" · ")
             val clock =
                 departureBoardTimeLabel(
                     departureTime = next.departureTime,
@@ -59,7 +60,7 @@ fun stopDepartureLine(state: SearchStopNext?, serviceDate: String?): String? {
             val next = state.next ?: return stringResource(R.string.stop_dated_none, dated)
             val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
             val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
-            val routeLabel = if (headsign == null) route else "$route · $headsign"
+            val routeLabel = listOfNotNull(route, publishedModeLabel(next.mode, scheduleCopy()), headsign).joinToString(" · ")
             val clock =
                 departureBoardTimeLabel(
                     departureTime = next.departureTime,
@@ -94,7 +95,7 @@ fun searchRouteNextDepartureLine(state: SearchStopNext?): String? {
             val next = state.next ?: return stringResource(R.string.nearby_no_remaining)
             val stop = next.stopName?.takeIf { it.isNotBlank() } ?: next.stopId?.takeIf { it.isNotBlank() }
             val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
-            val from = listOfNotNull(stop, headsign).joinToString(" · ").ifBlank { next.routeId.substringAfterLast('/') }
+            val from = listOfNotNull(stop, publishedModeLabel(next.mode, scheduleCopy()), headsign).joinToString(" · ").ifBlank { next.routeId.substringAfterLast('/') }
             val clock =
                 departureBoardTimeLabel(
                     departureTime = next.departureTime,
@@ -174,7 +175,8 @@ fun stopRouteDepartureLine(
                     scheduleCopy(),
                 )
             val time = if (countdown == null) clock else "$countdown · $clock"
-            val detail = if (headsign == null) time else "$time · $headsign"
+            val mode = publishedModeLabel(next.mode, scheduleCopy())
+            val detail = listOfNotNull(time, mode, headsign).joinToString(" · ")
             if (dated == null) {
                 stringResource(R.string.stop_route_next_departure, detail, publishedFreshnessLabel(next.freshness, scheduleCopy()))
             } else {
