@@ -23,6 +23,7 @@ data class VehicleMarker(
     val label: String,
     val lat: Double,
     val lon: Double,
+    val routeId: String? = null,
 )
 
 data class MapBounds(
@@ -94,12 +95,26 @@ fun nearbyVehiclesState(
                     label = vehicle.vehicleLabel ?: vehicle.vehicleId ?: vehicle.entityId,
                     lat = vehicle.lat,
                     lon = vehicle.lon,
+                    routeId = vehicle.routeId,
                 )
             }
     return if (markers.isEmpty()) {
         NearbyVehiclesState.Withheld("No fresh vehicle GPS within $radiusM m — no vehicle markers shown.")
     } else {
         NearbyVehiclesState.Shown(markers, feedLabel, response.sourceTimestamp)
+    }
+}
+
+fun filterVehicleMarkers(
+    markers: List<VehicleMarker>,
+    routeId: String?,
+): List<VehicleMarker> {
+    val selected = routeId?.trim().orEmpty()
+    if (selected.isEmpty()) return markers
+    return markers.filter { marker ->
+        val markerRoute = marker.routeId?.trim().orEmpty()
+        markerRoute.isNotEmpty() &&
+            (markerRoute == selected || markerRoute.endsWith(selected) || selected.endsWith(markerRoute))
     }
 }
 

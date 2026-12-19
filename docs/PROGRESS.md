@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — mobile bbox vehicles and disruptions <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — nearby viewport vehicle markers and route filter <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Nearby viewport vehicles and route filter:** Android and iOS nearby maps fetch `GET /v1/vehicles?bbox=` around the query origin. Markers require fresh `LIVE_OPERATOR` GPS inside the nearby radius. Aurora demo vehicles stay withheld on operator stops when that operator feed is not loaded. Both maps can filter visible markers by published route id. Stale or missing GPS still means no marker.
 - **Mobile bbox vehicles and disruptions:** Android and iOS vehicle, nearby, alerts, and planner disruption surfaces call `GET /v1/vehicles?bbox=` and `GET /v1/disruptions`. Markers still require finite GPS. Nearby maps still withhold Aurora demo vehicles when operator stops are shown and the operator vehicle feed is not loaded. An unloaded disruptions payload stays unavailable, not all-clear. Feed-scoped vehicle and alert clients remain for direct lookups.
 - **Viewport vehicles and disruptions:** `GET /v1/vehicles?bbox=` returns GPS markers inside `minLat,minLon,maxLat,maxLon`. Missing or invalid bbox is 400. Missing GPS means no marker. `GET /v1/disruptions` aggregates loaded service-alerts feeds and can filter by `routeId` or `stopId`. Both prefer loaded default-region feeds and otherwise fall back to the labelled Aurora demo. An unloaded alerts feed is `UNKNOWN` and unavailable, not all-clear. STALE feeds withhold markers and alerts. Feed-scoped `/v1/vehicles/{providerId}/{feedId}` and `/v1/alerts/{providerId}/{feedId}` stay in place.
 - **Trip detail timetable:** `GET /v1/trips/{providerId}/{feedId}/{externalId}` returns the published trip, ordered stop times including GTFS hours beyond 24:00, and published shape points. Missing trips stay 404. Missing shapes stay empty. Freshness is `SCHEDULED`; live trip updates are not merged. Responses are bounded at 400 stop times and 4000 shape points. Route directions now include `canonicalTripId`. Android and iOS open trip detail from a departure row or a route pattern, list the published stop times, and draw the published shape when a map surface is available. Aurora Night Owl `aurora:bus1:owl:out` returns College Green 23:45 through Harbour 25:15.
@@ -160,6 +161,13 @@ Updated: 19 December 2026 (Europe/Dublin) — mobile bbox vehicles and disruptio
 | `gitleaks detect --no-git` | PASS — no leaks |
 | iOS `xcodebuild` (mobile bbox) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (mobile bbox) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (nearby route filter) | PASS — Android 44 tests / 0 failures; `NearbyMapModelTest` 8 including route filter |
+| Compose nearby 800 m bbox | PASS — College Green viewport returned `aurora:vehicle:1001` about 169 m from the demo pin; freshness `LIVE_OPERATOR` |
+| `scripts/check-ios-pbxproj.sh` (nearby vehicles) | PASS — 30 Swift sources |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| iOS `xcodebuild` (nearby vehicles) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (nearby vehicles) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers

@@ -5,8 +5,10 @@ import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyVehiclesState // pragma: allowlist secret
+import com.sethlen.voynelo.ui.nearby.VehicleMarker // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.mapBounds // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.nearbyStopMarkers // pragma: allowlist secret
+import com.sethlen.voynelo.ui.nearby.filterVehicleMarkers // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.nearbyVehiclesState // pragma: allowlist secret
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -55,6 +57,38 @@ class NearbyMapModelTest {
         assertEquals(listOf("ok"), shown.markers.map { it.entityId })
         assertEquals("1001", shown.markers.single().label)
         assertEquals("2026-03-16T12:00:00Z", shown.sourceTimestamp)
+    }
+
+    @Test
+    fun routeFilterKeepsMatchingVehicleMarkersOnly() {
+        val response =
+            vehicles(
+                feedFreshness = "LIVE_OPERATOR",
+                VehiclePosition(
+                    entityId = "b1",
+                    routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                    lat = 53.3450,
+                    lon = -6.2580,
+                    freshness = "LIVE_OPERATOR",
+                ),
+                VehiclePosition(
+                    entityId = "t1",
+                    routeId = "xx-aurora.transit/schedules/aurora:tram1",
+                    lat = 53.3451,
+                    lon = -6.2581,
+                    freshness = "LIVE_OPERATOR",
+                ),
+            )
+        val shown =
+            nearbyVehiclesState(response, "Demo feed", centerLat, centerLon, radiusM = 2000)
+                as NearbyVehiclesState.Shown
+        val filtered = filterVehicleMarkers(shown.markers, "aurora:bus1")
+        assertEquals(listOf("b1"), filtered.map { it.entityId })
+        assertEquals(2, filterVehicleMarkers(shown.markers, null).size)
+        val unrouted =
+            shown.markers +
+                VehicleMarker(entityId = "noroute", label = "noroute", lat = 53.3450, lon = -6.2580, routeId = null)
+        assertEquals(listOf("b1"), filterVehicleMarkers(unrouted, "aurora:bus1").map { it.entityId })
     }
 
     @Test

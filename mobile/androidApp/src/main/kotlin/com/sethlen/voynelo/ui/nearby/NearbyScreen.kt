@@ -14,14 +14,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -339,13 +342,24 @@ private fun NearbyMapPanel(
     val colors = remember(dark) { nearbyMapColors(dark) }
     val stopMarkers = ui.stopMarkers
     val vehicleMarkers = (ui.vehicles as? NearbyVehiclesState.Shown)?.markers.orEmpty()
+    val routeIds =
+        vehicleMarkers.mapNotNull { it.routeId?.trim()?.takeIf(String::isNotEmpty) }.distinct()
+    var selectedRouteId by remember { mutableStateOf<String?>(null) }
+    val visibleVehicles = filterVehicleMarkers(vehicleMarkers, selectedRouteId)
     val unmappedCount = ui.stops.size - stopMarkers.size
     var selectedStopId by remember { mutableStateOf<String?>(null) }
     var mapLoadFailed by remember { mutableStateOf(false) } // pragma: allowlist secret
     val selectedStop = ui.stops.firstOrNull { it.id == selectedStopId }
 
     Column(modifier = modifier) {
-        VehicleStatusLine(ui.vehicles)
+        VehicleStatusLine(ui.vehicles, visibleCount = visibleVehicles.size)
+        if (routeIds.isNotEmpty()) {
+            NearbyRouteFilterRow(
+                routeIds = routeIds,
+                selectedRouteId = selectedRouteId,
+                onSelect = { selectedRouteId = it },
+            )
+        }
         if (unmappedCount > 0) {
             Text(
                 text = "$unmappedCount stops have no published coordinates and appear only in List view.",
@@ -365,7 +379,7 @@ private fun NearbyMapPanel(
                 pinLat = ui.pinLat,
                 pinLon = ui.pinLon,
                 stops = stopMarkers,
-                vehicles = vehicleMarkers,
+                vehicles = visibleVehicles,
                 colors = colors,
                 onStopClick = { id -> selectedStopId = id },
                 onMapLoadFailed = { mapLoadFailed = true },
@@ -375,13 +389,13 @@ private fun NearbyMapPanel(
                         .semantics {
                             contentDescription =
                                 "Map of ${stopMarkers.size} published stops around ${ui.pinLabel}, " +
-                                    "${vehicleMarkers.size} vehicle markers from reported GPS. " +
+                                    "${visibleVehicles.size} vehicle markers from reported GPS. " +
                                     "Tap a stop marker for details; List view offers the same stops."
                         },
             )
             MapLegend(
                 colors = colors,
-                showVehicles = vehicleMarkers.isNotEmpty(),
+                showVehicles = visibleVehicles.isNotEmpty(),
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
             )
             if (mapLoadFailed) {
@@ -424,12 +438,45 @@ private fun NearbyMapPanel(
 }
 
 @Composable
-private fun VehicleStatusLine(vehicles: NearbyVehiclesState) {
+private fun NearbyRouteFilterRow(
+    routeIds: List<String>,
+    selectedRouteId: String?,
+    onSelect: (String?) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = selectedRouteId == null,
+            onClick = { onSelect(null) },
+            label = { Text("All routes") },
+        )
+        routeIds.forEach { routeId ->
+            val label = routeId.substringAfterLast('/').substringAfterLast(':').ifBlank { routeId }
+            FilterChip(
+                selected = selectedRouteId == routeId,
+                onClick = { onSelect(if (selectedRouteId == routeId) null else routeId) },
+                label = { Text(label) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun VehicleStatusLine(
+    vehicles: NearbyVehiclesState,
+    visibleCount: Int,
+) {
     val text =
         when (vehicles) {
             NearbyVehiclesState.NotRequested, NearbyVehiclesState.Loading -> "Checking vehicle feed…"
             is NearbyVehiclesState.Shown ->
-                "${vehicles.markers.size} vehicle markers · Live (operator) GPS · ${vehicles.feedLabel} · " +
+                "$visibleCount vehicle markers · Live (operator) GPS · ${vehicles.feedLabel} · " +
                     "source ${vehicles.sourceTimestamp ?: "time not reported"}"
             is NearbyVehiclesState.Withheld -> vehicles.reason
             is NearbyVehiclesState.Unavailable ->

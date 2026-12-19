@@ -1,6 +1,9 @@
 import CoreLocation
 import MapKit
 import SwiftUI
+#if canImport(Darwin)
+import Darwin
+#endif
 
 extension NearbyStop {
     /// Coordinate exactly as published by the API, or nil. Stops without one are never plotted.
@@ -14,10 +17,116 @@ extension NearbyStop {
     }
 }
 
-/// Apple Maps (MapKit) view of nearby stops. Only API stop coordinates and the query origin are drawn —
-/// no vehicles, no device-GPS puck, no invented ETAs.
+struct NearbyVehicleMarker: Identifiable, Equatable, Sendable {
+    let id: String
+    let label: String
+    let lat: Double
+    let lon: Double
+    let routeId: String?
+
+    var coordinate: CLLocationCoordinate2D {
+        CLLocationCoordinate2D(latitude: lat, longitude: lon)
+    }
+}
+
+enum NearbyVehiclesPhase: Equatable {
+    case notRequested
+    case loading
+    case shown(markers: [NearbyVehicleMarker], feedLabel: String, sourceTimestamp: String?)
+    case withheld(String)
+    case unavailable(offline: Bool)
+}
+
+enum NearbyVehicleHonesty {
+    static func phase(
+        response: BboxVehiclePositionsResponse,
+        stopProviderIds: [String],
+        centerLat: Double,
+        centerLon: Double,
+        radiusM: Int
+    ) -> NearbyVehiclesPhase {
+        let operators = Array(Set(stopProviderIds.filter { !ScheduleHonesty.looksSyntheticProvider($0) }))
+        if operators.count == 1 {
+            let operatorId = operators[0]
+            if !response.feeds.contains(where: { $0.providerId == operatorId }) {
+                return .withheld(
+                    "No GTFS-RT vehicle feed is loaded for \(operatorId). Aurora demo vehicles are not overlaid on operator stops."
+                )
+            }
+        }
+        if response.freshness.uppercased() == "STALE" {
+            return .withheld("Vehicle feed is stale — markers withheld.")
+        }
+        let scoped: [BboxVehiclePosition]
+        if operators.count == 1 {
+            scoped = response.vehicles.filter { $0.providerId == operators[0] }
+        } else {
+            scoped = response.vehicles
+        }
+        let markers = scoped.compactMap { vehicle -> NearbyVehicleMarker? in
+            guard vehicle.lat.isFinite, vehicle.lon.isFinite,
+                  (-90.0 ... 90.0).contains(vehicle.lat),
+                  (-180.0 ... 180.0).contains(vehicle.lon),
+                  vehicle.freshness.uppercased() == "LIVE_OPERATOR",
+                  distanceMetres(centerLat, centerLon, vehicle.lat, vehicle.lon) <= Double(radiusM)
+            else {
+                return nil
+            }
+            return NearbyVehicleMarker(
+                id: vehicle.entityId,
+                label: vehicle.vehicleLabel ?? vehicle.vehicleId ?? vehicle.entityId,
+                lat: vehicle.lat,
+                lon: vehicle.lon,
+                routeId: vehicle.routeId
+            )
+        }
+        if markers.isEmpty {
+            return .withheld("No fresh vehicle GPS within \(radiusM) m — no vehicle markers shown.")
+        }
+        let lead = response.feeds.first
+        let synthetic = lead.map { ScheduleHonesty.looksSyntheticProvider($0.providerId) } ?? false // pragma: allowlist secret
+        let feedLabel =
+            synthetic
+            ? "Aurora vehicles (synthetic)"
+            : (lead.map { "\($0.providerId) vehicle positions" } ?? "Viewport vehicles")
+        return .shown(
+            markers: markers,
+            feedLabel: feedLabel,
+            sourceTimestamp: lead?.sourceTimestamp
+        )
+    }
+
+    static func filter(_ markers: [NearbyVehicleMarker], routeId: String?) -> [NearbyVehicleMarker] {
+        let selected = routeId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !selected.isEmpty else { return markers }
+        return markers.filter { marker in
+            let markerRoute = marker.routeId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return !markerRoute.isEmpty &&
+                (markerRoute == selected || markerRoute.hasSuffix(selected) || selected.hasSuffix(markerRoute))
+        }
+    }
+
+    private static func distanceMetres(
+        _ lat1: Double,
+        _ lon1: Double,
+        _ lat2: Double,
+        _ lon2: Double
+    ) -> Double {
+        let earth = 6_371_008.8
+        let dLat = (lat2 - lat1) * .pi / 180.0
+        let dLon = (lon2 - lon1) * .pi / 180.0
+        let a =
+            sin(dLat / 2) * sin(dLat / 2) +
+            cos(lat1 * .pi / 180.0) * cos(lat2 * .pi / 180.0) * sin(dLon / 2) * sin(dLon / 2)
+        return 2 * earth * asin(min(1, sqrt(a)))
+    }
+}
+
+/// Apple Maps (MapKit) view of nearby stops. Only API stop coordinates, the query origin,
+/// and fresh GPS vehicle markers are drawn. Missing GPS means no vehicle marker.
 struct NearbyStopsMapView: View {
     let stops: [NearbyStop]
+    let vehicles: [NearbyVehicleMarker]
     let origin: DemoCoordinate
     let originIsDevice: Bool
     @Binding var selectedStopId: String?
@@ -46,13 +155,19 @@ struct NearbyStopsMapView: View {
                     .tag(stop.id)
                 }
             }
+
+            ForEach(vehicles) { vehicle in
+                Annotation(vehicle.label, coordinate: vehicle.coordinate, anchor: .center) {
+                    VehicleMapMarker()
+                }
+            }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll, showsTraffic: false)) // pragma: allowlist secret
         .mapControls {
             MapCompass()
             MapScaleView()
         }
-        .accessibilityLabel("Map of nearby stops")
+        .accessibilityLabel("Map of nearby stops and live vehicle markers")
         .onAppear { frameCamera(animated: false) } // pragma: allowlist secret
         .onChange(of: framingKey) { _, _ in
             frameCamera(animated: true)
@@ -60,12 +175,13 @@ struct NearbyStopsMapView: View {
     }
 
     private var framingKey: String {
-        ([origin.label, "\(origin.lat),\(origin.lon)"] + stops.map(\.id).sorted())
+        ([origin.label, "\(origin.lat),\(origin.lon)"] + stops.map(\.id).sorted() + vehicles.map(\.id).sorted())
             .joined(separator: "|")
     }
 
     private func frameCamera(animated: Bool) {
         var coords = stops.compactMap(\.mapCoordinate)
+        coords.append(contentsOf: vehicles.map(\.coordinate))
         coords.append(originCoordinate)
         guard !coords.isEmpty else { return }
         if coords.count == 1 {
@@ -103,6 +219,17 @@ private struct StopMarker: View {
                 .frame(width: selected ? 18 : 14, height: selected ? 18 : 14)
         }
         .accessibilityHidden(true)
+    }
+}
+
+private struct VehicleMapMarker: View {
+    var body: some View {
+        Image(systemName: "bus.fill")
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
+            .padding(6)
+            .background(VoyneloColors.accent, in: Circle()) // pragma: allowlist secret
+            .accessibilityHidden(true)
     }
 }
 

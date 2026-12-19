@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Nearby stops with an Apple Maps / list toggle. Markers come only from stop coordinates the API
-/// publishes; vehicles, GPS tracks and ETAs are never invented on this screen.
+/// publishes. Vehicle markers appear only for fresh GPS inside the nearby viewport.
 struct NearbyStopsScreen: View {
     enum DisplayMode: String, CaseIterable, Identifiable {
         case map
@@ -23,6 +23,8 @@ struct NearbyStopsScreen: View {
     @State private var phase: LoadPhase<NearbyScheduleBoard> = .loading
     @State private var mode: DisplayMode = .map
     @State private var selectedStopId: String?
+    @State private var vehiclesPhase: NearbyVehiclesPhase = .notRequested
+    @State private var selectedRouteId: String?
     @State private var favourites = DeviceFavouritesStore.shared
     @StateObject private var location = LocationPermissionModel()
     @Environment(\.openURL) private var openURL
@@ -66,6 +68,11 @@ struct NearbyStopsScreen: View {
             .task { await refresh() }
             .onChange(of: origin) { _, _ in
                 Task { await refresh() }
+            }
+            .onChange(of: mode) { _, newMode in
+                if newMode == .map {
+                    Task { await loadVehiclesIfNeeded() }
+                }
             }
         }
     }
@@ -142,7 +149,7 @@ struct NearbyStopsScreen: View {
     private var locationNotice: some View {
         switch location.status {
         case .notRequested:
-            Text("Location is optional. Stops are queried around the fixed demo origin. No vehicle markers.")
+            Text("Location is optional. Stops are queried around the fixed demo origin. Vehicle markers appear only for fresh GPS.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         case .requesting, .locating:
@@ -206,7 +213,7 @@ struct NearbyStopsScreen: View {
                 ScheduleProvenanceBannerView(source: board.source, surface: .nearby)
                 switch mode {
                 case .map:
-                    mapContent(board.stops)
+                    mapContent(board)
                 case .list:
                     stopList(board.stops)
                 }
@@ -214,20 +221,43 @@ struct NearbyStopsScreen: View {
         }
     }
 
-    private func mapContent(_ stops: [NearbyStop]) -> some View {
+    private func mapContent(_ board: NearbyScheduleBoard) -> some View {
+        let stops = board.stops
         let plotted = stops.filter { $0.mapCoordinate != nil }
         let unplotted = stops.count - plotted.count
         let selected = plotted.first { $0.id == selectedStopId }
+        let shownMarkers: [NearbyVehicleMarker]
+        if case .shown(let markers, _, _) = vehiclesPhase {
+            shownMarkers = NearbyVehicleHonesty.filter(markers, routeId: selectedRouteId)
+        } else {
+            shownMarkers = []
+        }
+        let routeIds = Array(
+            Set(
+                {
+                    if case .shown(let markers, _, _) = vehiclesPhase {
+                        return markers.compactMap { $0.routeId?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                            .filter { !$0.isEmpty }
+                    }
+                    return [String]()
+                }()
+            )
+        ).sorted()
         return VStack(spacing: 0) {
+            vehicleStatusLine
+            if !routeIds.isEmpty {
+                routeFilterRow(routeIds)
+            }
             mapNotices(plottedCount: plotted.count, unplottedCount: unplotted)
             ZStack(alignment: .bottom) {
                 NearbyStopsMapView(
                     stops: plotted,
+                    vehicles: shownMarkers,
                     origin: origin,
                     originIsDevice: location.deviceOrigin != nil,
                     selectedStopId: $selectedStopId
                 )
-                .accessibilityLabel("Map of \(plotted.count) nearby stops")
+                .accessibilityLabel("Map of \(plotted.count) nearby stops, \(shownMarkers.count) vehicle markers")
                 if let selected {
                     selectedStopCard(selected)
                         .padding()
@@ -237,6 +267,65 @@ struct NearbyStopsScreen: View {
             .animation(.easeInOut(duration: 0.2), value: selectedStopId)
             MapAttributionBar()
         }
+    }
+
+    private var vehicleStatusLine: some View {
+        let text: String
+        switch vehiclesPhase {
+        case .notRequested, .loading:
+            text = "Checking vehicle feed…"
+        case .shown(let markers, let feedLabel, let sourceTimestamp):
+            let visible = NearbyVehicleHonesty.filter(markers, routeId: selectedRouteId).count
+            text =
+                "\(visible) vehicle markers · Live (operator) GPS · \(feedLabel) · source \(sourceTimestamp ?? "time not reported")"
+        case .withheld(let reason):
+            text = reason
+        case .unavailable(let offline):
+            text =
+                offline
+                ? "Offline — vehicle positions unavailable; no vehicle markers shown."
+                : "Vehicle positions unavailable; no vehicle markers shown."
+        }
+        return Text(text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal)
+            .padding(.bottom, 4)
+            .accessibilityLabel(text)
+    }
+
+    private func routeFilterRow(_ routeIds: [String]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) { // pragma: allowlist secret
+            HStack(spacing: 8) {
+                routeChip(title: "All routes", selected: selectedRouteId == nil) {
+                    selectedRouteId = nil
+                }
+                ForEach(routeIds, id: \.self) { routeId in
+                    let label = routeId.split(separator: "/").last.map(String.init) ?? routeId
+                    let short = label.split(separator: ":").last.map(String.init) ?? label
+                    routeChip(title: short, selected: selectedRouteId == routeId) {
+                        selectedRouteId = selectedRouteId == routeId ? nil : routeId
+                    }
+                }
+            }
+            .padding(.horizontal)
+        }
+        .padding(.bottom, 4)
+        .accessibilityLabel("Filter vehicle markers by route")
+    }
+
+    private func routeChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(selected ? VoyneloColors.accent.opacity(0.18) : Color.secondary.opacity(0.12)) // pragma: allowlist secret
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     @ViewBuilder
@@ -347,6 +436,8 @@ struct NearbyStopsScreen: View {
     private func refresh() async {
         phase = .loading
         selectedStopId = nil
+        vehiclesPhase = .notRequested
+        selectedRouteId = nil
         let queryOrigin = origin
         do {
             let fetch = try await ScheduleService.shared.nearbyStops(
@@ -368,6 +459,13 @@ struct NearbyStopsScreen: View {
                         source: fetch.source
                     )
                 )
+                if mode == .map {
+                    await loadVehicles(
+                        stops: response.stops,
+                        radiusM: response.radiusM,
+                        origin: queryOrigin
+                    )
+                }
             }
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
@@ -379,6 +477,43 @@ struct NearbyStopsScreen: View {
             } else {
                 phase = .error(message)
             }
+        }
+    }
+
+    @MainActor
+    private func loadVehiclesIfNeeded() async {
+        guard case .content(let board) = phase else { return }
+        if case .notRequested = vehiclesPhase {
+            await loadVehicles(stops: board.stops, radiusM: board.radiusM, origin: origin)
+        }
+    }
+
+    @MainActor
+    private func loadVehicles(
+        stops: [NearbyStop],
+        radiusM: Int,
+        origin: DemoCoordinate
+    ) async {
+        vehiclesPhase = .loading
+        let bbox = ViewportBbox.around(lat: origin.lat, lon: origin.lon, radiusM: radiusM)
+        do {
+            let response = try await RealtimeService.shared.vehiclePositionsInBbox(bbox: bbox)
+            vehiclesPhase = NearbyVehicleHonesty.phase(
+                response: response,
+                stopProviderIds: stops.map(\.providerId),
+                centerLat: origin.lat,
+                centerLon: origin.lon,
+                radiusM: radiusM
+            )
+        } catch let error as ApiClientError where error.isOffline {
+            vehiclesPhase = .unavailable(offline: true)
+            _ = error
+        } catch {
+            let message = error.localizedDescription
+            let offlineHints = ["not connected", "network", "offline", "timed out", "could not connect"]
+            vehiclesPhase = .unavailable(
+                offline: offlineHints.contains { message.localizedCaseInsensitiveContains($0) }
+            )
         }
     }
 }
