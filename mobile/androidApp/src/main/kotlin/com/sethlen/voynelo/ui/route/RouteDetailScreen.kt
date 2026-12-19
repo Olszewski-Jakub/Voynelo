@@ -363,6 +363,13 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedAgencyName(departure.agencyName)?.let { agencyName ->
+            Text(
+                agencyName,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt, scheduleCopy())?.let { caption ->
             Text(
                 caption,

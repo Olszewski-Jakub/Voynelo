@@ -355,6 +355,9 @@ class ScheduleQueryService(
                        r.route_type,
                        r.route_color,
                        r.route_text_color,
+                       (SELECT a.agency_name FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_name,
                        coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -404,6 +407,7 @@ class ScheduleQueryService(
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
+                        agencyName = publishedPlatform(rs.getString("agency_name")),
                     )
                 },
                 *params.toTypedArray(),
@@ -473,7 +477,10 @@ class ScheduleQueryService(
                 SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.direction_id,
                        t.service_id, t.shape_id, r.canonical_id AS route_canonical_id,
                        r.route_short_name, r.route_long_name, r.route_type,
-                       r.route_color, r.route_text_color,
+                       r.route_color, r.route_text_color, r.agency_id,
+                       (SELECT a.agency_name FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_name,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
@@ -508,6 +515,8 @@ class ScheduleQueryService(
                         mode = GtfsRouteMode.of(routeType),
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
+                        agencyId = rs.getString("agency_id"),
+                        agencyName = publishedPlatform(rs.getString("agency_name")),
                         stopTimes = emptyList(),
                         shape = emptyList(),
                     )
@@ -703,6 +712,9 @@ class ScheduleQueryService(
                        r.route_type,
                        r.route_color,
                        r.route_text_color,
+                       (SELECT a.agency_name FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_name,
                        coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -741,6 +753,7 @@ class ScheduleQueryService(
                         stopCode = stop.stopCode,
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
+                        agencyName = publishedPlatform(rs.getString("agency_name")),
                     )
                 },
                 *params.toTypedArray(),
@@ -1024,7 +1037,10 @@ class ScheduleQueryService(
         val rows =
             jdbcTemplate.query(
                 """
-                SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type, r.route_color, r.route_text_color
+                SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type, r.route_color, r.route_text_color,
+                       (SELECT a.agency_name FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_name
                 FROM gtfs_routes r
                 JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -1039,6 +1055,7 @@ class ScheduleQueryService(
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
+                        agencyName = publishedPlatform(rs.getString("agency_name")),
                     )
                 },
                 canonical.value,

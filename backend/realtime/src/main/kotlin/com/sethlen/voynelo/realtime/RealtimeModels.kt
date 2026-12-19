@@ -261,6 +261,8 @@ data class AlertInformedRoute(
     val mode: String? = null,
     val color: String? = null,
     val textColor: String? = null,
+    /** Published agency name for this route. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 /** Informed stop on a service alert. A published name stays null when the stop is unmatched. */

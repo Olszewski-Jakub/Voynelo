@@ -85,6 +85,7 @@ data class AlertInformedRoute(
     val mode: String? = null,
     val color: String? = null,
     val textColor: String? = null,
+    val agencyName: String? = null,
 )
 
 @Serializable

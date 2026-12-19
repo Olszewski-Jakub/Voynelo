@@ -190,6 +190,11 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let agencyName = publishedAgencyName(row.agencyName) {
+                    Text(agencyName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if !accessibilitySize {
                     Spacer()
                 }

@@ -51,6 +51,7 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.routeDisplayLabels // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.stopDisplayLabels // pragma: allowlist secret
@@ -468,6 +469,13 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        alert.informedRoutes.mapNotNull { publishedAgencyName(it.agencyName) }.distinct().forEach { agencyName ->
+                            Text(
+                                agencyName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (stopLabels.isNotEmpty()) {
                             Text(
                                 stringResource(R.string.stops_list, stopLabels.joinToString()),
@@ -648,6 +656,13 @@ private fun ItineraryCard(
             leg.routeLongName?.trim()?.takeIf { it.isNotEmpty() }?.let { longName ->
                 Text(
                     longName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedAgencyName(leg.agencyName)?.let { agencyName ->
+                Text(
+                    agencyName,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

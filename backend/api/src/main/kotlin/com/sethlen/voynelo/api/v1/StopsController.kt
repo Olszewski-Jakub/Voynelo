@@ -81,6 +81,7 @@ class StopsController(
                 "stopCode is the published GTFS stop code when the snapshot has one. Missing stop code stays null. " +
                 "Each departure row includes the agency timezone used to interpret its clock. Blank timezone stays null. " +
                 "Each departure row includes the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
+                "Each departure row includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
                 "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(

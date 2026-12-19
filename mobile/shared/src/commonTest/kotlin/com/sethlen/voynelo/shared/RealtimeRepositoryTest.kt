@@ -75,6 +75,7 @@ class RealtimeRepositoryTest {
             assertEquals("B1", response.alerts.single().informedRoutes.single().shortName)
             assertEquals("College Green City Loop (SYNTHETIC)", response.alerts.single().informedRoutes.single().longName)
             assertEquals("1F6FEB", response.alerts.single().informedRoutes.single().color)
+            assertEquals("Aurora Transit (SYNTHETIC DEMO)", response.alerts.single().informedRoutes.single().agencyName)
             assertEquals(listOf("B1"), response.alerts.single().routeDisplayLabels())
             assertEquals(listOf("Aurora Harbour Terminal (SYN-HARBOUR)"), response.alerts.single().stopDisplayLabels())
         }
@@ -214,7 +215,7 @@ class RealtimeRepositoryTest {
                   "descriptionText":"Temporary stop relocation",
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
-                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","mode":"BUS","color":"1F6FEB","textColor":"FFFFFF"}],
+                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","mode":"BUS","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)"}],
                   "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal","stopCode":"SYN-HARBOUR"}],
                   "activeStart":"2026-03-16T08:00:00Z",
                   "activeEnd":null,
@@ -270,7 +271,7 @@ class RealtimeRepositoryTest {
                   "headerText":"Harbour works",
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
-                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","color":"1F6FEB","textColor":"FFFFFF"}],
+                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)"}],
                   "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal","stopCode":"SYN-HARBOUR"}],
                   "freshness":"LIVE_OPERATOR",
                   "sourceTimestamp":"2026-03-16T12:00:00Z",

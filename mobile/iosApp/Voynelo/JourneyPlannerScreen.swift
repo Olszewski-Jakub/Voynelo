@@ -398,6 +398,13 @@ struct JourneyPlannerScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                ForEach((alert.informedRoutes ?? []).compactMap { route -> String? in
+                                    publishedAgencyName(route.agencyName)
+                                }, id: \.self) { agencyName in
+                                    Text(agencyName)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if !alert.stopDisplayLabels.isEmpty {
                                     Text(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
                                         .font(.caption)
@@ -476,6 +483,11 @@ struct JourneyPlannerScreen: View {
                                     }
                                     if let longName = publishedRouteLongName(leg.routeLongName) {
                                         Text(longName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let agencyName = publishedAgencyName(leg.agencyName) {
+                                        Text(agencyName)
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }

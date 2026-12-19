@@ -52,6 +52,7 @@ class NearbyDeparturesEnricherTest {
                             platformCode = "CG1",
                             color = "1F6FEB",
                             textColor = "FFFFFF",
+                            agencyName = "Aurora Transit (SYNTHETIC DEMO)",
                         ),
                     ),
             )
@@ -69,6 +70,7 @@ class NearbyDeparturesEnricherTest {
         assertThat(next.platformCode).isEqualTo("CG1")
         assertThat(next.color).isEqualTo("1F6FEB")
         assertThat(next.textColor).isEqualTo("FFFFFF")
+        assertThat(next.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
     }
 
     @Test

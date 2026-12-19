@@ -59,6 +59,7 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.timeZone).isEqualTo("Europe/Dublin")
         assertThat(observation?.color).isEqualTo("1F6FEB")
         assertThat(observation?.textColor).isEqualTo("FFFFFF")
+        assertThat(observation?.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
     }
 
     @Test
@@ -167,6 +168,7 @@ class JourneyLegObservationServiceTest {
         receivedAt = receivedAt,
         color = "1F6FEB",
         textColor = "FFFFFF",
+        agencyName = "Aurora Transit (SYNTHETIC DEMO)",
         stopTimes = stops,
         shape = emptyList(),
     )

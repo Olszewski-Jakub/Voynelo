@@ -66,6 +66,7 @@ import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -652,6 +653,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            nearbyAgencyNameLabel(stop)?.let { agencyName ->
+                Text(
+                    agencyName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             val nextDepartureLabel = nearbyNextDepartureLabel(stop, scheduleCopy())
             Text(
                 nextDepartureLabel,
@@ -783,6 +791,7 @@ private fun NearbyStopRow(
             nearbyTimeZone?.let { stringResource(R.string.timezone_value, it) },
             nearbyPlatformLabel(stop, scheduleCopy()),
             nearbyRouteLongNameLabel(stop),
+            nearbyAgencyNameLabel(stop),
             publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
             nearbyNextDepartureLabel(stop, scheduleCopy()),
         ).joinToString(", ")
@@ -819,6 +828,13 @@ private fun NearbyStopRow(
             nearbyRouteLongNameLabel(stop)?.let { longName ->
                 Text(
                     longName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            nearbyAgencyNameLabel(stop)?.let { agencyName ->
+                Text(
+                    agencyName,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

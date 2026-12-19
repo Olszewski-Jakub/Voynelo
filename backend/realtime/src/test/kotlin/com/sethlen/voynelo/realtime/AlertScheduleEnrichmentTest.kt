@@ -64,6 +64,7 @@ class AlertScheduleEnrichmentTest {
                 mode = "BUS",
                 color = "1F6FEB",
                 textColor = "FFFFFF",
+                agencyName = "Aurora Transit (SYNTHETIC DEMO)",
             )
         every { schedule.publishedStopIdentity("xx-aurora.transit/schedules/aurora:harbour") } returns
             PublishedStopIdentity(
@@ -86,6 +87,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.informedRoutes.single().mode).isEqualTo("BUS")
         assertThat(alert.informedRoutes.single().color).isEqualTo("1F6FEB")
         assertThat(alert.informedRoutes.single().textColor).isEqualTo("FFFFFF")
+        assertThat(alert.informedRoutes.single().agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
         assertThat(alert.informedStops.single().name).isEqualTo("Aurora Harbour Terminal")
         assertThat(alert.informedStops.single().stopCode).isEqualTo("SYN-HARBOUR")
     }
@@ -107,6 +109,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.informedRoutes.single().shortName).isNull()
         assertThat(alert.informedRoutes.single().longName).isNull()
         assertThat(alert.informedRoutes.single().color).isNull()
+        assertThat(alert.informedRoutes.single().agencyName).isNull()
         assertThat(alert.informedStops.single().name).isNull()
         assertThat(alert.informedStops.single().stopCode).isNull()
     }

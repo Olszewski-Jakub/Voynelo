@@ -17,6 +17,7 @@ import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.DeparturesUiState // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.NearbyUiState // pragma: allowlist secret
@@ -107,9 +108,11 @@ class ScheduleRepositoryTest {
                         minutesUntil = 12,
                         mode = "BUS",
                         platformCode = "CG1",
+                        agencyName = "Aurora Transit (SYNTHETIC DEMO)",
                     ),
             )
         assertEquals("CG1", withNext.nextDeparture?.platformCode)
+        assertEquals("Aurora Transit (SYNTHETIC DEMO)", nearbyAgencyNameLabel(withNext))
         assertEquals(
             "Platform CG1",
             com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(withNext), // pragma: allowlist secret
@@ -523,6 +526,8 @@ class ScheduleRepositoryTest {
             assertEquals("BUS", trip.mode)
             assertEquals("1F6FEB", trip.color)
             assertEquals("FFFFFF", trip.textColor)
+            assertEquals("aurora", trip.agencyId)
+            assertEquals("Aurora Transit (SYNTHETIC DEMO)", trip.agencyName)
             assertEquals("2026-12-19", trip.serviceDate)
             assertEquals(true, trip.operatesOnServiceDate)
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
@@ -626,6 +631,7 @@ class ScheduleRepositoryTest {
             assertEquals(ScheduleDataSource.NETWORK, fetch.source)
             assertTrue(fetch.data.departures.any { it.departureTime == "25:15:00" })
             assertEquals("SCHEDULED", fetch.data.freshness)
+            assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
         }
 
     @Test
@@ -1250,6 +1256,8 @@ class ScheduleRepositoryTest {
               "freshness": "SCHEDULED",
               "color": "1F6FEB",
               "textColor": "FFFFFF",
+              "agencyId": "aurora",
+              "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
               "stopTimes": [
                 {
                   "id": "xx-aurora/transit/aurora:college-green",
@@ -1379,7 +1387,8 @@ class ScheduleRepositoryTest {
                   "arrivalTimeSeconds": 90900,
                   "stopSequence": 1,
                   "serviceId": "weekday",
-                  "freshness": "SCHEDULED"
+                  "freshness": "SCHEDULED",
+                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)"
                 }
               ]
             }

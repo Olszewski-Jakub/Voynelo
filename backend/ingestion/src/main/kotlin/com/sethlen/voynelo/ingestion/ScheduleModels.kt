@@ -65,6 +65,8 @@ data class NearbyNextDeparture(
     val color: String? = null,
     /** Published GTFS route_text_color. Blank or invalid stays null. */
     val textColor: String? = null,
+    /** Published agency name for this departure's route. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 data class StopDetailResponse(
@@ -228,6 +230,10 @@ data class TripDetailResponse(
     val color: String? = null,
     /** Published GTFS route_text_color for this trip's route. Blank or invalid stays null. */
     val textColor: String? = null,
+    /** Published route agency id. Null when the snapshot omits it. */
+    val agencyId: String? = null,
+    /** Published agency name for this trip's route. Blank or missing stays null. */
+    val agencyName: String? = null,
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
@@ -382,6 +388,8 @@ data class ScheduledDeparture(
     val color: String? = null,
     /** Published GTFS route_text_color. Blank or invalid stays null. */
     val textColor: String? = null,
+    /** Published agency name for this departure's route. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 data class RouteDeparturesResponse(
@@ -406,6 +414,8 @@ data class PublishedRouteIdentity(
     val mode: String?,
     val color: String?,
     val textColor: String?,
+    /** Published agency name for this route. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 /** Published stop identity for an informed alert stop. A missing name or stop code stays null. */

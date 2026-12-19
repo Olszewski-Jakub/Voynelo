@@ -149,6 +149,7 @@ class JourneyController(
             timeZone = observation?.timeZone,
             color = observation?.color,
             textColor = observation?.textColor,
+            agencyName = observation?.agencyName,
         )
     }
 }
@@ -224,6 +225,8 @@ data class JourneyLegHttp(
     val timeZone: String? = null,
     val color: String? = null,
     val textColor: String? = null,
+    /** Published agency name from the matched trip. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 data class JourneyGeometryPointHttp(

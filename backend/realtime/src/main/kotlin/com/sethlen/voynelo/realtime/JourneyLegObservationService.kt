@@ -55,6 +55,7 @@ class JourneyLegObservationService(
             timeZone = detail.timeZone.trim().takeIf { it.isNotEmpty() },
             color = detail.color?.trim()?.takeIf { it.isNotEmpty() },
             textColor = detail.textColor?.trim()?.takeIf { it.isNotEmpty() },
+            agencyName = detail.agencyName?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
 
@@ -124,4 +125,6 @@ data class JourneyLegObservation(
     val color: String? = null,
     /** Published GTFS route_text_color from the matched trip. Blank or invalid stays null. */
     val textColor: String? = null,
+    /** Published agency name from the matched trip. Blank or missing stays null. */
+    val agencyName: String? = null,
 )

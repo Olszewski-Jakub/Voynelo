@@ -231,6 +231,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].stopName") { value("Aurora College Green") }
                 jsonPath("$.departures[0].platformCode") { value("CG1") }
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
+                jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.departures[0].sourceTimestamp") { exists() }
                 jsonPath("$.departures[1].timeZone") { value("Europe/Dublin") }
@@ -339,6 +340,7 @@ class GtfsRtDeparturesIT {
         assertThat(nearbyDelayed.sourceTimestamp).isEqualTo(Instant.parse("2024-12-16T16:00:00Z"))
         assertThat(nearbyDelayed.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
         assertThat(nearbyDelayed.platformCode).isEqualTo("CG1")
+        assertThat(nearbyDelayed.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
 
         val nearbyAfterEstimate =
             nearbyEnricher.enrich(
@@ -490,6 +492,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].informedRoutes[0].longName") { value("College Green City Loop (SYNTHETIC)") }
                 jsonPath("$.alerts[0].informedRoutes[0].color") { value("1F6FEB") }
                 jsonPath("$.alerts[0].informedRoutes[0].textColor") { value("FFFFFF") }
+                jsonPath("$.alerts[0].informedRoutes[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.alerts[0].informedStops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.alerts[0].informedStops[0].stopCode") { value("SYN-HARBOUR") }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }

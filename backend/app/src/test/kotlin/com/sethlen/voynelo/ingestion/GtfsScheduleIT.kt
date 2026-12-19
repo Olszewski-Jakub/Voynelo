@@ -102,6 +102,7 @@ class GtfsScheduleIT {
             if ("B1".equals(next.path("routeShortName").asText(null))) {
                 assertThat(next.path("color").asText(null)).isEqualTo("1F6FEB")
                 assertThat(next.path("textColor").asText(null)).isEqualTo("FFFFFF")
+                assertThat(next.path("agencyName").asText(null)).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
             }
         }
     }
@@ -398,6 +399,8 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
                 jsonPath("$.routeShortName") { value("B1") }
+                jsonPath("$.agencyId") { value("aurora") }
+                jsonPath("$.agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.mode") { value("BUS") }
                 jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.freshness") { value("SCHEDULED") }
@@ -534,6 +537,7 @@ class GtfsScheduleIT {
                 jsonPath("$.departures[0].departureTime") { value("23:45:00") }
                 jsonPath("$.stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
+                jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].color") { value("1F6FEB") }
                 jsonPath("$.departures[0].textColor") { value("FFFFFF") }
             }

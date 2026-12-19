@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -260,6 +261,13 @@ private fun AlertRow(alert: ServiceAlert) {
             informedRoutes.mapNotNull { it.longName?.trim()?.takeIf { name -> name.isNotEmpty() } }.distinct().forEach { longName ->
                 Text(
                     longName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            informedRoutes.mapNotNull { publishedAgencyName(it.agencyName) }.distinct().forEach { agencyName ->
+                Text(
+                    agencyName,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

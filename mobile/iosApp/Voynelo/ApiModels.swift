@@ -79,6 +79,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var platformCode: String? = nil
     var color: String? = nil
     var textColor: String? = nil
+    var agencyName: String? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -161,6 +162,10 @@ func publishedRouteLongName(_ name: String?) -> String? {
 
 func nearbyRouteLongNameLabel(_ stop: NearbyStop) -> String? {
     publishedRouteLongName(stop.nextDeparture?.routeLongName)
+}
+
+func nearbyAgencyNameLabel(_ stop: NearbyStop) -> String? {
+    publishedAgencyName(stop.nextDeparture?.agencyName)
 }
 
 func favouriteTimeZoneLabel(_ timeZone: String?) -> String? {
@@ -342,6 +347,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var timeZone: String? = nil
     var color: String? = nil
     var textColor: String? = nil
+    var agencyName: String? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }
@@ -530,6 +536,8 @@ struct TripDetailResponse: Decodable, Sendable {
     let realtimeStaleRejected: Bool?
     var color: String? = nil
     var textColor: String? = nil
+    var agencyId: String? = nil
+    var agencyName: String? = nil
     let stopTimes: [TripStopTime]?
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
@@ -563,6 +571,8 @@ struct TripDetailResponse: Decodable, Sendable {
             realtimeStaleRejected: realtimeStaleRejected,
             color: color,
             textColor: textColor,
+            agencyId: agencyId,
+            agencyName: agencyName,
             stopTimes: stopTimes,
             stopTimesTruncated: truncated,
             shape: shape,
@@ -598,6 +608,8 @@ struct TripDetailResponse: Decodable, Sendable {
             realtimeStaleRejected: realtimeStaleRejected,
             color: color,
             textColor: textColor,
+            agencyId: agencyId,
+            agencyName: agencyName,
             stopTimes: stopTimes,
             stopTimesTruncated: stopTimesTruncated,
             shape: shape,
@@ -730,6 +742,7 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var timeZone: String? = nil
     var color: String? = nil
     var textColor: String? = nil
+    var agencyName: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 
@@ -840,6 +853,7 @@ struct AlertInformedRoute: Decodable, Sendable {
     let mode: String?
     let color: String?
     let textColor: String?
+    var agencyName: String? = nil
 }
 
 struct AlertInformedStop: Decodable, Sendable {

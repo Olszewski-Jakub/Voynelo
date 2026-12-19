@@ -84,6 +84,7 @@ class NearbyDeparturesEnricher(
                     platformCode = next.platformCode,
                     color = next.color,
                     textColor = next.textColor,
+                    agencyName = next.agencyName,
                 ),
         )
     }

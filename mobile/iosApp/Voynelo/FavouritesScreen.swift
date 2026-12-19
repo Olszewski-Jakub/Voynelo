@@ -317,6 +317,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let agencyName = publishedAgencyName(next.agencyName) {
+                Text(agencyName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)
                     .font(.caption)
@@ -399,6 +404,11 @@ struct FavouritesScreen: View {
                 .font(.caption)
             if let longName = publishedRouteLongName(next.routeLongName) {
                 Text(longName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let agencyName = publishedAgencyName(next.agencyName) {
+                Text(agencyName)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
