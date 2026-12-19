@@ -456,6 +456,9 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let freshness = leg.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
+                                        FreshnessBadge(freshness: ObservationFreshness(raw: freshness))
+                                    }
                                     if leg.freshness == "CANCELLED" {
                                         Text(L10n.format("plan_leg_cancelled", legDetail(leg)))
                                             .font(.caption)

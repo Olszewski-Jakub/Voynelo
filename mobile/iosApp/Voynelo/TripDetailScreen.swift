@@ -152,6 +152,9 @@ struct TripDetailScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let freshness = stop.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
+                                        FreshnessBadge(freshness: ObservationFreshness(raw: freshness))
+                                    }
                                     if let planned = stop.plannedDepartureAt ?? stop.plannedArrivalAt, !planned.isEmpty {
                                         Text(planned)
                                             .font(.caption)

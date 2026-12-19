@@ -43,6 +43,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
+import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
@@ -615,6 +617,9 @@ private fun ItineraryCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            leg.freshness?.trim()?.takeIf { it.isNotEmpty() }?.let { freshness ->
+                FreshnessBadge(parseFreshness(freshness))
             }
             if (leg.freshness == "CANCELLED") {
                 Text(
