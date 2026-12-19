@@ -125,10 +125,23 @@ struct StopDeparturesScreen: View {
                     )
                 } else {
                     List(board.departures) { row in
-                        NavigationLink {
-                            TripDetailScreen(tripId: row.tripId, serviceDate: row.serviceDate ?? board.serviceDate)
-                        } label: {
-                            departureRow(row)
+                        VStack(alignment: .leading, spacing: 6) {
+                            NavigationLink {
+                                TripDetailScreen(tripId: row.tripId, serviceDate: row.serviceDate ?? board.serviceDate)
+                            } label: {
+                                departureRow(row)
+                            }
+                            if !row.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                NavigationLink {
+                                    RouteDetailScreen(
+                                        routeId: row.routeId,
+                                        titleHint: row.routeShortName,
+                                        serviceDate: row.serviceDate ?? board.serviceDate
+                                    )
+                                } label: {
+                                    Text(L10n.format("trip_open_route_named", row.routeShortName ?? row.routeId))
+                                }
+                            }
                         }
                     }
                     .listStyle(.plain)

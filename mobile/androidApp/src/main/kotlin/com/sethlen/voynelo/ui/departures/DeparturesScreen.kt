@@ -82,7 +82,7 @@ fun DeparturesScreen(
     stopId: String,
     stopName: String?,
     onBack: () -> Unit,
-    onOpenRoute: (routeId: String) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     modifier: Modifier = Modifier,
     serviceDate: String? = null,
@@ -306,7 +306,9 @@ stringResource(
                         items(ui.departures, key = { "${it.tripId}:${it.stopSequence}" }) { dep ->
                             DepartureRow(
                                 dep,
-                                onOpenRoute = onOpenRoute,
+                                onOpenRoute = { routeId, rowDate ->
+                                    onOpenRoute(routeId, rowDate ?: ui.serviceDate)
+                                },
                                 onOpenTrip = { tripId, rowDate ->
                                     onOpenTrip(tripId, rowDate ?: ui.serviceDate)
                                 },
@@ -382,7 +384,7 @@ private fun CachedDeparturesHonesty(
 @Composable
 private fun DepartureRow(
     departure: ScheduledDeparture,
-    onOpenRoute: (String) -> Unit,
+    onOpenRoute: (String, String?) -> Unit,
     onOpenTrip: (String, String?) -> Unit,
 ) {
     val title =
@@ -611,6 +613,14 @@ private fun DepartureRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp),
                 )
+            }
+            departure.routeId.trim().takeIf { it.isNotEmpty() }?.let { routeId ->
+                TextButton(
+                    onClick = { onOpenRoute(routeId, departure.serviceDate) },
+                    modifier = Modifier.padding(top = 2.dp),
+                ) {
+                    Text(stringResource(R.string.trip_open_route_named, departure.routeShortName ?: routeId))
+                }
             }
         }
         Text(
