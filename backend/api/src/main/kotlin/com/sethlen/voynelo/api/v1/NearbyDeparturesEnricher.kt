@@ -32,9 +32,6 @@ class NearbyDeparturesEnricher(
         stop: NearbyStop,
         clock: Clock,
     ): NearbyStop {
-        val zone =
-            runCatching { ZoneId.of(stop.timeZone ?: "UTC") }
-                .getOrDefault(ZoneOffset.UTC)
         // Use the current remaining board so a delayed trip stays the next
         // departure until its predicted time. Schedule afterSeconds would drop it.
         val board =
@@ -45,22 +42,26 @@ class NearbyDeparturesEnricher(
                     clock = clock,
                 )
             } catch (_: ScheduleNotFoundException) {
-                return stop.copy(timeZone = stop.timeZone ?: zone.id, nextDeparture = null)
+                return stop.copy(nextDeparture = null)
             } catch (_: IllegalArgumentException) {
-                return stop.copy(timeZone = stop.timeZone ?: zone.id, nextDeparture = null)
+                return stop.copy(nextDeparture = null)
             }
         val next =
             board.departures.firstOrNull()
-                ?: return stop.copy(timeZone = board.timeZone, nextDeparture = null)
+                ?: return stop.copy(timeZone = board.timeZone ?: stop.timeZone, nextDeparture = null)
         val rowDate = next.serviceDate ?: board.serviceDate
+        val rowZoneName = next.timeZone ?: board.timeZone ?: stop.timeZone
+        val rowZone =
+            runCatching { ZoneId.of(rowZoneName ?: "UTC") }
+                .getOrDefault(ZoneOffset.UTC)
         val departAt =
             rowDate
-                .atStartOfDay(zone)
+                .atStartOfDay(rowZone)
                 .plusSeconds(next.departureTimeSeconds.toLong())
                 .toInstant()
         val minutes = Duration.between(clock.instant(), departAt).toMinutes().toInt().coerceAtLeast(0)
         return stop.copy(
-            timeZone = board.timeZone,
+            timeZone = board.timeZone ?: stop.timeZone,
             nextDeparture =
                 NearbyNextDeparture(
                     tripId = next.tripId,
@@ -72,7 +73,7 @@ class NearbyDeparturesEnricher(
                     departureTimeSeconds = next.departureTimeSeconds,
                     freshness = next.freshness,
                     serviceDate = rowDate.toString(),
-                    timeZone = board.timeZone,
+                    timeZone = rowZoneName ?: rowZone.id,
                     minutesUntil = minutes,
                     delaySeconds = next.delaySeconds,
                     provenance = next.provenance,

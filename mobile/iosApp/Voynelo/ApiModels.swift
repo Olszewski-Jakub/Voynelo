@@ -40,7 +40,7 @@ struct StopDetailResponse: Decodable, Sendable {
     let parentStation: String?
     let providerId: String
     let feedId: String
-    let timeZone: String
+    let timeZone: String?
     let routes: [StopRouteHit]
     let routesTruncated: Bool?
 }
@@ -235,7 +235,38 @@ func publishedProvenanceLabel(_ provenance: String?) -> String? {
 /// Current-day boards hide departures already past in the agency timezone.
 /// A board for another service date stays a full-day timetable.
 func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date()) -> StopDeparturesResponse {
-    let zone = TimeZone(identifier: board.timeZone) ?? TimeZone(secondsFromGMT: 0)!
+    let boardZone = board.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if boardZone.isEmpty {
+        let remaining = board.departures.filter { row in
+            let zoneName = row.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard let zone = TimeZone(identifier: zoneName) else { return true }
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = zone
+            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+            let currentServiceDate = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+            let afterSeconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
+            let rowDate = row.serviceDate ?? board.serviceDate
+            if rowDate == currentServiceDate { return row.departureTimeSeconds >= afterSeconds }
+            let previous = calendar.date(byAdding: .day, value: -1, to: calendar.date(from: parts) ?? now)
+            let previousParts = previous.map { calendar.dateComponents([.year, .month, .day], from: $0) }
+            let previousServiceDate = previousParts.map { String(format: "%04d-%02d-%02d", $0.year ?? 0, $0.month ?? 0, $0.day ?? 0) }
+            if rowDate == previousServiceDate { return row.departureTimeSeconds >= 86_400 + afterSeconds }
+            return false // pragma: allowlist secret
+        }
+        return StopDeparturesResponse(
+            stopId: board.stopId,
+            stopName: board.stopName,
+            serviceDate: board.serviceDate,
+            timeZone: board.timeZone,
+            freshness: remainingBoardFreshness(sourceFreshness: board.freshness, remaining: remaining),
+            departures: remaining,
+            sourceTimestamp: board.sourceTimestamp,
+            receivedAt: board.receivedAt,
+            platformCode: board.platformCode,
+            stopCode: board.stopCode
+        )
+    }
+    let zone = TimeZone(identifier: boardZone) ?? TimeZone(secondsFromGMT: 0)!
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = zone
     let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
@@ -347,7 +378,7 @@ struct StopDeparturesResponse: Decodable, Sendable {
     let stopId: String
     let stopName: String
     let serviceDate: String
-    let timeZone: String
+    let timeZone: String?
     let freshness: String
     let departures: [ScheduledDeparture]
     var sourceTimestamp: String? = nil

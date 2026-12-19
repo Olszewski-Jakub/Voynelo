@@ -92,7 +92,8 @@ data class StopDetailResponse(
     val parentStation: String?,
     val providerId: String,
     val feedId: String,
-    val timeZone: String,
+    /** Agreed serving-agency timezone. Null when serving agencies disagree or none is published. */
+    val timeZone: String?,
     /** Published routes that call at this stop. Empty when none are published. */
     val routes: List<StopRouteHit> = emptyList(),
     val routesTruncated: Boolean = false, // pragma: allowlist secret
@@ -346,7 +347,8 @@ data class StopDeparturesResponse(
     val stopId: String,
     val stopName: String,
     val serviceDate: LocalDate,
-    val timeZone: String,
+    /** Agreed serving-agency timezone. Null when serving agencies disagree or none is published. */
+    val timeZone: String?,
     val freshness: String,
     val departures: List<ScheduledDeparture>,
     /** Published platform code for this stop. Blank or missing stays null. */

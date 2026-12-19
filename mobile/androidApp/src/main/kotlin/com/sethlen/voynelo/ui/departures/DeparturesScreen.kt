@@ -220,19 +220,20 @@ stringResource(
                         )
                     }
                     val freshnessLabel = ui.freshness.catalogLabel()
+                    val boardZone = ui.timeZone ?: stringResource(R.string.agency_tz)
                     val boardA11y =
                         stringResource(
                             R.string.departures_board_a11y,
                             freshnessLabel,
                             ui.serviceDate,
-                            ui.timeZone,
+                            boardZone,
                         )
                     Text(
                         stringResource(
                             R.string.departures_board_line,
                             freshnessLabel,
                             ui.serviceDate,
-                            ui.timeZone,
+                            boardZone,
                         ),
                         style = MaterialTheme.typography.labelLarge,
                         modifier =

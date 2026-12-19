@@ -138,7 +138,11 @@ struct StopDeparturesScreen: View {
                 Spacer()
                 FreshnessBadge(freshness: freshness)
             }
-            Text(L10n.format("service_date_named", "\(board.serviceDate) · \(board.timeZone)"))
+            if let timeZone = board.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                Text(L10n.format("service_date_named", "\(board.serviceDate) · \(timeZone)"))
+            } else {
+                Text(board.serviceDate)
+            }
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(board.stopId)

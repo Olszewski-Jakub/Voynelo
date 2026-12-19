@@ -28,7 +28,7 @@ class RoutesController(
         description =
             "Canonical route id is providerId/feedId/externalId. Representative trips are chosen " +
                 "from patterns that operate on the requested service date when one exists. " +
-                "serviceDate defaults to the agency local date. " +
+                "serviceDate defaults to the route agency local date. The route timezone is the route agency timezone. " +
                 "agencyName is the published operator name when the route agency is in the snapshot. Missing name stays null. " +
                 "Each direction includes the representative trip's published GTFS trip short name when that trip has one. Missing name stays null. " +
                 "Directions are returned 12 at a time. directionOffset skips earlier patterns. " +
@@ -61,7 +61,7 @@ class RoutesController(
         summary = "Route timetable for trips that operate on the service date",
         description =
             "Each row is the first published departure of a trip on this route that operates on the service date and allows pickup. A first stop with pickup_type 1 is skipped. " +
-                "serviceDate defaults to the agency local date. The timetable keeps the full day, including trips that have already departed. " +
+                "serviceDate defaults to the route agency local date. The timetable keeps the full day, including trips that have already departed. " +
                 "Official trip updates are merged when the feed is fresh. Stale feeds stay schedule-only. Does not invent ETAs. " +
                 "Each row includes the published platform of the first stop when the snapshot has one. Missing platform stays null. " +
                 "Each row includes the published stop code of the first stop when the snapshot has one. Missing stop code stays null. " +

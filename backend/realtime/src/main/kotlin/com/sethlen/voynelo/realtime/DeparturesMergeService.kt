@@ -110,8 +110,12 @@ class DeparturesMergeService(
         clock: Clock,
     ): StopDeparturesResponse {
         val probe = singleDateBoard(stopId, serviceDate = null, afterSeconds = null, limit = 1)
+        val publishedZone = probe.timeZone?.trim()?.takeIf { it.isNotEmpty() }
+        if (publishedZone == null) {
+            return mixedCurrentBoard(stopId, limit, clock, probe)
+        }
         val zone =
-            runCatching { ZoneId.of(probe.timeZone) }
+            runCatching { ZoneId.of(publishedZone) }
                 .getOrDefault(ZoneOffset.UTC)
         val now = clock.instant().atZone(zone)
         val today = now.toLocalDate()
@@ -174,6 +178,76 @@ class DeparturesMergeService(
                     !(todayBoard.realtimeApplied || yesterdayBoard.realtimeApplied),
             departures = merged,
         )
+    }
+
+    /**
+     * A stop whose serving agencies disagree has no single board timezone.
+     * Scan the UTC dates that can still be today or yesterday in any zone,
+     * then keep a row only while it remains in that row's agency timezone.
+     * A row with no timezone stays visible rather than being hidden by an invented zone.
+     */
+    private fun mixedCurrentBoard(
+        stopId: String,
+        limit: Int,
+        clock: Clock,
+        probe: StopDeparturesResponse,
+    ): StopDeparturesResponse {
+        val utcToday = clock.instant().atZone(ZoneOffset.UTC).toLocalDate()
+        val pages =
+            listOf(utcToday.minusDays(1), utcToday, utcToday.plusDays(1)).map { date ->
+                scanDateBoard(
+                    stopId,
+                    date,
+                    afterSeconds = null,
+                    remainingAfterSeconds = 0,
+                    needed = limit,
+                )
+            }
+        val merged =
+            pages
+                .flatMap { it.departures }
+                .filter { departure -> remainsInRowZone(departure, clock) }
+                .sortedWith(
+                    compareBy<ScheduledDeparture> {
+                        it.plannedDepartureAt ?: java.time.Instant.MAX
+                    }.thenBy { it.departureTimeSeconds },
+                ).take(limit)
+        val freshness =
+            when {
+                merged.isNotEmpty() &&
+                    merged.all { it.freshness == FreshnessState.CANCELLED.name } ->
+                    FreshnessState.CANCELLED.name
+                merged.any { it.freshness == FreshnessState.LIVE_OPERATOR.name } ->
+                    FreshnessState.LIVE_OPERATOR.name // pragma: allowlist secret
+                pages.any { it.realtimeStaleRejected } -> FreshnessState.STALE.name
+                else -> FreshnessState.SCHEDULED.name
+            }
+        return probe.copy(
+            freshness = freshness,
+            sourceTimestamp = pages.mapNotNull { it.sourceTimestamp }.maxOrNull(),
+            receivedAt = pages.mapNotNull { it.receivedAt }.maxOrNull(),
+            realtimeApplied = pages.any { it.realtimeApplied },
+            realtimeStaleRejected =
+                pages.any { it.realtimeStaleRejected } && pages.none { it.realtimeApplied },
+            departures = merged,
+        )
+    }
+
+    private fun remainsInRowZone(
+        departure: ScheduledDeparture,
+        clock: Clock,
+    ): Boolean {
+        val zoneName = departure.timeZone?.trim()?.takeIf { it.isNotEmpty() } ?: return true
+        val zone = runCatching { ZoneId.of(zoneName) }.getOrNull() ?: return true
+        val now = clock.instant().atZone(zone)
+        val today = now.toLocalDate()
+        val afterSeconds = now.toLocalTime().toSecondOfDay()
+        val rowDate = departure.serviceDate ?: today
+        return when (rowDate) {
+            today -> departure.departureTimeSeconds >= afterSeconds
+            today.minusDays(1) -> departure.departureTimeSeconds >= 86_400 + afterSeconds // pragma: allowlist secret
+            else -> false // pragma: allowlist secret
+        }
     }
 
     /**

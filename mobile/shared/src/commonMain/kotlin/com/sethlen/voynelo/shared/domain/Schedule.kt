@@ -241,7 +241,7 @@ data class StopDetail(
     val parentStation: String? = null,
     val providerId: String,
     val feedId: String,
-    val timeZone: String,
+    val timeZone: String? = null,
     val routes: List<StopRouteHit> = emptyList(),
     val routesTruncated: Boolean = false, // pragma: allowlist secret
 )
@@ -462,7 +462,7 @@ data class StopDeparturesResponse(
     val stopName: String,
     /** ISO local date (yyyy-MM-dd) in the agency timezone. */
     val serviceDate: String,
-    val timeZone: String,
+    val timeZone: String? = null,
     val freshness: String,
     val departures: List<ScheduledDeparture> = emptyList(),
     val sourceTimestamp: String? = null,

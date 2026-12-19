@@ -26,8 +26,12 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT coalesce(
-                         (SELECT a.agency_timezone FROM gtfs_agencies a
-                          WHERE a.snapshot_id = snap.id LIMIT 1),
+                         (SELECT CASE
+                            WHEN count(DISTINCT nullif(btrim(a.agency_timezone), '')) = 1
+                            THEN min(nullif(btrim(a.agency_timezone), ''))
+                          END
+                          FROM gtfs_agencies a
+                          WHERE a.snapshot_id = snap.id),
                          'UTC'
                        ) AS time_zone
                 FROM gtfs_snapshots snap
@@ -95,9 +99,29 @@ class ScheduleQueryService(
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon,
                        s.platform_code, s.stop_code, snap.provider_id, snap.feed_id,
                        coalesce(
-                         (SELECT a.agency_timezone FROM gtfs_agencies a
-                          WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
-                         'UTC'
+                       (
+                         SELECT CASE
+                           WHEN count(DISTINCT nullif(btrim(a.agency_timezone), '')) = 1
+                           THEN min(nullif(btrim(a.agency_timezone), ''))
+                         END
+                         FROM gtfs_stop_times stz
+                         JOIN gtfs_trips tz ON tz.snapshot_id = stz.snapshot_id AND tz.trip_id = stz.trip_id
+                         JOIN gtfs_routes rz ON rz.snapshot_id = tz.snapshot_id AND rz.route_id = tz.route_id
+                         JOIN gtfs_agencies a
+                           ON a.snapshot_id = rz.snapshot_id
+                          AND (
+                            a.agency_id = rz.agency_id
+                            OR (
+                              rz.agency_id IS NULL
+                              AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = rz.snapshot_id) = 1
+                            )
+                          )
+                         WHERE stz.snapshot_id = s.snapshot_id
+                           AND stz.stop_id = s.stop_id
+                       ),
+                       (SELECT CASE WHEN count(*) = 1 THEN min(nullif(btrim(agency_timezone), '')) END
+                          FROM gtfs_agencies only_stop
+                         WHERE only_stop.snapshot_id = s.snapshot_id)
                        ) AS time_zone,
                        ST_Distance(s.location, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography) AS distance_m
                 FROM gtfs_stops s
@@ -160,9 +184,29 @@ class ScheduleQueryService(
                 SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code, s.stop_code,
                        snap.provider_id, snap.feed_id,
                        coalesce(
-                         (SELECT a.agency_timezone FROM gtfs_agencies a
-                          WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
-                         'UTC'
+                       (
+                         SELECT CASE
+                           WHEN count(DISTINCT nullif(btrim(a.agency_timezone), '')) = 1
+                           THEN min(nullif(btrim(a.agency_timezone), ''))
+                         END
+                         FROM gtfs_stop_times stz
+                         JOIN gtfs_trips tz ON tz.snapshot_id = stz.snapshot_id AND tz.trip_id = stz.trip_id
+                         JOIN gtfs_routes rz ON rz.snapshot_id = tz.snapshot_id AND rz.route_id = tz.route_id
+                         JOIN gtfs_agencies a
+                           ON a.snapshot_id = rz.snapshot_id
+                          AND (
+                            a.agency_id = rz.agency_id
+                            OR (
+                              rz.agency_id IS NULL
+                              AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = rz.snapshot_id) = 1
+                            )
+                          )
+                         WHERE stz.snapshot_id = s.snapshot_id
+                           AND stz.stop_id = s.stop_id
+                       ),
+                       (SELECT CASE WHEN count(*) = 1 THEN min(nullif(btrim(agency_timezone), '')) END
+                          FROM gtfs_agencies only_stop
+                         WHERE only_stop.snapshot_id = s.snapshot_id)
                        ) AS time_zone
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
@@ -208,8 +252,16 @@ class ScheduleQueryService(
                          LIMIT 1) AS agency_name,
                        snap.provider_id, snap.feed_id,
                        coalesce(
-                         (SELECT a.agency_timezone FROM gtfs_agencies a
-                          WHERE a.snapshot_id = r.snapshot_id LIMIT 1),
+                         (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
+                           WHERE a.snapshot_id = r.snapshot_id
+                             AND (
+                               a.agency_id = r.agency_id
+                               OR (
+                                 r.agency_id IS NULL
+                                 AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = r.snapshot_id) = 1
+                               )
+                             )
+                           LIMIT 1),
                          'UTC'
                        ) AS time_zone
                 FROM gtfs_routes r
@@ -285,8 +337,16 @@ class ScheduleQueryService(
                          LIMIT 1) AS agency_name,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
-                         (SELECT a.agency_timezone FROM gtfs_agencies a
-                          WHERE a.snapshot_id = r.snapshot_id LIMIT 1),
+                         (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
+                           WHERE a.snapshot_id = r.snapshot_id
+                             AND (
+                               a.agency_id = r.agency_id
+                               OR (
+                                 r.agency_id IS NULL
+                                 AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = r.snapshot_id) = 1
+                               )
+                             )
+                           LIMIT 1),
                          'UTC'
                        ) AS time_zone
                 FROM gtfs_routes r
@@ -494,8 +554,16 @@ class ScheduleQueryService(
                          LIMIT 1) AS agency_name,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
-                         (SELECT a.agency_timezone FROM gtfs_agencies a
-                          WHERE a.snapshot_id = t.snapshot_id LIMIT 1),
+                         (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
+                           WHERE a.snapshot_id = r.snapshot_id
+                             AND (
+                               a.agency_id = r.agency_id
+                               OR (
+                                 r.agency_id IS NULL
+                                 AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = r.snapshot_id) = 1
+                               )
+                             )
+                           LIMIT 1),
                          'UTC'
                        ) AS time_zone
                 FROM gtfs_trips t
@@ -567,9 +635,29 @@ class ScheduleQueryService(
                        s.stop_lat, s.stop_lon, s.location_type, s.parent_station,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
-                         (SELECT a.agency_timezone FROM gtfs_agencies a
-                          WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
-                         'UTC'
+                       (
+                         SELECT CASE
+                           WHEN count(DISTINCT nullif(btrim(a.agency_timezone), '')) = 1
+                           THEN min(nullif(btrim(a.agency_timezone), ''))
+                         END
+                         FROM gtfs_stop_times stz
+                         JOIN gtfs_trips tz ON tz.snapshot_id = stz.snapshot_id AND tz.trip_id = stz.trip_id
+                         JOIN gtfs_routes rz ON rz.snapshot_id = tz.snapshot_id AND rz.route_id = tz.route_id
+                         JOIN gtfs_agencies a
+                           ON a.snapshot_id = rz.snapshot_id
+                          AND (
+                            a.agency_id = rz.agency_id
+                            OR (
+                              rz.agency_id IS NULL
+                              AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = rz.snapshot_id) = 1
+                            )
+                          )
+                         WHERE stz.snapshot_id = s.snapshot_id
+                           AND stz.stop_id = s.stop_id
+                       ),
+                       (SELECT CASE WHEN count(*) = 1 THEN min(nullif(btrim(agency_timezone), '')) END
+                          FROM gtfs_agencies only_stop
+                         WHERE only_stop.snapshot_id = s.snapshot_id)
                        ) AS time_zone
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
@@ -608,7 +696,20 @@ class ScheduleQueryService(
                        r.route_color, r.route_text_color,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
-                         LIMIT 1) AS agency_name
+                         LIMIT 1) AS agency_name,
+                       coalesce(
+                         (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
+                           WHERE a.snapshot_id = r.snapshot_id
+                             AND (
+                               a.agency_id = r.agency_id
+                               OR (
+                                 r.agency_id IS NULL
+                                 AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = r.snapshot_id) = 1
+                               )
+                             )
+                           LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
                 FROM gtfs_stop_times st
                 JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
@@ -625,7 +726,7 @@ class ScheduleQueryService(
                         longName = rs.getString("route_long_name"),
                         routeType = rs.getInt("route_type"),
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
-                        timeZone = stop.timeZone,
+                        timeZone = rs.getString("time_zone"),
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
@@ -659,9 +760,29 @@ class ScheduleQueryService(
                 """
                 SELECT s.stop_name, s.platform_code, s.stop_code, s.snapshot_id, snap.provider_id, snap.feed_id,
                        coalesce(
-                         (SELECT a.agency_timezone FROM gtfs_agencies a
-                          WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
-                         'UTC'
+                       (
+                         SELECT CASE
+                           WHEN count(DISTINCT nullif(btrim(a.agency_timezone), '')) = 1
+                           THEN min(nullif(btrim(a.agency_timezone), ''))
+                         END
+                         FROM gtfs_stop_times stz
+                         JOIN gtfs_trips tz ON tz.snapshot_id = stz.snapshot_id AND tz.trip_id = stz.trip_id
+                         JOIN gtfs_routes rz ON rz.snapshot_id = tz.snapshot_id AND rz.route_id = tz.route_id
+                         JOIN gtfs_agencies a
+                           ON a.snapshot_id = rz.snapshot_id
+                          AND (
+                            a.agency_id = rz.agency_id
+                            OR (
+                              rz.agency_id IS NULL
+                              AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = rz.snapshot_id) = 1
+                            )
+                          )
+                         WHERE stz.snapshot_id = s.snapshot_id
+                           AND stz.stop_id = s.stop_id
+                       ),
+                       (SELECT CASE WHEN count(*) = 1 THEN min(nullif(btrim(agency_timezone), '')) END
+                          FROM gtfs_agencies only_stop
+                         WHERE only_stop.snapshot_id = s.snapshot_id)
                        ) AS time_zone
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
@@ -684,7 +805,9 @@ class ScheduleQueryService(
             stopRows.firstOrNull()
                 ?: throw ScheduleNotFoundException("Stop '${canonical.value}' not found")
 
-        val zone = ZoneId.of(stop.timeZone)
+        val zone =
+            stop.timeZone?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+                ?: java.time.ZoneOffset.UTC
         val date = serviceDate ?: LocalDate.now(zone)
         val activeServices = activeServiceIds(stop.snapshotId, date)
         if (activeServices.isEmpty()) {
@@ -737,7 +860,20 @@ class ScheduleQueryService(
                        t.service_id,
                        st.pickup_type,
                        st.drop_off_type,
-                       st.stop_headsign
+                       st.stop_headsign,
+                       coalesce(
+                         (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
+                           WHERE a.snapshot_id = r.snapshot_id
+                             AND (
+                               a.agency_id = r.agency_id
+                               OR (
+                                 r.agency_id IS NULL
+                                 AND (SELECT count(*) FROM gtfs_agencies only_agency WHERE only_agency.snapshot_id = r.snapshot_id) = 1
+                               )
+                             )
+                           LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
                 FROM gtfs_stop_times st
                 JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
@@ -776,6 +912,7 @@ class ScheduleQueryService(
                         dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
                         stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
+                        timeZone = rs.getString("time_zone"),
                     )
                 },
                 *params.toTypedArray(),
@@ -1142,7 +1279,7 @@ class ScheduleQueryService(
     private data class StopContext(
         val name: String,
         val snapshotId: UUID,
-        val timeZone: String,
+        val timeZone: String?,
         val platformCode: String?,
         val stopCode: String?,
     )

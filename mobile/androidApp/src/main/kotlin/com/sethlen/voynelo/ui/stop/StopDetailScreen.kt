@@ -148,7 +148,9 @@ private fun StopDetailContent(
         } else {
             Text(stringResource(R.string.stop_coords_missing))
         }
-        Text(stringResource(R.string.timezone_value, stop.timeZone))
+        stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+            Text(stringResource(R.string.timezone_value, zone))
+        }
         val platform = stop.platformCode?.trim().orEmpty()
         if (platform.isNotEmpty()) {
             Text(stringResource(R.string.platform_value, platform))

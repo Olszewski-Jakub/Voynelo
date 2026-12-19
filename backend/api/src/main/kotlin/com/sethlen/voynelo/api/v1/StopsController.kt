@@ -54,7 +54,7 @@ class StopsController(
                 "returned when the snapshot publishes platform_code. Missing platform stays null. " +
                 "Serving routes are ordered by short name and capped at 40. routeOffset skips earlier routes. " +
                 "routesTruncated is true when more serving routes exist past this page. " +
-                "Each serving route includes the published agency timezone. " +
+                "The stop timezone is published only when the serving agencies agree, or when the snapshot has one agency. A stop served by agencies with different timezones leaves the stop timezone null. Each serving route includes that route agency timezone. " +
                 "Each serving route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Each serving route includes the published agency name when the route agency is in the snapshot. Missing name stays null.",
     )
@@ -80,7 +80,7 @@ class StopsController(
                 "A delayed row stays until its predicted departure. An explicit serviceDate stays a single-day timetable and accepts offset to read later rows. " +
                 "platformCode is the published stop platform when the snapshot has one. Missing platform stays null. " +
                 "stopCode is the published GTFS stop code when the snapshot has one. Missing stop code stays null. " +
-                "Each departure row includes the agency timezone used to interpret its clock. Blank timezone stays null. " +
+                "The board timezone is published only when the serving agencies agree, or when the snapshot has one agency. A stop served by agencies with different timezones leaves the board timezone null. Each departure row includes the route agency timezone used to interpret its clock. Blank timezone stays null. " +
                 "Each departure row includes the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Each departure row includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
                 "Each departure row includes the published GTFS trip short name when the trip has one. Missing name stays null. " +

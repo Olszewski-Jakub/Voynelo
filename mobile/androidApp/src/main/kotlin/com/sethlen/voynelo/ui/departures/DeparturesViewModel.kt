@@ -11,6 +11,7 @@ import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist se
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.remainingBoardFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.remainingDepartures // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
@@ -50,7 +51,7 @@ sealed interface DeparturesUiState {
     data class Content(
         val stopName: String,
         val serviceDate: String,
-        val timeZone: String,
+        val timeZone: String?,
         val freshness: FreshnessKind,
         val departures: List<ScheduledDeparture>,
         val isFavourite: Boolean,
@@ -141,17 +142,7 @@ class DeparturesViewModel(
             getStopDepartures(query).fold(
                 onSuccess = { fetch ->
                     val response = fetch.data
-                    val zone =
-                        runCatching { ZoneId.of(response.timeZone) }
-                            .getOrDefault(ZoneOffset.UTC)
-                    val localNow = clock.instant().atZone(zone)
-                    val visible =
-                        remainingDepartures(
-                            departures = response.departures,
-                            boardServiceDate = response.serviceDate,
-                            currentServiceDate = localNow.toLocalDate().toString(),
-                            afterSeconds = localNow.toLocalTime().toSecondOfDay(),
-                        )
+                    val visible = remainingBoardDepartures(response, clock)
                     val freshness =
                         parseFreshness(remainingBoardFreshness(response.freshness, visible))
                     val rowStale =
@@ -235,6 +226,38 @@ class DeparturesViewModel(
                     is DeparturesUiState.Empty -> ui.copy(isFavourite = favourited)
                     else -> ui
                 }
+            }
+        }
+    }
+}
+
+private fun remainingBoardDepartures(
+    response: StopDeparturesResponse,
+    clock: Clock,
+): List<ScheduledDeparture> {
+    val boardZone = response.timeZone?.trim()?.takeIf { it.isNotEmpty() }
+    if (boardZone != null) {
+        val zone = runCatching { ZoneId.of(boardZone) }.getOrDefault(ZoneOffset.UTC)
+        val localNow = clock.instant().atZone(zone)
+        return remainingDepartures(
+            departures = response.departures,
+            boardServiceDate = response.serviceDate,
+            currentServiceDate = localNow.toLocalDate().toString(),
+            afterSeconds = localNow.toLocalTime().toSecondOfDay(),
+        )
+    }
+    return response.departures.filter { row ->
+        val zoneName = row.timeZone?.trim()?.takeIf { it.isNotEmpty() } ?: return@filter true
+        val zone = runCatching { ZoneId.of(zoneName) }.getOrNull() ?: return@filter true
+        val localNow = clock.instant().atZone(zone)
+        val today = localNow.toLocalDate().toString()
+        val afterSeconds = localNow.toLocalTime().toSecondOfDay()
+        val rowDate = row.serviceDate ?: response.serviceDate
+        when (rowDate) {
+            today -> row.departureTimeSeconds >= afterSeconds
+            else -> {
+                val previous = localNow.toLocalDate().minusDays(1).toString()
+                if (rowDate == previous) row.departureTimeSeconds >= 86_400 + afterSeconds else false // pragma: allowlist secret
             }
         }
     }

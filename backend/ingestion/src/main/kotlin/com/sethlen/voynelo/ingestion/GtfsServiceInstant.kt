@@ -76,7 +76,13 @@ fun ScheduledDeparture.withDepartureInstants(
 
 fun StopDeparturesResponse.withDepartureInstants(): StopDeparturesResponse =
     copy(
-        departures = departures.map { it.withDepartureInstants(serviceDate, timeZone) },
+        departures =
+            departures.map { row ->
+                val zone =
+                    row.timeZone?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: timeZone?.trim()?.takeIf { it.isNotEmpty() }
+                if (zone == null) row else row.withDepartureInstants(serviceDate, zone)
+            },
     )
 
 fun RouteDeparturesResponse.withDepartureInstants(): RouteDeparturesResponse =

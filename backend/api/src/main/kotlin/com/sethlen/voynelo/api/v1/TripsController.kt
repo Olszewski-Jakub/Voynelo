@@ -27,7 +27,7 @@ class TripsController(
                 "and GTFS shape points. Missing shapes stay empty. A fresh matching trip update " +
                 "adds official delay, estimated ISO times, or cancellation when the trip operates " +
                 "on the requested service date. Published times stay unchanged. " +
-                "Stale trip updates are rejected. serviceDate defaults to the agency local date. " +
+                "Stale trip updates are rejected. serviceDate defaults to the route agency local date. The trip timezone is the route agency timezone. " +
                 "Stop times are returned 400 at a time. stopOffset skips earlier stops. " +
                 "stopTimesTruncated is true when more stop times exist past this page. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points. " +

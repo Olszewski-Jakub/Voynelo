@@ -76,7 +76,9 @@ struct StopDetailScreen: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
-                    labeled(L10n.t("label_timezone"), stop.timeZone)
+                    if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                        labeled(L10n.t("label_timezone"), timeZone)
+                    }
                     if let platform = stop.platformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
                         labeled(L10n.t("label_platform"), platform)
                     } else {
