@@ -420,6 +420,7 @@ class ScheduleQueryService(
                          LIMIT 1) AS agency_name,
                        t.trip_headsign AS headsign,
                        t.trip_short_name,
+                       t.block_id,
                        t.direction_id,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -433,7 +434,8 @@ class ScheduleQueryService(
                        s.stop_code,
                        st.pickup_type,
                        st.drop_off_type,
-                       st.stop_headsign
+                       st.stop_headsign,
+                       st.timepoint
                 FROM gtfs_trips t
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
                 JOIN gtfs_stop_times st ON st.snapshot_id = t.snapshot_id AND st.trip_id = t.trip_id
@@ -479,6 +481,8 @@ class ScheduleQueryService(
                         dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
                         stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
+                        blockId = publishedPlatform(rs.getString("block_id")),
+                        timepoint = publishedTimepoint(rs.getObject("timepoint")),
                     )
                 },
                 *params.toTypedArray(),
@@ -545,7 +549,7 @@ class ScheduleQueryService(
         val trips =
             jdbcTemplate.query(
                 """
-                SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.direction_id,
+                SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.block_id, t.direction_id,
                        t.service_id, t.shape_id, r.canonical_id AS route_canonical_id,
                        r.route_short_name, r.route_long_name, r.route_type,
                        r.route_color, r.route_text_color, r.agency_id,
@@ -583,6 +587,7 @@ class ScheduleQueryService(
                         routeLongName = rs.getString("route_long_name"),
                         headsign = rs.getString("trip_headsign"),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
+                        blockId = publishedPlatform(rs.getString("block_id")),
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                         serviceId = rs.getString("service_id"),
                         shapeId = rs.getString("shape_id"),
@@ -851,6 +856,7 @@ class ScheduleQueryService(
                          LIMIT 1) AS agency_name,
                        t.trip_headsign AS headsign,
                        t.trip_short_name,
+                       t.block_id,
                        t.direction_id,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -861,6 +867,7 @@ class ScheduleQueryService(
                        st.pickup_type,
                        st.drop_off_type,
                        st.stop_headsign,
+                       st.timepoint,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
                            WHERE a.snapshot_id = r.snapshot_id
@@ -913,6 +920,8 @@ class ScheduleQueryService(
                         stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                         timeZone = rs.getString("time_zone"),
+                        blockId = publishedPlatform(rs.getString("block_id")),
+                        timepoint = publishedTimepoint(rs.getObject("timepoint")),
                     )
                 },
                 *params.toTypedArray(),
@@ -1001,7 +1010,7 @@ class ScheduleQueryService(
         val trips =
             jdbcTemplate.query(
                 """
-                SELECT trip_id, direction_id, trip_headsign, trip_short_name, shape_id, service_id
+                SELECT trip_id, direction_id, trip_headsign, trip_short_name, block_id, shape_id, service_id
                 FROM gtfs_trips
                 WHERE snapshot_id = ? AND route_id = ?
                 ORDER BY
@@ -1016,6 +1025,7 @@ class ScheduleQueryService(
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                         headsign = rs.getString("trip_headsign"),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
+                        blockId = publishedPlatform(rs.getString("block_id")),
                         shapeId = rs.getString("shape_id"),
                         serviceId = rs.getString("service_id"),
                     )
@@ -1058,6 +1068,7 @@ class ScheduleQueryService(
                     shape = shapeLoad.points,
                     shapeTruncated = shapeLoad.truncated,
                     tripShortName = trip.tripShortName,
+                    blockId = trip.blockId,
                 )
             }
         return DirectionsLoad(directions, truncated)
@@ -1075,7 +1086,8 @@ class ScheduleQueryService(
                 """
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
                        s.platform_code, s.stop_code, st.stop_headsign, st.pickup_type, st.drop_off_type,
-                       st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds
+                       st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds,
+                       st.timepoint
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
                   ON s.snapshot_id = st.snapshot_id AND s.stop_id = st.stop_id
@@ -1101,6 +1113,7 @@ class ScheduleQueryService(
                         stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
                         pickupType = publishedBoardType(rs.getObject("pickup_type")),
                         dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
+                        timepoint = publishedTimepoint(rs.getObject("timepoint")),
                     ).withPlannedInstants(serviceDate, timeZone)
                 },
                 route.snapshotId,
@@ -1124,7 +1137,8 @@ class ScheduleQueryService(
                 """
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
                        s.platform_code, s.stop_code, st.stop_headsign, st.pickup_type, st.drop_off_type,
-                       st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds
+                       st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds,
+                       st.timepoint
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
                   ON s.snapshot_id = st.snapshot_id AND s.stop_id = st.stop_id
@@ -1150,6 +1164,7 @@ class ScheduleQueryService(
                         stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
                         pickupType = publishedBoardType(rs.getObject("pickup_type")),
                         dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
+                        timepoint = publishedTimepoint(rs.getObject("timepoint")),
                     ).withPlannedInstants(serviceDate, timeZone)
                 },
                 snapshotId,
@@ -1292,6 +1307,12 @@ class ScheduleQueryService(
         return value.takeIf { it in 0..3 }
     }
 
+    /** GTFS timepoint is 0 approximate or 1 exact. Blank, missing, and other values stay unpublished. */
+    private fun publishedTimepoint(raw: Any?): Int? {
+        val value = (raw as? Number)?.toInt() ?: return null
+        return value.takeIf { it == 0 || it == 1 }
+    }
+
     /** GTFS colours are six hex digits. Blank, hashed-only, or invalid values stay unpublished. */
     private fun publishedRouteColor(raw: String?): String? {
         val hex = raw?.trim()?.removePrefix("#")?.takeIf { it.isNotEmpty() } ?: return null
@@ -1306,6 +1327,7 @@ class ScheduleQueryService(
         val directionId: Int?,
         val headsign: String?,
         val tripShortName: String?,
+        val blockId: String?,
         val shapeId: String?,
         val serviceId: String,
     )

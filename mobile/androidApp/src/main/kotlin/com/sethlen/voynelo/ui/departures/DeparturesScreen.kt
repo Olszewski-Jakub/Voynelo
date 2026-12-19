@@ -44,6 +44,8 @@ import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: all
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -411,6 +413,20 @@ private fun DepartureRow(
             publishedTripShortName(departure.tripShortName)?.let { tripName ->
                 Text(
                     tripName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedBlockIdLabel(departure.blockId, scheduleCopy())?.let { block ->
+                Text(
+                    block,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedApproximateTimepointLabel(departure.timepoint, scheduleCopy())?.let { timepoint ->
+                Text(
+                    timepoint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

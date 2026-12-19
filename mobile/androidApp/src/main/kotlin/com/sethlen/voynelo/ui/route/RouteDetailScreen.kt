@@ -43,6 +43,8 @@ import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: all
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
@@ -381,6 +383,20 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedBlockIdLabel(departure.blockId, scheduleCopy())?.let { block ->
+            Text(
+                block,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedApproximateTimepointLabel(departure.timepoint, scheduleCopy())?.let { timepoint ->
+            Text(
+                timepoint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedPickupLabel(departure.pickupType, scheduleCopy())?.let { pickup ->
             Text(
                 pickup,
@@ -570,6 +586,13 @@ private fun RouteDirectionBlock(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    publishedBlockIdLabel(direction.blockId, scheduleCopy())?.let { block ->
+        Text(
+            block,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (direction.operatesOnServiceDate == false) { // pragma: allowlist secret
         Text(
             stringResource(R.string.route_pattern_not_operating),
@@ -650,6 +673,7 @@ private fun RouteDirectionBlock(
                 publishedStopHeadsignLabel(stop.stopHeadsign, scheduleCopy()),
                 publishedPickupLabel(stop.pickupType, scheduleCopy()),
                 publishedDropOffLabel(stop.dropOffType, scheduleCopy()),
+                publishedApproximateTimepointLabel(stop.timepoint, scheduleCopy()),
             ).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             modifier =

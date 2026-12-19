@@ -25,6 +25,8 @@ data class ScheduleCopy(
     val platform: (String) -> String = { code -> "Platform $code" },
     val stopCode: (String) -> String = { code -> "Stop code: $code" },
     val stopHeadsign: (String) -> String = { value -> "Stop headsign: $value" },
+    val blockId: (String) -> String = { value -> "Block $value" },
+    val timepointApproximate: String = "Approximate time",
     val pickupNone: String = "No pickup",
     val pickupPhone: String = "Pickup by phone",
     val pickupCoordinate: String = "Coordinate pickup with driver",

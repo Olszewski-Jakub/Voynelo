@@ -410,6 +410,16 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let block = nearbyBlockIdLabel(stop) {
+                        Text(block)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let timepoint = nearbyApproximateTimepointLabel(stop) {
+                        Text(timepoint)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let pickup = publishedPickupLabel(stop.nextDeparture?.pickupType) {
                         Text(pickup)
                             .font(.caption)
@@ -523,6 +533,16 @@ struct NearbyStopsScreen: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let block = nearbyBlockIdLabel(stop) {
+                            Text(block)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let timepoint = nearbyApproximateTimepointLabel(stop) {
+                            Text(timepoint)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         if let pickup = publishedPickupLabel(stop.nextDeparture?.pickupType) {
                             Text(pickup)
                                 .font(.caption)
@@ -578,7 +598,7 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(
-                [stop.name, publishedStopCodeLabel(stop.stopCode), L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), nearbyAgencyNameLabel(stop), nearbyTripShortNameLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
+                [stop.name, publishedStopCodeLabel(stop.stopCode), L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), nearbyAgencyNameLabel(stop), nearbyTripShortNameLabel(stop), nearbyBlockIdLabel(stop), nearbyApproximateTimepointLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )

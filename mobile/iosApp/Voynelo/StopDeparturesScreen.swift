@@ -204,6 +204,16 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let block = publishedBlockIdLabel(row.blockId) {
+                    Text(block)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let timepoint = publishedApproximateTimepointLabel(row.timepoint) {
+                    Text(timepoint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let pickup = publishedPickupLabel(row.pickupType) {
                     Text(pickup)
                         .font(.caption)

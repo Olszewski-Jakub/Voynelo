@@ -32,6 +32,8 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
@@ -241,6 +243,13 @@ private fun TripDetailContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedBlockIdLabel(trip.blockId, scheduleCopy())?.let { block ->
+            Text(
+                block,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             trip.id,
             style = MaterialTheme.typography.bodySmall,
@@ -354,6 +363,13 @@ private fun TripDetailContent(
                 publishedStopHeadsignLabel(stop.stopHeadsign, scheduleCopy())?.let { headsign ->
                     Text(
                         headsign,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedApproximateTimepointLabel(stop.timepoint, scheduleCopy())?.let { timepoint ->
+                    Text(
+                        timepoint,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

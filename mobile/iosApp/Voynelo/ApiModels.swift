@@ -85,6 +85,8 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var dropOffType: Int? = nil
     var stopHeadsign: String? = nil
     var directionId: Int? = nil
+    var blockId: String? = nil
+    var timepoint: Int? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -187,6 +189,28 @@ func favouriteTimeZoneLabel(_ timeZone: String?) -> String? {
 func publishedTripShortName(_ raw: String?) -> String? {
     let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return trimmed.isEmpty ? nil : trimmed
+}
+
+func publishedBlockId(_ raw: String?) -> String? {
+    let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return trimmed.isEmpty ? nil : trimmed
+}
+
+func publishedBlockIdLabel(_ raw: String?) -> String? {
+    guard let block = publishedBlockId(raw) else { return nil }
+    return L10n.format("block_id_value", block)
+}
+
+func publishedApproximateTimepointLabel(_ timepoint: Int?) -> String? {
+    timepoint == 0 ? L10n.t("timepoint_approximate") : nil
+}
+
+func nearbyBlockIdLabel(_ stop: NearbyStop) -> String? {
+    publishedBlockIdLabel(stop.nextDeparture?.blockId)
+}
+
+func nearbyApproximateTimepointLabel(_ stop: NearbyStop) -> String? {
+    publishedApproximateTimepointLabel(stop.nextDeparture?.timepoint)
 }
 
 func publishedAgencyName(_ raw: String?) -> String? {
@@ -423,6 +447,8 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var dropOffType: Int? = nil
     var stopHeadsign: String? = nil
     var directionId: Int? = nil
+    var blockId: String? = nil
+    var timepoint: Int? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }
@@ -539,6 +565,7 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     var realtimeApplied: Bool? = nil
     var realtimeStaleRejected: Bool? = nil
     var tripShortName: String? = nil
+    var blockId: String? = nil
 
     var id: String { tripId }
 
@@ -560,7 +587,8 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             receivedAt: receivedAt,
             realtimeApplied: realtimeApplied,
             realtimeStaleRejected: realtimeStaleRejected,
-            tripShortName: tripShortName
+            tripShortName: tripShortName,
+            blockId: blockId
         )
     }
 
@@ -582,7 +610,8 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             receivedAt: receivedAt,
             realtimeApplied: realtimeApplied,
             realtimeStaleRejected: realtimeStaleRejected,
-            tripShortName: tripShortName
+            tripShortName: tripShortName,
+            blockId: blockId
         )
     }
 }
@@ -616,6 +645,7 @@ struct TripDetailResponse: Decodable, Sendable {
     var textColor: String? = nil
     var agencyId: String? = nil
     var agencyName: String? = nil
+    var blockId: String? = nil
     let stopTimes: [TripStopTime]?
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
@@ -651,6 +681,7 @@ struct TripDetailResponse: Decodable, Sendable {
             textColor: textColor,
             agencyId: agencyId,
             agencyName: agencyName,
+            blockId: blockId,
             stopTimes: stopTimes,
             stopTimesTruncated: truncated,
             shape: shape,
@@ -688,6 +719,7 @@ struct TripDetailResponse: Decodable, Sendable {
             textColor: textColor,
             agencyId: agencyId,
             agencyName: agencyName,
+            blockId: blockId,
             stopTimes: stopTimes,
             stopTimesTruncated: stopTimesTruncated,
             shape: shape,
@@ -722,6 +754,7 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     var stopHeadsign: String? = nil
     var pickupType: Int? = nil
     var dropOffType: Int? = nil
+    var timepoint: Int? = nil
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {
@@ -750,6 +783,7 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     var stopHeadsign: String? = nil
     var pickupType: Int? = nil
     var dropOffType: Int? = nil
+    var timepoint: Int? = nil
 }
 
 struct RouteShapePoint: Decodable, Sendable {

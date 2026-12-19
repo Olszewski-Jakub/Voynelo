@@ -690,4 +690,6 @@
     <string name="error_detail_parse">The response could not be read.</string>
     <string name="error_invalid_response">Invalid server response</string>
     <string name="plan_unexpected_status">status=%1$s %2$s</string>
+    <string name="block_id_value">Block %1$s</string>
+    <string name="timepoint_approximate">Approximate time</string>
 </resources>

@@ -91,6 +91,8 @@ class NearbyDeparturesEnricher(
                     dropOffType = next.dropOffType,
                     stopHeadsign = next.stopHeadsign,
                     directionId = next.directionId,
+                    blockId = next.blockId,
+                    timepoint = next.timepoint,
                 ),
         )
     }

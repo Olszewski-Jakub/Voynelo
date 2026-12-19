@@ -30,12 +30,12 @@ class RoutesController(
                 "from patterns that operate on the requested service date when one exists. " +
                 "serviceDate defaults to the route agency local date. The route timezone is the route agency timezone. " +
                 "agencyName is the published operator name when the route agency is in the snapshot. Missing name stays null. " +
-                "Each direction includes the representative trip's published GTFS trip short name when that trip has one. Missing name stays null. " +
+                "Each direction includes the representative trip's published GTFS trip short name when that trip has one. Missing name stays null. Each direction includes the representative trip's published GTFS block_id when that trip has one. Blank or missing stays null. " +
                 "Directions are returned 12 at a time. directionOffset skips earlier patterns. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points on each returned pattern. " +
                 "Stop calls are returned 400 at a time. stopOffset skips earlier stops on each returned pattern. " +
                 "directionsTruncated, shapeTruncated, and stopsTruncated stay true when more published rows exist past this page. " +
-                "Each pattern stop includes the published platform and published arrival or departure time when the snapshot has them. Missing values stay null. GTFS times beyond 24:00 stay on the service date. Each pattern stop includes the published stop headsign when the snapshot has one. Blank or missing stays null. Each pattern stop includes published GTFS pickup_type and drop_off_type when the value is 0 to 3. Missing or unknown stays null. " +
+                "Each pattern stop includes the published platform and published arrival or departure time when the snapshot has them. Missing values stay null. GTFS times beyond 24:00 stay on the service date. Each pattern stop includes the published stop headsign when the snapshot has one. Blank or missing stays null. Each pattern stop includes published GTFS pickup_type and drop_off_type when the value is 0 to 3. Missing or unknown stays null. Each pattern stop includes published GTFS timepoint 0 or 1. Blank, missing, or unknown stays null. " +
                 "Each pattern stop includes the agency timezone used to interpret its published clocks. " +
                 "A fresh matching trip update adds official delay, estimated ISO times, or cancellation when the representative trip operates on the requested service date. Published times stay unchanged. Stale trip updates are rejected. " +
                 "A stop updated by that trip update also carries the observation time and receipt time. Schedule-only stops leave those times absent. " +
@@ -68,7 +68,7 @@ class RoutesController(
                 "Each row includes the agency timezone used to interpret its departure clock. Blank timezone stays null. " +
                 "Each row includes the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Each row includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
-                "Each row includes the published GTFS trip short name when the trip has one. Missing name stays null. " +
+                "Each row includes the published GTFS trip short name when the trip has one. Missing name stays null. Each row includes the published GTFS block_id when the trip has one. Blank or missing stays null. Each row includes the boarded stop timepoint when the value is 0 or 1. Blank, missing, or unknown stays null. " +
                 "Each row includes the first boardable stop's published drop-off type and stop headsign when those values are published. " +
                 "Each row includes the published trip direction when the trip has one. Missing values stay null.",
     )

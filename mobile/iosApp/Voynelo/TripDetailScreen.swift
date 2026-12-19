@@ -99,6 +99,11 @@ struct TripDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let block = publishedBlockIdLabel(trip.blockId) {
+                        Text(block)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let agencyName = publishedAgencyName(trip.agencyName) {
                         Text(agencyName)
                             .font(.caption)
@@ -179,6 +184,11 @@ struct TripDetailScreen: View {
                                     }
                                     if let headsign = publishedStopHeadsignLabel(stop.stopHeadsign) {
                                         Text(headsign)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let timepoint = publishedApproximateTimepointLabel(stop.timepoint) {
+                                        Text(timepoint)
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }

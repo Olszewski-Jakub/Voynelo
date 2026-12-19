@@ -55,6 +55,8 @@ data class NearbyNextDeparture(
     val dropOffType: Int? = null,
     val stopHeadsign: String? = null,
     val directionId: Int? = null,
+    val blockId: String? = null,
+    val timepoint: Int? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -174,6 +176,31 @@ fun publishedAgencyName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotE
 
 /** Published GTFS trip short name. Blank or missing stays absent. */
 fun publishedTripShortName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Published GTFS block id. Blank or missing stays absent. */
+fun publishedBlockId(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Block label. Blank or missing stays absent. */
+fun publishedBlockIdLabel(
+    raw: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedBlockId(raw)?.let(copy.blockId)
+
+/** Approximate only when the published GTFS timepoint is 0. Exact, blank, and unknown stay unmarked. */
+fun publishedApproximateTimepointLabel(
+    timepoint: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = if (timepoint == 0) copy.timepointApproximate else null
+
+/** Published nearby next-departure block id. Blank or missing stays absent. */
+fun nearbyBlockIdLabel(stop: NearbyStop): String? =
+    publishedBlockId(stop.nextDeparture?.blockId)
+
+/** Nearby approximate timepoint. Exact or missing stays absent. */
+fun nearbyApproximateTimepointLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedApproximateTimepointLabel(stop.nextDeparture?.timepoint, copy)
 
 /** Published stop headsign. Blank or missing stays absent. */
 fun publishedStopHeadsignLabel(
@@ -353,6 +380,7 @@ data class RouteDirection(
     val realtimeApplied: Boolean? = null,
     val realtimeStaleRejected: Boolean? = null,
     val tripShortName: String? = null,
+    val blockId: String? = null,
 )
 
 @Serializable
@@ -385,6 +413,7 @@ data class TripDetail(
     val textColor: String? = null,
     val agencyId: String? = null,
     val agencyName: String? = null,
+    val blockId: String? = null,
     val stopTimes: List<TripStopTime> = emptyList(),
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
@@ -418,6 +447,7 @@ data class TripStopTime(
     val stopHeadsign: String? = null,
     val pickupType: Int? = null,
     val dropOffType: Int? = null,
+    val timepoint: Int? = null,
 )
 
 @Serializable
@@ -447,6 +477,7 @@ data class RouteStopCall(
     val stopHeadsign: String? = null,
     val pickupType: Int? = null,
     val dropOffType: Int? = null,
+    val timepoint: Int? = null,
 )
 
 @Serializable
@@ -510,6 +541,8 @@ data class ScheduledDeparture(
     val dropOffType: Int? = null,
     val stopHeadsign: String? = null,
     val directionId: Int? = null,
+    val blockId: String? = null,
+    val timepoint: Int? = null,
 )
 
 @Serializable

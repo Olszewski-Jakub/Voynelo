@@ -238,6 +238,8 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-SA-OUT") }
+                jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
+                jsonPath("$.departures[0].timepoint") { value(0) }
                 jsonPath("$.departures[0].directionId") { value(0) }
                 jsonPath("$.departures[0].dropOffType") { value(1) }
                 jsonPath("$.departures[0].headsign") { value("Harbour via Trinity") }
@@ -247,6 +249,8 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[1].departureTime") { value("23:45:00") }
                 jsonPath("$.departures[1].tripId") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
                 jsonPath("$.departures[1].tripShortName") { value("SYN-OWL") }
+                jsonPath("$.departures[1].blockId") { value("SYN-BLOCK-B1") }
+                jsonPath("$.departures[1].timepoint") { value(1) }
             }
 
         mockMvc

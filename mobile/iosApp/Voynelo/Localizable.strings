@@ -689,3 +689,5 @@
 "error_detail_parse" = "The response could not be read.";
 "error_invalid_response" = "Invalid server response";
 "plan_unexpected_status" = "status=%@ %@";
+"block_id_value" = "Block %@";
+"timepoint_approximate" = "Approximate time";

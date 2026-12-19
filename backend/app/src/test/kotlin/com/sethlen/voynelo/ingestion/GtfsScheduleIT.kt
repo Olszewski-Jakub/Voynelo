@@ -220,6 +220,9 @@ class GtfsScheduleIT {
                 jsonPath("$.directions[0].stops[1].stopHeadsign") { value("Harbour via Trinity (SYNTHETIC STOP)") }
                 jsonPath("$.directions[0].tripId") { value("aurora:bus1:sa:out") }
                 jsonPath("$.directions[0].tripShortName") { value("SYN-SA-OUT") }
+                jsonPath("$.directions[0].blockId") { value("SYN-BLOCK-B1") }
+                jsonPath("$.directions[0].stops[0].timepoint") { value(0) }
+                jsonPath("$.directions[0].stops[1].timepoint") { value(1) }
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
                 jsonPath("$.directions[0].stops[0].plannedDepartureAt") { value("2026-12-19T09:00:00Z") }
                 jsonPath("$.directions[0].stops[0].timeZone") { value("Europe/Dublin") }
@@ -408,6 +411,7 @@ class GtfsScheduleIT {
                 jsonPath("$.agencyId") { value("aurora") }
                 jsonPath("$.agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.tripShortName") { value("SYN-OWL") }
+                jsonPath("$.blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.mode") { value("BUS") }
                 jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.freshness") { value("SCHEDULED") }
@@ -418,10 +422,12 @@ class GtfsScheduleIT {
                 jsonPath("$.stopTimes[0].pickupType") { value(0) }
                 jsonPath("$.stopTimes[0].dropOffType") { value(0) }
                 jsonPath("$.stopTimes[0].stopHeadsign") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.stopTimes[0].timepoint") { value(1) }
                 jsonPath("$.stopTimes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stopTimes[0].sourceTimestamp") { doesNotExist() }
                 jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }
                 jsonPath("$.stopTimes[3].pickupType") { value(1) }
+                jsonPath("$.stopTimes[3].timepoint") { value(0) }
                 jsonPath("$.stopTimes[3].dropOffType") { value(0) }
                 jsonPath("$.stopTimes[3].plannedDepartureAt") { value("2026-12-20T01:15:00Z") }
                 jsonPath("$.shapeId") { value("aurora:shape:bus1:owl") }
@@ -573,6 +579,8 @@ class GtfsScheduleIT {
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-OWL") }
+                jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
+                jsonPath("$.departures[0].timepoint") { value(1) }
                 jsonPath("$.departures[0].directionId") { value(0) }
                 jsonPath("$.departures[0].dropOffType") { value(0) }
                 jsonPath("$.departures[0].color") { value("1F6FEB") }

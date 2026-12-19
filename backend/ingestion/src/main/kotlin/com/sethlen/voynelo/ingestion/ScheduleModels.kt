@@ -77,6 +77,10 @@ data class NearbyNextDeparture(
     val stopHeadsign: String? = null,
     /** Published GTFS direction of the trip. Null when the trip omits it. */
     val directionId: Int? = null,
+    /** Published GTFS block_id. Blank or missing stays null. */
+    val blockId: String? = null,
+    /** Published GTFS timepoint 0 or 1 for the boarded stop. Missing or unknown stays null. */
+    val timepoint: Int? = null,
 )
 
 data class StopDetailResponse(
@@ -207,6 +211,8 @@ data class RouteDirection(
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
     /** Published GTFS trip short name of the representative trip. Blank or missing stays null. */
     val tripShortName: String? = null,
+    /** Published GTFS block_id of the representative trip. Blank or missing stays null. */
+    val blockId: String? = null,
 )
 
 data class TripDetailResponse(
@@ -248,6 +254,8 @@ data class TripDetailResponse(
     /** Published agency name for this trip's route. Blank or missing stays null. */
     val agencyName: String? = null,
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
+    /** Published GTFS block_id. Blank or missing stays null. */
+    val blockId: String? = null,
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
@@ -292,6 +300,8 @@ data class TripStopTime(
     val pickupType: Int? = null,
     /** Published GTFS drop_off_type 0-3. Missing or unknown stays null. */
     val dropOffType: Int? = null,
+    /** Published GTFS timepoint 0 or 1. Missing or unknown stays null. Blank stays null. */
+    val timepoint: Int? = null,
 )
 
 data class RouteStopCall(
@@ -335,6 +345,8 @@ data class RouteStopCall(
     val pickupType: Int? = null,
     /** Published GTFS drop_off_type 0-3. Missing or unknown stays null. */
     val dropOffType: Int? = null,
+    /** Published GTFS timepoint 0 or 1. Missing or unknown stays null. Blank stays null. */
+    val timepoint: Int? = null,
 )
 
 data class RouteShapePoint(
@@ -426,6 +438,10 @@ data class ScheduledDeparture(
     val stopHeadsign: String? = null,
     /** Published GTFS direction of the trip. Null when the trip omits it. */
     val directionId: Int? = null,
+    /** Published GTFS block_id. Blank or missing stays null. */
+    val blockId: String? = null,
+    /** Published GTFS timepoint 0 or 1 for the boarded stop. Missing or unknown stays null. */
+    val timepoint: Int? = null,
 )
 
 data class RouteDeparturesResponse(

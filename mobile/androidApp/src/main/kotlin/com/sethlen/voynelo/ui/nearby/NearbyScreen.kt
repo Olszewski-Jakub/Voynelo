@@ -68,6 +68,9 @@ import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyBlockIdLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyApproximateTimepointLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -671,6 +674,20 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            nearbyBlockIdLabel(stop)?.let { block ->
+                Text(
+                    publishedBlockIdLabel(block, scheduleCopy()) ?: block,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            nearbyApproximateTimepointLabel(stop, scheduleCopy())?.let { timepoint ->
+                Text(
+                    timepoint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedPickupLabel(stop.nextDeparture?.pickupType, scheduleCopy())?.let { pickup ->
                 Text(
                     pickup,
@@ -832,6 +849,8 @@ private fun NearbyStopRow(
             nearbyRouteLongNameLabel(stop),
             nearbyAgencyNameLabel(stop),
             nearbyTripShortNameLabel(stop),
+            nearbyBlockIdLabel(stop)?.let { publishedBlockIdLabel(it, scheduleCopy()) },
+            nearbyApproximateTimepointLabel(stop, scheduleCopy()),
             publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
             nearbyNextDepartureLabel(stop, scheduleCopy()),
         ).joinToString(", ")
@@ -882,6 +901,20 @@ private fun NearbyStopRow(
             nearbyTripShortNameLabel(stop)?.let { tripName ->
                 Text(
                     tripName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            nearbyBlockIdLabel(stop)?.let { block ->
+                Text(
+                    publishedBlockIdLabel(block, scheduleCopy()) ?: block,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            nearbyApproximateTimepointLabel(stop, scheduleCopy())?.let { timepoint ->
+                Text(
+                    timepoint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

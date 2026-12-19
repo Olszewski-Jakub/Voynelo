@@ -206,6 +206,16 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let block = publishedBlockIdLabel(row.blockId) {
+                                Text(block)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if let timepoint = publishedApproximateTimepointLabel(row.timepoint) {
+                                Text(timepoint)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let pickup = publishedPickupLabel(row.pickupType) {
                                 Text(pickup)
                                     .font(.caption)
@@ -301,6 +311,11 @@ struct RouteDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let block = publishedBlockIdLabel(direction.blockId) {
+                        Text(block)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if direction.operatesOnServiceDate == false { // pragma: allowlist secret
                         Text(L10n.t("route_pattern_not_operating"))
                             .font(.caption)
@@ -356,7 +371,7 @@ struct RouteDetailScreen: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(
-                                    [ "\(stop.stopSequence). \(stop.name)", publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType) ]
+                                    [ "\(stop.stopSequence). \(stop.name)", publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
                                         .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                                         .filter { !$0.isEmpty }
                                         .joined(separator: " · ")

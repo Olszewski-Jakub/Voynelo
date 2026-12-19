@@ -18,6 +18,9 @@ import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowl
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBlockId // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
@@ -544,6 +547,8 @@ class ScheduleRepositoryTest {
             assertEquals("Harbour Loop", trip.routeLongName)
             assertEquals(0, trip.directionId)
             assertEquals("SYN-OWL", trip.tripShortName)
+            assertEquals("SYN-BLOCK-B1", trip.blockId)
+            assertEquals(0, trip.stopTimes.last().timepoint)
             assertEquals("BUS", trip.mode)
             assertEquals("1F6FEB", trip.color)
             assertEquals("FFFFFF", trip.textColor)
@@ -657,6 +662,13 @@ class ScheduleRepositoryTest {
             assertEquals("SCHEDULED", fetch.data.freshness)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
             assertEquals("SYN-OWL", fetch.data.departures.first().tripShortName)
+            assertEquals("SYN-BLOCK-B1", fetch.data.departures.first().blockId)
+            assertEquals(1, fetch.data.departures.first().timepoint)
+            assertEquals(null, publishedBlockId("  "))
+            assertEquals("Block SYN-BLOCK-B1", publishedBlockIdLabel("SYN-BLOCK-B1"))
+            assertEquals("Approximate time", publishedApproximateTimepointLabel(0))
+            assertEquals(null, publishedApproximateTimepointLabel(1))
+            assertEquals(null, publishedApproximateTimepointLabel(9))
             assertEquals(0, fetch.data.departures.first().directionId)
             assertEquals(1, fetch.data.departures.first().dropOffType)
             assertEquals("Harbour via Trinity (SYNTHETIC STOP)", fetch.data.departures.first().stopHeadsign)
@@ -1278,6 +1290,7 @@ class ScheduleRepositoryTest {
               "routeLongName": "Harbour Loop",
               "headsign": "Harbour Night Owl (>24:00)",
               "tripShortName": "SYN-OWL",
+              "blockId": "SYN-BLOCK-B1",
               "directionId": 0,
               "serviceId": "aurora:overnight",
               "shapeId": "aurora:shape:bus1:out",
@@ -1328,7 +1341,8 @@ class ScheduleRepositoryTest {
                   "plannedArrivalAt": "2026-12-20T01:15:00Z",
                   "plannedDepartureAt": "2026-12-20T01:15:00Z",
                   "pickupType": 1,
-                  "dropOffType": 0
+                  "dropOffType": 0,
+                  "timepoint": 0
                 }
               ],
               "shape": [
@@ -1430,6 +1444,8 @@ class ScheduleRepositoryTest {
                   "freshness": "SCHEDULED",
                   "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
                   "tripShortName": "SYN-OWL",
+                  "blockId": "SYN-BLOCK-B1",
+                  "timepoint": 1,
                   "directionId": 0,
                   "dropOffType": 1,
                   "stopHeadsign": "Harbour via Trinity (SYNTHETIC STOP)"
