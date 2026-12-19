@@ -49,6 +49,8 @@ class JourneyLegObservationService(
             toPlatformCode = toStop?.platformCode,
             fromStopCode = fromStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
             toStopCode = toStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
+            fromStopHeadsign = fromStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
+            toStopHeadsign = toStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             fromTranslatedStopName = publishedIrishStopName(fromStop),
             toTranslatedStopName = publishedIrishStopName(toStop),
             headsign = detail.headsign?.trim()?.takeIf { it.isNotEmpty() },
@@ -135,6 +137,10 @@ data class JourneyLegObservation(
     val fromStopCode: String? = null,
     /** Published alighting stop code. Blank or missing stays null. */
     val toStopCode: String? = null,
+    /** Published boarding stop headsign. Blank or missing stays null. */
+    val fromStopHeadsign: String? = null,
+    /** Published alighting stop headsign. Blank or missing stays null. */
+    val toStopHeadsign: String? = null,
     /** Published trip headsign. Blank or missing stays null. */
     val headsign: String? = null,
     /** Published route long name from the matched trip. Blank or missing stays null. */

@@ -835,6 +835,20 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            leg.fromStopHeadsign?.trim()?.takeIf { it.isNotEmpty() }?.let { headsign ->
+                Text(
+                    stringResource(R.string.plan_board_stop_headsign, headsign),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.toStopHeadsign?.trim()?.takeIf { it.isNotEmpty() }?.let { headsign ->
+                Text(
+                    stringResource(R.string.plan_alight_stop_headsign, headsign),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedTranslatedStopName(leg.fromName, leg.fromTranslatedStopName)?.let { translated ->
                 Text(
                     stringResource(R.string.translated_stop_name, translated),

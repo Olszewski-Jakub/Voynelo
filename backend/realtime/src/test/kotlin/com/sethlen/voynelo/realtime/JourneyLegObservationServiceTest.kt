@@ -35,7 +35,7 @@ class JourneyLegObservationServiceTest {
                 stops =
                     listOf(
                         stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)"),
-                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)"),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)"),
                     ),
             )
 
@@ -57,6 +57,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.toPlatformCode).isNull()
         assertThat(observation?.fromStopCode).isEqualTo("SYN-CG")
         assertThat(observation?.toStopCode).isEqualTo("SYN-HARBOUR")
+        assertThat(observation?.fromStopHeadsign).isNull()
+        assertThat(observation?.toStopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
         assertThat(observation?.fromTranslatedStopName).isEqualTo("Coláiste Aurora (SYNTHETIC)")
         assertThat(observation?.toTranslatedStopName).isEqualTo("Críochfort Cuain Aurora (SYNTHETIC)")
         assertThat(observation?.headsign).isEqualTo("Harbour")
@@ -138,6 +140,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
         assertThat(observation?.fromStopCode).isNull()
         assertThat(observation?.toStopCode).isNull()
+        assertThat(observation?.fromStopHeadsign).isNull()
+        assertThat(observation?.toStopHeadsign).isNull()
         assertThat(observation?.fromPickupType).isNull()
         assertThat(observation?.fromDropOffType).isNull()
         assertThat(observation?.toPickupType).isNull()
@@ -331,6 +335,7 @@ class JourneyLegObservationServiceTest {
         dropOffType: Int? = null,
         timepoint: Int? = null,
         translatedStopName: String? = null,
+        stopHeadsign: String? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
@@ -351,5 +356,6 @@ class JourneyLegObservationServiceTest {
         dropOffType = dropOffType,
         timepoint = timepoint,
         translatedStopName = translatedStopName,
+        stopHeadsign = stopHeadsign,
     )
 }

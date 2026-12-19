@@ -294,6 +294,8 @@
 "route_maps_key" = "Published shape has %d points.";
 "stop_code_value" = "Stop code: %@";
 "stop_headsign_value" = "Stop headsign: %@";
+"plan_board_stop_headsign" = "Boarding stop headsign: %@";
+"plan_alight_stop_headsign" = "Alighting stop headsign: %@";
 "pickup_none" = "No pickup";
 "pickup_phone" = "Pickup by phone";
 "pickup_coordinate" = "Coordinate pickup with driver";

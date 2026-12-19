@@ -258,6 +258,8 @@
     <string name="route_maps_key">Published shape has %1$d points. Google Maps key required to draw it; the stop list below still uses published coordinates.</string>
     <string name="stop_code_value">Stop code: %1$s</string>
     <string name="stop_headsign_value">Stop headsign: %1$s</string>
+    <string name="plan_board_stop_headsign">Boarding stop headsign: %1$s</string>
+    <string name="plan_alight_stop_headsign">Alighting stop headsign: %1$s</string>
     <string name="pickup_none">No pickup</string>
     <string name="pickup_phone">Pickup by phone</string>
     <string name="pickup_coordinate">Coordinate pickup with driver</string>

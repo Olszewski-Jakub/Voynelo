@@ -605,6 +605,16 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let headsign = leg.fromStopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
+                                        Text(L10n.format("plan_board_stop_headsign", headsign))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let headsign = leg.toStopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
+                                        Text(L10n.format("plan_alight_stop_headsign", headsign))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let translated = publishedTranslatedStopNameLabel(leg.fromName, leg.fromTranslatedStopName) {
                                         Text(translated)
                                             .font(.caption)
