@@ -83,6 +83,20 @@ actor VoyneloApiClient { // pragma: allowlist secret
         return try await get(apiURL(path))
     }
 
+    func tripDetail(tripId: String) async throws -> TripDetailResponse {
+        guard let parts = CanonicalTransitId.parts(of: tripId) else {
+            throw ApiClientError.invalidCanonicalId(tripId)
+        }
+        let path = [
+            "v1",
+            "trips",
+            encodePathSegment(parts.providerId),
+            encodePathSegment(parts.feedId),
+            encodePathSegment(parts.externalId),
+        ].joined(separator: "/")
+        return try await get(apiURL(path))
+    }
+
     func vehiclePositions(
         providerId: String,
         feedId: String

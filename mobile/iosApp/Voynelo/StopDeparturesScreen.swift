@@ -75,7 +75,11 @@ struct StopDeparturesScreen: View {
                     )
                 } else {
                     List(board.departures) { row in
-                        departureRow(row)
+                        NavigationLink {
+                            TripDetailScreen(tripId: row.tripId)
+                        } label: {
+                            departureRow(row)
+                        }
                     }
                     .listStyle(.plain)
                 }

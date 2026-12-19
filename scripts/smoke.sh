@@ -123,6 +123,19 @@ assert any(d.get("arrivalTime")=="25:15:00" or d.get("departureTime")=="25:15:00
 print("route+departures ok; overnight preserved")
 PY
 
+echo "==> Trip detail"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/trips/xx-aurora.transit/schedules/aurora:bus1:owl:out" \
+  | tee /tmp/voynelo-smoke-trip.json >/dev/null # pragma: allowlist secret
+python3 - <<'PY'
+import json
+trip=json.load(open("/tmp/voynelo-smoke-trip.json")) # pragma: allowlist secret
+assert trip.get("routeShortName")=="B1", trip
+assert trip.get("freshness")=="SCHEDULED", trip
+assert any(st.get("departureTime")=="25:15:00" or st.get("arrivalTime")=="25:15:00" for st in trip.get("stopTimes") or []), trip
+assert len(trip.get("shape") or []) > 1, trip
+print("trip detail ok; overnight preserved")
+PY
+
 echo "==> Routing status"
 curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/routing/status" \
   | tee /tmp/voynelo-smoke-routing.json >/dev/null # pragma: allowlist secret

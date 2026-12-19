@@ -118,6 +118,32 @@ paths:
             empty; the API does not invent geometry from stop coordinates.
         "404":
           description: Unknown route
+  /v1/trips/{providerId}/{feedId}/{externalId}:
+    get:
+      summary: Trip detail
+      operationId: getTrip
+      description: >
+        Canonical trip id is providerId/feedId/externalId. Returns published stop
+        times, including GTFS times beyond 24:00, and published GTFS shape points.
+        Missing shapes stay empty. This endpoint does not merge live trip updates.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Trip from the published snapshot with stop times and optional shape
+        "404":
+          description: Unknown trip
   /v1/stops/{providerId}/{feedId}/{externalId}/departures:
     get:
       summary: Stop departures (schedule + official GTFS-RT trip updates)

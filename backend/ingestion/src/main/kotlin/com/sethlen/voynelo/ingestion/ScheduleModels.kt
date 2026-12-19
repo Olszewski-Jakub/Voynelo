@@ -68,11 +68,49 @@ data class RouteDirection(
     val directionId: Int?,
     val headsign: String?,
     val tripId: String,
+    val canonicalTripId: String,
     val shapeId: String?,
     val stops: List<RouteStopCall>,
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+data class TripDetailResponse(
+    val id: String,
+    val externalId: String,
+    val routeId: String,
+    val routeShortName: String?,
+    val routeLongName: String?,
+    val headsign: String?,
+    val tripShortName: String?,
+    val directionId: Int?,
+    val serviceId: String,
+    val shapeId: String?,
+    val providerId: String,
+    val feedId: String,
+    val snapshotId: UUID,
+    val timeZone: String,
+    /** Schedule snapshot only. Live trip updates are not merged on this endpoint. */
+    val freshness: String = "SCHEDULED",
+    val stopTimes: List<TripStopTime>,
+    val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
+    /** Published GTFS shape points only. Empty when the trip has no shape. */
+    val shape: List<RouteShapePoint>,
+    val shapeTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+data class TripStopTime(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val lat: Double?,
+    val lon: Double?,
+    val stopSequence: Int,
+    val arrivalTime: String?,
+    val arrivalTimeSeconds: Int?,
+    val departureTime: String?,
+    val departureTimeSeconds: Int?,
 )
 
 data class RouteStopCall(

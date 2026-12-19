@@ -73,10 +73,48 @@ data class RouteDirection(
     val directionId: Int? = null,
     val headsign: String? = null,
     val tripId: String,
+    val canonicalTripId: String? = null,
     val shapeId: String? = null,
     val stops: List<RouteStopCall> = emptyList(),
     val shape: List<RouteShapePoint> = emptyList(),
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class TripDetail(
+    val id: String,
+    val externalId: String,
+    val routeId: String,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val headsign: String? = null,
+    val tripShortName: String? = null,
+    val directionId: Int? = null,
+    val serviceId: String,
+    val shapeId: String? = null,
+    val providerId: String,
+    val feedId: String,
+    val snapshotId: String,
+    val timeZone: String,
+    val freshness: String = "SCHEDULED",
+    val stopTimes: List<TripStopTime> = emptyList(),
+    val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
+    val shape: List<RouteShapePoint> = emptyList(),
+    val shapeTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class TripStopTime(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val stopSequence: Int,
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
+    val departureTime: String? = null,
+    val departureTimeSeconds: Int? = null,
 )
 
 @Serializable

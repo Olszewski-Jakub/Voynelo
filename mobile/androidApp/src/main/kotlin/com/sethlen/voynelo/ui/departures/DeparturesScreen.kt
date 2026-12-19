@@ -51,6 +51,7 @@ fun DeparturesScreen(
     stopName: String?,
     onBack: () -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
+    onOpenTrip: (tripId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DeparturesViewModel =
         koinViewModel(parameters = { parametersOf(stopId, stopName) }),
@@ -159,7 +160,7 @@ fun DeparturesScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(ui.departures, key = { "${it.tripId}:${it.stopSequence}" }) { dep ->
-                            DepartureRow(dep, onOpenRoute = onOpenRoute)
+                            DepartureRow(dep, onOpenRoute = onOpenRoute, onOpenTrip = onOpenTrip)
                         }
                     }
                 }
@@ -171,6 +172,7 @@ fun DeparturesScreen(
 private fun DepartureRow(
     departure: ScheduledDeparture,
     onOpenRoute: (String) -> Unit,
+    onOpenTrip: (String) -> Unit,
 ) {
     val title =
         listOfNotNull(departure.routeShortName, departure.headsign)
@@ -181,7 +183,7 @@ private fun DepartureRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "open route detail") { onOpenRoute(departure.routeId) }
+                .clickable(onClickLabel = "open trip timetable") { onOpenTrip(departure.tripId) }
                 .clearAndSetSemantics {
                     contentDescription =
                         "$title, departs ${departure.departureTime}, ${freshness.userLabel()}"

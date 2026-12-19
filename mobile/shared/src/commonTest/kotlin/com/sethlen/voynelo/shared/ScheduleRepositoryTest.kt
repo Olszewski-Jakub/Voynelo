@@ -9,6 +9,7 @@ import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
@@ -99,6 +100,21 @@ class ScheduleRepositoryTest {
             assertEquals("Aurora College Green", route.directions.first().stops.first().name)
             assertEquals(2, route.directions.first().shape.size)
             assertEquals(53.34440, route.directions.first().shape.first().lat)
+        }
+
+    @Test
+    fun `trip detail maps published stop times and overnight hours`() =
+        runTest {
+            val trip =
+                GetTripDetailUseCase(repository(HttpStatusCode.OK, TRIP_JSON))(
+                    "xx-aurora",
+                    "transit",
+                    "aurora:bus1:owl:out",
+                ).getOrThrow()
+            assertEquals("Harbour Night Owl (>24:00)", trip.headsign)
+            assertEquals("25:15:00", trip.stopTimes.last().departureTime)
+            assertEquals(2, trip.shape.size)
+            assertEquals("SCHEDULED", trip.freshness)
         }
 
     @Test
@@ -354,6 +370,57 @@ class ScheduleRepositoryTest {
                     { "lat": 53.34750, "lon": -6.25000, "sequence": 5 }
                   ]
                 }
+              ]
+            }
+            """.trimIndent()
+
+        private val TRIP_JSON =
+            """
+            {
+              "id": "xx-aurora/transit/aurora:bus1:owl:out",
+              "externalId": "aurora:bus1:owl:out",
+              "routeId": "xx-aurora/transit/aurora:bus1",
+              "routeShortName": "B1",
+              "routeLongName": "Harbour Loop",
+              "headsign": "Harbour Night Owl (>24:00)",
+              "tripShortName": null,
+              "directionId": 0,
+              "serviceId": "aurora:overnight",
+              "shapeId": "aurora:shape:bus1:out",
+              "providerId": "xx-aurora",
+              "feedId": "transit",
+              "snapshotId": "11111111-1111-1111-1111-111111111111",
+              "timeZone": "Europe/Dublin",
+              "freshness": "SCHEDULED",
+              "stopTimes": [
+                {
+                  "id": "xx-aurora/transit/aurora:college-green",
+                  "externalId": "aurora:college-green",
+                  "name": "Aurora College Green",
+                  "lat": 53.34440,
+                  "lon": -6.25970,
+                  "stopSequence": 1,
+                  "arrivalTime": "23:45:00",
+                  "arrivalTimeSeconds": 85500,
+                  "departureTime": "23:45:00",
+                  "departureTimeSeconds": 85500
+                },
+                {
+                  "id": "xx-aurora/transit/aurora:harbour",
+                  "externalId": "aurora:harbour",
+                  "name": "Aurora Harbour Terminal",
+                  "lat": 53.34750,
+                  "lon": -6.25000,
+                  "stopSequence": 4,
+                  "arrivalTime": "25:15:00",
+                  "arrivalTimeSeconds": 90900,
+                  "departureTime": "25:15:00",
+                  "departureTimeSeconds": 90900
+                }
+              ],
+              "shape": [
+                { "lat": 53.34440, "lon": -6.25970, "sequence": 1 },
+                { "lat": 53.34750, "lon": -6.25000, "sequence": 5 }
               ]
             }
             """.trimIndent()

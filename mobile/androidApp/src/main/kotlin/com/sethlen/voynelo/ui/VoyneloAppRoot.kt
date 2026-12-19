@@ -30,6 +30,7 @@ import com.sethlen.voynelo.ui.journey.JourneyPlannerScreen // pragma: allowlist 
 import com.sethlen.voynelo.ui.live.LiveHubScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteDetailScreen // pragma: allowlist secret
+import com.sethlen.voynelo.ui.trip.TripDetailScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.settings.SettingsScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.vehicles.VehiclesScreen // pragma: allowlist secret
@@ -181,6 +182,9 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     onOpenRoute = { routeId ->
                         navController.navigate(routeDetailRoute(routeId))
                     },
+                    onOpenTrip = { tripId ->
+                        navController.navigate(tripDetailRoute(tripId))
+                    },
                 )
             }
             composable(
@@ -191,6 +195,25 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                 RouteDetailScreen(
                     routeId = routeId,
                     onBack = { navController.popBackStack() },
+                    onOpenTrip = { tripId ->
+                        navController.navigate(tripDetailRoute(tripId))
+                    },
+                )
+            }
+            composable(
+                route = "trip/{tripId}",
+                arguments = listOf(navArgument("tripId") { type = NavType.StringType }),
+            ) { entry ->
+                val tripId = entry.arguments?.getString("tripId")?.decode() ?: return@composable
+                TripDetailScreen(
+                    tripId = tripId,
+                    onBack = { navController.popBackStack() },
+                    onOpenStop = { stopId, stopName ->
+                        navController.navigate(departuresRoute(stopId, stopName))
+                    },
+                    onOpenRoute = { routeId ->
+                        navController.navigate(routeDetailRoute(routeId))
+                    },
                 )
             }
         }
@@ -203,6 +226,8 @@ private fun departuresRoute(
 ): String = "departures/${stopId.encode()}?name=${stopName.encode()}"
 
 private fun routeDetailRoute(routeId: String): String = "route/${routeId.encode()}"
+
+private fun tripDetailRoute(tripId: String): String = "trip/${tripId.encode()}"
 
 private fun String.encode(): String = URLEncoder.encode(this, StandardCharsets.UTF_8)
 

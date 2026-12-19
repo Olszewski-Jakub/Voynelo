@@ -13,6 +13,7 @@ import com.sethlen.voynelo.shared.domain.GetCapabilitiesUseCase // pragma: allow
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
@@ -97,6 +98,8 @@ object SharedSdk {
     fun searchScheduleUseCase(koin: Koin): SearchScheduleUseCase = koin.get()
 
     fun getRouteDetailUseCase(koin: Koin): GetRouteDetailUseCase = koin.get()
+
+    fun getTripDetailUseCase(koin: Koin): GetTripDetailUseCase = koin.get()
 
     fun planJourneyUseCase(koin: Koin): PlanJourneyUseCase = koin.get()
 

@@ -113,6 +113,17 @@ struct RouteDetailScreen: View {
                     Text("Published stop sequence for trip \(direction.tripId).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if let canonicalTripId = direction.canonicalTripId {
+                        NavigationLink("Open trip timetable") {
+                            TripDetailScreen(tripId: canonicalTripId)
+                        }
+                    } else {
+                        NavigationLink("Open trip timetable") {
+                            TripDetailScreen(
+                                tripId: "\(route.providerId)/\(route.feedId)/\(direction.tripId)"
+                            )
+                        }
+                    }
                     let shape = direction.shape ?? []
                     if shape.count >= 2 {
                         RouteShapeMap(shape: shape, stops: direction.stops ?? [])

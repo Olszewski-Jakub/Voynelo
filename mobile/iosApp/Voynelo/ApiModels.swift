@@ -97,12 +97,48 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     let directionId: Int?
     let headsign: String?
     let tripId: String
+    let canonicalTripId: String?
     let shapeId: String?
     let stops: [RouteStopCall]?
     let shape: [RouteShapePoint]?
     let shapeTruncated: Bool?
 
     var id: String { tripId }
+}
+
+struct TripDetailResponse: Decodable, Sendable {
+    let id: String
+    let externalId: String
+    let routeId: String
+    let routeShortName: String?
+    let routeLongName: String?
+    let headsign: String?
+    let tripShortName: String?
+    let directionId: Int?
+    let serviceId: String
+    let shapeId: String?
+    let providerId: String
+    let feedId: String
+    let snapshotId: String
+    let timeZone: String
+    let freshness: String
+    let stopTimes: [TripStopTime]?
+    let stopTimesTruncated: Bool?
+    let shape: [RouteShapePoint]?
+    let shapeTruncated: Bool?
+}
+
+struct TripStopTime: Decodable, Identifiable, Sendable {
+    let id: String
+    let externalId: String
+    let name: String
+    let lat: Double?
+    let lon: Double?
+    let stopSequence: Int
+    let arrivalTime: String?
+    let arrivalTimeSeconds: Int?
+    let departureTime: String?
+    let departureTimeSeconds: Int?
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {

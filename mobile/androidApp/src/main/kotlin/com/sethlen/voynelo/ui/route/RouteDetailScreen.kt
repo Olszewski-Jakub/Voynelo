@@ -36,6 +36,7 @@ import org.koin.core.parameter.parametersOf
 fun RouteDetailScreen(
     routeId: String,
     onBack: () -> Unit,
+    onOpenTrip: (tripId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RouteDetailViewModel = koinViewModel(parameters = { parametersOf(routeId) }),
 ) {
@@ -106,7 +107,7 @@ fun RouteDetailScreen(
                     Text("Route type: ${route.routeType}", modifier = Modifier.padding(top = 12.dp))
                     Text("Agency: ${route.agencyId ?: "—"}")
                     Text("Snapshot: ${route.snapshotId}")
-                    RoutePatterns(route)
+                    RoutePatterns(route, onOpenTrip)
                     Text(
                         "Schedule snapshot only — no invented live vehicle tracking.",
                         style = MaterialTheme.typography.bodySmall,
@@ -120,7 +121,10 @@ fun RouteDetailScreen(
 }
 
 @Composable
-private fun RoutePatterns(route: RouteDetail) {
+private fun RoutePatterns(
+    route: RouteDetail,
+    onOpenTrip: (tripId: String) -> Unit,
+) {
     if (route.directions.isEmpty()) {
         Text(
             "No published trip stop sequence is available for this route.",
@@ -138,7 +142,7 @@ private fun RoutePatterns(route: RouteDetail) {
     }
     val mapConfig = MapStyleConfig.fromBuildConfig()
     route.directions.forEach { direction ->
-        RouteDirectionBlock(direction, mapConfig?.mapsApiKeyPresent == true)
+        RouteDirectionBlock(direction, mapConfig?.mapsApiKeyPresent == true, onOpenTrip)
     }
 }
 
@@ -146,6 +150,7 @@ private fun RoutePatterns(route: RouteDetail) {
 private fun RouteDirectionBlock(
     direction: RouteDirection,
     mapsReady: Boolean,
+    onOpenTrip: (tripId: String) -> Unit,
 ) {
     val title = direction.headsign ?: "Direction ${direction.directionId ?: "—"}"
     Text(
@@ -157,6 +162,12 @@ private fun RouteDirectionBlock(
         "Published stop sequence for trip ${direction.tripId}.",
         style = MaterialTheme.typography.bodySmall,
     )
+    val canonicalTripId = direction.canonicalTripId
+    if (!canonicalTripId.isNullOrBlank()) {
+        TextButton(onClick = { onOpenTrip(canonicalTripId) }) {
+            Text("Open trip timetable")
+        }
+    }
     if (direction.shape.size >= 2) {
         if (mapsReady) {
             RouteShapeMap(

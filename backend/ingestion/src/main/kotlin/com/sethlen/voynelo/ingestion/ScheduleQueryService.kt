@@ -179,6 +179,62 @@ class ScheduleQueryService(
         )
     }
 
+    fun tripById(id: String): TripDetailResponse {
+        val canonical = CanonicalId.parse(id)
+        val trips =
+            jdbcTemplate.query(
+                """
+                SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.direction_id,
+                       t.service_id, t.shape_id, r.canonical_id AS route_canonical_id,
+                       r.route_short_name, r.route_long_name,
+                       snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
+                       coalesce(
+                         (SELECT a.agency_timezone FROM gtfs_agencies a
+                          WHERE a.snapshot_id = t.snapshot_id LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
+                FROM gtfs_trips t
+                JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
+                JOIN gtfs_snapshots snap ON snap.id = t.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND t.canonical_id = ?
+                LIMIT 1
+                """.trimIndent(),
+                { rs, _ ->
+                    TripDetailResponse(
+                        id = rs.getString("canonical_id"),
+                        externalId = rs.getString("trip_id"),
+                        routeId = rs.getString("route_canonical_id"),
+                        routeShortName = rs.getString("route_short_name"),
+                        routeLongName = rs.getString("route_long_name"),
+                        headsign = rs.getString("trip_headsign"),
+                        tripShortName = rs.getString("trip_short_name"),
+                        directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
+                        serviceId = rs.getString("service_id"),
+                        shapeId = rs.getString("shape_id"),
+                        providerId = rs.getString("provider_id"),
+                        feedId = rs.getString("feed_id"),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java),
+                        timeZone = rs.getString("time_zone"),
+                        stopTimes = emptyList(),
+                        shape = emptyList(),
+                    )
+                },
+                canonical.value,
+            )
+        val trip =
+            trips.firstOrNull()
+                ?: throw ScheduleNotFoundException("Trip '${canonical.value}' not found")
+        val stopLoad = loadTripStopTimes(trip.snapshotId, trip.externalId)
+        val shapeLoad = loadShape(trip.snapshotId, trip.shapeId)
+        return trip.copy(
+            stopTimes = stopLoad.stopTimes,
+            stopTimesTruncated = stopLoad.truncated,
+            shape = shapeLoad.points,
+            shapeTruncated = shapeLoad.truncated,
+        )
+    }
+
     fun stopDepartures(
         stopId: String,
         serviceDate: LocalDate? = null,
@@ -395,6 +451,7 @@ class ScheduleQueryService(
                     directionId = trip.directionId,
                     headsign = trip.headsign,
                     tripId = trip.tripId,
+                    canonicalTripId = CanonicalId.of(route.providerId, route.feedId, trip.tripId).value,
                     shapeId = trip.shapeId,
                     stops = loadTripStops(route, trip.tripId),
                     shape = shapeLoad.points,
@@ -430,6 +487,44 @@ class ScheduleQueryService(
             route.snapshotId,
             tripId,
         )
+
+    private fun loadTripStopTimes(
+        snapshotId: UUID,
+        tripId: String,
+    ): TripStopLoad {
+        val rows =
+            jdbcTemplate.query(
+                """
+                SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
+                       st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds
+                FROM gtfs_stop_times st
+                JOIN gtfs_stops s
+                  ON s.snapshot_id = st.snapshot_id AND s.stop_id = st.stop_id
+                WHERE st.snapshot_id = ? AND st.trip_id = ?
+                ORDER BY st.stop_sequence
+                LIMIT ?
+                """.trimIndent(),
+                { rs, _ ->
+                    TripStopTime(
+                        id = rs.getString("canonical_id"),
+                        externalId = rs.getString("stop_id"),
+                        name = rs.getString("stop_name"),
+                        lat = rs.getObject("stop_lat")?.let { (it as Number).toDouble() },
+                        lon = rs.getObject("stop_lon")?.let { (it as Number).toDouble() },
+                        stopSequence = rs.getInt("stop_sequence"),
+                        arrivalTime = rs.getString("arrival_time"),
+                        arrivalTimeSeconds = rs.getObject("arrival_time_seconds")?.let { (it as Number).toInt() },
+                        departureTime = rs.getString("departure_time"),
+                        departureTimeSeconds = rs.getObject("departure_time_seconds")?.let { (it as Number).toInt() },
+                    )
+                },
+                snapshotId,
+                tripId,
+                MAX_TRIP_STOPS + 1,
+            )
+        val truncated = rows.size > MAX_TRIP_STOPS
+        return TripStopLoad(rows.take(MAX_TRIP_STOPS), truncated)
+    }
 
     private fun loadShape(
         snapshotId: UUID,
@@ -503,8 +598,14 @@ class ScheduleQueryService(
         val truncated: Boolean,
     )
 
+    private data class TripStopLoad(
+        val stopTimes: List<TripStopTime>,
+        val truncated: Boolean,
+    )
+
     companion object {
         const val MAX_ROUTE_DIRECTIONS = 12
         const val MAX_SHAPE_POINTS = 4000
+        const val MAX_TRIP_STOPS = 400
     }
 }

@@ -106,6 +106,31 @@ class GtfsScheduleIT {
         assertThat(stopNames).contains("Aurora College Green", "Aurora Trinity Gate", "Aurora Harbour Terminal")
         assertThat(detail.directions.any { it.shape.size >= 2 }).isTrue()
         assertThat(detail.directions.all { direction -> direction.shape.all { it.lat.isFinite() && it.lon.isFinite() } }).isTrue()
+        assertThat(detail.directions.map { it.canonicalTripId })
+            .allMatch { it.startsWith("xx-aurora.transit/schedules/") }
+    }
+
+    @Test
+    fun `trip detail returns published stop times including overnight hours`() {
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:owl:out") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
+                jsonPath("$.routeShortName") { value("B1") }
+                jsonPath("$.freshness") { value("SCHEDULED") }
+                jsonPath("$.stopTimes.length()") { value(4) }
+                jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }
+                jsonPath("$.shape.length()") { value(greaterThan(1)) }
+            }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/missing-trip") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isNotFound() }
+            }
     }
 
     @Test

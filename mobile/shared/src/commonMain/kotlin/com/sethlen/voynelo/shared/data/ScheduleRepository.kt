@@ -11,6 +11,7 @@ import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -32,6 +33,12 @@ interface ScheduleRepository {
         feedId: String,
         externalId: String,
     ): Result<RouteDetail>
+
+    suspend fun tripDetail(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+    ): Result<TripDetail>
 
     suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>>
 }
@@ -113,6 +120,31 @@ class KtorScheduleRepository(
             }
         } catch (ex: SerializationException) {
             Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad route payload"), ex))
+        } catch (ex: Throwable) {
+            when (ex) {
+                is RepositoryException -> Result.failure(ex)
+                else -> Result.failure(RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex))
+            }
+        }
+
+    override suspend fun tripDetail(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+    ): Result<TripDetail> =
+        try {
+            val response = client.get("v1/trips/$providerId/$feedId/$externalId")
+            when {
+                response.status.value == 404 ->
+                    Result.failure(
+                        RepositoryException(AppError.NotFound(response.bodyAsText().ifBlank { "Trip not found" })),
+                    )
+                !response.status.isSuccess() ->
+                    Result.failure(httpError(response.status.value, response.bodyAsText()))
+                else -> Result.success(response.body())
+            }
+        } catch (ex: SerializationException) {
+            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad trip payload"), ex))
         } catch (ex: Throwable) {
             when (ex) {
                 is RepositoryException -> Result.failure(ex)
