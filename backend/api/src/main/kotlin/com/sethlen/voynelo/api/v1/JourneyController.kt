@@ -87,14 +87,19 @@ class JourneyController(
         }
     }
 
-    private fun JourneyItinerary.toHttp() =
-        JourneyItineraryHttp(
+    private fun JourneyItinerary.toHttp(): JourneyItineraryHttp {
+        val httpLegs = legs.map { it.toHttp() }
+        val estimate = itineraryEstimate(startTime, httpLegs)
+        return JourneyItineraryHttp(
             durationSeconds = durationSeconds,
-            legs = legs.map { it.toHttp() },
+            legs = httpLegs,
             startTime = startTime,
             endTime = endTime,
             numberOfTransfers = numberOfTransfers,
+            estimatedEndTime = estimate?.estimatedEndTime,
+            estimatedDurationSeconds = estimate?.estimatedDurationSeconds,
         )
+    }
 
     private fun JourneyLeg.toHttp(): JourneyLegHttp {
         val canonicalTripId = scheduleQueryService.canonicalTripIdForOtpTrip(tripId)
@@ -163,6 +168,8 @@ data class JourneyItineraryHttp(
     val startTime: String? = null,
     val endTime: String? = null,
     val numberOfTransfers: Int? = null,
+    val estimatedEndTime: String? = null,
+    val estimatedDurationSeconds: Long? = null,
 )
 
 data class JourneyLegHttp(

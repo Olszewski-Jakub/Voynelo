@@ -397,6 +397,8 @@ struct JourneyItinerary: Decodable, Identifiable, Sendable {
     let startTime: String?
     let endTime: String?
     let numberOfTransfers: Int?
+    let estimatedEndTime: String?
+    let estimatedDurationSeconds: Int64?
 
     var id: String { "\(durationSeconds)-\(startTime ?? "")-\(legs.map(\.mode).joined(separator: "-"))" }
 }

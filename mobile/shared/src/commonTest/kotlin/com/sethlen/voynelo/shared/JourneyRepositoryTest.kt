@@ -63,12 +63,26 @@ class JourneyRepositoryTest {
             assertEquals("2026-12-19", response.itineraries[0].legs[1].serviceDate)
             assertEquals("aurora:aurora:harbour", response.itineraries[0].legs[1].toStopId)
             assertEquals("2026-12-19T09:00:00Z", response.itineraries[0].startTime)
+            assertEquals(null, response.itineraries[0].estimatedEndTime)
+            assertEquals(null, response.itineraries[0].estimatedDurationSeconds)
             assertEquals(0, response.itineraries[0].numberOfTransfers)
             assertTrue(response.itineraries[0].legs[0].geometry.isEmpty())
             assertEquals(2, response.itineraries[0].legs[1].geometry.size)
             assertEquals(53.3444, response.itineraries[0].legs[1].geometry[0].lat)
             assertEquals(-6.2597, response.itineraries[0].legs[1].geometry[0].lon)
             assertTrue(!response.itineraries[0].legs[1].geometryTruncated)
+        }
+
+    @Test
+    fun `itinerary estimated arrival passes through when published`() =
+        runTest {
+            val response =
+                PlanJourneyUseCase(repository(HttpStatusCode.OK, DELAYED_ITINERARY_JSON))(DEMO_REQUEST)
+                    .getOrThrow()
+            assertEquals("2026-12-18T08:17:00Z", response.itineraries[0].estimatedEndTime)
+            assertEquals(1020L, response.itineraries[0].estimatedDurationSeconds)
+            assertEquals(840L, response.itineraries[0].durationSeconds)
+            assertEquals("2026-12-18T08:14:00Z", response.itineraries[0].endTime)
         }
 
     @Test
@@ -126,6 +140,26 @@ class JourneyRepositoryTest {
               "status":"NO_ROUTE",
               "itineraries":[],
               "reason":"OTP returned no itineraries for the requested OD/time."
+            }
+            """.trimIndent()
+
+        private val DELAYED_ITINERARY_JSON =
+            """
+            {
+              "status":"ITINERARIES",
+              "itineraries":[
+                {
+                  "durationSeconds":840,
+                  "startTime":"2026-12-18T08:00:00Z",
+                  "endTime":"2026-12-18T08:14:00Z",
+                  "estimatedEndTime":"2026-12-18T08:17:00Z",
+                  "estimatedDurationSeconds":1020,
+                  "numberOfTransfers":0,
+                  "legs":[
+                    {"mode":"BUS","fromName":"College Green","toName":"Harbour","durationSeconds":840,"routeShortName":"B1","freshness":"LIVE_OPERATOR","delaySeconds":180,"estimatedEndTime":"2026-12-18T08:17:00Z"}
+                  ]
+                }
+              ]
             }
             """.trimIndent()
 

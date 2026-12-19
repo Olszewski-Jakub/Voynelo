@@ -419,6 +419,16 @@ private fun ItineraryCard(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        val estimatedArrival = formatClock(itinerary.estimatedEndTime)
+        val estimatedDuration = itinerary.estimatedDurationSeconds
+        val cancelled = itinerary.legs.any { it.freshness == "CANCELLED" }
+        if (!cancelled && estimatedArrival != null && estimatedDuration != null) {
+            Text(
+                stringResource(R.string.plan_estimated_arrival, estimatedArrival, formatDuration(estimatedDuration)),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
         val geometryPoints = itinerary.legs.sumOf { leg -> leg.geometry.count { it.lat.isFinite() && it.lon.isFinite() } }
         val drawableLegs = itinerary.legs.count { leg -> leg.geometry.count { it.lat.isFinite() && it.lon.isFinite() } >= 2 }
         if (drawableLegs > 0) {

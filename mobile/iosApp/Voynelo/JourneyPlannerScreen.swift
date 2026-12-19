@@ -313,6 +313,14 @@ struct JourneyPlannerScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if !itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }),
+                               let estimatedEnd = itinerary.estimatedEndTime,
+                               let estimatedClock = formatClock(estimatedEnd),
+                               let estimatedDuration = itinerary.estimatedDurationSeconds {
+                                Text(L10n.format("plan_estimated_arrival", estimatedClock, formatDuration(estimatedDuration)))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             itineraryGeometry(itinerary)
                             if itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }) {
                                 Text(L10n.t("plan_itinerary_cancelled"))

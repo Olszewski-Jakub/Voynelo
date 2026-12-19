@@ -509,6 +509,7 @@
 "duration_minutes_seconds" = "%d min %d s";
 "duration_seconds" = "%d s";
 "plan_window" = "%@ – %@ Europe/Dublin";
+"plan_estimated_arrival" = "Estimated arrival %@ · %@";
 "plan_feed_freshness" = "%@ Freshness %@.";
 "value_yes" = "yes";
 "value_no" = "no";

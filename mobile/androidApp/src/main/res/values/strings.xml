@@ -510,6 +510,7 @@
     <string name="duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="duration_seconds">%1$d s</string>
     <string name="plan_window">%1$s – %2$s Europe/Dublin</string>
+    <string name="plan_estimated_arrival">Estimated arrival %1$s · %2$s</string>
     <string name="plan_feed_freshness">%1$s Freshness %2$s.</string>
     <string name="value_yes">yes</string>
     <string name="value_no">no</string>
