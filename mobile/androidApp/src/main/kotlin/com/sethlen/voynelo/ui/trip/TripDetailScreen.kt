@@ -315,6 +315,13 @@ private fun TripDetailContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+                    Text(
+                        stringResource(R.string.timezone_value, zone),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (cancelled) {
                     Text(
                         stringResource(R.string.trip_stop_cancelled),

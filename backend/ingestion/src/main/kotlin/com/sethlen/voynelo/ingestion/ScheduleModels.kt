@@ -226,6 +226,8 @@ data class TripStopTime(
     val estimatedDepartureAt: Instant? = null,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Agency timezone used to interpret the published stop clocks. */
+    val timeZone: String? = null,
 )
 
 data class RouteStopCall(
@@ -247,6 +249,8 @@ data class RouteStopCall(
     val plannedArrivalAt: Instant? = null,
     /** Planned departure instant in UTC. Null when no published departure seconds exist. */
     val plannedDepartureAt: Instant? = null,
+    /** Agency timezone used to interpret the published stop clocks. */
+    val timeZone: String? = null,
 )
 
 data class RouteShapePoint(

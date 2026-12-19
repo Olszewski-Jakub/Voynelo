@@ -38,4 +38,45 @@ class GtfsServiceInstantTest {
             )
         assertEquals(Instant.parse("2026-12-20T01:15:00Z"), instant)
     }
+
+    @Test
+    fun `planned stop clocks keep the agency timezone used to interpret them`() {
+        val tripStop =
+            TripStopTime(
+                id = "xx-aurora.transit/schedules/aurora:college-green",
+                externalId = "aurora:college-green",
+                name = "Aurora College Green",
+                lat = 53.3444,
+                lon = -6.2597,
+                stopSequence = 1,
+                arrivalTime = "09:00:00",
+                arrivalTimeSeconds = 9 * 3600,
+                departureTime = "09:00:00",
+                departureTimeSeconds = 9 * 3600,
+            ).withPlannedInstants(LocalDate.of(2026, 12, 19), "Europe/Dublin")
+        val routeStop =
+            RouteStopCall(
+                id = "xx-aurora.transit/schedules/aurora:college-green",
+                externalId = "aurora:college-green",
+                name = "Aurora College Green",
+                lat = 53.3444,
+                lon = -6.2597,
+                stopSequence = 1,
+                departureTime = "09:00:00",
+                departureTimeSeconds = 9 * 3600,
+            ).withPlannedInstants(LocalDate.of(2026, 12, 19), " Europe/Dublin ")
+        val blankZone =
+            RouteStopCall(
+                id = "xx-aurora.transit/schedules/aurora:college-green",
+                externalId = "aurora:college-green",
+                name = "Aurora College Green",
+                lat = null,
+                lon = null,
+                stopSequence = 1,
+            ).withPlannedInstants(LocalDate.of(2026, 12, 19), "   ")
+        assertEquals("Europe/Dublin", tripStop.timeZone)
+        assertEquals(Instant.parse("2026-12-19T09:00:00Z"), tripStop.plannedDepartureAt)
+        assertEquals("Europe/Dublin", routeStop.timeZone)
+        assertEquals(null, blankZone.timeZone)
+    }
 }

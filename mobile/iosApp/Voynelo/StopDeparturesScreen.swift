@@ -228,13 +228,7 @@ struct StopDeparturesScreen: View {
             await refresh()
             return
         }
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone(identifier: "Europe/Dublin") ?? .gmt
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.isLenient = false // pragma: allowlist secret
-        guard let parsed = formatter.date(from: requested), formatter.string(from: parsed) == requested else {
+        if !isAgencyServiceDate(requested) {
             dateError = L10n.t("plan_date_invalid")
             return
         }
@@ -247,12 +241,7 @@ struct StopDeparturesScreen: View {
     private func refresh() async {
         let requested = boardDate.trimmingCharacters(in: .whitespacesAndNewlines)
         if !requested.isEmpty {
-            let formatter = DateFormatter()
-            formatter.calendar = Calendar(identifier: .gregorian)
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            formatter.dateFormat = "yyyy-MM-dd"
-            formatter.isLenient = false // pragma: allowlist secret
-            if formatter.date(from: requested) == nil {
+            if !isAgencyServiceDate(requested) {
                 dateError = L10n.t("plan_date_invalid")
                 return
             }

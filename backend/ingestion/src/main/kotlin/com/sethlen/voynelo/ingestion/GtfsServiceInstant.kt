@@ -34,6 +34,7 @@ fun TripStopTime.withPlannedInstants(
             arrivalSeconds?.let { GtfsServiceInstant.at(serviceDate, timeZone, it) },
         plannedDepartureAt =
             departureSeconds?.let { GtfsServiceInstant.at(serviceDate, timeZone, it) },
+        timeZone = timeZone.trim().takeIf { it.isNotEmpty() },
     )
 }
 
@@ -48,6 +49,7 @@ fun RouteStopCall.withPlannedInstants(
             arrivalSeconds?.let { GtfsServiceInstant.at(serviceDate, timeZone, it) },
         plannedDepartureAt =
             departureSeconds?.let { GtfsServiceInstant.at(serviceDate, timeZone, it) },
+        timeZone = timeZone.trim().takeIf { it.isNotEmpty() },
     )
 }
 

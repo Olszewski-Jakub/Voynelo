@@ -33,7 +33,8 @@ class RoutesController(
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points on each returned pattern. " +
                 "Stop calls are returned 400 at a time. stopOffset skips earlier stops on each returned pattern. " +
                 "directionsTruncated, shapeTruncated, and stopsTruncated stay true when more published rows exist past this page. " +
-                "Each pattern stop includes the published platform and published arrival or departure time when the snapshot has them. Missing values stay null. GTFS times beyond 24:00 stay on the service date.",
+                "Each pattern stop includes the published platform and published arrival or departure time when the snapshot has them. Missing values stay null. GTFS times beyond 24:00 stay on the service date. " +
+                "Each pattern stop includes the agency timezone used to interpret its published clocks.",
     )
     fun route(
         @PathVariable providerId: String,

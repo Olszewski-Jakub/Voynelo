@@ -343,6 +343,7 @@ class ScheduleRepositoryTest {
             assertEquals("Harbour via Trinity", route.directions.first().headsign)
             assertEquals("08:00:00", route.directions.first().stops.first().departureTime)
             assertEquals("2026-12-18T08:00:00Z", route.directions.first().stops.first().plannedDepartureAt)
+            assertEquals("Europe/Dublin", route.directions.first().stops.first().timeZone)
             assertEquals(true, route.directions.first().operatesOnServiceDate)
             assertEquals("Aurora College Green", route.directions.first().stops.first().name)
             assertEquals(2, route.directions.first().shape.size)
@@ -499,6 +500,7 @@ class ScheduleRepositoryTest {
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
             assertEquals("2026-12-20T01:15:00Z", trip.stopTimes.last().plannedDepartureAt)
             assertEquals("gtfs-schedule", trip.stopTimes.first().provenance)
+            assertEquals("Europe/Dublin", trip.stopTimes.first().timeZone)
             assertEquals(
                 "Source gtfs-schedule",
                 com.sethlen.voynelo.shared.domain.publishedProvenanceLabel(trip.stopTimes.first().provenance), // pragma: allowlist secret
@@ -1128,7 +1130,8 @@ class ScheduleRepositoryTest {
                       "lon": -6.25970,
                       "stopSequence": 1,
                       "departureTime": "08:00:00",
-                      "plannedDepartureAt": "2026-12-18T08:00:00Z"
+                      "plannedDepartureAt": "2026-12-18T08:00:00Z",
+                      "timeZone": "Europe/Dublin"
                     }
                   ],
                   "shape": [
@@ -1205,7 +1208,8 @@ class ScheduleRepositoryTest {
                   "plannedArrivalAt": "2026-12-19T23:45:00Z",
                   "plannedDepartureAt": "2026-12-19T23:45:00Z",
                   "freshness": "SCHEDULED",
-                  "provenance": "gtfs-schedule"
+                  "provenance": "gtfs-schedule",
+                  "timeZone": "Europe/Dublin"
                 },
                 {
                   "id": "xx-aurora/transit/aurora:harbour",

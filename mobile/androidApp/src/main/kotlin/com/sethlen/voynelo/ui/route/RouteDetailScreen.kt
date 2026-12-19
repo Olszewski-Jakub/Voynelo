@@ -533,6 +533,13 @@ private fun RouteDirectionBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+            Text(
+                stringResource(R.string.timezone_value, zone),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
     if (direction.stopsTruncated) {
         Text(

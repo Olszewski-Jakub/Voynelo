@@ -562,6 +562,7 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     let estimatedArrivalAt: String?
     let estimatedDepartureAt: String?
     var platformCode: String? = nil
+    var timeZone: String? = nil
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {
@@ -578,6 +579,7 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     var departureTimeSeconds: Int? = nil
     var plannedArrivalAt: String? = nil
     var plannedDepartureAt: String? = nil
+    var timeZone: String? = nil
 }
 
 struct RouteShapePoint: Decodable, Sendable {
@@ -929,6 +931,26 @@ func cachedTripTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> Str
         timeZone: timeZone,
         fetchedKey: "trip_cache_fetched_at"
     )
+}
+
+func isAgencyServiceDate(_ raw: String) -> Bool {
+    let parts = raw.split(separator: "-", omittingEmptySubsequences: false) // pragma: allowlist secret
+    guard parts.count == 3,
+          parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
+          let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]) else {
+        return false // pragma: allowlist secret
+    }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+    var components = DateComponents()
+    components.year = year
+    components.month = month
+    components.day = day
+    guard let date = calendar.date(from: components) else {
+        return false // pragma: allowlist secret
+    }
+    let checked = calendar.dateComponents([.year, .month, .day], from: date)
+    return checked.year == year && checked.month == month && checked.day == day
 }
 
 func publishedPlannerTimeZone(_ raw: String?) -> String? {

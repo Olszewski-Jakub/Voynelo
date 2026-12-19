@@ -160,6 +160,11 @@ struct TripDetailScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                        Text(L10n.format("timezone_value", timeZone))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let planned = stop.plannedDepartureAt ?? stop.plannedArrivalAt, !planned.isEmpty {
                                         Text(planned)
                                             .font(.caption)
@@ -244,12 +249,7 @@ struct TripDetailScreen: View {
             await refresh()
             return
         }
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.isLenient = false // pragma: allowlist secret
-        guard let parsed = formatter.date(from: requested), formatter.string(from: parsed) == requested else {
+        if !isAgencyServiceDate(requested) {
             dateError = L10n.t("plan_date_invalid")
             return
         }
@@ -262,12 +262,7 @@ struct TripDetailScreen: View {
     private func refresh() async {
         let requested = tripDate.trimmingCharacters(in: .whitespacesAndNewlines)
         if !requested.isEmpty {
-            let formatter = DateFormatter()
-            formatter.calendar = Calendar(identifier: .gregorian)
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            formatter.dateFormat = "yyyy-MM-dd"
-            formatter.isLenient = false // pragma: allowlist secret
-            if formatter.date(from: requested) == nil {
+            if !isAgencyServiceDate(requested) {
                 dateError = L10n.t("plan_date_invalid")
                 return
             }

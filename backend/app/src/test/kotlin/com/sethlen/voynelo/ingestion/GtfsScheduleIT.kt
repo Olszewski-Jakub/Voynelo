@@ -188,6 +188,7 @@ class GtfsScheduleIT {
                 jsonPath("$.directions[0].stops[0].platformCode") { value("CG1") }
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
                 jsonPath("$.directions[0].stops[0].plannedDepartureAt") { value("2026-12-19T09:00:00Z") }
+                jsonPath("$.directions[0].stops[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.directions[0].stops[1].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
             }
 
@@ -367,6 +368,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stopTimes.length()") { value(4) }
                 jsonPath("$.stopTimes[0].plannedDepartureAt") { value("2026-12-19T23:45:00Z") }
                 jsonPath("$.stopTimes[0].platformCode") { value("CG1") }
+                jsonPath("$.stopTimes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }
                 jsonPath("$.stopTimes[3].plannedDepartureAt") { value("2026-12-20T01:15:00Z") }
                 jsonPath("$.shapeId") { value("aurora:shape:bus1:owl") }
