@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — one-time location explanation <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — cancelled departure honesty <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Cancelled departure honesty:** Nearby keeps the soonest remaining trip even when that trip is cancelled, and the row says `cancelled` without a countdown. Departure boards label cancelled rows `Cancelled · scheduled …`. A mixed board stays on the remaining running freshness; board freshness is `CANCELLED` only when every remaining departure is cancelled. OpenAPI now documents planned time, estimated time, and official `delaySeconds`.
 - **One-time location explanation:** First Nearby launch explains that location is optional, the one-shot fix stays in memory, and Search plus the demo origin still work. The operating-system permission prompt stays behind an explicit tap. The explanation is recorded locally and is not shown again. Android Settings now states metric units, language-ready English copy, and TalkBack / large text / system dark mode, matching the existing iOS Preferences section.
 - **Planned vs delayed departures:** Departure boards and nearby next-departure labels now keep the published scheduled time and official delay when the API reports them. A delayed live row shows the predicted GTFS time, the scheduled time, and `+N min`. Missing delay stays unlabelled. GTFS-RT predicted times now format with a leading zero hour (`08:03:00`). Cancelled rows keep the `CANCELLED` badge.
 - **Camera viewport vehicles:** Nearby maps and live vehicle map/list surfaces refetch `GET /v1/vehicles?bbox=` from the visible map region after the camera settles. Markers still require fresh published GPS. A visible span wider than 5 degrees withholds markers and asks the user to zoom in; the client does not invent a smaller box. Nearby maps still withhold Aurora demo vehicles on operator stops when that operator feed is not loaded. Live vehicle screens now offer a map as well as the GPS list.
@@ -61,6 +62,17 @@ Updated: 19 December 2026 (Europe/Dublin) — one-time location explanation <!--
 
 | Gate | Result |
 | --- | --- |
+| `DeparturesMergeServiceTest` | PASS — Saturday cancel stays row-level; mixed board freshness `SCHEDULED` |
+| `NearbyDeparturesEnricherTest` | PASS — 4 tests; cancelled soonest departure stays attached |
+| `GtfsRtDeparturesIT` | PASS — 5 tests; College Green 2026-03-21 board freshness `SCHEDULED` with cancelled `aurora:bus1:sa:out` |
+| `:shared:testDebugUnitTest` (cancelled honesty) | PASS — 58 tests, including cancelled nearby and board labels |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (cancelled honesty) | PASS — 53 Android unit tests |
+| Compose Saturday cancelled board | PASS — College Green 2026-03-21 board `SCHEDULED`; `aurora:bus1:sa:out` `CANCELLED` at `09:00:00`; owl `23:45:00` `SCHEDULED`; Monday delay still `+180`; nearby still `xx-aurora.transit`; OTP UP; live polling off |
+| `scripts/check-ios-pbxproj.sh` (cancelled honesty) | PASS — 31 Swift sources |
+| `gitleaks detect --no-git` (cancelled honesty) | PASS — no leaks |
+| iOS `xcodebuild` (cancelled honesty) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (cancelled honesty) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `LocationExplanationGateTest` | PASS — first Nearby launch needs the explanation, then it stays recorded |
 | `:shared:testDebugUnitTest` (location explanation) | PASS — 58 tests; shared schedule/realtime tests unchanged |
 | `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (location explanation) | PASS — 53 Android unit tests |

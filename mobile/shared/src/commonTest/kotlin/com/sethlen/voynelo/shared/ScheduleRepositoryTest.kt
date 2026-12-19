@@ -114,6 +114,28 @@ class ScheduleRepositoryTest {
                 delaySeconds = null,
             ),
         )
+        val cancelled =
+            withNext.copy(
+                nextDeparture =
+                    withNext.nextDeparture?.copy(
+                        departureTime = "09:00:00",
+                        freshness = "CANCELLED",
+                        minutesUntil = 8,
+                    ),
+            )
+        assertEquals(
+            "B1 · Harbour Night Owl (>24:00) · cancelled · 09:00:00 · CANCELLED",
+            com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(cancelled), // pragma: allowlist secret
+        )
+        assertEquals(
+            "Cancelled · scheduled 09:00:00",
+            com.sethlen.voynelo.shared.domain.departureBoardTimeLabel( // pragma: allowlist secret
+                departureTime = "09:00:00",
+                scheduledDepartureTime = "09:00:00",
+                delaySeconds = null,
+                freshness = "CANCELLED",
+            ),
+        )
     }
 
     @Test

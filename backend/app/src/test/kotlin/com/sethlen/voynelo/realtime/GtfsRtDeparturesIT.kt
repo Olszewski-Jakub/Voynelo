@@ -115,6 +115,8 @@ class GtfsRtDeparturesIT {
         val cancelled =
             saturday.departures.single { it.tripId.endsWith("aurora:bus1:sa:out") }
         assertThat(cancelled.freshness).isEqualTo("CANCELLED")
+        assertThat(saturday.freshness).isEqualTo("SCHEDULED")
+        assertThat(saturday.departures.any { it.freshness != "CANCELLED" }).isTrue()
 
         mockMvc
             .get("/v1/stops/xx-aurora.transit/schedules/aurora:trinity/departures") {

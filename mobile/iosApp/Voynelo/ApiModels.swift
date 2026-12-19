@@ -86,6 +86,9 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
     } else {
         countdown = "in \(next.minutesUntil) min"
     }
+    if next.freshness.uppercased() == "CANCELLED" {
+        return "\(route)\(headsign) · cancelled · \(next.departureTime) · CANCELLED"
+    }
     let delay = departureDelayLabel(next.delaySeconds).map { " · \($0)" } ?? ""
     return "\(route)\(headsign) · \(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
 }
@@ -107,6 +110,11 @@ func departureDelayLabel(_ delaySeconds: Int?) -> String? {
 }
 
 func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
+    if row.freshness.uppercased() == "CANCELLED" {
+        let scheduled = row.scheduledDepartureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let time = scheduled.isEmpty ? row.departureTime : scheduled
+        return "Cancelled · scheduled \(time)"
+    }
     let scheduled = row.scheduledDepartureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let delay = departureDelayLabel(row.delaySeconds)
     if !scheduled.isEmpty && scheduled != row.departureTime, let delay {

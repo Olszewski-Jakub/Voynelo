@@ -65,6 +65,55 @@ class NearbyDeparturesEnricherTest {
     }
 
     @Test
+    fun `cancelled soonest departure stays visible on nearby`() {
+        val merge = mockk<DeparturesMergeService>()
+        every { merge.stopDepartures(any(), any(), any(), any()) } returns
+            StopDeparturesResponse(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                stopName = "Aurora College Green",
+                serviceDate = LocalDate.of(2026, 12, 19),
+                timeZone = "UTC",
+                freshness = "SCHEDULED",
+                departures =
+                    listOf(
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            routeLongName = "Loop",
+                            headsign = "Harbour",
+                            departureTime = "16:08:00",
+                            departureTimeSeconds = 16 * 3600 + 8 * 60,
+                            arrivalTime = "16:08:00",
+                            arrivalTimeSeconds = 16 * 3600 + 8 * 60,
+                            stopSequence = 1,
+                            serviceId = "saturday",
+                            freshness = "CANCELLED",
+                        ),
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            routeLongName = "Loop",
+                            headsign = "Harbour Night Owl (>24:00)",
+                            departureTime = "23:45:00",
+                            departureTimeSeconds = 23 * 3600 + 45 * 60,
+                            arrivalTime = "23:45:00",
+                            arrivalTimeSeconds = 23 * 3600 + 45 * 60,
+                            stopSequence = 1,
+                            serviceId = "overnight",
+                            freshness = "SCHEDULED",
+                        ),
+                    ),
+            )
+
+        val next = NearbyDeparturesEnricher(merge).enrich(nearby(), clock).stops.single().nextDeparture
+        assertThat(next!!.tripId).endsWith("aurora:bus1:sa:out")
+        assertThat(next.freshness).isEqualTo("CANCELLED")
+        assertThat(next.departureTime).isEqualTo("16:08:00")
+    }
+
+    @Test
     fun `missing stop board leaves next departure null`() {
         val merge = mockk<DeparturesMergeService>()
         every { merge.stopDepartures(any(), any(), any(), any()) } throws

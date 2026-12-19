@@ -56,7 +56,9 @@ class DeparturesMergeService(
 
         val responseFreshness =
             when {
-                merged.any { it.freshness == FreshnessState.CANCELLED.name } -> FreshnessState.CANCELLED.name
+                merged.isNotEmpty() &&
+                    merged.all { it.freshness == FreshnessState.CANCELLED.name } ->
+                    FreshnessState.CANCELLED.name
                 merged.any { it.freshness == FreshnessState.LIVE_OPERATOR.name } -> FreshnessState.LIVE_OPERATOR.name // pragma: allowlist secret
                 anyStale -> FreshnessState.STALE.name
                 else -> FreshnessState.SCHEDULED.name

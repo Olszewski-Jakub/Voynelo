@@ -118,6 +118,8 @@ class DeparturesMergeServiceTest {
             )
         val cancelled = saturday.departures.single { it.tripId.endsWith("aurora:bus1:sa:out") }
         assertThat(cancelled.freshness).isEqualTo("CANCELLED")
+        assertThat(saturday.freshness).isEqualTo("SCHEDULED")
+        assertThat(saturday.departures.any { it.freshness != "CANCELLED" }).isTrue()
 
         // Replace with stale pack — delays must not apply.
         store.clear()

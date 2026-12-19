@@ -53,6 +53,9 @@ fun nearbyNextDepartureLabel(stop: NearbyStop): String {
             next.minutesUntil == 1 -> "in 1 min"
             else -> "in ${next.minutesUntil} min"
         }
+    if (next.freshness.equals("CANCELLED", ignoreCase = true)) {
+        return "$route$headsign · cancelled · ${next.departureTime} · CANCELLED"
+    }
     val delay = departureDelayLabel(next.delaySeconds)?.let { " · $it" }.orEmpty()
     return "$route$headsign · $countdown · ${next.departureTime}$delay · ${next.freshness}"
 }
@@ -78,7 +81,12 @@ fun departureBoardTimeLabel(
     departureTime: String,
     scheduledDepartureTime: String?,
     delaySeconds: Int?,
+    freshness: String? = null,
 ): String {
+    if (freshness.equals("CANCELLED", ignoreCase = true)) {
+        val scheduled = scheduledDepartureTime?.trim()?.takeIf { it.isNotEmpty() } ?: departureTime
+        return "Cancelled · scheduled $scheduled"
+    }
     val scheduled = scheduledDepartureTime?.trim()?.takeIf { it.isNotEmpty() }
     val delay = departureDelayLabel(delaySeconds)
     return when {

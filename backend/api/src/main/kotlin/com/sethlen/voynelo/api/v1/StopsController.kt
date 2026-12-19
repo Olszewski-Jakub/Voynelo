@@ -63,7 +63,8 @@ class StopsController(
         summary = "Stop departures merging schedule and official GTFS-RT trip updates",
         description =
             "Canonical stop id is providerId/feedId/externalId (externalId may contain colons). " +
-                "Applies trusted local trip updates when fresh; rejects STALE feeds; marks CANCELLED. " +
+                "Applies trusted local trip updates when fresh; rejects STALE feeds; marks CANCELLED rows. " +
+                "Board freshness is CANCELLED only when every remaining departure is cancelled. " +
                 "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(

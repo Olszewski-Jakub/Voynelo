@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -154,6 +155,11 @@ fun DeparturesScreen(
                         timeZone = ui.timeZone,
                     )
                     if (ui.showStaleBanner) StaleBanner()
+                    if (ui.freshness == FreshnessKind.CANCELLED) {
+                        StaleBanner(
+                            message = "Every remaining departure on this board is cancelled. Do not treat times as a running service.",
+                        )
+                    }
                     Text(
                         "${ui.freshness.userLabel()} · ${ui.serviceDate} · ${ui.timeZone}",
                         style = MaterialTheme.typography.labelLarge,
@@ -223,6 +229,7 @@ private fun DepartureRow(
             departureTime = departure.departureTime,
             scheduledDepartureTime = departure.scheduledDepartureTime,
             delaySeconds = departure.delaySeconds,
+            freshness = departure.freshness,
         )
     Row(
         modifier =
@@ -231,7 +238,11 @@ private fun DepartureRow(
                 .clickable(onClickLabel = "open trip timetable") { onOpenTrip(departure.tripId) }
                 .clearAndSetSemantics {
                     contentDescription =
-                        "$title, departs $timeLabel, ${freshness.userLabel()}"
+                        if (freshness == FreshnessKind.CANCELLED) {
+                            "$title, $timeLabel"
+                        } else {
+                            "$title, departs $timeLabel, ${freshness.userLabel()}"
+                        }
                 },
         verticalAlignment = Alignment.CenterVertically,
     ) {

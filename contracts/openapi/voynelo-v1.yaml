@@ -183,8 +183,11 @@ paths:
         Canonical stop id is providerId/feedId/externalId. Merges published schedule
         rows with trusted local GTFS-RT trip updates when the feed is fresh against
         proposedMaxAgeSeconds. STALE feeds are rejected (schedule fallback).
-        Cancellations are marked CANCELLED. Does not invent ETAs. Supports GTFS times
-        beyond 24:00. Live NTA polling is disabled.
+        Cancellations are marked CANCELLED on the row. Board freshness is CANCELLED
+        only when every remaining departure is cancelled. Delayed rows keep the
+        published scheduled time and official delaySeconds when a fresh trip update
+        applies. Does not invent ETAs. Supports GTFS times beyond 24:00. Live NTA
+        polling is disabled.
       parameters:
         - name: providerId
           in: path
@@ -210,6 +213,10 @@ paths:
       responses:
         "200":
           description: Departures for the service date with honest freshness/provenance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StopDeparturesResponse"
         "404":
           description: Unknown stop
   /v1/journeys/plan:
@@ -334,3 +341,44 @@ paths:
       responses:
         "200":
           description: UP when process and readiness checks pass
+
+components:
+  schemas:
+    StopDeparturesResponse:
+      type: object
+      required: [stopId, stopName, serviceDate, timeZone, freshness, departures]
+      properties:
+        stopId: { type: string }
+        stopName: { type: string }
+        serviceDate: { type: string, format: date }
+        timeZone: { type: string }
+        freshness: { type: string }
+        realtimeApplied: { type: boolean }
+        sourceTimestamp: { type: string, format: date-time, nullable: true }
+        receivedAt: { type: string, format: date-time, nullable: true }
+        departures:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduledDeparture"
+    ScheduledDeparture:
+      type: object
+      required: [tripId, routeId, departureTime, departureTimeSeconds, stopSequence, serviceId, freshness]
+      properties:
+        tripId: { type: string }
+        routeId: { type: string }
+        routeShortName: { type: string, nullable: true }
+        routeLongName: { type: string, nullable: true }
+        headsign: { type: string, nullable: true }
+        departureTime:
+          type: string
+          description: Estimated GTFS time when a fresh official delay applies; otherwise the published scheduled time. Hours may exceed 24.
+        scheduledDepartureTime:
+          type: string
+          nullable: true
+          description: Published scheduled GTFS time kept when a delay is applied.
+        delaySeconds:
+          type: integer
+          nullable: true
+          description: Official GTFS-RT delay in seconds. Null when no trusted delay is applied.
+        freshness: { type: string }
+        provenance: { type: string, nullable: true }

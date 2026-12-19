@@ -51,8 +51,7 @@ class NearbyDeparturesEnricher(
                 return stop.copy(timeZone = stop.timeZone ?: zone.id, nextDeparture = null)
             }
         val next =
-            board.departures.firstOrNull { it.freshness != "CANCELLED" }
-                ?: board.departures.firstOrNull()
+            board.departures.firstOrNull()
                 ?: return stop.copy(timeZone = board.timeZone, nextDeparture = null)
         val departAt =
             board.serviceDate
