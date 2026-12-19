@@ -73,6 +73,7 @@ Updated: 19 December 2026 (Europe/Dublin) — catalogued departure phrases and k
 | APK resource dump (departure phrases) | PASS — debug APK contains `nearby_no_remaining`, `cache_fetched_at`, `vehicles_synthetic_note`, `demo_origin_label`, `error_offline` |
 | `scripts/check-ios-pbxproj.sh` (departure phrases) | PASS — 32 Swift sources |
 | `gitleaks detect --no-git` (departure phrases) | PASS — no leaks |
+| iOS CI @ `75f5708` | FAIL — `JourneyPlannerScreen.swift` `EndpointTarget.title` switched on `PlanWhen` cases (`leaveNow`, `departAt`, `arriveBy`). Unused property removed; `PlanWhen.title` already supplies those labels. |
 | iOS `xcodebuild` (departure phrases) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (departure phrases) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |

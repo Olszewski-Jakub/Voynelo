@@ -4,14 +4,6 @@ private enum EndpointTarget: String, Identifiable {
     case from
     case to
     var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .leaveNow: return L10n.t("plan_leave_now")
-        case .departAt: return L10n.t("plan_depart_at")
-        case .arriveBy: return L10n.t("plan_arrive_by")
-        }
-    }
 }
 
 private struct PlannerStopPicker: View {
