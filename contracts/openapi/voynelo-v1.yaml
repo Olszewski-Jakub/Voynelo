@@ -112,7 +112,7 @@ paths:
     get:
       summary: Route detail
       operationId: getRoute
-      description: Canonical route id is providerId/feedId/externalId.
+      description: Canonical route id is providerId/feedId/externalId. agencyUrl is the published operator URL when it is http or https. Blank, missing, and other schemes stay null.
       parameters:
         - name: providerId
           in: path
@@ -216,7 +216,8 @@ paths:
         stay unchanged. Stale trip updates are rejected. Estimated times stay
         null when there is no delay evidence. Stop times are returned 400 at a
         time. stopOffset skips earlier stops. stopTimesTruncated is true when
-        more stop times exist past this page.
+        more stop times exist past this page. agencyUrl is the published operator
+        URL when it is http or https. Blank, missing, and other schemes stay null.
       parameters:
         - name: providerId
           in: path

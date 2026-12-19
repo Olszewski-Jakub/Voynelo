@@ -193,6 +193,7 @@ class GtfsScheduleIT {
                 jsonPath("$.longName") { value("College Green City Loop (SYNTHETIC)") }
                 jsonPath("$.agencyId") { value("aurora") }
                 jsonPath("$.agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
+                jsonPath("$.agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1") }
                 jsonPath("$.routeType") { value(3) }
                 jsonPath("$.mode") { value("BUS") }
@@ -422,6 +423,7 @@ class GtfsScheduleIT {
                 jsonPath("$.routeShortName") { value("B1") }
                 jsonPath("$.agencyId") { value("aurora") }
                 jsonPath("$.agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
+                jsonPath("$.agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.tripShortName") { value("SYN-OWL") }
                 jsonPath("$.blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.wheelchairAccessible") { value(1) }

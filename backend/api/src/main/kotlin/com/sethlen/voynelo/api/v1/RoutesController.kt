@@ -30,6 +30,7 @@ class RoutesController(
                 "from patterns that operate on the requested service date when one exists. " +
                 "serviceDate defaults to the route agency local date. The route timezone is the route agency timezone. " +
                 "agencyName is the published operator name when the route agency is in the snapshot. Missing name stays null. " +
+                "agencyUrl is the published operator URL when it is http or https. Blank, missing, and other schemes stay null. " +
                 "Each direction includes the representative trip's published GTFS trip short name when that trip has one. Missing name stays null. Each direction includes the representative trip's published GTFS block_id when that trip has one. Blank or missing stays null. Each direction includes wheelchair_accessible and bikes_allowed when the representative trip value is 1 or 2. Blank, 0, and unknown stay null. " +
                 "Directions are returned 12 at a time. directionOffset skips earlier patterns. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points on each returned pattern. " +

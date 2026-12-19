@@ -42,6 +42,7 @@ import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowl
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
@@ -165,6 +166,9 @@ fun RouteDetailScreen(
                     )
                     publishedAgencyName(route.agencyName)?.let { agencyName ->
                         Text(agencyName)
+                    }
+                    publishedAgencyUrl(route.agencyUrl)?.let { agencyUrl ->
+                        Text(stringResource(R.string.agency_url_value, agencyUrl))
                     }
                     Text(stringResource(R.string.label_agency_value, route.agencyId ?: "—"))
                     Text(stringResource(R.string.label_snapshot_value, route.snapshotId))

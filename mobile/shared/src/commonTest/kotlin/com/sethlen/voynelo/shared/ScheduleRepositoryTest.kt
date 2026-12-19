@@ -17,6 +17,7 @@ import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
@@ -366,7 +367,12 @@ class ScheduleRepositoryTest {
             assertEquals("11111111-1111-1111-1111-111111111111", route.snapshotId)
             assertEquals(0, route.directions.size)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", route.agencyName)
+            assertEquals("https://example.invalid/aurora", route.agencyUrl)
+            assertEquals("https://example.invalid/aurora", publishedAgencyUrl(route.agencyUrl))
             assertEquals(null, publishedAgencyName("  "))
+            assertEquals(null, publishedAgencyUrl("  "))
+            assertEquals(null, publishedAgencyUrl("javascript:alert(1)"))
+            assertEquals(null, publishedAgencyUrl("ftp://example.invalid/aurora"))
         }
 
     @Test
@@ -573,6 +579,7 @@ class ScheduleRepositoryTest {
             assertEquals("FFFFFF", trip.textColor)
             assertEquals("aurora", trip.agencyId)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", trip.agencyName)
+            assertEquals("https://example.invalid/aurora", trip.agencyUrl)
             assertEquals("2026-12-19", trip.serviceDate)
             assertEquals(true, trip.operatesOnServiceDate)
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
@@ -1212,6 +1219,7 @@ class ScheduleRepositoryTest {
               "textColor": "FFFFFF",
               "agencyId": "aurora",
               "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
+              "agencyUrl": "https://example.invalid/aurora",
               "providerId": "xx-aurora",
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111"
@@ -1232,6 +1240,7 @@ class ScheduleRepositoryTest {
               "textColor": "FFFFFF",
               "agencyId": "aurora",
               "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
+              "agencyUrl": "https://example.invalid/aurora",
               "providerId": "xx-aurora",
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111",
@@ -1334,6 +1343,7 @@ class ScheduleRepositoryTest {
               "textColor": "FFFFFF",
               "agencyId": "aurora",
               "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
+              "agencyUrl": "https://example.invalid/aurora",
               "stopTimes": [
                 {
                   "id": "xx-aurora/transit/aurora:college-green",

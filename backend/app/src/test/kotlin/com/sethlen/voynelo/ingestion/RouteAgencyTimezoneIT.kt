@@ -56,11 +56,17 @@ class RouteAgencyTimezoneIT {
         val east = scheduleQueryService.routeById("ie.nta/schedules/east-route", date)
         assertThat(west.timeZone).isEqualTo("Europe/Dublin")
         assertThat(east.timeZone).isEqualTo("Europe/London")
+        assertThat(west.agencyUrl).isEqualTo("https://example.invalid/west")
+        assertThat(east.agencyUrl).isNull()
         assertThat(west.directions.single().stops).allMatch { it.timeZone == "Europe/Dublin" }
         assertThat(east.directions.single().stops).allMatch { it.timeZone == "Europe/London" }
 
         val westTrip = scheduleQueryService.tripById("ie.nta/schedules/west-trip", date)
         val eastTrip = scheduleQueryService.tripById("ie.nta/schedules/east-trip", date)
+        assertThat(west.agencyUrl).isEqualTo("https://example.invalid/west")
+        assertThat(east.agencyUrl).isNull()
+        assertThat(westTrip.agencyUrl).isEqualTo("https://example.invalid/west")
+        assertThat(eastTrip.agencyUrl).isNull()
         assertThat(westTrip.timeZone).isEqualTo("Europe/Dublin")
         assertThat(eastTrip.timeZone).isEqualTo("Europe/London")
 
@@ -91,7 +97,7 @@ class RouteAgencyTimezoneIT {
                 "agency.txt",
                 "agency_id,agency_name,agency_url,agency_timezone\n" +
                     "WEST,West Agency,https://example.invalid/west,Europe/Dublin\n" +
-                    "EAST,East Agency,https://example.invalid/east,Europe/London\n",
+                    "EAST,East Agency,javascript:alert(1),Europe/London\n",
             )
             entry(
                 "stops.txt",

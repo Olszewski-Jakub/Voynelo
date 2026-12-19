@@ -335,6 +335,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
+                       (SELECT a.agency_url FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_url,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
@@ -560,6 +563,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
+                       (SELECT a.agency_url FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_url,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
@@ -607,6 +613,7 @@ class ScheduleQueryService(
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyId = rs.getString("agency_id"),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
+                        agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         stopTimes = emptyList(),
                         shape = emptyList(),
                     )
@@ -1298,6 +1305,7 @@ class ScheduleQueryService(
                 textColor = publishedRouteColor(rs.getString("route_text_color")),
                 agencyId = rs.getString("agency_id"),
                 agencyName = publishedPlatform(rs.getString("agency_name")),
+                agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                 providerId = rs.getString("provider_id"),
                 feedId = rs.getString("feed_id"),
                 snapshotId = rs.getObject("snapshot_id", UUID::class.java),
@@ -1314,6 +1322,16 @@ class ScheduleQueryService(
     )
 
     private fun publishedPlatform(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** Publish an agency URL only when the stored value is http or https and has no whitespace. */
+    private fun publishedAgencyUrl(raw: String?): String? {
+        val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (value.any { it.isWhitespace() }) return null
+        val scheme = value.substringBefore("://", missingDelimiterValue = "").lowercase()
+        if (scheme != "http" && scheme != "https") return null
+        if (!value.contains("://")) return null
+        return value
+    }
 
     /** GTFS pickup and drop-off types are 0 regular, 1 none, 2 phone, 3 coordinate. Other values stay unpublished. */
     private fun publishedBoardType(raw: Any?): Int? {

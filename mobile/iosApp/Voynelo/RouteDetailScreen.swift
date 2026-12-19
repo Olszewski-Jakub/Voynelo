@@ -110,6 +110,11 @@ struct RouteDetailScreen: View {
                     } else if let agency = route.agencyId {
                         labeled(L10n.t("label_agency"), agency)
                     }
+                    if let agencyUrl = publishedAgencyUrl(route.agencyUrl) {
+                        Text(L10n.format("agency_url_value", agencyUrl))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     labeled(L10n.t("label_snapshot"), route.snapshotId)
                     if let serviceDate = route.serviceDate, !serviceDate.isEmpty {
                         labeled(L10n.t("label_service_date"), serviceDate)

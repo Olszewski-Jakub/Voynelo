@@ -39,6 +39,7 @@ import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // p
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
@@ -234,6 +235,13 @@ private fun TripDetailContent(
         publishedAgencyName(trip.agencyName)?.let { agencyName ->
             Text(
                 agencyName,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedAgencyUrl(trip.agencyUrl)?.let { agencyUrl ->
+            Text(
+                stringResource(R.string.agency_url_value, agencyUrl),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

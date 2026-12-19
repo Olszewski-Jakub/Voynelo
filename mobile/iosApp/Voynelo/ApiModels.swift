@@ -245,6 +245,18 @@ func publishedAgencyName(_ raw: String?) -> String? {
     return name.isEmpty ? nil : name
 }
 
+func publishedAgencyUrl(_ raw: String?) -> String? {
+    let value = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if value.isEmpty || value.contains(where: { $0.isWhitespace }) {
+        return nil
+    }
+    let scheme = value.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false).first?.lowercased() ?? "" // pragma: allowlist secret
+    guard scheme == "http" || scheme == "https", value.contains("://") else {
+        return nil
+    }
+    return value
+}
+
 func publishedStopCodeLabel(_ stopCode: String?) -> String? {
     let code = stopCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return code.isEmpty ? nil : L10n.format("stop_code_value", code)
@@ -544,6 +556,7 @@ struct RouteDetailResponse: Decodable, Sendable {
     let textColor: String?
     let agencyId: String?
     var agencyName: String? = nil
+    var agencyUrl: String? = nil
     let providerId: String
     let feedId: String
     let snapshotId: String
@@ -565,6 +578,7 @@ struct RouteDetailResponse: Decodable, Sendable {
             textColor: textColor,
             agencyId: agencyId,
             agencyName: agencyName,
+            agencyUrl: agencyUrl,
             providerId: providerId,
             feedId: feedId,
             snapshotId: snapshotId,
@@ -680,6 +694,7 @@ struct TripDetailResponse: Decodable, Sendable {
     var textColor: String? = nil
     var agencyId: String? = nil
     var agencyName: String? = nil
+    var agencyUrl: String? = nil
     var blockId: String? = nil
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
@@ -718,6 +733,7 @@ struct TripDetailResponse: Decodable, Sendable {
             textColor: textColor,
             agencyId: agencyId,
             agencyName: agencyName,
+            agencyUrl: agencyUrl,
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,
@@ -758,6 +774,7 @@ struct TripDetailResponse: Decodable, Sendable {
             textColor: textColor,
             agencyId: agencyId,
             agencyName: agencyName,
+            agencyUrl: agencyUrl,
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,

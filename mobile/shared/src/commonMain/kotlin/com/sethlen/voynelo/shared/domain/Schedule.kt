@@ -176,6 +176,15 @@ fun publishedStopCodeLabel(
 /** Published agency name. Blank or missing stays absent. */
 fun publishedAgencyName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
 
+/** Published agency URL only when it is http or https and has no whitespace. */
+fun publishedAgencyUrl(raw: String?): String? {
+    val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (value.any { it.isWhitespace() }) return null
+    val scheme = value.substringBefore("://", missingDelimiterValue = "").lowercase()
+    if (scheme != "http" && scheme != "https") return null
+    return value
+}
+
 /** Published GTFS trip short name. Blank or missing stays absent. */
 fun publishedTripShortName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -386,6 +395,7 @@ data class RouteDetail(
     val textColor: String? = null,
     val agencyId: String? = null,
     val agencyName: String? = null,
+    val agencyUrl: String? = null,
     val providerId: String,
     val feedId: String,
     /** UUID string from the published snapshot. */
@@ -450,6 +460,7 @@ data class TripDetail(
     val textColor: String? = null,
     val agencyId: String? = null,
     val agencyName: String? = null,
+    val agencyUrl: String? = null,
     val blockId: String? = null,
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
