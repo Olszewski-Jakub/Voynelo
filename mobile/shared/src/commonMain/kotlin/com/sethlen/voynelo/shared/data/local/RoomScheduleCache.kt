@@ -6,6 +6,7 @@ import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
 import kotlinx.serialization.json.Json
 
@@ -48,6 +49,26 @@ class RoomScheduleCache(
             CachedDeparturesEntity(
                 queryKey = query.cacheKey,
                 payloadJson = json.encodeToString(StopDeparturesResponse.serializer(), response),
+                fetchedAtEpochMs = fetchedAtEpochMs,
+            ),
+        )
+    }
+
+    override suspend fun getRouteDetail(cacheKey: String): ScheduleFetch<RouteDetail>? {
+        val row = dao.getDepartures(cacheKey) ?: return null
+        val payload = json.decodeFromString(RouteDetail.serializer(), row.payloadJson)
+        return ScheduleFetch(payload, ScheduleDataSource.CACHE, row.fetchedAtEpochMs)
+    }
+
+    override suspend fun putRouteDetail(
+        cacheKey: String,
+        response: RouteDetail,
+        fetchedAtEpochMs: Long,
+    ) {
+        dao.putDepartures(
+            CachedDeparturesEntity(
+                queryKey = cacheKey,
+                payloadJson = json.encodeToString(RouteDetail.serializer(), response),
                 fetchedAtEpochMs = fetchedAtEpochMs,
             ),
         )

@@ -32,6 +32,7 @@ import com.sethlen.voynelo.shared.domain.RouteDirection // pragma: allowlist sec
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
@@ -117,6 +118,12 @@ fun RouteDetailScreen(
                             .padding(16.dp)
                             .verticalScroll(rememberScrollState()),
                 ) {
+                    CachedRouteHonesty(
+                        fromCache = ui.routeFromCache,
+                        scheduleCacheStale = ui.routeCacheStale,
+                        fetchedAtEpochMs = ui.routeFetchedAtEpochMs,
+                        timeZone = route.timeZone,
+                    )
                     Text(
                         listOfNotNull(route.shortName, route.longName)
                             .joinToString(" — ")
@@ -142,7 +149,14 @@ fun RouteDetailScreen(
                     route.serviceDate?.let {
                         Text(stringResource(R.string.service_date_named, it), style = MaterialTheme.typography.bodySmall)
                     }
-                    RouteTimetable(ui.timetable, route.serviceDate, onOpenTrip)
+                    RouteTimetable(
+                        timetable = ui.timetable,
+                        serviceDate = route.serviceDate,
+                        fromCache = ui.timetableFromCache,
+                        scheduleCacheStale = ui.timetableCacheStale,
+                        fetchedAtEpochMs = ui.timetableFetchedAtEpochMs,
+                        onOpenTrip = onOpenTrip,
+                    )
                     RoutePatterns(
                         route = route,
                         loadingMoreDirections = ui.loadingMoreDirections,
@@ -169,9 +183,62 @@ fun RouteDetailScreen(
 
 
 @Composable
+private fun CachedRouteHonesty(
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
+    timeZone: String?,
+) {
+    if (!fromCache && !scheduleCacheStale) return
+    if (scheduleCacheStale) {
+        OfflineBanner(message = stringResource(R.string.route_cache_stale))
+    } else {
+        OfflineBanner(message = stringResource(R.string.route_cache_shown))
+    }
+    val routeFetched = stringResource(R.string.route_cache_fetched_at)
+    val timestamp =
+        cachedScheduleTimestampLabel(
+            fetchedAtEpochMs,
+            timeZone,
+            scheduleCopy().copy(cacheFetched = { formatted, zone -> routeFetched.format(formatted, zone) }),
+        )
+    Text(
+        timestamp,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun CachedTimetableHonesty(
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
+    timeZone: String?,
+) {
+    if (!fromCache && !scheduleCacheStale) return
+    if (scheduleCacheStale) {
+        OfflineBanner(message = stringResource(R.string.departures_cache_stale))
+    } else {
+        OfflineBanner(message = stringResource(R.string.departures_cache_shown))
+    }
+    val timestamp = cachedScheduleTimestampLabel(fetchedAtEpochMs, timeZone, scheduleCopy())
+    Text(
+        timestamp,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
+
+@Composable
 private fun RouteTimetable(
     timetable: RouteDeparturesResponse?,
     serviceDate: String?,
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
 ) {
     Text(
@@ -179,6 +246,7 @@ private fun RouteTimetable(
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(top = 16.dp),
     )
+    CachedTimetableHonesty(fromCache, scheduleCacheStale, fetchedAtEpochMs, timetable?.timeZone)
     if (timetable != null) {
         val freshness = parseFreshness(timetable.freshness)
         if (freshness == FreshnessKind.STALE) {

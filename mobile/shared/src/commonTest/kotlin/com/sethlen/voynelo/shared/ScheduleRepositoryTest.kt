@@ -585,6 +585,42 @@ class ScheduleRepositoryTest {
         }
 
     @Test
+    fun `route detail falls back to cache when offline`() =
+        runTest {
+            val cache = InMemoryScheduleCache()
+            val seeded =
+                KtorScheduleRepository(mockClient(HttpStatusCode.OK, ROUTE_JSON), cache, clock)
+                    .routeDetailFetch("xx-aurora", "transit", "aurora:bus1", "2026-12-19")
+                    .getOrThrow()
+            assertEquals(ScheduleDataSource.NETWORK, seeded.source)
+            assertEquals("B1", seeded.data.shortName)
+
+            val cached =
+                KtorScheduleRepository(
+                    mockClient(HttpStatusCode.ServiceUnavailable, "down"),
+                    cache,
+                    clock,
+                ).routeDetailFetch("xx-aurora", "transit", "aurora:bus1", "2026-12-19").getOrThrow()
+            assertEquals(ScheduleDataSource.CACHE, cached.source)
+            assertEquals("B1", cached.data.shortName)
+            assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
+
+            val otherPage =
+                KtorScheduleRepository(
+                    mockClient(HttpStatusCode.ServiceUnavailable, "down"),
+                    cache,
+                    clock,
+                ).routeDetailFetch(
+                    "xx-aurora",
+                    "transit",
+                    "aurora:bus1",
+                    "2026-12-19",
+                    directionOffset = 1,
+                )
+            assertTrue(otherPage.isFailure)
+        }
+
+    @Test
     fun `route timetable falls back to cache when offline`() =
         runTest {
             val cache = InMemoryScheduleCache()

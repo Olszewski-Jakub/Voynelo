@@ -23,6 +23,13 @@ data class DeparturesScheduleFetchDto(
 )
 
 @Serializable
+data class RouteDetailScheduleFetchDto(
+    val source: String,
+    val fetchedAtEpochMs: Long,
+    val data: RouteDetail,
+)
+
+@Serializable
 data class RouteDeparturesScheduleFetchDto(
     val source: String,
     val fetchedAtEpochMs: Long,
@@ -50,6 +57,16 @@ object ScheduleFetchJson {
         json.encodeToString(
             DeparturesScheduleFetchDto.serializer(),
             DeparturesScheduleFetchDto(
+                source = fetch.source.name,
+                fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                data = fetch.data,
+            ),
+        )
+
+    fun encodeRouteDetail(fetch: ScheduleFetch<RouteDetail>): String =
+        json.encodeToString(
+            RouteDetailScheduleFetchDto.serializer(),
+            RouteDetailScheduleFetchDto(
                 source = fetch.source.name,
                 fetchedAtEpochMs = fetch.fetchedAtEpochMs,
                 data = fetch.data,

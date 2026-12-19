@@ -6,6 +6,7 @@ import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowl
 import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
@@ -61,4 +62,7 @@ object SharedSdkIos { // pragma: allowlist secret
 
     fun routeDeparturesFetchUseCase(apiBaseUrl: String): GetRouteDeparturesFetchUseCase =
         SharedSdk.getRouteDeparturesFetchUseCase(start(apiBaseUrl))
+
+    fun routeDetailFetchUseCase(apiBaseUrl: String): GetRouteDetailFetchUseCase =
+        SharedSdk.getRouteDetailFetchUseCase(start(apiBaseUrl))
 }

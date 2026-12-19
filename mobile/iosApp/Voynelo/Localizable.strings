@@ -127,6 +127,9 @@
 "could_not_load_departures" = "Could not load departures";
 "departures_cache_stale" = "Departures schedule cache is stale — reconnect for a fresh snapshot.";
 "departures_cache_shown" = "Showing last-fetched departures cache — reconnect for a fresh schedule snapshot.";
+"route_cache_stale" = "Route schedule cache is stale — reconnect for a fresh snapshot.";
+"route_cache_shown" = "Showing last-fetched route cache — reconnect for a fresh schedule snapshot.";
+"route_cache_fetched_at" = "Cached route fetched at %@ %@";
 "nearby_title_short" = "Nearby";
 "loading_nearby" = "Loading nearby stops…";
 "no_stops_nearby" = "No stops nearby";

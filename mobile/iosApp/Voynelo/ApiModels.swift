@@ -864,8 +864,29 @@ enum ScheduleProvenance: String, Decodable, Sendable {
     }
 }
 
+/// Visible timestamp for a cached route pattern. A missing fetch time is never invented.
+func cachedRouteTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "route_cache_fetched_at"
+    )
+}
+
 /// Visible timestamp for cached departure boards. A missing fetch time is never invented.
 func cachedDeparturesTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "cache_fetched_at"
+    )
+}
+
+private func cachedScheduleTimestampLabel(
+    fetchedAtEpochMs: Int64,
+    timeZone: String?,
+    fetchedKey: String
+) -> String {
     guard fetchedAtEpochMs > 0 else {
         return L10n.t("cache_timestamp_unavailable")
     }
@@ -879,7 +900,7 @@ func cachedDeparturesTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) 
     formatter.timeZone = TimeZone(identifier: zoneName) ?? TimeZone(secondsFromGMT: 0)
     let date = Date(timeIntervalSince1970: TimeInterval(fetchedAtEpochMs) / 1000)
     let zoneLabel = formatter.timeZone?.identifier ?? "UTC"
-    return L10n.format("cache_fetched_at", formatter.string(from: date), zoneLabel)
+    return L10n.format(fetchedKey, formatter.string(from: date), zoneLabel)
 }
 
 /// Envelope returned by `ScheduleService` / `ScheduleIosFacade` JSON.

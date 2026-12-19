@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — favourite routes and stop destinations show the next remaining departure <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — route screens timestamp a cached route and timetable <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Route cache timestamps:** Route detail and route timetables now fall back to the last successful fetch when the network fails. Each cached page is keyed by route, service date, and page offsets, so a later page cannot reuse an earlier page. Android and iOS route screens show a cache or stale banner and the fetch timestamp when the route or timetable came from cache. A missing fetch time stays unavailable and is never invented. A failed fetch with no usable cache still says the timetable could not be loaded. Live Aurora B1 on 2026-12-19 returns 4 patterns and timetable rows cancelled `09:00:00` and Night Owl `23:45:00`. Shared unit tests 84 PASS. Android unit tests 70 PASS. `assembleDebug` PASS. Shared iOS simulator compile PASS. Catalogs 665/665. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Favourite route and destination departures:** Favourite route rows load the published route timetable, keep only remaining departures for the current agency date, and show the next headsign, time, and freshness. A cached timetable shows its fetch timestamp. A failed fetch says the departure is unavailable and does not invent one. A favourite destination with a stop id shows the same remaining-departure caption as a favourite stop. Route timetables now fall back to the last successful fetch when the network fails. Saturday 2026-12-19 15:53 Europe/Dublin B1 timetable is cancelled `09:00:00` and Night Owl `23:45:00`; the remaining row is the Night Owl. Shared unit tests 83 PASS. Android unit tests 69 PASS. `assembleDebug` PASS. Catalogs 662/662. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Route pattern stop paging:** `GET /v1/routes/{id}` accepts `stopOffset` from 0 to 10000 and returns at most 400 stop calls on each pattern. `stopsTruncated` stays true when later stops remain. Android and iOS route screens can load the next page for that pattern and keep the stops and shape already shown. Live Aurora B1 on 2026-12-19 starts the Saturday pattern at College Green, Trinity Gate, and Harbour Terminal. `stopOffset=1` starts at Trinity Gate, sequence 2. `stopOffset=10001` returns 400. `GtfsScheduleIT` 8 PASS. Shared unit tests 81 PASS. Android unit tests 68 PASS. `assembleDebug` PASS. Catalogs 662/662. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Route pattern and shape paging:** `GET /v1/routes/{id}` accepts `directionOffset` and `shapeOffset`, each from 0 to 10000. Directions stay capped at 12 and shape points at 4000. `GET /v1/trips/{id}` accepts the same `shapeOffset`. Android and iOS route and trip screens can load the next page. Live Aurora B1 on 2026-12-19 returns Saturday, DST, Night Owl, and inbound patterns. `directionOffset=1` starts at the DST pattern. `shapeOffset=1` starts at shape sequence 2. The overnight trip shape has 9 points, and `shapeOffset=1` starts at sequence 2. Offsets of 10001 return 400. `GtfsScheduleIT` 8 PASS. Shared unit tests 81 PASS. Android unit tests 68 PASS. `assembleDebug` PASS. Catalogs 661/661. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
@@ -112,6 +113,13 @@ Updated: 19 December 2026 (Europe/Dublin) — favourite routes and stop destinat
 
 | Gate | Result |
 | --- | --- |
+| `ScheduleRepositoryTest` (route cache) | PASS — 28 tests, 0 failures; route detail falls back to cache and a later offset does not reuse the first page |
+| `RouteDetailViewModelTest` (route cache) | PASS — 3 tests, 0 failures; a cached route and timetable keep fetch time `1700000000000` |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (route cache) | PASS — shared 84 / Android 70, 0 failures |
+| `:shared:compileKotlinIosSimulatorArm64` (route cache) | PASS — shared iOS facade compiled |
+| `scripts/check-string-catalogs.sh` (route cache) | PASS — 665 Android keys and 665 iOS keys |
+| `scripts/check-ios-pbxproj.sh` (route cache) | PASS — 32 Swift sources registered |
+| iOS `xcodebuild` / Android emulator UI (route cache) | NOT RUN — Linux agent has no Xcode or Android emulator |
 | `AlertActivePeriodTest` (alert timestamps) | PASS — 2 tests, 0 failures; the labelled alert carries source `2024-12-16T16:00:00Z` and received `2024-12-16T16:00:30Z` |
 | `GtfsRtDeparturesIT` (alert timestamps) | PASS — 8 tests, 0 failures; disruptions alert includes the same source and receipt times |
 | Shared `RealtimeRepositoryTest` (alert timestamps) | PASS — alert and disruption payloads keep per-alert `sourceTimestamp` |

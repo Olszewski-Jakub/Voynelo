@@ -103,6 +103,9 @@
     <string name="departures_all_cancelled">Every remaining departure on this board is cancelled. Do not treat times as a running service.</string>
     <string name="departures_cache_stale">Departures schedule cache is stale — reconnect for a fresh snapshot.</string>
     <string name="departures_cache_shown">Showing last-fetched departures cache — reconnect for a fresh schedule snapshot.</string>
+    <string name="route_cache_stale">Route schedule cache is stale — reconnect for a fresh snapshot.</string>
+    <string name="route_cache_shown">Showing last-fetched route cache — reconnect for a fresh schedule snapshot.</string>
+    <string name="route_cache_fetched_at">Cached route fetched at %1$s %2$s</string>
     <string name="nearby_title">Nearby stops</string>
     <string name="loading_nearby">Loading nearby stops…</string>
     <string name="no_stops_nearby">No stops nearby</string>

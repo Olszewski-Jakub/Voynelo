@@ -92,6 +92,50 @@ struct ScheduleServiceBackend {
         #endif
     }
 
+    func routeDetail(
+        routeId: String,
+        serviceDate: String? = nil,
+        directionOffset: Int = 0,
+        shapeOffset: Int = 0,
+        stopOffset: Int = 0
+    ) async throws -> ScheduleFetchEnvelope<RouteDetailResponse> {
+        guard let parts = CanonicalTransitId.parts(of: routeId) else {
+            throw ApiClientError.invalidCanonicalId(routeId)
+        }
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        let useCase = SharedSdkHost.routeDetailFetchUseCase()
+        let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
+            ScheduleIosFacade().routeDetail(
+                useCase: useCase,
+                providerId: parts.providerId,
+                feedId: parts.feedId,
+                externalId: parts.externalId,
+                serviceDate: serviceDate,
+                directionOffset: Int32(directionOffset),
+                shapeOffset: Int32(shapeOffset),
+                stopOffset: Int32(stopOffset)
+            ) { payload, error in
+                Self.resumeJSON(
+                    continuation: continuation,
+                    payload: payload,
+                    error: error,
+                    emptyMessage: "Empty route detail response"
+                )
+            }
+        }
+        return try decode(ScheduleFetchEnvelope<RouteDetailResponse>.self, from: jsonPayload)
+        #else
+        let route = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+            routeId: routeId,
+            serviceDate: serviceDate,
+            directionOffset: directionOffset,
+            shapeOffset: shapeOffset,
+            stopOffset: stopOffset
+        )
+        return ScheduleFetchEnvelope(source: .network, fetchedAtEpochMs: 0, data: route)
+        #endif
+    }
+
     func routeDepartures(
         routeId: String,
         serviceDate: String? = nil

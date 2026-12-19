@@ -486,6 +486,7 @@ struct ScheduleProvenanceBannerView: View {
     enum Surface {
         case nearby
         case departures
+        case route
     }
 
     var body: some View {
@@ -505,6 +506,8 @@ struct ScheduleProvenanceBannerView: View {
             return L10n.t("nearby_cache_stale")
         case .departures:
             return L10n.t("departures_cache_stale")
+        case .route:
+            return L10n.t("route_cache_stale")
         }
     }
 
@@ -514,6 +517,8 @@ struct ScheduleProvenanceBannerView: View {
             return L10n.t("nearby_cache_shown")
         case .departures:
             return L10n.t("departures_cache_shown")
+        case .route:
+            return L10n.t("route_cache_shown")
         }
     }
 }

@@ -27,6 +27,7 @@ import com.sethlen.voynelo.shared.data.platformEpochClock // pragma: allowlist s
 import com.sethlen.voynelo.shared.domain.GetCapabilitiesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDeparturesUseCase // pragma: allowlist secret
@@ -65,6 +66,7 @@ fun sharedModule(apiConfig: ApiConfig): Module =
         single { GetStopDeparturesUseCase(get()) }
         single { SearchScheduleUseCase(get()) }
         single { GetRouteDetailUseCase(get()) }
+        single { GetRouteDetailFetchUseCase(get()) }
         single { GetRouteDeparturesUseCase(get()) }
         single { GetRouteDeparturesFetchUseCase(get()) }
         single { GetTripDetailUseCase(get()) }

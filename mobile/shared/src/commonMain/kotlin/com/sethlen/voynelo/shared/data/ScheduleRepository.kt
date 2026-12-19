@@ -43,6 +43,19 @@ interface ScheduleRepository {
         stopOffset: Int = 0,
     ): Result<RouteDetail>
 
+    suspend fun routeDetailFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String? = null,
+        directionOffset: Int = 0,
+        shapeOffset: Int = 0,
+        stopOffset: Int = 0,
+    ): Result<ScheduleFetch<RouteDetail>> =
+        routeDetail(providerId, feedId, externalId, serviceDate, directionOffset, shapeOffset, stopOffset).map { route ->
+            ScheduleFetch(route, ScheduleDataSource.NETWORK, 0L)
+        }
+
     suspend fun routeDepartures(
         providerId: String,
         feedId: String,
@@ -151,7 +164,20 @@ class KtorScheduleRepository(
         shapeOffset: Int,
         stopOffset: Int,
     ): Result<RouteDetail> =
-        try {
+        routeDetailFetch(providerId, feedId, externalId, serviceDate, directionOffset, shapeOffset, stopOffset).map { it.data }
+
+    override suspend fun routeDetailFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
+        stopOffset: Int,
+    ): Result<ScheduleFetch<RouteDetail>> {
+        val cacheKey =
+            routeDetailCacheKey(providerId, feedId, externalId, serviceDate, directionOffset, shapeOffset, stopOffset)
+        return try {
             val response =
                 client.get("v1/routes/$providerId/$feedId/$externalId") {
                     serviceDate?.takeIf { it.isNotBlank() }?.let { parameter("serviceDate", it) }
@@ -161,21 +187,35 @@ class KtorScheduleRepository(
                 }
             when {
                 response.status.value == 404 ->
-                    Result.failure(
+                    failureOrCacheRouteDetail(
+                        cacheKey,
                         RepositoryException(AppError.NotFound(response.bodyAsText().ifBlank { "Route not found" })),
                     )
                 !response.status.isSuccess() ->
-                    Result.failure(httpError(response.status.value, response.bodyAsText()))
-                else -> Result.success(response.body())
+                    failureOrCacheRouteDetail(cacheKey, httpError(response.status.value, response.bodyAsText()))
+                else -> {
+                    val body = response.body<RouteDetail>()
+                    val fetchedAt = clock.now()
+                    cache.putRouteDetail(cacheKey, body, fetchedAt)
+                    Result.success(ScheduleFetch(body, ScheduleDataSource.NETWORK, fetchedAt))
+                }
             }
         } catch (ex: SerializationException) {
-            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad route payload"), ex))
+            failureOrCacheRouteDetail(
+                cacheKey,
+                RepositoryException(AppError.Serialization(ex.message ?: "Bad route payload"), ex),
+            )
         } catch (ex: Throwable) {
             when (ex) {
-                is RepositoryException -> Result.failure(ex)
-                else -> Result.failure(RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex))
+                is RepositoryException -> failureOrCacheRouteDetail(cacheKey, ex)
+                else ->
+                    failureOrCacheRouteDetail(
+                        cacheKey,
+                        RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex),
+                    )
             }
         }
+    }
 
     override suspend fun routeDepartures(
         providerId: String,
@@ -384,6 +424,36 @@ class KtorScheduleRepository(
             ?: return Result.failure(error)
         return Result.success(cached.copy(source = source))
     }
+
+    private suspend fun failureOrCacheRouteDetail(
+        cacheKey: String,
+        error: RepositoryException,
+    ): Result<ScheduleFetch<RouteDetail>> {
+        val cached = cache.getRouteDetail(cacheKey) ?: return Result.failure(error)
+        val source = cachePolicy.classifyDepartures(cached.fetchedAtEpochMs, clock.now())
+            ?: return Result.failure(error)
+        return Result.success(cached.copy(source = source))
+    }
+
+    private fun routeDetailCacheKey(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
+        stopOffset: Int,
+    ): String =
+        listOf(
+            "route-detail",
+            providerId,
+            feedId,
+            externalId,
+            serviceDate.orEmpty(),
+            directionOffset,
+            shapeOffset,
+            stopOffset,
+        ).joinToString("|")
 
     private suspend fun failureOrCacheRouteDepartures(
         cacheKey: String,

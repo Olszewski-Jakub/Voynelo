@@ -2,8 +2,8 @@ package com.sethlen.voynelo // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetRouteDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDetailFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
@@ -46,8 +46,8 @@ class RouteDetailViewModelTest {
         val repository = FakeRouteSchedule()
         val vm =
             RouteDetailViewModel(
-                getRouteDetail = GetRouteDetailUseCase(repository),
-                getRouteDepartures = GetRouteDeparturesUseCase(repository),
+                getRouteDetail = GetRouteDetailFetchUseCase(repository),
+                getRouteDepartures = GetRouteDeparturesFetchUseCase(repository),
                 routeIdRaw = "xx-aurora.transit/schedules/aurora:bus1",
             )
         assertEquals(null, repository.lastServiceDate)
@@ -67,8 +67,8 @@ class RouteDetailViewModelTest {
         val repository = FakeRouteSchedule()
         val vm =
             RouteDetailViewModel(
-                getRouteDetail = GetRouteDetailUseCase(repository),
-                getRouteDepartures = GetRouteDeparturesUseCase(repository),
+                getRouteDetail = GetRouteDetailFetchUseCase(repository),
+                getRouteDepartures = GetRouteDeparturesFetchUseCase(repository),
                 routeIdRaw = "xx-aurora.transit/schedules/aurora:bus1",
             )
         val queriesAfterOpen = repository.queryCount
@@ -79,9 +79,29 @@ class RouteDetailViewModelTest {
         assertEquals("Enter a date as YYYY-MM-DD.", vm.dateError.value)
         assertTrue(vm.state.value is RouteDetailUiState.Content)
     }
+
+    @Test
+    fun cachedRouteAndTimetableKeepTheFetchTimestamp() {
+        val repository = FakeRouteSchedule(cached = true)
+        val vm =
+            RouteDetailViewModel(
+                getRouteDetail = GetRouteDetailFetchUseCase(repository),
+                getRouteDepartures = GetRouteDeparturesFetchUseCase(repository),
+                routeIdRaw = "xx-aurora.transit/schedules/aurora:bus1",
+            )
+        val state = vm.state.value as RouteDetailUiState.Content
+        assertTrue(state.routeFromCache)
+        assertTrue(state.timetableFromCache)
+        assertEquals(1_700_000_000_000L, state.routeFetchedAtEpochMs)
+        assertEquals(1_700_000_000_000L, state.timetableFetchedAtEpochMs)
+        assertEquals("B1", state.route.shortName)
+        assertEquals("09:00:00", state.timetable?.departures?.single()?.departureTime)
+    }
 }
 
-private class FakeRouteSchedule : ScheduleRepository {
+private class FakeRouteSchedule(
+    private val cached: Boolean = false, // pragma: allowlist secret
+) : ScheduleRepository {
     var lastServiceDate: String? = null
     var queryCount: Int = 0
 
@@ -120,6 +140,22 @@ private class FakeRouteSchedule : ScheduleRepository {
         )
     }
 
+    override suspend fun routeDetailFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
+        stopOffset: Int,
+    ): Result<ScheduleFetch<RouteDetail>> =
+        routeDetail(providerId, feedId, externalId, serviceDate, directionOffset, shapeOffset, stopOffset).map { route ->
+            ScheduleFetch(
+                route,
+                if (cached) ScheduleDataSource.CACHE else ScheduleDataSource.NETWORK,
+                if (cached) 1_700_000_000_000L else 0L,
+            )
+        }
 
     var lastTimetableDate: String? = null
 
@@ -155,6 +191,20 @@ private class FakeRouteSchedule : ScheduleRepository {
             ),
         )
     }
+
+    override suspend fun routeDeparturesFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): Result<ScheduleFetch<RouteDeparturesResponse>> =
+        routeDepartures(providerId, feedId, externalId, serviceDate).map { board ->
+            ScheduleFetch(
+                board,
+                if (cached) ScheduleDataSource.CACHE else ScheduleDataSource.NETWORK,
+                if (cached) 1_700_000_000_000L else 0L,
+            )
+        }
 
     override suspend fun tripDetail(
         providerId: String,

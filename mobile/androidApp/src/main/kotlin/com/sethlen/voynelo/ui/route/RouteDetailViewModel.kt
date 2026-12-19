@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetRouteDeparturesUseCase // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,12 +31,18 @@ sealed interface RouteDetailUiState {
         val loadingMoreDirections: Boolean = false, // pragma: allowlist secret
         val loadingShapeTripId: String? = null,
         val loadingStopsTripId: String? = null,
+        val routeFromCache: Boolean = false, // pragma: allowlist secret
+        val routeCacheStale: Boolean = false, // pragma: allowlist secret
+        val routeFetchedAtEpochMs: Long = 0L,
+        val timetableFromCache: Boolean = false, // pragma: allowlist secret
+        val timetableCacheStale: Boolean = false, // pragma: allowlist secret
+        val timetableFetchedAtEpochMs: Long = 0L,
     ) : RouteDetailUiState
 }
 
 class RouteDetailViewModel(
-    private val getRouteDetail: GetRouteDetailUseCase,
-    private val getRouteDepartures: GetRouteDeparturesUseCase,
+    private val getRouteDetail: GetRouteDetailFetchUseCase,
+    private val getRouteDepartures: GetRouteDeparturesFetchUseCase,
     private val routeIdRaw: String,
 ) : ViewModel() {
     private val routeId = CanonicalId.parse(routeIdRaw)
@@ -96,15 +104,25 @@ class RouteDetailViewModel(
             }
             _state.value = RouteDetailUiState.Loading
             getRouteDetail(routeId.providerId, routeId.feedId, routeId.externalId, requestedDate).fold(
-                onSuccess = { route ->
+                onSuccess = { fetch ->
                     val timetable =
                         getRouteDepartures(
                             routeId.providerId,
                             routeId.feedId,
                             routeId.externalId,
-                            requestedDate ?: route.serviceDate,
+                            requestedDate ?: fetch.data.serviceDate,
                         ).getOrNull()
-                    _state.value = RouteDetailUiState.Content(route, timetable)
+                    _state.value =
+                        RouteDetailUiState.Content(
+                            route = fetch.data,
+                            timetable = timetable?.data,
+                            routeFromCache = fetch.source == ScheduleDataSource.CACHE,
+                            routeCacheStale = fetch.source == ScheduleDataSource.STALE,
+                            routeFetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                            timetableFromCache = timetable?.source == ScheduleDataSource.CACHE,
+                            timetableCacheStale = timetable?.source == ScheduleDataSource.STALE,
+                            timetableFetchedAtEpochMs = timetable?.fetchedAtEpochMs ?: 0L,
+                        )
                 },
                 onFailure = { throwable ->
                     val error = throwable.toAppError()
@@ -136,13 +154,13 @@ class RouteDetailViewModel(
                 onSuccess = { page ->
                     val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
                     val seen = latest.route.directions.map { it.tripId }.toSet()
-                    val merged = latest.route.directions + page.directions.filter { it.tripId !in seen }
+                    val merged = latest.route.directions + page.data.directions.filter { it.tripId !in seen }
                     _state.value =
-                        latest.copy(
+                        latest.withRoutePage(page).copy(
                             route =
                                 latest.route.copy(
                                     directions = merged,
-                                    directionsTruncated = page.directionsTruncated && merged.size < 10_000,
+                                    directionsTruncated = page.data.directionsTruncated && merged.size < 10_000,
                                 ),
                             loadingMoreDirections = false, // pragma: allowlist secret
                         )
@@ -176,7 +194,7 @@ class RouteDetailViewModel(
             ).fold(
                 onSuccess = { page ->
                     val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
-                    val incoming = page.directions.firstOrNull { it.tripId == tripId }
+                    val incoming = page.data.directions.firstOrNull { it.tripId == tripId }
                     val updated =
                         latest.route.directions.map { current ->
                             if (current.tripId != tripId || incoming == null) {
@@ -191,7 +209,7 @@ class RouteDetailViewModel(
                             }
                         }
                     _state.value =
-                        latest.copy(
+                        latest.withRoutePage(page).copy(
                             route = latest.route.copy(directions = updated),
                             loadingShapeTripId = null,
                         )
@@ -226,7 +244,7 @@ class RouteDetailViewModel(
             ).fold(
                 onSuccess = { page ->
                     val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
-                    val incoming = page.directions.firstOrNull { it.tripId == tripId }
+                    val incoming = page.data.directions.firstOrNull { it.tripId == tripId }
                     val updated =
                         latest.route.directions.map { current ->
                             if (current.tripId != tripId || incoming == null) {
@@ -241,7 +259,7 @@ class RouteDetailViewModel(
                             }
                         }
                     _state.value =
-                        latest.copy(
+                        latest.withRoutePage(page).copy(
                             route = latest.route.copy(directions = updated),
                             loadingStopsTripId = null,
                         )
@@ -253,4 +271,14 @@ class RouteDetailViewModel(
             )
         }
     }
+}
+
+private fun RouteDetailUiState.Content.withRoutePage(page: ScheduleFetch<RouteDetail>): RouteDetailUiState.Content {
+    val cached = page.source == ScheduleDataSource.CACHE || page.source == ScheduleDataSource.STALE
+    if (!cached) return this
+    return copy(
+        routeFromCache = routeFromCache || page.source == ScheduleDataSource.CACHE,
+        routeCacheStale = routeCacheStale || page.source == ScheduleDataSource.STALE,
+        routeFetchedAtEpochMs = if (routeFetchedAtEpochMs > 0L) routeFetchedAtEpochMs else page.fetchedAtEpochMs,
+    )
 }

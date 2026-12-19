@@ -13,6 +13,10 @@ struct RouteDetailScreen: View {
     @State private var loadingShapeTripId: String?
     @State private var loadingStopsTripId: String?
     @State private var timetableFailed = false // pragma: allowlist secret
+    @State private var routeSource: ScheduleProvenance = .network
+    @State private var routeFetchedAtEpochMs: Int64 = 0
+    @State private var timetableSource: ScheduleProvenance = .network
+    @State private var timetableFetchedAtEpochMs: Int64 = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -115,6 +119,13 @@ struct RouteDetailScreen: View {
                         labeled(L10n.t("label_service_date"), serviceDate)
                     }
 
+                    if routeSource.isFromCache {
+                        ScheduleProvenanceBannerView(source: routeSource, surface: .route)
+                        Text(cachedRouteTimestampLabel(fetchedAtEpochMs: routeFetchedAtEpochMs, timeZone: route.timeZone))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
                     routeTimetable(route)
                     routePatterns(route)
 
@@ -135,6 +146,12 @@ struct RouteDetailScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("route_timetable"))
                 .font(.headline)
+            if timetableSource.isFromCache {
+                ScheduleProvenanceBannerView(source: timetableSource, surface: .departures)
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: timetableFetchedAtEpochMs, timeZone: timetable?.timeZone))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let timetable {
                 let freshness = ObservationFreshness(raw: timetable.freshness)
                 HStack(spacing: 8) {
@@ -351,24 +368,39 @@ struct RouteDetailScreen: View {
         phase = .loading
         timetable = nil
         timetableFailed = false // pragma: allowlist secret
+        routeSource = .network
+        routeFetchedAtEpochMs = 0
+        timetableSource = .network
+        timetableFetchedAtEpochMs = 0
         do {
-            let detail = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+            let fetch = try await ScheduleService.shared.routeDetail(
                 routeId: routeId,
                 serviceDate: requested.isEmpty ? nil : requested
             )
+            routeSource = fetch.source
+            routeFetchedAtEpochMs = fetch.fetchedAtEpochMs
             do {
-                timetable = try await VoyneloApiClient.shared.routeDepartures( // pragma: allowlist secret
+                let board = try await ScheduleService.shared.routeDepartures(
                     routeId: routeId,
-                    serviceDate: requested.isEmpty ? detail.serviceDate : requested
+                    serviceDate: requested.isEmpty ? fetch.data.serviceDate : requested
                 )
+                timetable = board.data
+                timetableSource = board.source
+                timetableFetchedAtEpochMs = board.fetchedAtEpochMs
             } catch {
                 timetableFailed = true
             }
-            phase = .content(detail)
+            phase = .content(fetch.data)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
-            phase = .error(error.localizedDescription)
+            let message = error.localizedDescription
+            let offlineHints = ["not connected", "network", "offline", "timed out", "could not connect"]
+            if offlineHints.contains(where: { message.localizedCaseInsensitiveContains($0) }) {
+                phase = .offline(message)
+            } else {
+                phase = .error(message)
+            }
         }
     }
     @MainActor
@@ -379,17 +411,18 @@ struct RouteDetailScreen: View {
         defer { loadingMoreDirections = false } // pragma: allowlist secret
         do {
             let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
-            let page = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+            let page = try await ScheduleService.shared.routeDetail(
                 routeId: routeId,
                 serviceDate: requested.isEmpty ? nil : requested,
                 directionOffset: shown.count
             )
+            noteRoutePage(page)
             var seen = Set(shown.map(\.tripId))
             var merged = shown
-            for direction in page.directions ?? [] where seen.insert(direction.tripId).inserted {
+            for direction in page.data.directions ?? [] where seen.insert(direction.tripId).inserted {
                 merged.append(direction)
             }
-            let truncated = page.directionsTruncated == true && merged.count < 10_000
+            let truncated = page.data.directionsTruncated == true && merged.count < 10_000
             phase = .content(current.replacingDirections(merged, truncated: truncated))
         } catch {
             // Keep the patterns already shown. The truncated note stays so the next page can be retried.
@@ -406,13 +439,14 @@ struct RouteDetailScreen: View {
         defer { loadingShapeTripId = nil }
         do {
             let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
-            let page = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+            let page = try await ScheduleService.shared.routeDetail(
                 routeId: routeId,
                 serviceDate: requested.isEmpty ? nil : requested,
                 directionOffset: index,
                 shapeOffset: shown.count
             )
-            guard let incoming = (page.directions ?? []).first(where: { $0.tripId == direction.tripId }) else { return }
+            noteRoutePage(page)
+            guard let incoming = (page.data.directions ?? []).first(where: { $0.tripId == direction.tripId }) else { return }
             var seen = Set(shown.map(\.sequence))
             var merged = shown
             for point in incoming.shape ?? [] where seen.insert(point.sequence).inserted {
@@ -428,6 +462,20 @@ struct RouteDetailScreen: View {
         }
     }
 
+
+    @MainActor
+    private func noteRoutePage(_ page: ScheduleFetchEnvelope<RouteDetailResponse>) {
+        guard page.source.isFromCache else { return }
+        if page.source == .stale {
+            routeSource = .stale
+        } else if routeSource == .network {
+            routeSource = .cache
+        }
+        if routeFetchedAtEpochMs <= 0 {
+            routeFetchedAtEpochMs = page.fetchedAtEpochMs
+        }
+    }
+
     @MainActor
     private func loadMoreStops(current: RouteDetailResponse, direction: RouteDirection) async {
         let shownDirections = current.directions ?? []
@@ -438,13 +486,14 @@ struct RouteDetailScreen: View {
         defer { loadingStopsTripId = nil }
         do {
             let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
-            let page = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+            let page = try await ScheduleService.shared.routeDetail(
                 routeId: routeId,
                 serviceDate: requested.isEmpty ? nil : requested,
                 directionOffset: index,
                 stopOffset: shown.count
             )
-            guard let incoming = (page.directions ?? []).first(where: { $0.tripId == direction.tripId }) else { return }
+            noteRoutePage(page)
+            guard let incoming = (page.data.directions ?? []).first(where: { $0.tripId == direction.tripId }) else { return }
             var seen = Set(shown.map(\.stopSequence))
             var merged = shown
             for stop in incoming.stops ?? [] where seen.insert(stop.stopSequence).inserted {
