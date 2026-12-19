@@ -931,6 +931,22 @@ func cachedTripTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> Str
     )
 }
 
+func searchCacheTimeZone(_ response: SearchResponse) -> String? {
+    searchCacheTimeZone(response.stops.map(\.timeZone) + response.routes.map(\.timeZone))
+}
+
+func searchCacheTimeZone(_ stops: [SearchStopHit]) -> String? {
+    searchCacheTimeZone(stops.map(\.timeZone))
+}
+
+private func searchCacheTimeZone(_ zones: [String?]) -> String? {
+    let published = Array(Set(zones.compactMap { zone -> String? in
+        let trimmed = zone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? nil : trimmed
+    }))
+    return published.count == 1 ? published[0] : nil
+}
+
 /// Visible timestamp for a cached search. A missing fetch time is never invented.
 func cachedSearchTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
     cachedScheduleTimestampLabel(

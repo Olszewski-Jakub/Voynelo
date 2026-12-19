@@ -7,6 +7,7 @@ struct SearchScreen: View {
     @State private var loadingMore = false // pragma: allowlist secret
     @State private var searchSource: ScheduleProvenance = .network
     @State private var searchFetchedAtEpochMs: Int64 = 0
+    @State private var searchTimeZone: String?
 
     var body: some View {
         NavigationStack {
@@ -69,7 +70,7 @@ struct SearchScreen: View {
             VStack(spacing: 8) {
                 if searchSource.isFromCache {
                     ScheduleProvenanceBannerView(source: searchSource, surface: .search)
-                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: nil))
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: searchTimeZone))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal)
@@ -89,7 +90,7 @@ struct SearchScreen: View {
                 if searchSource.isFromCache {
                     ScheduleProvenanceBannerView(source: searchSource, surface: .search)
                         .listRowBackground(Color.clear)
-                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: nil))
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: searchTimeZone))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
@@ -190,6 +191,7 @@ struct SearchScreen: View {
         guard trimmed.count >= 2 else {
             searchSource = .network
             searchFetchedAtEpochMs = 0
+            searchTimeZone = nil
             phase = trimmed.isEmpty ? nil : .empty(
                 title: L10n.t("search_keep_typing"),
                 detail: L10n.t("search_min_chars")
@@ -209,6 +211,7 @@ struct SearchScreen: View {
                 await MainActor.run {
                     searchSource = fetch.source
                     searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
+                    searchTimeZone = searchCacheTimeZone(response)
                     if response.stops.isEmpty && response.routes.isEmpty {
                         phase = .empty(
                             title: L10n.t("search_no_matches"),
@@ -266,7 +269,7 @@ struct SearchScreen: View {
                 let seen = Set(routes.map(\.id))
                 routes.append(contentsOf: page.routes.filter { !seen.contains($0.id) })
             }
-            phase = .content(
+            let merged =
                 SearchResponse(
                     query: current.query,
                     stops: stops,
@@ -274,7 +277,8 @@ struct SearchScreen: View {
                     stopsTruncated: stopsTruncated && page.stopsTruncated == true,
                     routesTruncated: routesTruncated && page.routesTruncated == true
                 )
-            )
+            searchTimeZone = searchCacheTimeZone(merged)
+            phase = .content(merged)
         } catch {
             phase = .content(current)
         }

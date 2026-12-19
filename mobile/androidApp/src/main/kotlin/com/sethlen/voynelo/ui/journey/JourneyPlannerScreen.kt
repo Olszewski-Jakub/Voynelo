@@ -47,6 +47,7 @@ import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
@@ -282,6 +283,7 @@ fun JourneyPlannerScreen(
                                         fromCache = result.fromCache,
                                         scheduleCacheStale = result.scheduleCacheStale,
                                         fetchedAtEpochMs = result.fetchedAtEpochMs,
+                                        timeZone = searchCacheTimeZone(result.stops),
                                     )
                                 }
                             }
@@ -759,6 +761,7 @@ private fun CachedPlannerSearchHonesty(
     fromCache: Boolean,
     scheduleCacheStale: Boolean,
     fetchedAtEpochMs: Long,
+    timeZone: String? = null,
 ) {
     if (!fromCache && !scheduleCacheStale) return
     if (scheduleCacheStale) {
@@ -770,7 +773,7 @@ private fun CachedPlannerSearchHonesty(
     Text(
         cachedScheduleTimestampLabel(
             fetchedAtEpochMs,
-            null,
+            timeZone,
             scheduleCopy().copy(cacheFetched = { formatted, zone -> searchFetched.format(formatted, zone) }),
         ),
         style = MaterialTheme.typography.bodySmall,

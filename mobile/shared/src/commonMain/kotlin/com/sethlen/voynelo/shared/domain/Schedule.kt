@@ -189,6 +189,21 @@ data class SearchResponse(
     val routesTruncated: Boolean = false, // pragma: allowlist secret
 )
 
+/**
+ * Shared published timezone for a search page.
+ * Mixed or missing timezones stay absent so the cache timestamp does not invent one zone.
+ */
+fun searchCacheTimeZone(response: SearchResponse): String? =
+    publishedSearchTimeZone(response.stops.map { it.timeZone } + response.routes.map { it.timeZone })
+
+fun searchCacheTimeZone(stops: List<SearchStopHit>): String? =
+    publishedSearchTimeZone(stops.map { it.timeZone })
+
+private fun publishedSearchTimeZone(zones: List<String?>): String? {
+    val published = zones.mapNotNull { it?.trim()?.takeIf { zone -> zone.isNotEmpty() } }.distinct()
+    return published.singleOrNull()
+}
+
 @Serializable
 data class SearchStopHit(
     val id: String,

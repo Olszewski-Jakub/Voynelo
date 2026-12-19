@@ -19,6 +19,7 @@ private struct PlannerStopPicker: View {
     @State private var searchTask: Task<Void, Never>?
     @State private var searchSource: ScheduleProvenance = .network
     @State private var searchFetchedAtEpochMs: Int64 = 0
+    @State private var searchTimeZone: String?
 
     var body: some View {
         NavigationStack {
@@ -32,7 +33,7 @@ private struct PlannerStopPicker: View {
                     }
                 if searchSource.isFromCache {
                     ScheduleProvenanceBannerView(source: searchSource, surface: .search)
-                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: nil))
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: searchTimeZone))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -93,6 +94,7 @@ private struct PlannerStopPicker: View {
             fetchedStopCount = 0
             searchSource = .network
             searchFetchedAtEpochMs = 0
+            searchTimeZone = nil
             message = L10n.t("plan_min_chars")
             return
         }
@@ -103,6 +105,7 @@ private struct PlannerStopPicker: View {
             let response = fetch.data
             searchSource = fetch.source
             searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
+            searchTimeZone = searchCacheTimeZone(response.stops)
             stops = response.stops.filter { $0.lat != nil && $0.lon != nil }
             stopsTruncated = response.stopsTruncated == true
             fetchedStopCount = response.stops.count
@@ -115,6 +118,7 @@ private struct PlannerStopPicker: View {
             fetchedStopCount = 0
             searchSource = .network
             searchFetchedAtEpochMs = 0
+            searchTimeZone = nil
             message = error.localizedDescription
         }
     }
@@ -142,6 +146,7 @@ private struct PlannerStopPicker: View {
             let seen = Set(stops.map(\.id))
             let extra = response.stops.filter { $0.lat != nil && $0.lon != nil && !seen.contains($0.id) }
             stops.append(contentsOf: extra)
+            searchTimeZone = searchCacheTimeZone(stops)
             fetchedStopCount += response.stops.count
             stopsTruncated = response.stopsTruncated == true
             if stops.isEmpty {

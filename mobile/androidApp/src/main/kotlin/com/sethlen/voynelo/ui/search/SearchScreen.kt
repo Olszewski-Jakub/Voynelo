@@ -34,6 +34,7 @@ import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
@@ -111,6 +112,7 @@ fun SearchScreen(
                                     fromCache = ui.fromCache,
                                     scheduleCacheStale = ui.scheduleCacheStale,
                                     fetchedAtEpochMs = ui.fetchedAtEpochMs,
+                                    timeZone = searchCacheTimeZone(ui.result),
                                 )
                             }
                         }
@@ -237,6 +239,7 @@ private fun CachedSearchHonesty(
     fromCache: Boolean,
     scheduleCacheStale: Boolean,
     fetchedAtEpochMs: Long,
+    timeZone: String? = null,
 ) {
     if (!fromCache && !scheduleCacheStale) return
     if (scheduleCacheStale) {
@@ -248,7 +251,7 @@ private fun CachedSearchHonesty(
     val timestamp =
         cachedScheduleTimestampLabel(
             fetchedAtEpochMs,
-            null,
+            timeZone,
             scheduleCopy().copy(cacheFetched = { formatted, zone -> searchFetched.format(formatted, zone) }),
         )
     Text(
