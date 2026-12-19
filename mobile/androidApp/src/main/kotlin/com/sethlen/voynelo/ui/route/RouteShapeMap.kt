@@ -20,6 +20,7 @@ import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.sethlen.voynelo.shared.domain.RouteShapePoint // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteStopCall // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.publishedHexColor // pragma: allowlist secret
 
 /**
  * Draws only published GTFS shape points and stop coordinates from the route payload.
@@ -29,6 +30,7 @@ import com.sethlen.voynelo.shared.domain.RouteStopCall // pragma: allowlist secr
 fun RouteShapeMap(
     shape: List<RouteShapePoint>,
     stops: List<RouteStopCall>,
+    color: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val points =
@@ -70,7 +72,7 @@ fun RouteShapeMap(
         onMapLoaded = { mapLoaded = true },
     ) {
         if (points.size >= 2) {
-            Polyline(points = points, color = Color(0xFF1F6FEB), width = 8f)
+            Polyline(points = points, color = publishedMapStroke(color), width = 8f)
         }
         stops.forEach { stop ->
             val lat = stop.lat ?: return@forEach
@@ -85,3 +87,6 @@ fun RouteShapeMap(
         }
     }
 }
+
+/** Published route colour when it parses. A missing colour stays a neutral map stroke. */
+internal fun publishedMapStroke(raw: String?): Color = publishedHexColor(raw) ?: Color(0xFF5F6368)

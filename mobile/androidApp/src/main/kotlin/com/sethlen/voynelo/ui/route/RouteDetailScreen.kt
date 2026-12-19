@@ -463,6 +463,7 @@ private fun RoutePatterns(
             direction,
             mapConfig?.mapsApiKeyPresent == true,
             route.serviceDate,
+            route.color,
             loadingShape = loadingShapeTripId == direction.tripId,
             loadingStops = loadingStopsTripId == direction.tripId,
             onOpenTrip,
@@ -478,6 +479,7 @@ private fun RouteDirectionBlock(
     direction: RouteDirection,
     mapsReady: Boolean,
     serviceDate: String?,
+    color: String?,
     loadingShape: Boolean,
     loadingStops: Boolean,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
@@ -534,6 +536,7 @@ private fun RouteDirectionBlock(
             RouteShapeMap(
                 shape = direction.shape,
                 stops = direction.stops,
+                color = color,
                 modifier = Modifier.fillMaxWidth().height(220.dp).padding(top = 8.dp),
             )
         } else {

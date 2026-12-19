@@ -236,6 +236,7 @@ private fun TripDetailContent(
             if (mapsReady) {
                 RouteShapeMap(
                     shape = trip.shape,
+                    color = trip.color,
                     stops =
                         trip.stopTimes.map {
                             com.sethlen.voynelo.shared.domain.RouteStopCall( // pragma: allowlist secret

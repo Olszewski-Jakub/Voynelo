@@ -17,6 +17,7 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.ui.route.publishedMapStroke // pragma: allowlist secret
 
 /**
  * Draws only OTP-published leg geometry. Missing geometry is omitted; the map
@@ -40,7 +41,7 @@ fun JourneyItineraryMap(
                     }
                 }
             if (points.size >= 2) {
-                points to if (leg.mode.equals("WALK", ignoreCase = true)) Color(0xFF5F6368) else Color(0xFF1F6FEB)
+                points to if (leg.mode.equals("WALK", ignoreCase = true)) Color(0xFF5F6368) else publishedMapStroke(leg.color)
             } else {
                 null
             }

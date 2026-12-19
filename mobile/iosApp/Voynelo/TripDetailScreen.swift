@@ -114,7 +114,8 @@ struct TripDetailScreen: View {
                                     lon: $0.lon,
                                     stopSequence: $0.stopSequence
                                 )
-                            }
+                            },
+                            color: trip.color
                         )
                         .frame(height: 220)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

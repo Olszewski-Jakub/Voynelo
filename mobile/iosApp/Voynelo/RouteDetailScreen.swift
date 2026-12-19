@@ -286,7 +286,7 @@ struct RouteDetailScreen: View {
                     }
                     let shape = direction.shape ?? []
                     if shape.count >= 2 {
-                        RouteShapeMap(shape: shape, stops: direction.stops ?? [])
+                        RouteShapeMap(shape: shape, stops: direction.stops ?? [], color: route.color)
                             .frame(height: 220)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         if direction.shapeTruncated == true {

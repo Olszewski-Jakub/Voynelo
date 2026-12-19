@@ -9,7 +9,7 @@ struct JourneyItineraryMap: View {
 
     @State private var position: MapCameraPosition = .automatic
 
-    private var drawableLegs: [(id: String, coordinates: [CLLocationCoordinate2D], walk: Bool)] {
+    private var drawableLegs: [(id: String, coordinates: [CLLocationCoordinate2D], walk: Bool, color: String?)] {
         itinerary.legs.compactMap { leg in
             let coordinates = leg.publishedGeometry.compactMap { point -> CLLocationCoordinate2D? in
                 guard point.lat.isFinite, point.lon.isFinite,
@@ -20,7 +20,7 @@ struct JourneyItineraryMap: View {
                 return CLLocationCoordinate2D(latitude: point.lat, longitude: point.lon)
             }
             guard coordinates.count >= 2 else { return nil }
-            return (leg.id, coordinates, leg.mode.uppercased() == "WALK")
+            return (leg.id, coordinates, leg.mode.uppercased() == "WALK", leg.color)
         }
     }
 
@@ -28,7 +28,7 @@ struct JourneyItineraryMap: View {
         Map(position: $position) {
             ForEach(drawableLegs, id: \.id) { leg in
                 MapPolyline(coordinates: leg.coordinates)
-                    .stroke(leg.walk ? Color.secondary : Color.blue, lineWidth: 4)
+                    .stroke(leg.walk ? Color.secondary : (publishedRouteColor(leg.color) ?? Color.secondary), lineWidth: 4)
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll, showsTraffic: false)) // pragma: allowlist secret

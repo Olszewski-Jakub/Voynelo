@@ -6,6 +6,7 @@ import SwiftUI
 struct RouteShapeMap: View {
     let shape: [RouteShapePoint]
     let stops: [RouteStopCall]
+    var color: String? = nil
 
     @State private var position: MapCameraPosition = .automatic
 
@@ -24,7 +25,7 @@ struct RouteShapeMap: View {
         Map(position: $position) {
             if shapeCoordinates.count >= 2 {
                 MapPolyline(coordinates: shapeCoordinates)
-                    .stroke(.blue, lineWidth: 4)
+                    .stroke(publishedRouteColor(color) ?? Color.secondary, lineWidth: 4)
             }
             ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
                 if let lat = stop.lat, let lon = stop.lon, lat.isFinite, lon.isFinite,
