@@ -286,12 +286,20 @@ struct RouteDetailScreen: View {
                         NavigationLink {
                             StopDetailScreen(stopId: stop.id, stopName: stop.name)
                         } label: {
-                            Text(
-                                [ "\(stop.stopSequence). \(stop.name)", publishedPlatformLabel(stop.platformCode) ]
-                                    .compactMap { $0 }
-                                    .joined(separator: " · ")
-                            )
-                                .font(.body)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(
+                                    [ "\(stop.stopSequence). \(stop.name)", stop.departureTime ?? stop.arrivalTime, publishedPlatformLabel(stop.platformCode) ]
+                                        .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                                        .filter { !$0.isEmpty }
+                                        .joined(separator: " · ")
+                                )
+                                    .font(.body)
+                                if let planned = stop.plannedDepartureAt ?? stop.plannedArrivalAt, !planned.isEmpty {
+                                    Text(planned)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
                         }
                         .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))
                     }

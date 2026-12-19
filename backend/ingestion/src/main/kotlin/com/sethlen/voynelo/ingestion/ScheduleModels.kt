@@ -229,6 +229,16 @@ data class RouteStopCall(
     val stopSequence: Int,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Published GTFS arrival clock. May be beyond 24:00. Null when the snapshot omits it. */
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
+    /** Published GTFS departure clock. May be beyond 24:00. Null when the snapshot omits it. */
+    val departureTime: String? = null,
+    val departureTimeSeconds: Int? = null,
+    /** Planned arrival instant in UTC. Null when no published arrival seconds exist. */
+    val plannedArrivalAt: Instant? = null,
+    /** Planned departure instant in UTC. Null when no published departure seconds exist. */
+    val plannedDepartureAt: Instant? = null,
 )
 
 data class RouteShapePoint(

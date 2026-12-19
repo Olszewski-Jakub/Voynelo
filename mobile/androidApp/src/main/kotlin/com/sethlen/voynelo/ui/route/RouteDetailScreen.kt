@@ -509,9 +509,11 @@ private fun RouteDirectionBlock(
     }
     direction.stops.forEach { stop ->
         val stopA11y = stringResource(R.string.search_stop_a11y, stop.name)
+        val publishedTime = stop.departureTime ?: stop.arrivalTime
         Text(
             listOfNotNull(
                 "${stop.stopSequence}. ${stop.name}",
+                publishedTime?.takeIf { it.isNotBlank() },
                 publishedPlatformLabel(stop.platformCode, scheduleCopy()),
             ).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
@@ -521,6 +523,13 @@ private fun RouteDirectionBlock(
                     .clickable(onClickLabel = stringResource(R.string.open_stop_details)) { onOpenStop(stop.id, stop.name) }
                     .semantics { contentDescription = stopA11y },
         )
+        (stop.plannedDepartureAt ?: stop.plannedArrivalAt)?.takeIf { it.isNotBlank() }?.let { planned ->
+            Text(
+                planned,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
     if (direction.stopsTruncated) {
         Text(

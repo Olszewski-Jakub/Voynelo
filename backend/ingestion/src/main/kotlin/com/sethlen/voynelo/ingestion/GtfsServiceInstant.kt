@@ -37,6 +37,20 @@ fun TripStopTime.withPlannedInstants(
     )
 }
 
+fun RouteStopCall.withPlannedInstants(
+    serviceDate: LocalDate,
+    timeZone: String,
+): RouteStopCall {
+    val arrivalSeconds = arrivalTimeSeconds
+    val departureSeconds = departureTimeSeconds
+    return copy(
+        plannedArrivalAt =
+            arrivalSeconds?.let { GtfsServiceInstant.at(serviceDate, timeZone, it) },
+        plannedDepartureAt =
+            departureSeconds?.let { GtfsServiceInstant.at(serviceDate, timeZone, it) },
+    )
+}
+
 fun ScheduledDeparture.withDepartureInstants(
     serviceDate: LocalDate,
     timeZone: String,

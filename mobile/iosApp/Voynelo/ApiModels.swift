@@ -558,6 +558,12 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     let lon: Double?
     let stopSequence: Int
     var platformCode: String? = nil
+    var arrivalTime: String? = nil
+    var arrivalTimeSeconds: Int? = nil
+    var departureTime: String? = nil
+    var departureTimeSeconds: Int? = nil
+    var plannedArrivalAt: String? = nil
+    var plannedDepartureAt: String? = nil
 }
 
 struct RouteShapePoint: Decodable, Sendable {

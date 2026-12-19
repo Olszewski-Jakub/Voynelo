@@ -304,6 +304,12 @@ data class RouteStopCall(
     val lon: Double? = null,
     val stopSequence: Int,
     val platformCode: String? = null,
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
+    val departureTime: String? = null,
+    val departureTimeSeconds: Int? = null,
+    val plannedArrivalAt: String? = null,
+    val plannedDepartureAt: String? = null,
 )
 
 @Serializable

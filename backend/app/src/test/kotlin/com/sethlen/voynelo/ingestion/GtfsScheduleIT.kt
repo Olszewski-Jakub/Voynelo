@@ -182,6 +182,8 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.directions[0].stops[0].name") { value("Aurora College Green") }
                 jsonPath("$.directions[0].stops[0].platformCode") { value("CG1") }
+                jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
+                jsonPath("$.directions[0].stops[0].plannedDepartureAt") { value("2026-12-19T09:00:00Z") }
                 jsonPath("$.directions[0].stops[1].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
             }
 

@@ -322,6 +322,8 @@ class ScheduleRepositoryTest {
             assertEquals(1, route.directions.size)
             assertEquals("2026-12-18", route.serviceDate)
             assertEquals("Harbour via Trinity", route.directions.first().headsign)
+            assertEquals("08:00:00", route.directions.first().stops.first().departureTime)
+            assertEquals("2026-12-18T08:00:00Z", route.directions.first().stops.first().plannedDepartureAt)
             assertEquals(true, route.directions.first().operatesOnServiceDate)
             assertEquals("Aurora College Green", route.directions.first().stops.first().name)
             assertEquals(2, route.directions.first().shape.size)
@@ -1094,7 +1096,9 @@ class ScheduleRepositoryTest {
                       "name": "Aurora College Green",
                       "lat": 53.34440,
                       "lon": -6.25970,
-                      "stopSequence": 1
+                      "stopSequence": 1,
+                      "departureTime": "08:00:00",
+                      "plannedDepartureAt": "2026-12-18T08:00:00Z"
                     }
                   ],
                   "shape": [

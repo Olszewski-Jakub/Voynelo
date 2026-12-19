@@ -822,7 +822,7 @@ class ScheduleQueryService(
         val directions =
             remaining.take(MAX_ROUTE_DIRECTIONS).map { (trip, operates) ->
                 val shapeLoad = loadShape(route.snapshotId, trip.shapeId, shapeOffset)
-                val stopLoad = loadTripStops(route, trip.tripId, stopOffset)
+                val stopLoad = loadTripStops(route, trip.tripId, serviceDate, stopOffset)
                 RouteDirection(
                     directionId = trip.directionId,
                     headsign = trip.headsign,
@@ -842,13 +842,16 @@ class ScheduleQueryService(
     private fun loadTripStops(
         route: RouteDetailResponse,
         tripId: String,
+        serviceDate: LocalDate,
         stopOffset: Int,
     ): RouteStopLoad {
+        val timeZone = route.timeZone ?: "UTC"
         val stops =
             jdbcTemplate.query(
                 """
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       s.platform_code
+                       s.platform_code,
+                       st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
                   ON s.snapshot_id = st.snapshot_id AND s.stop_id = st.stop_id
@@ -866,7 +869,11 @@ class ScheduleQueryService(
                         lon = rs.getObject("stop_lon")?.let { (it as Number).toDouble() },
                         stopSequence = rs.getInt("stop_sequence"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
-                    )
+                        arrivalTime = rs.getString("arrival_time"),
+                        arrivalTimeSeconds = rs.getObject("arrival_time_seconds")?.let { (it as Number).toInt() },
+                        departureTime = rs.getString("departure_time"),
+                        departureTimeSeconds = rs.getObject("departure_time_seconds")?.let { (it as Number).toInt() },
+                    ).withPlannedInstants(serviceDate, timeZone)
                 },
                 route.snapshotId,
                 tripId,
