@@ -1,19 +1,22 @@
 package com.sethlen.voynelo.ui.journey // pragma: allowlist secret
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -22,6 +25,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -32,6 +38,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.nearby.rememberLocationPermissionController // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
@@ -46,6 +53,22 @@ fun JourneyPlannerScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val form by viewModel.form.collectAsState()
+    val search by viewModel.search.collectAsState()
+    var picking by remember { mutableStateOf<EndpointTarget?>(null) }
+    var stopQuery by remember { mutableStateOf("") }
+    val (location, requestLocation) =
+        rememberLocationPermissionController { pin, usingDevice ->
+            if (usingDevice) {
+                viewModel.setFrom(
+                    PlannerEndpoint(
+                        label = pin.label,
+                        lat = pin.lat,
+                        lon = pin.lon,
+                        note = "One-shot device fix for this plan only. Not stored as travel history.",
+                    ),
+                )
+            }
+        }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -58,11 +81,13 @@ fun JourneyPlannerScreen(
                 Modifier
                     .padding(padding)
                     .padding(16.dp)
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
         ) {
             Text(
-                "Plans use POST /v1/journeys/plan against the synthetic Aurora OTP graph when the local stack has it loaded. " +
-                    "This is demo routing, not Ireland or live NTA. Itineraries are never fabricated client-side.",
+                "Plans use POST /v1/journeys/plan against the OTP graph loaded by the local stack. " +
+                    "The default graph is the synthetic Aurora demo, not Ireland or live NTA. " +
+                    "A stop outside that graph returns no route. Itineraries are never fabricated client-side.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
@@ -71,12 +96,35 @@ fun JourneyPlannerScreen(
                 modifier = Modifier.padding(top = 16.dp),
             )
             Text(form.fromPin.note, style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(
+                onClick = {
+                    stopQuery = ""
+                    viewModel.searchStops("")
+                    picking = EndpointTarget.FROM
+                },
+                modifier = Modifier.padding(top = 4.dp),
+            ) { Text("Choose origin stop") }
+            OutlinedButton(
+                onClick = requestLocation,
+                modifier = Modifier.padding(top = 4.dp),
+            ) { Text("Use my location as origin") }
+            if (location.state.failureMessage != null) {
+                Text(location.state.failureMessage ?: "", style = MaterialTheme.typography.bodySmall)
+            }
             Text(
                 "To: ${form.toPin.label}",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 12.dp),
             )
             Text(form.toPin.note, style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(
+                onClick = {
+                    stopQuery = ""
+                    viewModel.searchStops("")
+                    picking = EndpointTarget.TO
+                },
+                modifier = Modifier.padding(top = 4.dp),
+            ) { Text("Choose destination stop") }
             OutlinedButton(
                 onClick = viewModel::swapEnds,
                 modifier =
@@ -131,11 +179,81 @@ fun JourneyPlannerScreen(
                         )
                     }
                 is JourneyUiState.Result ->
-                    JourneyResult(ui, modifier = Modifier.padding(top = 16.dp).weight(1f))
+                    JourneyResult(ui, modifier = Modifier.padding(top = 16.dp))
+            }
+        }
+    }
+
+    val target = picking
+    if (target != null) {
+        ModalBottomSheet(onDismissRequest = { picking = null }) {
+            Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
+                Text(
+                    if (target == EndpointTarget.FROM) "Choose origin stop" else "Choose destination stop",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                OutlinedTextField(
+                    value = stopQuery,
+                    onValueChange = {
+                        stopQuery = it
+                        viewModel.searchStops(it)
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    label = { Text("Search published stops") },
+                    singleLine = true,
+                )
+                when (val result = search) {
+                    PlannerSearchState.Idle ->
+                        Text(
+                            "Type at least two characters.",
+                            modifier = Modifier.padding(top = 12.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    PlannerSearchState.Loading ->
+                        Text("Searching…", modifier = Modifier.padding(top = 12.dp))
+                    is PlannerSearchState.Empty ->
+                        Text(
+                            "No published stops matched “${result.query}”.",
+                            modifier = Modifier.padding(top = 12.dp),
+                        )
+                    is PlannerSearchState.Error ->
+                        Text(result.message, modifier = Modifier.padding(top = 12.dp))
+                    is PlannerSearchState.Results ->
+                        LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
+                            items(result.stops, key = { it.id }) { stop ->
+                                val endpoint = stop.toEndpoint()
+                                if (endpoint != null) {
+                                    Column(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    if (target == EndpointTarget.FROM) {
+                                                        viewModel.setFrom(endpoint)
+                                                    } else {
+                                                        viewModel.setTo(endpoint)
+                                                    }
+                                                    picking = null
+                                                }
+                                                .padding(vertical = 10.dp)
+                                                .semantics {
+                                                    contentDescription = "Use ${stop.name} as ${target.name.lowercase()}"
+                                                },
+                                    ) {
+                                        Text(stop.name, style = MaterialTheme.typography.titleSmall)
+                                        Text(endpoint.note, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                            }
+                        }
+                }
             }
         }
     }
 }
+
+private enum class EndpointTarget { FROM, TO }
 
 @Composable
 private fun JourneyResult(
@@ -164,12 +282,11 @@ private fun JourneyResult(
                     modifier = modifier,
                 )
             } else {
-                LazyColumn(
-                    modifier = modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 8.dp),
+                Column(
+                    modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    itemsIndexed(ui.response.itineraries) { index, itinerary ->
+                    ui.response.itineraries.forEachIndexed { index, itinerary ->
                         ItineraryCard(index + 1, itinerary)
                     }
                 }

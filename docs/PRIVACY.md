@@ -8,8 +8,8 @@
 - No user registration or accounts
 - Favourites and recent UI state stay on-device (Room / local store); no server sync
 - Precise travel histories are not collected by default
-- Location permission is optional; denial keeps the fixed demo origin and Search
-- Device location, when granted, is a one-shot nearby query origin held in memory — not logged as a travel history and not uploaded as a user track
+- Location permission is optional; denial keeps the selected stop or the labelled demo origin
+- Device location, when granted, is a one-shot Nearby or Plan origin held in memory — not logged as a travel history and not uploaded as a user track
 
 ## What the backend stores
 

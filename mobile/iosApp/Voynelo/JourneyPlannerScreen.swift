@@ -1,5 +1,81 @@
 import SwiftUI
 
+private enum EndpointTarget: String, Identifiable {
+    case from
+    case to
+    var id: String { rawValue }
+}
+
+private struct PlannerStopPicker: View {
+    let title: String
+    let onPick: (SearchStopHit) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var stops: [SearchStopHit] = []
+    @State private var message = "Type at least two characters."
+    @State private var searchTask: Task<Void, Never>?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                TextField("Search published stops", text: $query)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .onChange(of: query) { _, newValue in
+                        searchTask?.cancel()
+                        searchTask = Task { await search(newValue) }
+                    }
+                if stops.isEmpty {
+                    Text(message)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(stops) { stop in
+                        Button {
+                            onPick(stop)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(stop.name)
+                                Text(stop.providerId)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .disabled(stop.lat == nil || stop.lon == nil)
+                    }
+                }
+            }
+            .navigationTitle(title)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
+        }
+    }
+
+    @MainActor
+    private func search(_ raw: String) async {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2 else {
+            stops = []
+            message = "Type at least two characters."
+            return
+        }
+        message = "Searching…"
+        do {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            let response = try await VoyneloApiClient.shared.search(query: trimmed) // pragma: allowlist secret
+            stops = response.stops.filter { $0.lat != nil && $0.lon != nil }
+            message = stops.isEmpty ? "No published stops matched “\(trimmed)”." : ""
+        } catch is CancellationError {
+            return
+        } catch {
+            stops = []
+            message = error.localizedDescription
+        }
+    }
+}
+
 private enum PlanWhen: String, CaseIterable, Identifiable {
     case leaveNow = "Leave now"
     case departAt = "Depart at"
@@ -11,32 +87,79 @@ private enum PlanWhen: String, CaseIterable, Identifiable {
 struct JourneyPlannerScreen: View {
     @State private var from = ApiEnvironment.demoOrigin
     @State private var to = ApiEnvironment.demoDestination
+    @State private var fromNote = "Fixed demo pin — not live GPS."
+    @State private var toNote = "Fixed demo pin — not live GPS."
     @State private var planWhen: PlanWhen = .leaveNow
     @State private var when = JourneyPlannerScreen.defaultPlanDate()
     @State private var phase: LoadPhase<JourneyPlanResponse>? = nil
+    @State private var picking: EndpointTarget?
+    @StateObject private var location = LocationPermissionModel()
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 DemoBannerView()
-                form
+                ScrollView {
+                    form
+                }
                 results
             }
             .navigationTitle("Planner")
+            .sheet(item: $picking) { target in
+                PlannerStopPicker(title: target == .from ? "Choose origin stop" : "Choose destination stop") { stop in
+                    guard let lat = stop.lat, let lon = stop.lon else { return }
+                    let note = stopNote(stop)
+                    let place = DemoCoordinate(lat: lat, lon: lon, label: stop.name)
+                    if target == .from {
+                        from = place
+                        fromNote = note
+                    } else {
+                        to = place
+                        toNote = note
+                    }
+                    phase = nil
+                    picking = nil
+                }
+            }
+            .onChange(of: location.deviceOrigin) { _, origin in
+                guard let origin else { return }
+                from = origin
+                fromNote = "One-shot device fix for this plan only. Not stored as travel history."
+                phase = nil
+            }
         }
     }
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 12) {
-            endpointCard(title: "From", coordinate: from)
-            endpointCard(title: "To", coordinate: to)
+            endpointCard(title: "From", coordinate: from, note: fromNote)
+            Button("Choose origin stop") { picking = .from }
+            Button("Use my location as origin") { location.requestOneShotLocation() }
+            if case .denied = location.status {
+                Text("Location permission denied. Origin stays the selected stop or demo pin.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if case .restricted = location.status {
+                Text("Location is restricted on this device. Origin stays the selected stop or demo pin.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if case .failed(let message) = location.status {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            endpointCard(title: "To", coordinate: to, note: toNote)
+            Button("Choose destination stop") { picking = .to }
             Button {
                 swap(&from, &to)
+                swap(&fromNote, &toNote)
                 phase = nil
             } label: {
                 Label("Swap", systemImage: "arrow.up.arrow.down")
             }
-            .accessibilityHint("Swaps the demo origin and destination")
+            .accessibilityHint("Swaps the origin and destination")
             Picker("When", selection: $planWhen) {
                 ForEach(PlanWhen.allCases) { option in
                     Text(option.rawValue).tag(option)
@@ -62,14 +185,14 @@ struct JourneyPlannerScreen: View {
             .tint(VoyneloColors.accent) // pragma: allowlist secret
             .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
             .accessibilityHint("Requests itineraries from \(from.label) to \(to.label)")
-            Text("Uses real OTP itineraries from the synthetic Aurora graph when the local stack has it loaded. Not Ireland routing and not live NTA. Never invents legs.")
+            Text("Uses real OTP itineraries from the graph loaded by the local stack. The default graph is the synthetic Aurora demo, not Ireland or live NTA. A stop outside that graph returns no route. Never invents legs.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
         .padding()
     }
 
-    private func endpointCard(title: String, coordinate: DemoCoordinate) -> some View {
+    private func endpointCard(title: String, coordinate: DemoCoordinate, note: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption.weight(.semibold))
@@ -78,6 +201,9 @@ struct JourneyPlannerScreen: View {
                 .font(.subheadline.weight(.medium))
             Text(String(format: "%.5f, %.5f", coordinate.lat, coordinate.lon))
                 .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+            Text(note)
+                .font(.caption)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,6 +373,13 @@ struct JourneyPlannerScreen: View {
                 phase = .error(message)
             }
         }
+    }
+
+    private func stopNote(_ stop: SearchStopHit) -> String {
+        let source = ScheduleHonesty.looksSyntheticProvider(stop.providerId)
+            ? "Labelled synthetic demo pack. Not a live operator feed."
+            : "Published operator schedule. Not live GPS and not a live NTA feed."
+        return "Stop coordinates from the published schedule. \(source)"
     }
 
     private static func defaultPlanDate() -> Date {

@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — planner supports leave now, depart at, and arrive by <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — planner can pick published stops or a one-shot device origin <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Planner endpoints:** Android and iOS Plan screens keep the labelled demo pins, can search published stops for origin and destination, and can use a one-shot device location as origin. Stops without coordinates cannot be selected. Permission is requested only after the user taps location; denial keeps the selected stop or demo pin. The fix is not stored as travel history. Default search still returns Aurora stops on this stack. A stop outside the loaded Aurora graph returns `NO_ROUTE`.
 - **Planner time controls:** Android and iOS Plan screens offer leave now, depart at, arrive by, and swap. The API returns OTP start/end times, transfer counts, and leg route short names when OTP provides them. Missing times stay null. Demo pins stay labelled, not GPS. This remains Aurora demo routing.
 - **Local journey planning:** `make stack` builds the synthetic Aurora OTP graph if missing, starts Compose profile `otp` on loopback `:8081`, and enables the API adapter. `POST /v1/journeys/plan` returns real OTP itineraries or `NO_ROUTE`. The OTP client stays on HTTP/1.1 because OTP 2.10 times out on Java's default h2c upgrade. This is demo routing, not an Ireland graph. Live NTA polling stays off. `make dev` still starts PostGIS only.
 - **Mobile vehicle feed selection:** Live vehicles prefer a loaded `ie.nta` GTFS-RT feed and otherwise fall back to the labelled Aurora demo. Nearby maps do not overlay Aurora vehicles on operator stops. Ireland still has no configured service-alerts feed; alerts stay labelled Aurora demo.
@@ -103,6 +104,14 @@ Updated: 19 December 2026 (Europe/Dublin) — planner supports leave now, depart
 | `:androidApp:assembleDebug` (planner controls) | PASS |
 | Compose plan depart 09:00Z | PASS — WALK and BUS B1 with OTP start/end; arrive-by 09:30Z returned itineraries; London OD `NO_ROUTE` |
 | iOS `xcodebuild` (planner controls) | NOT RUN on Linux — deferred to macOS CI |
+| `JourneyPlanClockTest` (planner endpoints) | PASS — 6 tests, including stop-to-endpoint and missing-coordinate rejection |
+| `:androidApp:assembleDebug` (planner endpoints) | PASS |
+| Compose search + plan from published stops | PASS — `GET /v1/search?q=College` and `q=Harbour` returned Aurora stop coordinates; depart 09:00Z with those coordinates returned WALK and BUS B1; London OD returned `NO_ROUTE` |
+| `scripts/check-ios-pbxproj.sh` (planner endpoints) | PASS — 28 Swift sources |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| iOS `xcodebuild` (planner endpoints) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (planner endpoints) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers
 

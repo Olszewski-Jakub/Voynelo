@@ -8,7 +8,12 @@ import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyPlanRequest // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyPlanResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,16 +46,36 @@ enum class PlanWhen {
     ARRIVE_BY,
 }
 
+data class PlannerEndpoint(
+    val label: String,
+    val lat: Double,
+    val lon: Double,
+    val note: String,
+)
+
 data class JourneyPlannerForm(
-    val fromPin: DemoPins.Pin = DemoPins.CollegeGreen,
-    val toPin: DemoPins.Pin = DemoPins.Harbour,
+    val fromPin: PlannerEndpoint = DemoPins.CollegeGreen.toEndpoint(),
+    val toPin: PlannerEndpoint = DemoPins.Harbour.toEndpoint(),
     val planWhen: PlanWhen = PlanWhen.LEAVE_NOW,
     val clock: String = "09:00",
     val clockError: String? = null,
 )
 
+sealed interface PlannerSearchState {
+    data object Idle : PlannerSearchState
+
+    data object Loading : PlannerSearchState
+
+    data class Empty(val query: String) : PlannerSearchState
+
+    data class Error(val message: String) : PlannerSearchState
+
+    data class Results(val stops: List<SearchStopHit>) : PlannerSearchState
+}
+
 class JourneyPlannerViewModel(
     private val planJourney: PlanJourneyUseCase,
+    private val searchSchedule: SearchScheduleUseCase,
 ) : ViewModel() {
     private val _form = MutableStateFlow(JourneyPlannerForm())
     val form: StateFlow<JourneyPlannerForm> = _form.asStateFlow()
@@ -58,11 +83,64 @@ class JourneyPlannerViewModel(
     private val _state = MutableStateFlow<JourneyUiState>(JourneyUiState.Idle)
     val state: StateFlow<JourneyUiState> = _state.asStateFlow()
 
+    private val _search = MutableStateFlow<PlannerSearchState>(PlannerSearchState.Idle)
+    val search: StateFlow<PlannerSearchState> = _search.asStateFlow()
+    private var searchJob: Job? = null
+
     fun swapEnds() {
         _form.update { current ->
             current.copy(fromPin = current.toPin, toPin = current.fromPin, clockError = null)
         }
         _state.value = JourneyUiState.Idle
+    }
+
+    fun setFrom(endpoint: PlannerEndpoint) {
+        _form.update { it.copy(fromPin = endpoint, clockError = null) }
+        _state.value = JourneyUiState.Idle
+    }
+
+    fun setTo(endpoint: PlannerEndpoint) {
+        _form.update { it.copy(toPin = endpoint, clockError = null) }
+        _state.value = JourneyUiState.Idle
+    }
+
+    fun searchStops(query: String) {
+        val trimmed = query.trim()
+        searchJob?.cancel()
+        if (trimmed.length < 2) {
+            _search.value = PlannerSearchState.Idle
+            return
+        }
+        searchJob =
+            viewModelScope.launch {
+                delay(250)
+                _search.value = PlannerSearchState.Loading
+                searchSchedule(trimmed).fold(
+                    onSuccess = { response ->
+                        val stops = response.stops.filter { it.lat != null && it.lon != null }
+                        _search.value =
+                            if (stops.isEmpty()) {
+                                PlannerSearchState.Empty(trimmed)
+                            } else {
+                                PlannerSearchState.Results(stops)
+                            }
+                    },
+                    onFailure = { throwable ->
+                        val message =
+                            (throwable as? RepositoryException)?.error?.let { error ->
+                                when (error) {
+                                    is AppError.Network -> error.message
+                                    is AppError.Offline -> error.message
+                                    is AppError.Http -> "HTTP ${error.status}"
+                                    is AppError.Serialization -> error.message
+                                    is AppError.NotFound -> error.message
+                                    is AppError.Unknown -> error.message
+                                }
+                            } ?: (throwable.message ?: "Search failed")
+                        _search.value = PlannerSearchState.Error(message)
+                    },
+                )
+            }
     }
 
     fun setPlanWhen(planWhen: PlanWhen) {
@@ -130,6 +208,23 @@ internal fun dublinInstant(
             throw IllegalArgumentException("Enter a Europe/Dublin time as HH:mm.")
         }
     return date.atTime(time).atZone(DUBLIN).toInstant().toString()
+}
+
+internal fun DemoPins.Pin.toEndpoint(): PlannerEndpoint =
+    PlannerEndpoint(label = label, lat = lat, lon = lon, note = note)
+
+internal fun SearchStopHit.toEndpoint(): PlannerEndpoint? {
+    val stopLat = lat ?: return null
+    val stopLon = lon ?: return null
+    val source =
+        ScheduleHonesty.scheduleSourceNote(listOf(providerId))
+            ?: "Published stop coordinates."
+    return PlannerEndpoint(
+        label = name,
+        lat = stopLat,
+        lon = stopLon,
+        note = "Stop coordinates from the published schedule. $source",
+    )
 }
 
 private val DUBLIN: ZoneId = ZoneId.of("Europe/Dublin")
