@@ -801,6 +801,10 @@ struct JourneyPlannerScreen: View {
                                     Text(legDetail(leg))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                    if let countdown = plannerLegCountdownLabel(leg) {
+                                        Text(countdown)
+                                            .font(.caption)
+                                    }
                                     if let planned = isoWindow(start: leg.startTime, end: leg.endTime) {
                                         Text(L10n.format("plan_planned_iso", planned.0, planned.1))
                                             .font(.caption2)

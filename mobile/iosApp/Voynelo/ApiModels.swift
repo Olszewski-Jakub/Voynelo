@@ -174,6 +174,30 @@ func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
 
 /// Minutes until the official estimated instant, or the planned instant when no estimate exists.
 /// Cancelled, missing, past, and more-than-90-minute departures stay unmarked.
+func plannerLegCountdownMinutes(_ leg: JourneyLeg, now: Date = Date()) -> Int? {
+    let mode = leg.mode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+    if mode.isEmpty || mode == "WALK" { return nil }
+    let freshness = (leg.freshness ?? "SCHEDULED").uppercased()
+    if freshness == "CANCELLED" { return nil }
+    let estimated = leg.estimatedStartTime?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let planned = leg.fromPlannedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let start = leg.startTime?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let raw = [estimated, planned, start].compactMap { $0 }.first { !$0.isEmpty }
+    guard let raw, let instant = parsePublishedInstant(raw) else { return nil }
+    let delta = instant.timeIntervalSince(now)
+    if delta < 0 { return nil }
+    let minutes = Int(delta / 60)
+    if minutes > 90 { return nil }
+    return minutes
+}
+
+func plannerLegCountdownLabel(_ leg: JourneyLeg, now: Date = Date()) -> String? {
+    guard let minutes = plannerLegCountdownMinutes(leg, now: now) else { return nil }
+    if minutes == 0 { return L10n.t("nearby_due") }
+    if minutes == 1 { return L10n.t("nearby_in_one_min") }
+    return L10n.format("nearby_in_minutes", minutes)
+}
+
 func departureCountdownMinutes(_ row: ScheduledDeparture, now: Date = Date()) -> Int? {
     if row.freshness.uppercased() == "CANCELLED" { return nil }
     let raw = [row.estimatedDepartureAt, row.plannedDepartureAt]

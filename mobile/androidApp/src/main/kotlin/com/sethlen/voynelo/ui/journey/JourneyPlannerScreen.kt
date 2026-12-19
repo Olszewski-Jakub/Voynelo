@@ -49,6 +49,8 @@ import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.itineraryClockTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
@@ -818,6 +820,22 @@ private fun ItineraryCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            departureCountdownLabel(
+                plannerLegCountdownMinutes(
+                    mode = leg.mode,
+                    freshness = leg.freshness,
+                    estimatedStartTime = leg.estimatedStartTime,
+                    plannedDepartureAt = leg.fromPlannedDepartureAt,
+                    startTime = leg.startTime,
+                    nowEpochMs = System.currentTimeMillis(),
+                ),
+                scheduleCopy(),
+            )?.let { countdown ->
+                Text(
+                    countdown,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             leg.headsign?.trim()?.takeIf { it.isNotEmpty() }?.let { headsign ->
                 Text(
                     headsign,

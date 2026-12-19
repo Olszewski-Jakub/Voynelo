@@ -158,6 +158,31 @@ fun departureInstantCaption(
 }
 
 /**
+ * Countdown for a planner transit leg.
+ * Walk legs stay unmarked. The official estimated start is preferred, then the
+ * published planned departure, then the routing-engine start. Cancelled, past,
+ * missing, and more-than-90-minute departures stay unmarked.
+ */
+fun plannerLegCountdownMinutes(
+    mode: String?,
+    freshness: String?,
+    estimatedStartTime: String?,
+    plannedDepartureAt: String?,
+    startTime: String?,
+    nowEpochMs: Long,
+): Int? {
+    val normalized = mode?.trim()?.uppercase().orEmpty()
+    if (normalized.isEmpty() || normalized == "WALK") return null
+    val planned = plannedDepartureAt?.trim()?.takeIf { it.isNotEmpty() } ?: startTime
+    return departureCountdownMinutes(
+        freshness = freshness ?: "SCHEDULED",
+        plannedDepartureAt = planned,
+        estimatedDepartureAt = estimatedStartTime,
+        nowEpochMs = nowEpochMs,
+    )
+}
+
+/**
  * Minutes until a published departure instant.
  * Prefers the official estimated instant, then the planned instant.
  * Cancelled rows, missing or unreadable instants, and instants already past stay absent.

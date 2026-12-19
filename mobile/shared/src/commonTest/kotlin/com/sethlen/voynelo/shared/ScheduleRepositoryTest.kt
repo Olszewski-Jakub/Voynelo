@@ -15,6 +15,7 @@ import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: all
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.parsePublishedInstantEpochMs // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
@@ -230,6 +231,50 @@ class ScheduleRepositoryTest {
                 plannedDepartureAt = "2026-12-19T23:45:00Z",
                 estimatedDepartureAt = null,
                 nowEpochMs = 1797723900000L - 120 * 60_000L,
+            ),
+        )
+        assertEquals(
+            3,
+            plannerLegCountdownMinutes(
+                mode = "BUS",
+                freshness = "LIVE_OPERATOR",
+                estimatedStartTime = "2026-12-18T08:03:00Z",
+                plannedDepartureAt = "2026-12-18T08:00:00Z",
+                startTime = "2026-12-18T08:00:00Z",
+                nowEpochMs = 1797580980000L - 3 * 60_000L,
+            ),
+        )
+        assertEquals(
+            null,
+            plannerLegCountdownMinutes(
+                mode = "WALK",
+                freshness = null,
+                estimatedStartTime = null,
+                plannedDepartureAt = null,
+                startTime = "2026-12-19T23:45:00Z",
+                nowEpochMs = 1797723900000L - 12 * 60_000L,
+            ),
+        )
+        assertEquals(
+            null,
+            plannerLegCountdownMinutes(
+                mode = "BUS",
+                freshness = "CANCELLED",
+                estimatedStartTime = null,
+                plannedDepartureAt = "2026-12-19T09:00:00Z",
+                startTime = "2026-12-19T09:00:00Z",
+                nowEpochMs = 1797670800000L - 10 * 60_000L,
+            ),
+        )
+        assertEquals(
+            null,
+            plannerLegCountdownMinutes(
+                mode = "BUS",
+                freshness = "LIVE_OPERATOR",
+                estimatedStartTime = "2026-12-18T08:03:00Z",
+                plannedDepartureAt = "2026-12-18T08:00:00Z",
+                startTime = "2026-12-18T08:00:00Z",
+                nowEpochMs = 1797723900000L,
             ),
         )
         assertEquals(null, parsePublishedInstantEpochMs("not-an-instant"))
