@@ -44,6 +44,7 @@ val androidModule =
         viewModel { params ->
             RouteDetailViewModel(
                 getRouteDetail = get(),
+                getRouteDepartures = get(),
                 routeIdRaw = params.get(),
             )
         }

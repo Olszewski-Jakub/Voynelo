@@ -303,6 +303,15 @@ private class FakeSchedule(
         serviceDate: String?,
     ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
 
+
+    override suspend fun routeDepartures(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): Result<com.sethlen.voynelo.shared.domain.RouteDeparturesResponse> = // pragma: allowlist secret
+        Result.failure(UnsupportedOperationException())
+
     override suspend fun tripDetail(
         providerId: String,
         feedId: String,

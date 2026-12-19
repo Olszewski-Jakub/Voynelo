@@ -280,4 +280,21 @@ data class ScheduledDeparture(
      * even when the board itself is labelled with the following local day.
      */
     val serviceDate: LocalDate? = null,
+    /** First or boarded stop canonical id. Null on older stop-board rows. */
+    val stopId: String? = null,
+    val stopName: String? = null,
+)
+
+data class RouteDeparturesResponse(
+    val routeId: String,
+    val routeShortName: String?,
+    val routeLongName: String?,
+    val serviceDate: LocalDate,
+    val timeZone: String,
+    val freshness: String,
+    val departures: List<ScheduledDeparture>,
+    val sourceTimestamp: Instant? = null,
+    val receivedAt: Instant? = null,
+    val realtimeApplied: Boolean = false, // pragma: allowlist secret
+    val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
 )

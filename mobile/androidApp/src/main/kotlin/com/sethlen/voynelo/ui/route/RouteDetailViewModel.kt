@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
@@ -23,11 +25,13 @@ sealed interface RouteDetailUiState {
 
     data class Content(
         val route: RouteDetail,
+        val timetable: RouteDeparturesResponse? = null,
     ) : RouteDetailUiState
 }
 
 class RouteDetailViewModel(
     private val getRouteDetail: GetRouteDetailUseCase,
+    private val getRouteDepartures: GetRouteDeparturesUseCase,
     private val routeIdRaw: String,
 ) : ViewModel() {
     private val routeId = CanonicalId.parse(routeIdRaw)
@@ -89,7 +93,16 @@ class RouteDetailViewModel(
             }
             _state.value = RouteDetailUiState.Loading
             getRouteDetail(routeId.providerId, routeId.feedId, routeId.externalId, requestedDate).fold(
-                onSuccess = { _state.value = RouteDetailUiState.Content(it) },
+                onSuccess = { route ->
+                    val timetable =
+                        getRouteDepartures(
+                            routeId.providerId,
+                            routeId.feedId,
+                            routeId.externalId,
+                            requestedDate ?: route.serviceDate,
+                        ).getOrNull()
+                    _state.value = RouteDetailUiState.Content(route, timetable)
+                },
                 onFailure = { throwable ->
                     val error = throwable.toAppError()
                     _state.value =

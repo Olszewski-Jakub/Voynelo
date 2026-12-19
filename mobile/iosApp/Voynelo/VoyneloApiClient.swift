@@ -121,6 +121,60 @@ actor VoyneloApiClient { // pragma: allowlist secret
         return try await get(apiURL(path))
     }
 
+
+    func routeDepartures(routeId: String, serviceDate: String? = nil, limit: Int = 200) async throws -> RouteDeparturesResponse {
+        guard let parts = CanonicalTransitId.parts(of: routeId) else {
+            throw ApiClientError.invalidCanonicalId(routeId)
+        }
+        let path = [
+            "v1",
+            "routes",
+            encodePathSegment(parts.providerId),
+            encodePathSegment(parts.feedId),
+            encodePathSegment(parts.externalId),
+            "departures",
+        ].joined(separator: "/")
+        let first = try await fetchRouteDeparturePage(path: path, serviceDate: serviceDate, limit: limit, offset: 0)
+        guard first.departures.count == limit else { return first }
+        var collected = first.departures
+        var offset = first.departures.count
+        var lastCount = first.departures.count
+        while lastCount == limit && collected.count < 2000 {
+            let page = try await fetchRouteDeparturePage(path: path, serviceDate: serviceDate, limit: limit, offset: offset)
+            if page.departures.isEmpty { break }
+            collected.append(contentsOf: page.departures)
+            lastCount = page.departures.count
+            offset += page.departures.count
+        }
+        return RouteDeparturesResponse(
+            routeId: first.routeId,
+            routeShortName: first.routeShortName,
+            routeLongName: first.routeLongName,
+            serviceDate: first.serviceDate,
+            timeZone: first.timeZone,
+            freshness: first.freshness,
+            departures: Array(collected.prefix(2000))
+        )
+    }
+
+    private func fetchRouteDeparturePage(
+        path: String,
+        serviceDate: String?,
+        limit: Int,
+        offset: Int
+    ) async throws -> RouteDeparturesResponse {
+        var components = URLComponents(url: apiURL(path), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        var items = [URLQueryItem(name: "limit", value: String(limit))]
+        if let serviceDate, !serviceDate.isEmpty {
+            items.insert(URLQueryItem(name: "serviceDate", value: serviceDate), at: 0)
+        }
+        if offset > 0 {
+            items.append(URLQueryItem(name: "offset", value: String(offset)))
+        }
+        components.queryItems = items
+        return try await get(components.url!)
+    }
+
     func routeDetail(routeId: String, serviceDate: String? = nil) async throws -> RouteDetailResponse {
         guard let parts = CanonicalTransitId.parts(of: routeId) else {
             throw ApiClientError.invalidCanonicalId(routeId)

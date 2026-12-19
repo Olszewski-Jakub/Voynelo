@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — search pages later stop and route matches <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — route timetables list trips that operate that day <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Route timetable:** `GET /v1/routes/{id}/departures` lists the first published departure of each trip on that route that operates on the service date. The date defaults to the agency local day and the list keeps the full day. Official trip updates are merged at the first stop. Android and iOS route screens show that timetable and open trip detail on the row service date. Mobile requests page at 200 until a short page or 2000 rows. Saturday 2026-12-19 B1 returns cancelled `09:00:00` from Aurora College Green and Night Owl `23:45:00`. Sunday 2026-12-20 returns no trips. `limit=1&offset=1` returns the Night Owl. `offset=10001` returns 400. Shared unit tests 76 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsRtDeparturesIT` 8 PASS. `GtfsScheduleIT` 8 PASS. Catalogs 652/652. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Search paging:** `GET /v1/search` accepts `stopOffset` and `routeOffset`, each capped at 10000. Android and iOS search and planner screens can load the next page when a list is truncated. Live Aurora search `q=a&limit=1` returns College Green and B1. The next page returns Harbour Terminal and T1, and routes are no longer truncated. `stopOffset=10001` returns 400. Shared unit tests 75 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. Catalogs 648/648. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Search truncation honesty:** `GET /v1/search` returns `stopsTruncated` and `routesTruncated` when more published matches exist past the requested limit. Android and iOS search now request 100 matches, and the search and planner screens say when the list is incomplete. Live Aurora search `q=a&limit=1` returns College Green and B1 with both flags set. `q=Harbour` and `q=a&limit=100` stay untruncated. Shared unit tests 74 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. Catalogs 647/647. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Explicit timetable paging:** `GET /v1/stops/.../departures` accepts `offset` when `serviceDate` or `afterSeconds` is set. A current board with `offset` and no date stays 400. Saturday College Green `limit=1&offset=1` returns Night Owl `23:45:00` after cancelled `09:00:00`. Android and iOS departure requests now use limit 200, and an explicit service date reads later pages until a short page or 2000 rows. Shared `ScheduleRepositoryTest` joins a full 200-row page with the next row. Shared unit tests 73 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
@@ -98,6 +99,16 @@ Updated: 19 December 2026 (Europe/Dublin) — search pages later stop and route 
 
 | Gate | Result |
 | --- | --- |
+| `GtfsRtDeparturesIT` (route timetable) | PASS — 8 tests, 0 failures; Saturday B1 lists cancelled `09:00:00` and Night Owl `23:45:00`; Sunday is empty; offset 1 returns the Night Owl |
+| `GtfsScheduleIT` (route timetable) | PASS — 8 tests, 0 failures |
+| Shared `ScheduleRepositoryTest` (route timetable) | PASS — a full 200-row route page is joined with the next row |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (route timetable) | PASS — shared 76 / Android 65, 0 failures |
+| `scripts/check-string-catalogs.sh` (route timetable) | PASS — 652 Android keys and 652 iOS keys |
+| `scripts/check-ios-pbxproj.sh` (route timetable) | PASS — 32 Swift sources |
+| Compose route timetable | PASS — default and Saturday B1 return cancelled `09:00:00` and Night Owl `23:45:00`; Sunday empty; bad offset 400; OTP UP; live polling off; trusted local GTFS-RT |
+| `gitleaks detect --no-git` (route timetable) | PASS — no leaks |
+| iOS `xcodebuild` (route timetable) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (route timetable) | NOT RUN — no system image / emulator binary on this agent |
 | `GtfsScheduleIT` (search paging) | PASS — 8 tests, 0 failures; `q=a&limit=1` returns College Green and B1; offsets 1 return Harbour Terminal and T1; `stopOffset=10001` is 400 |
 | Shared `ScheduleRepositoryTest` (search paging) | PASS — default search sends stop and route offset 0; a later page sends offset 1 |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (search paging) | PASS — shared 75 / Android 65, 0 failures |

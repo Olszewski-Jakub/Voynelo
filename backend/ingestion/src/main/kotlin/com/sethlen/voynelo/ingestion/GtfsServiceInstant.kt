@@ -61,3 +61,8 @@ fun StopDeparturesResponse.withDepartureInstants(): StopDeparturesResponse =
     copy(
         departures = departures.map { it.withDepartureInstants(serviceDate, timeZone) },
     )
+
+fun RouteDeparturesResponse.withDepartureInstants(): RouteDeparturesResponse =
+    copy(
+        departures = departures.map { it.withDepartureInstants(serviceDate, timeZone) },
+    )

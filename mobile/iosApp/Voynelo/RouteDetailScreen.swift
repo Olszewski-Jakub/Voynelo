@@ -8,6 +8,8 @@ struct RouteDetailScreen: View {
     @State private var phase: LoadPhase<RouteDetailResponse> = .loading
     @State private var routeDate = ""
     @State private var dateError: String?
+    @State private var timetable: RouteDeparturesResponse?
+    @State private var timetableFailed = false // pragma: allowlist secret
 
     var body: some View {
         VStack(spacing: 0) {
@@ -110,6 +112,7 @@ struct RouteDetailScreen: View {
                         labeled(L10n.t("label_service_date"), serviceDate)
                     }
 
+                    routeTimetable(route)
                     routePatterns(route)
 
                     Text(L10n.t("route_schedule_only"))
@@ -120,6 +123,52 @@ struct RouteDetailScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .voyneloScreenBackground() // pragma: allowlist secret
+        }
+    }
+
+
+    @ViewBuilder
+    private func routeTimetable(_ route: RouteDetailResponse) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L10n.t("route_timetable"))
+                .font(.headline)
+            if timetableFailed || timetable == nil {
+                Text(L10n.t("route_timetable_unavailable"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else if let timetable, timetable.departures.isEmpty {
+                Text(L10n.t("route_timetable_empty"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else if let timetable {
+                ForEach(timetable.departures) { row in
+                    let freshness = ObservationFreshness(raw: row.freshness)
+                    NavigationLink {
+                        TripDetailScreen(tripId: row.tripId, serviceDate: row.serviceDate ?? route.serviceDate)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(
+                                L10n.format(
+                                    "route_timetable_row",
+                                    departureBoardTimeLabel(row),
+                                    row.headsign ?? row.routeShortName ?? row.tripId,
+                                    row.stopName ?? row.stopId ?? ""
+                                )
+                            )
+                            .font(.body)
+                            FreshnessBadge(freshness: freshness)
+                        }
+                    }
+                    .accessibilityLabel(
+                        L10n.format(
+                            "route_timetable_row",
+                            departureBoardTimeLabel(row),
+                            row.headsign ?? row.routeShortName ?? row.tripId,
+                            row.stopName ?? row.stopId ?? ""
+                        )
+                    )
+                }
+            }
         }
     }
 
@@ -260,11 +309,21 @@ struct RouteDetailScreen: View {
             }
         }
         phase = .loading
+        timetable = nil
+        timetableFailed = false // pragma: allowlist secret
         do {
             let detail = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
                 routeId: routeId,
                 serviceDate: requested.isEmpty ? nil : requested
             )
+            do {
+                timetable = try await VoyneloApiClient.shared.routeDepartures( // pragma: allowlist secret
+                    routeId: routeId,
+                    serviceDate: requested.isEmpty ? detail.serviceDate : requested
+                )
+            } catch {
+                timetableFailed = true
+            }
             phase = .content(detail)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)

@@ -7,6 +7,7 @@ import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist se
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchResponse // pragma: allowlist secret
@@ -38,6 +39,13 @@ interface ScheduleRepository {
         externalId: String,
         serviceDate: String? = null,
     ): Result<RouteDetail>
+
+    suspend fun routeDepartures(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String? = null,
+    ): Result<RouteDeparturesResponse>
 
     suspend fun tripDetail(
         providerId: String,
@@ -147,6 +155,36 @@ class KtorScheduleRepository(
             }
         }
 
+    override suspend fun routeDepartures(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): Result<RouteDeparturesResponse> =
+        try {
+            val path = "v1/routes/$providerId/$feedId/$externalId/departures"
+            val pageSize = DeparturesQuery.DEFAULT_LIMIT
+            val first = fetchRouteDeparturePage(path, serviceDate, pageSize, 0)
+            val collected = first.departures.toMutableList()
+            var offset = first.departures.size
+            var lastSize = first.departures.size
+            while (lastSize == pageSize && collected.size < DeparturesQuery.MAX_TIMETABLE_ROWS) {
+                val page = fetchRouteDeparturePage(path, serviceDate, pageSize, offset)
+                if (page.departures.isEmpty()) break
+                collected += page.departures
+                lastSize = page.departures.size
+                offset += page.departures.size
+            }
+            Result.success(first.copy(departures = collected.take(DeparturesQuery.MAX_TIMETABLE_ROWS)))
+        } catch (ex: SerializationException) {
+            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad route timetable payload"), ex))
+        } catch (ex: Throwable) {
+            when (ex) {
+                is RepositoryException -> Result.failure(ex)
+                else -> Result.failure(RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex))
+            }
+        }
+
     override suspend fun tripDetail(
         providerId: String,
         feedId: String,
@@ -242,6 +280,27 @@ class KtorScheduleRepository(
             offset += page.departures.size
         }
         return first.copy(departures = collected.take(DeparturesQuery.MAX_TIMETABLE_ROWS))
+    }
+
+    private suspend fun fetchRouteDeparturePage(
+        path: String,
+        serviceDate: String?,
+        limit: Int,
+        offset: Int,
+    ): RouteDeparturesResponse {
+        val response =
+            client.get(path) {
+                serviceDate?.takeIf { it.isNotBlank() }?.let { parameter("serviceDate", it) }
+                parameter("limit", limit)
+                if (offset > 0) parameter("offset", offset)
+            }
+        when {
+            response.status.value == 404 ->
+                throw RepositoryException(AppError.NotFound(response.bodyAsText().ifBlank { "Route not found" }))
+            !response.status.isSuccess() ->
+                throw httpError(response.status.value, response.bodyAsText())
+        }
+        return response.body()
     }
 
     private suspend fun fetchDeparturePage(

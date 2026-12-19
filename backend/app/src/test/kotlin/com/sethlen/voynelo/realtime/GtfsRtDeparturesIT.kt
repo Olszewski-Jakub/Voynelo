@@ -183,6 +183,45 @@ class GtfsRtDeparturesIT {
     }
 
     @Test
+    fun `route timetable lists operating trips and merges cancellation`() {
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1/departures") {
+                param("serviceDate", "2026-12-19")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.routeShortName") { value("B1") }
+                jsonPath("$.serviceDate") { value("2026-12-19") }
+                jsonPath("$.departures[0].departureTime") { value("09:00:00") }
+                jsonPath("$.departures[0].freshness") { value("CANCELLED") }
+                jsonPath("$.departures[0].stopName") { value("Aurora College Green") }
+                jsonPath("$.departures[1].departureTime") { value("23:45:00") }
+                jsonPath("$.departures[1].tripId") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
+            }
+
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1/departures") {
+                param("serviceDate", "2026-12-20")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.departures.length()") { value(0) }
+            }
+
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1/departures") {
+                param("serviceDate", "2026-12-19")
+                param("limit", "1")
+                param("offset", "1")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.departures.length()") { value(1) }
+                jsonPath("$.departures[0].departureTime") { value("23:45:00") }
+            }
+    }
+
+    @Test
     fun `current board keeps previous overnight departure after midnight`() {
         val afterMidnight = Clock.fixed(Instant.parse("2026-12-20T00:30:00Z"), ZoneOffset.UTC)
         val board =

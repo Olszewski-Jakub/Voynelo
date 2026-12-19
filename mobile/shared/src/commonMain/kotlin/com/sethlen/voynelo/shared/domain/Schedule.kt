@@ -330,6 +330,21 @@ data class ScheduledDeparture(
     val mode: String? = null,
     /** GTFS service date for this row. Null on older cached boards. */
     val serviceDate: String? = null,
+    val stopId: String? = null,
+    val stopName: String? = null,
+)
+
+@Serializable
+data class RouteDeparturesResponse(
+    val routeId: String,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val serviceDate: String,
+    val timeZone: String,
+    val freshness: String,
+    val departures: List<ScheduledDeparture> = emptyList(),
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
 )
 
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */

@@ -3,9 +3,11 @@ package com.sethlen.voynelo // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchResponse // pragma: allowlist secret
@@ -45,6 +47,7 @@ class RouteDetailViewModelTest {
         val vm =
             RouteDetailViewModel(
                 getRouteDetail = GetRouteDetailUseCase(repository),
+                getRouteDepartures = GetRouteDeparturesUseCase(repository),
                 routeIdRaw = "xx-aurora.transit/schedules/aurora:bus1",
             )
         assertEquals(null, repository.lastServiceDate)
@@ -52,8 +55,11 @@ class RouteDetailViewModelTest {
         vm.showRouteDate()
 
         assertEquals("2026-12-18", repository.lastServiceDate)
+        assertEquals("2026-12-18", repository.lastTimetableDate)
         val state = vm.state.value as RouteDetailUiState.Content
         assertEquals("2026-12-18", state.route.serviceDate)
+        assertEquals("2026-12-18", state.timetable?.serviceDate)
+        assertEquals("09:00:00", state.timetable?.departures?.single()?.departureTime)
     }
 
     @Test
@@ -62,6 +68,7 @@ class RouteDetailViewModelTest {
         val vm =
             RouteDetailViewModel(
                 getRouteDetail = GetRouteDetailUseCase(repository),
+                getRouteDepartures = GetRouteDeparturesUseCase(repository),
                 routeIdRaw = "xx-aurora.transit/schedules/aurora:bus1",
             )
         val queriesAfterOpen = repository.queryCount
@@ -106,6 +113,42 @@ private class FakeRouteSchedule : ScheduleRepository {
                 feedId = "transit",
                 snapshotId = "11111111-1111-1111-1111-111111111111",
                 serviceDate = serviceDate ?: "2026-12-19",
+            ),
+        )
+    }
+
+
+    var lastTimetableDate: String? = null
+
+    override suspend fun routeDepartures(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): Result<com.sethlen.voynelo.shared.domain.RouteDeparturesResponse> { // pragma: allowlist secret
+        lastTimetableDate = serviceDate
+        val date = serviceDate ?: "2026-12-19"
+        return Result.success(
+            com.sethlen.voynelo.shared.domain.RouteDeparturesResponse( // pragma: allowlist secret
+                routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                routeShortName = "B1",
+                serviceDate = date,
+                timeZone = "Europe/Dublin",
+                freshness = "SCHEDULED",
+                departures = listOf(
+                    com.sethlen.voynelo.shared.domain.ScheduledDeparture( // pragma: allowlist secret
+                        tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                        routeShortName = "B1",
+                        headsign = "Harbour",
+                        departureTime = "09:00:00",
+                        departureTimeSeconds = 9 * 3600,
+                        stopSequence = 1,
+                        serviceId = "saturday",
+                        serviceDate = date,
+                        stopName = "Aurora College Green",
+                    ),
+                ),
             ),
         )
     }

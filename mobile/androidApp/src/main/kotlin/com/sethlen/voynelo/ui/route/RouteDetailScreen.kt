@@ -29,6 +29,12 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDirection // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
+import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -132,6 +138,7 @@ fun RouteDetailScreen(
                     route.serviceDate?.let {
                         Text(stringResource(R.string.service_date_named, it), style = MaterialTheme.typography.bodySmall)
                     }
+                    RouteTimetable(ui.timetable, route.serviceDate, onOpenTrip)
                     RoutePatterns(route, onOpenTrip, onOpenStop)
                     Text(
                         stringResource(R.string.schedule_snapshot_no_tracking),
@@ -144,6 +151,68 @@ fun RouteDetailScreen(
         }
         }
     }
+}
+
+
+@Composable
+private fun RouteTimetable(
+    timetable: RouteDeparturesResponse?,
+    serviceDate: String?,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
+) {
+    Text(
+        stringResource(R.string.route_timetable),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = 16.dp),
+    )
+    if (timetable == null) {
+        Text(
+            stringResource(R.string.route_timetable_unavailable),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        return
+    }
+    if (timetable.departures.isEmpty()) {
+        Text(
+            stringResource(R.string.route_timetable_empty),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        return
+    }
+    timetable.departures.forEach { departure ->
+        RouteTimetableRow(departure, serviceDate, onOpenTrip)
+    }
+}
+
+@Composable
+private fun RouteTimetableRow(
+    departure: ScheduledDeparture,
+    serviceDate: String?,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
+) {
+    val timeLabel =
+        departureBoardTimeLabel(
+            departureTime = departure.departureTime,
+            scheduledDepartureTime = departure.scheduledDepartureTime,
+            delaySeconds = departure.delaySeconds,
+            freshness = departure.freshness,
+            copy = scheduleCopy(),
+        )
+    val headsign = departure.headsign ?: departure.routeShortName ?: departure.routeId
+    val stopName = departure.stopName ?: departure.stopId ?: ""
+    val freshness = parseFreshness(departure.freshness).catalogLabel()
+    val label = stringResource(R.string.route_timetable_row, timeLabel, headsign, stopName)
+    Text(
+        "$label · $freshness",
+        style = MaterialTheme.typography.bodyMedium,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onOpenTrip(departure.tripId, departure.serviceDate ?: serviceDate) }
+                .padding(top = 8.dp),
+    )
 }
 
 @Composable

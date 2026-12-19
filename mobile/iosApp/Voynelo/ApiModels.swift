@@ -241,8 +241,20 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     let estimatedDepartureAt: String?
     let mode: String?
     let serviceDate: String?
+    let stopId: String?
+    let stopName: String?
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
+}
+
+struct RouteDeparturesResponse: Decodable, Sendable {
+    let routeId: String
+    let routeShortName: String?
+    let routeLongName: String?
+    let serviceDate: String
+    let timeZone: String
+    let freshness: String
+    let departures: [ScheduledDeparture]
 }
 
 // MARK: - Search

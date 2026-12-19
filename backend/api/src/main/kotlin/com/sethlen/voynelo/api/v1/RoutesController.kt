@@ -1,8 +1,10 @@
 package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.RouteDetailResponse // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.DeparturesMergeService // pragma: allowlist secret
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.format.annotation.DateTimeFormat
@@ -18,6 +20,7 @@ import java.time.LocalDate
 @Tag(name = "Routes")
 class RoutesController(
     private val scheduleQueryService: ScheduleQueryService,
+    private val departuresMergeService: DeparturesMergeService,
 ) {
     @GetMapping("/routes/{providerId}/{feedId}/{externalId}")
     @Operation(
@@ -37,5 +40,32 @@ class RoutesController(
     ): RouteDetailResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
         return scheduleQueryService.routeById(id, serviceDate)
+    }
+
+    @GetMapping("/routes/{providerId}/{feedId}/{externalId}/departures")
+    @Operation(
+        summary = "Route timetable for trips that operate on the service date",
+        description =
+            "Each row is the first published departure of a trip on this route that operates on the service date. " +
+                "serviceDate defaults to the agency local date. The timetable keeps the full day, including trips that have already departed. " +
+                "Official trip updates are merged when the feed is fresh. Stale feeds stay schedule-only. Does not invent ETAs.",
+    )
+    fun departures(
+        @PathVariable providerId: String,
+        @PathVariable feedId: String,
+        @PathVariable externalId: String,
+        @RequestParam(required = false) // pragma: allowlist secret
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+        serviceDate: LocalDate?,
+        @RequestParam(defaultValue = "50") limit: Int,
+        @RequestParam(defaultValue = "0") offset: Int,
+    ): RouteDeparturesResponse {
+        val id = CanonicalId.of(providerId, feedId, externalId).value
+        return departuresMergeService.routeDepartures(
+            routeId = id,
+            serviceDate = serviceDate,
+            limit = limit,
+            offset = offset,
+        )
     }
 }

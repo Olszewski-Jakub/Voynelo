@@ -3,6 +3,7 @@ package com.sethlen.voynelo.realtime // pragma: allowlist secret
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.GtfsTime // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
@@ -36,6 +37,66 @@ class DeparturesMergeService(
             return currentBoard(stopId, limit, clock)
         }
         return singleDateBoard(stopId, serviceDate, afterSeconds, limit, offset)
+    }
+
+    fun routeDepartures(
+        routeId: String,
+        serviceDate: LocalDate? = null,
+        limit: Int = 50,
+        offset: Int = 0,
+    ): RouteDeparturesResponse {
+        val scheduled =
+            scheduleQueryService.routeDepartures(
+                routeId = routeId,
+                serviceDate = serviceDate,
+                limit = limit,
+                offset = offset,
+            )
+        val routeCanonical = CanonicalId.parse(scheduled.routeId)
+        val rtFeeds =
+            store.tripUpdateFeedsForStatic(
+                providerId = routeCanonical.providerId.value,
+                staticFeedId = routeCanonical.feedId,
+            )
+        if (rtFeeds.isEmpty()) {
+            return scheduled.withDepartureInstants()
+        }
+        val liveFeeds = rtFeeds.filter { it.freshness == FreshnessState.LIVE_OPERATOR } // pragma: allowlist secret
+        val anyStale = rtFeeds.any { it.freshness == FreshnessState.STALE }
+        val index = buildTripIndex(liveFeeds, scheduled.serviceDate)
+        val merged =
+            scheduled.departures.map { dep ->
+                val stopExternalId =
+                    dep.stopId?.let { runCatching { CanonicalId.parse(it).externalId }.getOrNull() }
+                if (stopExternalId == null) {
+                    dep
+                } else {
+                    mergeOne(dep, stopExternalId, index, liveFeeds)
+                }
+            }
+        val responseFreshness =
+            when {
+                merged.isNotEmpty() &&
+                    merged.all { it.freshness == FreshnessState.CANCELLED.name } ->
+                    FreshnessState.CANCELLED.name
+                merged.any { it.freshness == FreshnessState.LIVE_OPERATOR.name } -> FreshnessState.LIVE_OPERATOR.name // pragma: allowlist secret
+                anyStale -> FreshnessState.STALE.name
+                else -> FreshnessState.SCHEDULED.name
+            }
+        val bestSource =
+            liveFeeds.mapNotNull { it.headerTimestamp }.maxOrNull()
+                ?: rtFeeds.mapNotNull { it.headerTimestamp }.maxOrNull()
+        val bestReceived =
+            liveFeeds.map { it.receivedAt }.maxOrNull()
+                ?: rtFeeds.map { it.receivedAt }.maxOrNull()
+        return scheduled.copy(
+            freshness = responseFreshness,
+            sourceTimestamp = bestSource,
+            receivedAt = bestReceived,
+            realtimeApplied = liveFeeds.isNotEmpty(),
+            realtimeStaleRejected = anyStale && liveFeeds.isEmpty(),
+            departures = merged,
+        ).withDepartureInstants()
     }
 
     /**

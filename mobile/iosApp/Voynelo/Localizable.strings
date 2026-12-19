@@ -237,7 +237,11 @@
 "route_title" = "Route";
 "route_refresh" = "Refresh route detail";
 "route_date_label" = "Service date";
-"route_date_help" = "Leave blank for today. YYYY-MM-DD shows that day patterns.";
+"route_date_help" = "Leave blank for today. YYYY-MM-DD shows that day patterns and timetable.";
+"route_timetable" = "Route timetable";
+"route_timetable_empty" = "No trips operate on this service date.";
+"route_timetable_unavailable" = "The route timetable could not be loaded.";
+"route_timetable_row" = "%@ · %@ · %@";
 "route_show_date" = "Show date";
 "route_current_date" = "Current date";
 "loading_route" = "Loading route…";

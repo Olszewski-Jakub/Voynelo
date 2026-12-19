@@ -140,6 +140,42 @@ paths:
             Unknown types stay null.
         "404":
           description: Unknown route
+  /v1/routes/{providerId}/{feedId}/{externalId}/departures:
+    get:
+      summary: Route timetable
+      operationId: getRouteDepartures
+      description: >
+        First published departure of each trip on this route that operates on the
+        service date. Defaults to the agency local date. Keeps the full day.
+        Official trip updates are merged when fresh. Accepts limit and offset.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: serviceDate
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string, format: date }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, minimum: 1, maximum: 200 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0, minimum: 0, maximum: 10000 }
+      responses:
+        "200":
+          description: Operating trips with first-stop departure times
+        "404":
+          description: Unknown route
   /v1/trips/{providerId}/{feedId}/{externalId}:
     get:
       summary: Trip detail

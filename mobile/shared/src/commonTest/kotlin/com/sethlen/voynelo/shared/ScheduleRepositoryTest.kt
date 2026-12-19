@@ -514,6 +514,40 @@ class ScheduleRepositoryTest {
             assertEquals(200, DeparturesQuery.DEFAULT_LIMIT)
         }
 
+
+    @Test
+    fun `route timetable reads the next page when the first page is full`() =
+        runTest {
+            val seen = mutableListOf<String?>()
+            val engine =
+                MockEngine { request ->
+                    seen += request.url.parameters["offset"]
+                    assertEquals("200", request.url.parameters["limit"])
+                    assertEquals("2026-12-19", request.url.parameters["serviceDate"])
+                    assertTrue(request.url.encodedPath.endsWith("/departures"))
+                    val offset = request.url.parameters["offset"]?.toInt() ?: 0
+                    val body = if (offset == 0) routeTimetablePage(200, startSeconds = 9 * 3600) else routeTimetablePage(1, startSeconds = 23 * 3600 + 45 * 60)
+                    respond(
+                        content = body,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            val client =
+                HttpClient(engine) {
+                    install(ContentNegotiation) {
+                        json(Json { ignoreUnknownKeys = true })
+                    }
+                }
+            val board =
+                KtorScheduleRepository(client, InMemoryScheduleCache(), clock)
+                    .routeDepartures("xx-aurora.transit", "schedules", "aurora:bus1", "2026-12-19")
+                    .getOrThrow()
+            assertEquals(201, board.departures.size)
+            assertEquals(listOf(null, "200"), seen)
+            assertEquals("Aurora College Green", board.departures.first().stopName)
+        }
+
     @Test
     fun `nearby loader emits content`() =
         runTest {
@@ -826,6 +860,41 @@ class ScheduleRepositoryTest {
               ]
             }
             """.trimIndent()
+
+
+        private fun routeTimetablePage(
+            count: Int,
+            startSeconds: Int,
+        ): String {
+            val rows =
+                (0 until count).joinToString(",") { index ->
+                    val seconds = startSeconds + index
+                    """
+                    {
+                      "tripId": "xx-aurora.transit/schedules/aurora:bus1:$index",
+                      "routeId": "xx-aurora.transit/schedules/aurora:bus1",
+                      "routeShortName": "B1",
+                      "headsign": "Harbour",
+                      "departureTime": "09:00:00",
+                      "departureTimeSeconds": $seconds,
+                      "stopSequence": 1,
+                      "serviceId": "saturday",
+                      "freshness": "SCHEDULED",
+                      "stopName": "Aurora College Green"
+                    }
+                    """.trimIndent()
+                }
+            return """
+                {
+                  "routeId": "xx-aurora.transit/schedules/aurora:bus1",
+                  "routeShortName": "B1",
+                  "serviceDate": "2026-12-19",
+                  "timeZone": "Europe/Dublin",
+                  "freshness": "SCHEDULED",
+                  "departures": [$rows]
+                }
+                """.trimIndent()
+        }
 
         private fun timetablePage(
             count: Int,

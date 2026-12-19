@@ -269,6 +269,103 @@ class ScheduleQueryService(
         )
     }
 
+    fun routeDepartures(
+        routeId: String,
+        serviceDate: LocalDate? = null,
+        limit: Int = 50,
+        offset: Int = 0,
+    ): RouteDeparturesResponse {
+        val canonical = CanonicalId.parse(routeId)
+        require(limit in 1..200) { "limit must be between 1 and 200" }
+        require(offset in 0..MAX_DEPARTURE_OFFSET) { "offset must be between 0 and $MAX_DEPARTURE_OFFSET" }
+        val route = routeById(canonical.value, serviceDate)
+        val zone =
+            runCatching { ZoneId.of(route.timeZone ?: "UTC") }
+                .getOrDefault(java.time.ZoneOffset.UTC)
+        val date = serviceDate ?: route.serviceDate ?: LocalDate.now(zone)
+        val activeServices = activeServiceIds(route.snapshotId, date)
+        if (activeServices.isEmpty()) {
+            return RouteDeparturesResponse(
+                routeId = route.id,
+                routeShortName = route.shortName,
+                routeLongName = route.longName,
+                serviceDate = date,
+                timeZone = zone.id,
+                freshness = "SCHEDULED",
+                departures = emptyList(),
+            )
+        }
+        val placeholders = activeServices.joinToString(",") { "?" }
+        val params = mutableListOf<Any>(route.snapshotId, route.externalId)
+        params.addAll(activeServices)
+        params += limit
+        params += offset
+        val departures =
+            jdbcTemplate.query(
+                """
+                SELECT t.canonical_id AS trip_canonical_id,
+                       r.canonical_id AS route_canonical_id,
+                       r.route_short_name,
+                       r.route_long_name,
+                       r.route_type,
+                       coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
+                       st.departure_time,
+                       st.departure_time_seconds,
+                       st.arrival_time,
+                       st.arrival_time_seconds,
+                       st.stop_sequence,
+                       t.service_id,
+                       s.canonical_id AS stop_canonical_id,
+                       s.stop_name
+                FROM gtfs_trips t
+                JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
+                JOIN gtfs_stop_times st ON st.snapshot_id = t.snapshot_id AND st.trip_id = t.trip_id
+                JOIN gtfs_stops s ON s.snapshot_id = st.snapshot_id AND s.stop_id = st.stop_id
+                WHERE t.snapshot_id = ?
+                  AND t.route_id = ?
+                  AND t.service_id IN ($placeholders)
+                  AND st.departure_time_seconds IS NOT NULL
+                  AND st.stop_sequence = (
+                    SELECT MIN(st2.stop_sequence)
+                    FROM gtfs_stop_times st2
+                    WHERE st2.snapshot_id = t.snapshot_id AND st2.trip_id = t.trip_id
+                  )
+                ORDER BY st.departure_time_seconds ASC, t.trip_id ASC
+                LIMIT ? OFFSET ?
+                """.trimIndent(),
+                { rs, _ ->
+                    ScheduledDeparture(
+                        tripId = rs.getString("trip_canonical_id"),
+                        routeId = rs.getString("route_canonical_id"),
+                        routeShortName = rs.getString("route_short_name"),
+                        routeLongName = rs.getString("route_long_name"),
+                        headsign = rs.getString("headsign"),
+                        departureTime = rs.getString("departure_time"),
+                        departureTimeSeconds = rs.getInt("departure_time_seconds"),
+                        arrivalTime = rs.getString("arrival_time"),
+                        arrivalTimeSeconds = rs.getObject("arrival_time_seconds") as Int?,
+                        stopSequence = rs.getInt("stop_sequence"),
+                        serviceId = rs.getString("service_id"),
+                        freshness = "SCHEDULED",
+                        mode = GtfsRouteMode.of(rs.getInt("route_type")),
+                        serviceDate = date,
+                        stopId = rs.getString("stop_canonical_id"),
+                        stopName = rs.getString("stop_name"),
+                    )
+                },
+                *params.toTypedArray(),
+            )
+        return RouteDeparturesResponse(
+            routeId = route.id,
+            routeShortName = route.shortName,
+            routeLongName = route.longName,
+            serviceDate = date,
+            timeZone = zone.id,
+            freshness = "SCHEDULED",
+            departures = departures,
+        ).withDepartureInstants()
+    }
+
     /**
      * Maps an OTP trip gtfsId onto a published canonical trip id when exactly one
      * in-scope trip matches. Missing or ambiguous matches stay null.
