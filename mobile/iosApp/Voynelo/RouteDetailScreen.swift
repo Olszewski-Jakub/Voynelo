@@ -361,6 +361,16 @@ struct RouteDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let label = publishedServiceDaysLabel(direction.serviceDays) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let label = publishedServiceDatesLabel(direction.serviceStartDate, direction.serviceEndDate) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if direction.operatesOnServiceDate == false { // pragma: allowlist secret
                         Text(L10n.t("route_pattern_not_operating"))
                             .font(.caption)

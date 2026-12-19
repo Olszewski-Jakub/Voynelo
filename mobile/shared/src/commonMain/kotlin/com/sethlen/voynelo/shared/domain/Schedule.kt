@@ -258,6 +258,33 @@ fun publishedServiceExceptionLabel(
         else -> null
     }
 
+/** Published calendar weekday names. Unknown tokens stay unmarked. */
+fun publishedServiceDayNames(days: List<String>?): String? {
+    val known =
+        listOf(
+            "monday" to "Monday",
+            "tuesday" to "Tuesday",
+            "wednesday" to "Wednesday",
+            "thursday" to "Thursday",
+            "friday" to "Friday",
+            "saturday" to "Saturday",
+            "sunday" to "Sunday",
+        )
+    val present = days.orEmpty().map { it.trim().lowercase() }.toSet()
+    val names = known.mapNotNull { (token, label) -> label.takeIf { token in present } }
+    return names.takeIf { it.isNotEmpty() }?.joinToString(", ")
+}
+
+/** Service dates only when both published dates are present. */
+fun publishedServiceDates(
+    start: String?,
+    end: String?,
+): Pair<String, String>? {
+    val from = start?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val to = end?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return from to to
+}
+
 fun nearbyServiceExceptionLabel(
     stop: NearbyStop,
     copy: ScheduleCopy = ScheduleCopy(),
@@ -465,6 +492,9 @@ data class RouteDirection(
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
     val serviceException: Int? = null,
+    val serviceDays: List<String>? = null,
+    val serviceStartDate: String? = null,
+    val serviceEndDate: String? = null,
 )
 
 @Serializable
@@ -502,6 +532,9 @@ data class TripDetail(
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
     val serviceException: Int? = null,
+    val serviceDays: List<String>? = null,
+    val serviceStartDate: String? = null,
+    val serviceEndDate: String? = null,
     val stopTimes: List<TripStopTime> = emptyList(),
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),

@@ -237,6 +237,33 @@ func publishedServiceExceptionLabel(_ value: Int?) -> String? {
     }
 }
 
+func publishedServiceDayNames(_ days: [String]?) -> String? {
+    let labels = [
+        ("monday", "Monday"),
+        ("tuesday", "Tuesday"),
+        ("wednesday", "Wednesday"),
+        ("thursday", "Thursday"),
+        ("friday", "Friday"),
+        ("saturday", "Saturday"),
+        ("sunday", "Sunday"),
+    ]
+    let present = Set((days ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() })
+    let names = labels.compactMap { token, label in present.contains(token) ? label : nil }
+    return names.isEmpty ? nil : names.joined(separator: ", ")
+}
+
+func publishedServiceDatesLabel(_ start: String?, _ end: String?) -> String? {
+    let from = start?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let to = end?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !from.isEmpty, !to.isEmpty else { return nil }
+    return L10n.format("service_dates", from, to)
+}
+
+func publishedServiceDaysLabel(_ days: [String]?) -> String? {
+    guard let names = publishedServiceDayNames(days) else { return nil }
+    return L10n.format("service_days", names)
+}
+
 func nearbyWheelchairLabel(_ stop: NearbyStop) -> String? {
     publishedWheelchairLabel(stop.nextDeparture?.wheelchairAccessible)
 }
@@ -650,6 +677,9 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
     var serviceException: Int? = nil
+    var serviceDays: [String]? = nil
+    var serviceStartDate: String? = nil
+    var serviceEndDate: String? = nil
 
     var id: String { tripId }
 
@@ -675,7 +705,10 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,
-            serviceException: serviceException
+            serviceException: serviceException,
+            serviceDays: serviceDays,
+            serviceStartDate: serviceStartDate,
+            serviceEndDate: serviceEndDate
         )
     }
 
@@ -701,7 +734,10 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,
-            serviceException: serviceException
+            serviceException: serviceException,
+            serviceDays: serviceDays,
+            serviceStartDate: serviceStartDate,
+            serviceEndDate: serviceEndDate
         )
     }
 }
@@ -740,6 +776,9 @@ struct TripDetailResponse: Decodable, Sendable {
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
     var serviceException: Int? = nil
+    var serviceDays: [String]? = nil
+    var serviceStartDate: String? = nil
+    var serviceEndDate: String? = nil
     let stopTimes: [TripStopTime]?
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
@@ -780,6 +819,9 @@ struct TripDetailResponse: Decodable, Sendable {
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,
             serviceException: serviceException,
+            serviceDays: serviceDays,
+            serviceStartDate: serviceStartDate,
+            serviceEndDate: serviceEndDate,
             stopTimes: stopTimes,
             stopTimesTruncated: truncated,
             shape: shape,
@@ -822,6 +864,9 @@ struct TripDetailResponse: Decodable, Sendable {
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,
             serviceException: serviceException,
+            serviceDays: serviceDays,
+            serviceStartDate: serviceStartDate,
+            serviceEndDate: serviceEndDate,
             stopTimes: stopTimes,
             stopTimesTruncated: stopTimesTruncated,
             shape: shape,
@@ -988,6 +1033,7 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var toTimepoint: Int? = nil
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
+    var serviceException: Int? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

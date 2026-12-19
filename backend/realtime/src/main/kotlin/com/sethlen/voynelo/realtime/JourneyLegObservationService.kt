@@ -70,6 +70,7 @@ class JourneyLegObservationService(
             toTimepoint = publishedTimepoint(toStop?.timepoint),
             wheelchairAccessible = detail.wheelchairAccessible?.takeIf { it == 1 || it == 2 },
             bikesAllowed = detail.bikesAllowed?.takeIf { it == 1 || it == 2 },
+            serviceException = detail.serviceException?.takeIf { it == 1 || it == 2 },
         )
     }
 
@@ -165,6 +166,8 @@ data class JourneyLegObservation(
     val wheelchairAccessible: Int? = null,
     /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
     val bikesAllowed: Int? = null,
+    /** Published GTFS calendar_dates exception 1 or 2 for the matched trip. Missing stays null. */
+    val serviceException: Int? = null,
     /** Published Irish boarding stop name. Missing or identical to the published name stays null. */
     val fromTranslatedStopName: String? = null,
     /** Published Irish alighting stop name. Missing or identical to the published name stays null. */

@@ -710,4 +710,6 @@
     <string name="shape_distance_partial">Last shown shape distance: %1$s</string>
     <string name="service_added">Added by calendar exception</string>
     <string name="service_removed">Removed by calendar exception</string>
+    <string name="service_days">Runs %1$s</string>
+    <string name="service_dates">Service dates %1$s to %2$s</string>
 </resources>

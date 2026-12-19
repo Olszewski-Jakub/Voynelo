@@ -709,3 +709,5 @@
 "shape_distance_partial" = "Last shown shape distance: %@";
 "service_added" = "Added by calendar exception";
 "service_removed" = "Removed by calendar exception";
+"service_days" = "Runs %@";
+"service_dates" = "Service dates %@ to %@";

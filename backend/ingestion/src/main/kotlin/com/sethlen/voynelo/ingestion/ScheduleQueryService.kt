@@ -647,10 +647,14 @@ class ScheduleQueryService(
         val stopLoad = loadTripStopTimes(trip.snapshotId, trip.externalId, date, trip.timeZone, stopOffset)
         val shapeLoad = loadShape(trip.snapshotId, trip.shapeId, shapeOffset)
         val operates = trip.serviceId in activeServiceIds(trip.snapshotId, date)
+        val calendar = publishedCalendar(trip.snapshotId, trip.serviceId)
         return trip.copy(
             serviceDate = date,
             operatesOnServiceDate = operates,
             serviceException = serviceExceptions(trip.snapshotId, date)[trip.serviceId],
+            serviceDays = calendar?.days,
+            serviceStartDate = calendar?.startDate,
+            serviceEndDate = calendar?.endDate,
             stopTimes = stopLoad.stopTimes,
             stopTimesTruncated = stopLoad.truncated,
             shape = shapeLoad.points,
@@ -1106,10 +1110,12 @@ class ScheduleQueryService(
                 )
         val remaining = patterns.drop(directionOffset)
         val truncated = remaining.size > MAX_ROUTE_DIRECTIONS
+        val calendars = mutableMapOf<String, PublishedServiceCalendar?>()
         val directions =
             remaining.take(MAX_ROUTE_DIRECTIONS).map { (trip, operates) ->
                 val shapeLoad = loadShape(route.snapshotId, trip.shapeId, shapeOffset)
                 val stopLoad = loadTripStops(route, trip.tripId, serviceDate, stopOffset)
+                val calendar = calendars.getOrPut(trip.serviceId) { publishedCalendar(route.snapshotId, trip.serviceId) }
                 RouteDirection(
                     directionId = trip.directionId,
                     headsign = trip.headsign,
@@ -1118,6 +1124,9 @@ class ScheduleQueryService(
                     shapeId = trip.shapeId,
                     operatesOnServiceDate = operates,
                     serviceException = exceptions[trip.serviceId],
+                    serviceDays = calendar?.days,
+                    serviceStartDate = calendar?.startDate,
+                    serviceEndDate = calendar?.endDate,
                     stops = stopLoad.stops,
                     stopsTruncated = stopLoad.truncated,
                     shape = shapeLoad.points,
@@ -1424,6 +1433,46 @@ class ScheduleQueryService(
         val value = (raw as? Number)?.toInt() ?: return null
         return value.takeIf { it == 1 || it == 2 }
     }
+
+    private fun publishedCalendar(
+        snapshotId: UUID,
+        serviceId: String,
+    ): PublishedServiceCalendar? {
+        val rows =
+            jdbcTemplate.query(
+                """
+                SELECT monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date
+                FROM gtfs_calendar
+                WHERE snapshot_id = ? AND service_id = ?
+                """.trimIndent(),
+                { rs, _ ->
+                    val days =
+                        buildList {
+                            if (rs.getBoolean("monday")) add("monday")
+                            if (rs.getBoolean("tuesday")) add("tuesday")
+                            if (rs.getBoolean("wednesday")) add("wednesday")
+                            if (rs.getBoolean("thursday")) add("thursday")
+                            if (rs.getBoolean("friday")) add("friday")
+                            if (rs.getBoolean("saturday")) add("saturday")
+                            if (rs.getBoolean("sunday")) add("sunday")
+                        }
+                    PublishedServiceCalendar(
+                        days = days.takeIf { it.isNotEmpty() },
+                        startDate = rs.getDate("start_date")?.toLocalDate()?.toString(),
+                        endDate = rs.getDate("end_date")?.toLocalDate()?.toString(),
+                    )
+                },
+                snapshotId,
+                serviceId,
+            )
+        return rows.singleOrNull()
+    }
+
+    private data class PublishedServiceCalendar(
+        val days: List<String>?,
+        val startDate: String?,
+        val endDate: String?,
+    )
 
     private fun serviceExceptions(
         snapshotId: UUID,

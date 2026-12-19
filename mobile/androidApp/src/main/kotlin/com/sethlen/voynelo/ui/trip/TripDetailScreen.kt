@@ -38,6 +38,8 @@ import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowl
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -280,6 +282,20 @@ private fun TripDetailContent(
         publishedServiceExceptionLabel(trip.serviceException, scheduleCopy())?.let { label ->
             Text(
                 label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedServiceDayNames(trip.serviceDays)?.let { names ->
+            Text(
+                stringResource(R.string.service_days, names),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedServiceDates(trip.serviceStartDate, trip.serviceEndDate)?.let { dates ->
+            Text(
+                stringResource(R.string.service_dates, dates.first, dates.second),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

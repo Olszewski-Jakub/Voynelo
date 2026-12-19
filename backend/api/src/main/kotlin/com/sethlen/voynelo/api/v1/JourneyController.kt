@@ -49,7 +49,7 @@ class JourneyController(
                 "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. " +
                 "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
-                "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. " +
+                "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
                 "A matched published trip also carries the agency URL when it is http or https. Blank, missing, and other schemes stay null. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
@@ -172,6 +172,7 @@ class JourneyController(
             toTimepoint = observation?.toTimepoint,
             wheelchairAccessible = observation?.wheelchairAccessible,
             bikesAllowed = observation?.bikesAllowed,
+            serviceException = observation?.serviceException,
         )
     }
 }
@@ -277,6 +278,8 @@ data class JourneyLegHttp(
     val wheelchairAccessible: Int? = null,
     /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
     val bikesAllowed: Int? = null,
+    /** Published GTFS calendar_dates exception 1 or 2 for the matched trip. Missing stays null. */
+    val serviceException: Int? = null,
 )
 
 data class JourneyGeometryPointHttp(

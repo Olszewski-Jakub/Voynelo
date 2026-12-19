@@ -528,6 +528,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let label = publishedServiceExceptionLabel(leg.serviceException) {
+                                        Text(label)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let provenance = publishedProvenanceLabel(leg.provenance) {
                                         Text(provenance)
                                             .font(.caption)

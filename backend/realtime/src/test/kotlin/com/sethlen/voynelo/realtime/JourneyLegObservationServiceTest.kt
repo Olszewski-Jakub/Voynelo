@@ -74,6 +74,7 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.toTimepoint).isEqualTo(1)
         assertThat(observation?.wheelchairAccessible).isEqualTo(1)
         assertThat(observation?.bikesAllowed).isEqualTo(1)
+        assertThat(observation?.serviceException).isEqualTo(1)
     }
 
     @Test
@@ -87,6 +88,7 @@ class JourneyLegObservationServiceTest {
                 operates = true,
                 wheelchairAccessible = 0,
                 bikesAllowed = 0,
+                serviceException = 0,
                 sourceTimestamp = Instant.parse("2024-12-16T16:00:00Z"),
                 receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
                 provenance = "gtfs-rt-trip-update",
@@ -134,6 +136,7 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.toTimepoint).isNull()
         assertThat(observation?.wheelchairAccessible).isNull()
         assertThat(observation?.bikesAllowed).isNull()
+        assertThat(observation?.serviceException).isNull()
     }
 
     @Test
@@ -229,6 +232,7 @@ class JourneyLegObservationServiceTest {
         wheelchairAccessible: Int? = 1,
         bikesAllowed: Int? = 1,
         agencyUrl: String? = "https://example.invalid/aurora",
+        serviceException: Int? = 1,
     ) = TripDetailResponse(
         id = "xx-aurora.transit/schedules/aurora:bus1",
         externalId = "aurora:bus1",
@@ -257,6 +261,7 @@ class JourneyLegObservationServiceTest {
         blockId = "SYN-BLOCK-B1",
         wheelchairAccessible = wheelchairAccessible,
         bikesAllowed = bikesAllowed,
+        serviceException = serviceException,
         stopTimes = stops,
         shape = emptyList(),
     )

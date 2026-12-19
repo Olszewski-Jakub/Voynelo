@@ -58,6 +58,7 @@ import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // p
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
@@ -719,6 +720,13 @@ private fun ItineraryCard(
                 )
             }
             publishedBikesLabel(leg.bikesAllowed, scheduleCopy())?.let { label ->
+                Text(
+                    label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedServiceExceptionLabel(leg.serviceException, scheduleCopy())?.let { label ->
                 Text(
                     label,
                     style = MaterialTheme.typography.bodySmall,

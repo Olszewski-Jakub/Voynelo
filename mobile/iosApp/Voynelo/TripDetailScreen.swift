@@ -119,6 +119,16 @@ struct TripDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let label = publishedServiceDaysLabel(trip.serviceDays) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let label = publishedServiceDatesLabel(trip.serviceStartDate, trip.serviceEndDate) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let agencyName = publishedAgencyName(trip.agencyName) {
                         Text(agencyName)
                             .font(.caption)

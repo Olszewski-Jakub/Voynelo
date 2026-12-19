@@ -242,6 +242,10 @@ class GtfsScheduleIT {
                 jsonPath("$.directions[0].blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.directions[0].wheelchairAccessible") { value(1) }
                 jsonPath("$.directions[0].bikesAllowed") { value(1) }
+                jsonPath("$.directions[0].serviceDays[0]") { value("saturday") }
+                jsonPath("$.directions[0].serviceDays.length()") { value(1) }
+                jsonPath("$.directions[0].serviceStartDate") { value("2026-01-01") }
+                jsonPath("$.directions[0].serviceEndDate") { value("2026-12-31") }
                 jsonPath("$.directions[0].stops[0].timepoint") { value(0) }
                 jsonPath("$.directions[0].stops[1].timepoint") { value(1) }
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
@@ -452,6 +456,10 @@ class GtfsScheduleIT {
                 jsonPath("$.blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.wheelchairAccessible") { value(1) }
                 jsonPath("$.bikesAllowed") { value(1) }
+                jsonPath("$.serviceDays[0]") { value("monday") }
+                jsonPath("$.serviceDays.length()") { value(6) }
+                jsonPath("$.serviceStartDate") { value("2026-01-01") }
+                jsonPath("$.serviceEndDate") { value("2026-12-31") }
                 jsonPath("$.mode") { value("BUS") }
                 jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.freshness") { value("SCHEDULED") }
@@ -530,6 +538,9 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.operatesOnServiceDate") { value(true) }
                 jsonPath("$.serviceException") { value(1) }
+                jsonPath("$.serviceDays") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.serviceStartDate") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.serviceEndDate") { value(org.hamcrest.Matchers.nullValue()) }
             }
 
         mockMvc
