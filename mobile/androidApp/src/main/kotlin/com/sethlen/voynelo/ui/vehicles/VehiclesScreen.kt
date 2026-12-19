@@ -367,6 +367,8 @@ private fun VehicleRow(vehicle: VehiclePosition) {
             vehicle.mode?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", ")
                 append(stringResource(R.string.mode_named, it)) }
             vehicle.headsign?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", $it") }
+            vehicle.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", ")
+                append(stringResource(R.string.timezone_value, it)) }
             vehicle.routeId?.let { append(", ")
                 append(stringResource(R.string.route_id_named, it)) }
             vehicle.currentStatus?.let { append(", $it") }
@@ -400,6 +402,13 @@ private fun VehicleRow(vehicle: VehiclePosition) {
             Text(
                 publishedRoute,
                 style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        vehicle.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+            Text(
+                stringResource(R.string.timezone_value, zone),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         val details =

@@ -36,6 +36,7 @@ class RealtimeRepositoryTest {
             assertEquals("B1", response.vehicles.single().routeShortName)
             assertEquals("BUS", response.vehicles.single().mode)
             assertEquals("Harbour via Trinity", response.vehicles.single().headsign)
+            assertEquals("Europe/Dublin", response.vehicles.single().timeZone)
             assertEquals("gtfs-rt-vehicle-position", response.vehicles.single().provenance)
             assertEquals("LIVE_OPERATOR", response.freshness)
         }
