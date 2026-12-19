@@ -86,8 +86,14 @@ class ScheduleRepositoryTest {
                         timeZone = "Europe/Dublin",
                         minutesUntil = 12,
                         mode = "BUS",
+                        platformCode = "CG1",
                     ),
             )
+        assertEquals("CG1", withNext.nextDeparture?.platformCode)
+        assertEquals(
+            "Platform CG1",
+            com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(withNext), // pragma: allowlist secret
+        )
         assertEquals(
             "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · SCHEDULED",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(withNext), // pragma: allowlist secret

@@ -32,7 +32,8 @@ class StopsController(
                 "otherwise falls back to other published snapshots. Each stop includes the next " +
                 "remaining departure for the current agency service date when one exists, " +
                 "including a previous-day overnight trip whose GTFS time is still remaining after midnight. " +
-                "Missing departures stay null; times are not invented.",
+                "Missing departures stay null; times are not invented. " +
+                "The next departure includes the published platform of the boarded stop when the snapshot has one. Missing platform stays null.",
     )
     fun nearby(
         @RequestParam lat: Double,

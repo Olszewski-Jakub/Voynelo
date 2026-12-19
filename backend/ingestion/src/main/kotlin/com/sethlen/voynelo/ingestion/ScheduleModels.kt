@@ -57,6 +57,8 @@ data class NearbyNextDeparture(
     /** Observation time copied from the merged departure. Null for schedule-only rows. */
     val sourceTimestamp: Instant? = null,
     val receivedAt: Instant? = null,
+    /** Published platform of the boarded stop. Blank or missing stays null. */
+    val platformCode: String? = null,
 )
 
 data class StopDetailResponse(

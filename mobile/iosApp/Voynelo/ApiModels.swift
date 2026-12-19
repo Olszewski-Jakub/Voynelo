@@ -71,6 +71,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     let mode: String?
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var platformCode: String? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -138,7 +139,7 @@ func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
 }
 
 func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
-    publishedPlatformLabel(stop.platformCode)
+    publishedPlatformLabel(stop.nextDeparture?.platformCode ?? stop.platformCode)
 }
 
 func publishedPlatformLabel(_ platformCode: String?) -> String? {

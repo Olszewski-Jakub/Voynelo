@@ -97,6 +97,7 @@ class GtfsScheduleIT {
                 assertThat(next.path("sourceTimestamp").isMissingNode() || next.path("sourceTimestamp").isNull()).isTrue()
                 assertThat(next.path("receivedAt").isMissingNode() || next.path("receivedAt").isNull()).isTrue()
             }
+            assertThat(next.path("platformCode").asText(null)).isEqualTo("CG1")
         }
     }
 

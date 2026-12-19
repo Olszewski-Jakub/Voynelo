@@ -45,6 +45,7 @@ data class NearbyNextDeparture(
     val mode: String? = null,
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    val platformCode: String? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -132,7 +133,7 @@ fun departureInstantCaption(
 fun nearbyPlatformLabel(
     stop: NearbyStop,
     copy: ScheduleCopy = ScheduleCopy(),
-): String? = publishedPlatformLabel(stop.platformCode, copy)
+): String? = publishedPlatformLabel(stop.nextDeparture?.platformCode ?: stop.platformCode, copy)
 
 /** Published platform label. Blank or missing platform stays absent. */
 fun publishedPlatformLabel(

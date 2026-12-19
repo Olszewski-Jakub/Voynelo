@@ -49,6 +49,7 @@ class NearbyDeparturesEnricherTest {
                             stopSequence = 1,
                             serviceId = "aurora:overnight",
                             freshness = "SCHEDULED",
+                            platformCode = "CG1",
                         ),
                     ),
             )
@@ -63,6 +64,7 @@ class NearbyDeparturesEnricherTest {
         assertThat(next.serviceDate).isEqualTo("2026-12-19")
         assertThat(next.sourceTimestamp).isNull()
         assertThat(next.receivedAt).isNull()
+        assertThat(next.platformCode).isEqualTo("CG1")
     }
 
     @Test
@@ -212,6 +214,7 @@ class NearbyDeparturesEnricherTest {
                 .nextDeparture
         assertThat(next!!.departureTime).isEqualTo("25:15:00")
         assertThat(next.minutesUntil).isEqualTo(9 * 60 + 15)
+        assertThat(next.platformCode).isNull()
     }
 
     private fun nearby() =

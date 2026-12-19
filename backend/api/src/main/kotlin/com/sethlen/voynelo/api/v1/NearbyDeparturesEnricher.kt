@@ -81,6 +81,7 @@ class NearbyDeparturesEnricher(
                     mode = next.mode,
                     sourceTimestamp = next.sourceTimestamp,
                     receivedAt = next.receivedAt,
+                    platformCode = next.platformCode,
                 ),
         )
     }
