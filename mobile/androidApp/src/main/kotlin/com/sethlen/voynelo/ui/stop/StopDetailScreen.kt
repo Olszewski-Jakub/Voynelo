@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +28,8 @@ import com.sethlen.voynelo.shared.domain.StopRouteHit // pragma: allowlist secre
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
+import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
@@ -153,8 +156,30 @@ private fun StopDetailContent(
         stop.parentStation?.takeIf { it.isNotBlank() }?.let {
             Text(stringResource(R.string.parent_station_value, it))
         }
-        if (stop.lat != null && stop.lon != null) {
-            Text(stringResource(R.string.coordinates_value, stop.lat.toString(), stop.lon.toString()))
+        val mapCoordinate = publishedStopCoordinate(stop.lat, stop.lon)
+        if (mapCoordinate != null) {
+            Text(stringResource(R.string.coordinates_value, mapCoordinate.first.toString(), mapCoordinate.second.toString()))
+            val mapsReady = MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true
+            if (mapsReady) {
+                StopLocationMap(
+                    name = stop.name,
+                    lat = mapCoordinate.first,
+                    lon = mapCoordinate.second,
+                    modifier = Modifier.fillMaxWidth().height(180.dp).padding(top = 8.dp),
+                )
+                Text(
+                    stringResource(R.string.stop_map_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            } else {
+                Text(
+                    stringResource(R.string.stop_maps_key),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         } else {
             Text(stringResource(R.string.stop_coords_missing))
         }

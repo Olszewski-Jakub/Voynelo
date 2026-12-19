@@ -270,6 +270,9 @@
 "stop_refresh" = "Refresh stop detail";
 "loading_stop" = "Loading stop…";
 "stop_coords_missing" = "Coordinates unpublished for this stop.";
+"map_stop_location_a11y" = "Map of the published stop location";
+"stop_map_note" = "The marker uses the published stop coordinates.";
+"stop_maps_key" = "Published stop coordinates are shown above. A Google Maps key is required to draw the map.";
 "stop_platform_missing" = "Platform is not published by this schedule snapshot.";
 "stop_save_destination" = "Save destination";
 "stop_remove_destination" = "Remove destination favourite";

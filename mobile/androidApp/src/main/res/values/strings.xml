@@ -66,6 +66,9 @@
     <string name="label_platform">Platform</string>
     <string name="open_stop_details">open stop details</string>
     <string name="map_open_stop">Open stop</string>
+    <string name="map_stop_location_a11y">Map of the published stop location</string>
+    <string name="stop_map_note">The marker uses the published stop coordinates.</string>
+    <string name="stop_maps_key">Published stop coordinates are shown above. A Google Maps key is required to draw the map.</string>
     <string name="open_route_detail">open route detail</string>
     <string name="open_departures">open departures</string>
     <string name="favourite">Favourite</string>

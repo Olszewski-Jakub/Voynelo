@@ -74,8 +74,12 @@ struct StopDetailScreen: View {
                     if let parent = stop.parentStation, !parent.isEmpty {
                         labeled(L10n.t("label_parent_station"), parent)
                     }
-                    if let lat = stop.lat, let lon = stop.lon {
-                        labeled(L10n.t("label_coordinates"), "\(lat), \(lon)")
+                    if let coordinate = publishedStopCoordinate(stop.lat, stop.lon) {
+                        labeled(L10n.t("label_coordinates"), "\(coordinate.0), \(coordinate.1)")
+                        StopLocationMap(name: stop.name, lat: coordinate.0, lon: coordinate.1)
+                        Text(L10n.t("stop_map_note"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     } else {
                         Text(L10n.t("stop_coords_missing"))
                             .font(.subheadline)
