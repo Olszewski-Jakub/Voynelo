@@ -79,6 +79,9 @@ struct RouteDetailScreen: View {
                         labeled(L10n.t("label_agency"), agency)
                     }
                     labeled(L10n.t("label_snapshot"), route.snapshotId)
+                    if let serviceDate = route.serviceDate, !serviceDate.isEmpty {
+                        labeled(L10n.t("label_service_date"), serviceDate)
+                    }
 
                     routePatterns(route)
 
@@ -113,14 +116,20 @@ struct RouteDetailScreen: View {
                     Text(L10n.format("route_sequence_trip", direction.tripId))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if direction.operatesOnServiceDate == false { // pragma: allowlist secret
+                        Text(L10n.t("route_pattern_not_operating"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let canonicalTripId = direction.canonicalTripId {
                         NavigationLink(L10n.t("open_trip_timetable")) {
-                            TripDetailScreen(tripId: canonicalTripId)
+                            TripDetailScreen(tripId: canonicalTripId, serviceDate: route.serviceDate)
                         }
                     } else {
                         NavigationLink(L10n.t("open_trip_timetable")) {
                             TripDetailScreen(
-                                tripId: "\(route.providerId)/\(route.feedId)/\(direction.tripId)"
+                                tripId: "\(route.providerId)/\(route.feedId)/\(direction.tripId)",
+                                serviceDate: route.serviceDate
                             )
                         }
                     }

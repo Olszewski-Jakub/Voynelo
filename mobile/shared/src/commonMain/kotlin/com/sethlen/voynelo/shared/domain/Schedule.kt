@@ -204,6 +204,8 @@ data class RouteDetail(
     val feedId: String,
     /** UUID string from the published snapshot. */
     val snapshotId: String,
+    val serviceDate: String? = null,
+    val timeZone: String? = null,
     val directions: List<RouteDirection> = emptyList(),
     val directionsTruncated: Boolean = false, // pragma: allowlist secret
 )
@@ -215,6 +217,7 @@ data class RouteDirection(
     val tripId: String,
     val canonicalTripId: String? = null,
     val shapeId: String? = null,
+    val operatesOnServiceDate: Boolean? = null,
     val stops: List<RouteStopCall> = emptyList(),
     val shape: List<RouteShapePoint> = emptyList(),
     val shapeTruncated: Boolean = false, // pragma: allowlist secret

@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — trip detail respects the published service calendar <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — route patterns choose trips that operate on the service date <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Route pattern service date:** `GET /v1/routes/{id}` accepts optional `serviceDate` and defaults to the agency local date. Each published pattern prefers a trip whose calendar runs that day. A pattern with no operating trip stays visible, keeps its published stops and shape, and sets `operatesOnServiceDate` to not true. Friday 2026-12-18 Harbour via Trinity now uses `aurora:bus1:wd:out`. Saturday 2026-12-19 uses `aurora:bus1:sa:out`. The weekday inbound pattern stays listed on Saturday and is marked as not operating. Android and iOS route screens show the service date, say when a pattern does not operate, and open trip detail for that same date.
 - **Trip detail service calendar:** `GET /v1/trips/{id}` now returns `operatesOnServiceDate` from the published GTFS calendar and `calendar_dates` exceptions. A fresh trip update is applied only when that trip runs on the requested service date. A weekday trip queried on Saturday, a Saturday trip queried on Friday, and the weekday Christmas exception stay `SCHEDULED` with published times and no delay or cancellation. Friday weekday delay and Saturday cancellation still merge. Android departure boards pass the board service date into trip detail. Android and iOS trip screens say the trip does not operate on that date and do not apply a live update.
 - **Trip detail trip-update merge:** `GET /v1/trips/{id}` now merges a fresh matching GTFS-RT trip update. Published stop times stay unchanged. A delay adds `delaySeconds` and estimated ISO arrival and departure times. A cancellation marks the trip and its stops `CANCELLED` and leaves estimated times null. A stale feed is rejected and the timetable stays schedule-only with freshness `STALE`. Trips with no matching update stay `SCHEDULED`. Uncertainty stays absent. Android and iOS trip screens show the estimated time, delay, cancellation, and an honest freshness note.
 - **Network, HTTP, and parse error details:** Android and iOS now show catalog copy for known client fallbacks such as network failure, unknown error, and unreadable payloads. HTTP error bodies that publish a `message` field show that message instead of the raw JSON. Long or unreadable bodies become a catalog sentence. Platform network messages that are not a known fallback stay visible. ViewModel tests still assert the English source errors.
@@ -76,6 +77,15 @@ Updated: 19 December 2026 (Europe/Dublin) — trip detail respects the published
 
 | Gate | Result |
 | --- | --- |
+| `GtfsScheduleIT` (route service date) | PASS — 7 tests; Friday Harbour via Trinity uses `aurora:bus1:wd:out`; Saturday uses `aurora:bus1:sa:out`; Saturday inbound pattern does not operate |
+| Compose route detail (route service date) | PASS — default Saturday route uses `aurora:bus1:sa:out`; Friday uses `aurora:bus1:wd:out` and opening that trip stays `LIVE_OPERATOR`; DST bridge operates on 2026-03-28 while the Saturday pattern does not; Christmas weekday patterns do not operate and Night Owl still does; OTP UP; live polling off |
+| `scripts/check-string-catalogs.sh` (route service date) | PASS — 621 Android keys and 621 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (route service date) | PASS — shared 59 / Android 54, 0 failures |
+| APK resource dump (route service date) | PASS — debug APK contains `route_pattern_not_operating` |
+| `scripts/check-ios-pbxproj.sh` (route service date) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (route service date) | PASS — no leaks |
+| iOS `xcodebuild` (route service date) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (route service date) | NOT RUN — no system image / emulator binary on this agent |
 | `TripDetailMergeServiceTest` (trip calendar) | PASS — Saturday weekday trip and Friday Saturday trip stay `SCHEDULED` with no delay; Friday delay and Saturday cancellation still merge |
 | `GtfsRtDeparturesIT` + `GtfsScheduleIT` (trip calendar) | PASS — 5 + 7 tests; Saturday weekday trip `operatesOnServiceDate` is not true and stays `SCHEDULED`; Christmas weekday exception does not operate; owl Saturday still operates |
 | Compose trip detail (trip calendar) | PASS — Saturday 2026-12-19 weekday trip stays `SCHEDULED` with Trinity `08:06:00` and no estimate; Friday weekday remains `LIVE_OPERATOR` delay 180 estimated `2026-12-18T08:09:00Z`; Friday Saturday trip stays `SCHEDULED`; Saturday trip remains `CANCELLED`; Christmas weekday does not operate; Night Owl still operates; OTP UP; live polling off |

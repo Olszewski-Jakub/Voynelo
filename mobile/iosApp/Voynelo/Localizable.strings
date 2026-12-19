@@ -261,6 +261,7 @@
 "label_snapshot_value" = "Snapshot: %@";
 "route_direction" = "Direction %@";
 "route_sequence_trip" = "Published stop sequence for trip %@.";
+"route_pattern_not_operating" = "This pattern does not operate on this service date.";
 "route_maps_key" = "Published shape has %d points.";
 "stop_code_value" = "Stop code: %@";
 "location_type_value" = "Location type: %@";

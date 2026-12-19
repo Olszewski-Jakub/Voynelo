@@ -39,7 +39,7 @@ import org.koin.core.parameter.parametersOf
 fun RouteDetailScreen(
     routeId: String,
     onBack: () -> Unit,
-    onOpenTrip: (tripId: String) -> Unit,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RouteDetailViewModel = koinViewModel(parameters = { parametersOf(routeId) }),
@@ -116,6 +116,9 @@ fun RouteDetailScreen(
                     )
                     Text(stringResource(R.string.label_agency_value, route.agencyId ?: "—"))
                     Text(stringResource(R.string.label_snapshot_value, route.snapshotId))
+                    route.serviceDate?.let {
+                        Text(stringResource(R.string.service_date_named, it), style = MaterialTheme.typography.bodySmall)
+                    }
                     RoutePatterns(route, onOpenTrip, onOpenStop)
                     Text(
                         stringResource(R.string.schedule_snapshot_no_tracking),
@@ -132,7 +135,7 @@ fun RouteDetailScreen(
 @Composable
 private fun RoutePatterns(
     route: RouteDetail,
-    onOpenTrip: (tripId: String) -> Unit,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
 ) {
     if (route.directions.isEmpty()) {
@@ -152,7 +155,13 @@ private fun RoutePatterns(
     }
     val mapConfig = MapStyleConfig.fromBuildConfig()
     route.directions.forEach { direction ->
-        RouteDirectionBlock(direction, mapConfig?.mapsApiKeyPresent == true, onOpenTrip, onOpenStop)
+        RouteDirectionBlock(
+            direction,
+            mapConfig?.mapsApiKeyPresent == true,
+            route.serviceDate,
+            onOpenTrip,
+            onOpenStop,
+        )
     }
 }
 
@@ -160,7 +169,8 @@ private fun RoutePatterns(
 private fun RouteDirectionBlock(
     direction: RouteDirection,
     mapsReady: Boolean,
-    onOpenTrip: (tripId: String) -> Unit,
+    serviceDate: String?,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
 ) {
     val title = direction.headsign ?: stringResource(R.string.route_direction, direction.directionId?.toString() ?: "—")
@@ -173,9 +183,15 @@ private fun RouteDirectionBlock(
         stringResource(R.string.route_sequence_trip, direction.tripId),
         style = MaterialTheme.typography.bodySmall,
     )
+    if (direction.operatesOnServiceDate == false) { // pragma: allowlist secret
+        Text(
+            stringResource(R.string.route_pattern_not_operating),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
     val canonicalTripId = direction.canonicalTripId
     if (!canonicalTripId.isNullOrBlank()) {
-        TextButton(onClick = { onOpenTrip(canonicalTripId) }) {
+        TextButton(onClick = { onOpenTrip(canonicalTripId, serviceDate) }) {
             Text(stringResource(R.string.open_trip_timetable))
         }
     }

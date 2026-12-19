@@ -131,6 +131,35 @@ class GtfsScheduleIT {
         assertThat(detail.directions.all { direction -> direction.shape.all { it.lat.isFinite() && it.lon.isFinite() } }).isTrue()
         assertThat(detail.directions.map { it.canonicalTripId })
             .allMatch { it.startsWith("xx-aurora.transit/schedules/") }
+
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-18")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.serviceDate") { value("2026-12-18") }
+                jsonPath("$.directions[?(@.headsign=='Harbour via Trinity')].tripId") {
+                    value(hasItem("aurora:bus1:wd:out"))
+                }
+                jsonPath("$.directions[?(@.headsign=='Harbour via Trinity')].operatesOnServiceDate") {
+                    value(hasItem(true))
+                }
+            }
+
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-19")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.directions[?(@.headsign=='Harbour via Trinity')].tripId") {
+                    value(hasItem("aurora:bus1:sa:out"))
+                }
+                jsonPath("$.directions[?(@.headsign=='College Green via Museum')].operatesOnServiceDate") {
+                    value(hasItem(false)) // pragma: allowlist secret
+                }
+            }
     }
 
     @Test

@@ -125,6 +125,9 @@ data class RouteDetailResponse(
     val providerId: String,
     val feedId: String,
     val snapshotId: UUID,
+    /** Agency service date used to choose representative trips. */
+    val serviceDate: LocalDate? = null,
+    val timeZone: String? = null,
     /** Representative published trip patterns for this route. Empty when the snapshot has no trips. */
     val directions: List<RouteDirection> = emptyList(),
     val directionsTruncated: Boolean = false, // pragma: allowlist secret
@@ -136,6 +139,8 @@ data class RouteDirection(
     val tripId: String,
     val canonicalTripId: String,
     val shapeId: String?,
+    /** True when the representative trip runs on the route service date. */
+    val operatesOnServiceDate: Boolean? = null,
     val stops: List<RouteStopCall>,
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,

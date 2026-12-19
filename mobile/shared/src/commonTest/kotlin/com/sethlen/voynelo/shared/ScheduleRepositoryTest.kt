@@ -190,7 +190,9 @@ class ScheduleRepositoryTest {
                 ).getOrThrow()
             assertEquals("BUS", route.mode)
             assertEquals(1, route.directions.size)
+            assertEquals("2026-12-18", route.serviceDate)
             assertEquals("Harbour via Trinity", route.directions.first().headsign)
+            assertEquals(true, route.directions.first().operatesOnServiceDate)
             assertEquals("Aurora College Green", route.directions.first().stops.first().name)
             assertEquals(2, route.directions.first().shape.size)
             assertEquals(53.34440, route.directions.first().shape.first().lat)
@@ -542,12 +544,14 @@ class ScheduleRepositoryTest {
               "providerId": "xx-aurora",
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111",
+              "serviceDate": "2026-12-18",
               "directions": [
                 {
                   "directionId": 0,
                   "headsign": "Harbour via Trinity",
                   "tripId": "aurora:bus1:wd:out",
                   "shapeId": "aurora:shape:bus1:out",
+                  "operatesOnServiceDate": true,
                   "stops": [
                     {
                       "id": "xx-aurora/transit/aurora:college-green",

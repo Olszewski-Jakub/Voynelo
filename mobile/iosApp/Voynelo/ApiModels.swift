@@ -233,6 +233,8 @@ struct RouteDetailResponse: Decodable, Sendable {
     let providerId: String
     let feedId: String
     let snapshotId: String
+    let serviceDate: String?
+    let timeZone: String?
     let directions: [RouteDirection]?
     let directionsTruncated: Bool?
 }
@@ -243,6 +245,7 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     let tripId: String
     let canonicalTripId: String?
     let shapeId: String?
+    let operatesOnServiceDate: Bool?
     let stops: [RouteStopCall]?
     let shape: [RouteShapePoint]?
     let shapeTruncated: Bool?

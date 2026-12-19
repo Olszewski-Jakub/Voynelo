@@ -231,6 +231,7 @@
     <string name="route_bounded_patterns">Showing a bounded set of published trip patterns for this route.</string>
     <string name="route_direction">Direction %1$s</string>
     <string name="route_sequence_trip">Published stop sequence for trip %1$s.</string>
+    <string name="route_pattern_not_operating">This pattern does not operate on this service date.</string>
     <string name="open_trip_timetable">Open trip timetable</string>
     <string name="route_maps_key">Published shape has %1$d points. Google Maps key required to draw it; the stop list below still uses published coordinates.</string>
     <string name="stop_code_value">Stop code: %1$s</string>

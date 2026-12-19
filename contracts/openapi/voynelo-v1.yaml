@@ -114,13 +114,21 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - name: serviceDate
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string, format: date }
+          description: Agency service date used to choose a representative trip. Defaults to the agency local date.
       responses:
         "200":
           description: >
             Route from the published snapshot, including representative trip
             stop sequences and published GTFS shape points. Missing shapes stay
             empty; the API does not invent geometry from stop coordinates.
-            mode is derived from the published GTFS route_type. Unknown types stay null.
+            Each pattern prefers a trip that operates on the service date.
+            operatesOnServiceDate reports whether any trip in that pattern runs
+            that day. mode is derived from the published GTFS route_type.
+            Unknown types stay null.
         "404":
           description: Unknown route
   /v1/trips/{providerId}/{feedId}/{externalId}:

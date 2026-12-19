@@ -160,14 +160,22 @@ class ScheduleQueryService(
         return SearchResponse(query = q, stops = stops, routes = routes)
     }
 
-    fun routeById(id: String): RouteDetailResponse {
+    fun routeById(
+        id: String,
+        serviceDate: LocalDate? = null,
+    ): RouteDetailResponse {
         val canonical = CanonicalId.parse(id)
         val routes =
             jdbcTemplate.query(
                 """
                 SELECT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_desc,
                        r.route_type, r.route_color, r.route_text_color, r.agency_id,
-                       snap.provider_id, snap.feed_id, snap.id AS snapshot_id
+                       snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
+                       coalesce(
+                         (SELECT a.agency_timezone FROM gtfs_agencies a
+                          WHERE a.snapshot_id = r.snapshot_id LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
                 FROM gtfs_routes r
                 JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -180,8 +188,14 @@ class ScheduleQueryService(
         val route =
             routes.firstOrNull()
                 ?: throw ScheduleNotFoundException("Route '${canonical.value}' not found")
-        val loaded = loadRouteDirections(route)
+        val zone =
+            runCatching { ZoneId.of(route.timeZone ?: "UTC") }
+                .getOrDefault(java.time.ZoneOffset.UTC)
+        val date = serviceDate ?: LocalDate.now(zone)
+        val loaded = loadRouteDirections(route, date)
         return route.copy(
+            serviceDate = date,
+            timeZone = zone.id,
             directions = loaded.directions,
             directionsTruncated = loaded.truncated,
         )
@@ -510,16 +524,15 @@ class ScheduleQueryService(
         return active.sorted()
     }
 
-    private fun loadRouteDirections(route: RouteDetailResponse): DirectionsLoad {
+    private fun loadRouteDirections(
+        route: RouteDetailResponse,
+        serviceDate: LocalDate,
+    ): DirectionsLoad {
+        val active = activeServiceIds(route.snapshotId, serviceDate).toSet()
         val trips =
             jdbcTemplate.query(
                 """
-                SELECT DISTINCT ON (
-                    COALESCE(direction_id, -1),
-                    COALESCE(shape_id, ''),
-                    COALESCE(trip_headsign, '')
-                )
-                    trip_id, direction_id, trip_headsign, shape_id
+                SELECT trip_id, direction_id, trip_headsign, shape_id, service_id
                 FROM gtfs_trips
                 WHERE snapshot_id = ? AND route_id = ?
                 ORDER BY
@@ -527,7 +540,6 @@ class ScheduleQueryService(
                     COALESCE(shape_id, ''),
                     COALESCE(trip_headsign, ''),
                     trip_id
-                LIMIT ?
                 """.trimIndent(),
                 { rs, _ ->
                     RouteTripPattern(
@@ -535,15 +547,32 @@ class ScheduleQueryService(
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                         headsign = rs.getString("trip_headsign"),
                         shapeId = rs.getString("shape_id"),
+                        serviceId = rs.getString("service_id"),
                     )
                 },
                 route.snapshotId,
                 route.externalId,
-                MAX_ROUTE_DIRECTIONS + 1,
             )
-        val truncated = trips.size > MAX_ROUTE_DIRECTIONS
+        val patterns =
+            trips
+                .groupBy { Triple(it.directionId ?: -1, it.shapeId.orEmpty(), it.headsign.orEmpty()) }
+                .values
+                .map { candidates ->
+                    val operating = candidates.filter { it.serviceId in active }
+                    val chosen = (operating.ifEmpty { candidates }).minBy { it.tripId }
+                    chosen to operating.isNotEmpty()
+                }
+                .sortedWith(
+                    compareBy(
+                        { it.first.directionId ?: -1 },
+                        { it.first.shapeId.orEmpty() },
+                        { it.first.headsign.orEmpty() },
+                        { it.first.tripId },
+                    ),
+                )
+        val truncated = patterns.size > MAX_ROUTE_DIRECTIONS
         val directions =
-            trips.take(MAX_ROUTE_DIRECTIONS).map { trip ->
+            patterns.take(MAX_ROUTE_DIRECTIONS).map { (trip, operates) ->
                 val shapeLoad = loadShape(route.snapshotId, trip.shapeId)
                 RouteDirection(
                     directionId = trip.directionId,
@@ -551,6 +580,7 @@ class ScheduleQueryService(
                     tripId = trip.tripId,
                     canonicalTripId = CanonicalId.of(route.providerId, route.feedId, trip.tripId).value,
                     shapeId = trip.shapeId,
+                    operatesOnServiceDate = operates,
                     stops = loadTripStops(route, trip.tripId),
                     shape = shapeLoad.points,
                     shapeTruncated = shapeLoad.truncated,
@@ -673,6 +703,7 @@ class ScheduleQueryService(
                 providerId = rs.getString("provider_id"),
                 feedId = rs.getString("feed_id"),
                 snapshotId = rs.getObject("snapshot_id", UUID::class.java),
+                timeZone = rs.getString("time_zone"),
             )
         }
 
@@ -687,6 +718,7 @@ class ScheduleQueryService(
         val directionId: Int?,
         val headsign: String?,
         val shapeId: String?,
+        val serviceId: String,
     )
 
     private data class ShapeLoad(
