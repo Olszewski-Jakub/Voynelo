@@ -94,7 +94,7 @@ class NearbyViewModel(
     }
 
     fun refresh() {
-        val query = NearbyQuery(lat = pin.lat, lon = pin.lon, radiusM = 2000, limit = 50)
+        val query = NearbyQuery(lat = pin.lat, lon = pin.lon, radiusM = NearbyQuery.DEFAULT_RADIUS_M, limit = 50)
         viewModelScope.launch {
             _state.value = NearbyUiState.Loading
             vehicles = NearbyVehiclesState.NotRequested

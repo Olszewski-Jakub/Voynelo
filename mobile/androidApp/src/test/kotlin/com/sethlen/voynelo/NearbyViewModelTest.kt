@@ -197,6 +197,19 @@ class NearbyViewModelTest {
     }
 
     @Test
+    fun nearbySearchUsesTheSharedRadius() {
+        val schedule = FakeSchedule(ScheduleDataSource.NETWORK, operatorStops = false) // pragma: allowlist secret
+        val vm = NearbyViewModel(
+            getNearbyStops = GetNearbyStopsUseCase(schedule),
+            favouritesRepository = InMemoryFavouritesRepository(),
+            getViewportVehicles = GetViewportVehiclesUseCase(FakeRealtime(Result.success(liveVehicles()))),
+        )
+        val state = vm.state.value as NearbyUiState.Content
+        assertEquals(NearbyQuery.DEFAULT_RADIUS_M, schedule.lastQuery?.radiusM)
+        assertEquals(2000, state.radiusM)
+    }
+
+    @Test
     fun setOriginSwitchesQueryPinWithoutInventingCoordinates() {
         val vm = viewModel(realtime = FakeRealtime(Result.success(liveVehicles())))
         val harbour = DemoPins.Harbour
@@ -235,7 +248,10 @@ private class FakeSchedule(
     private val source: ScheduleDataSource,
     private val operatorStops: Boolean,
 ) : ScheduleRepository {
+    var lastQuery: NearbyQuery? = null
+
     override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> {
+        lastQuery = query
         val providerId = if (operatorStops) "ie.nta" else "xx-aurora.transit"
         val collegeName = if (operatorStops) "College Green" else "College Green (synthetic)"
         return Result.success(

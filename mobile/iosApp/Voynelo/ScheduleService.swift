@@ -20,7 +20,7 @@ struct ScheduleServiceBackend {
     func nearbyStops(
         lat: Double,
         lon: Double,
-        radiusM: Int = 800,
+        radiusM: Int = 2000,
         limit: Int = 50
     ) async throws -> ScheduleFetchEnvelope<NearbyStopsResponse> {
         #if canImport(VoyneloShared) // pragma: allowlist secret

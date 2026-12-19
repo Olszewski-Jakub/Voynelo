@@ -22,7 +22,7 @@ actor VoyneloApiClient { // pragma: allowlist secret
     func nearbyStops(
         lat: Double,
         lon: Double,
-        radiusM: Int = 800,
+        radiusM: Int = 2000,
         limit: Int = 50
     ) async throws -> NearbyStopsResponse {
         var components = URLComponents(url: apiURL("v1/stops/nearby"), resolvingAgainstBaseURL: false)! // pragma: allowlist secret

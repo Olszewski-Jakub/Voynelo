@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — overnight departures stay visible after midnight <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — nearby search uses one radius on Android and iOS <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Shared nearby radius:** Android and iOS nearby searches now use the same 2000 m radius. Shared `NearbyQuery` defaults to that distance. iOS previously searched 800 m, so a pin about 1.1 km west of Aurora College Green returned no stops on iOS while Android returned five published stops. The API default remains 500 m when a caller omits `radiusM`.
 - **Overnight service-date carry:** A current departure board and nearby next departure now keep a previous-day GTFS time beyond 24:00 until that trip actually departs. Each departure row carries its own `serviceDate`. Saturday Harbour `25:15:00` stays on service date 2026-12-19 and plans at `2026-12-20T01:15:00Z`. An explicit Sunday timetable stays empty because overnight service does not run on Sunday. Android and iOS open trip detail with the row service date and drop the overnight row after it departs.
 - **Remaining departure boards:** Android and iOS stop boards for the current agency service date now hide departures whose GTFS time is already past. Nearby already skipped those rows. On Saturday 2026-12-19 afternoon the Trinity board had still listed the cancelled 09:06 trip beside the remaining Night Owl. A board for another service date stays a full-day timetable. Overnight GTFS times beyond 24:00 stay visible until that time. Board freshness follows the rows still shown. Cached boards keep their fetch timestamp and apply the same remaining filter when opened.
 - **Alert active periods:** `GET /v1/alerts/{providerId}/{feedId}` and `GET /v1/disruptions` omit an alert when the current wall-clock time is outside every published active period. A missing period stays active. The labelled Aurora harbour alert previously stayed visible with a window that ended on 2024-12-17. Its demo window now covers 2026-01-01T00:00:00Z through 2027-01-01T00:00:00Z, so the synthetic disruption remains current on Aurora calendar dates. Feed freshness still uses the pinned header timestamp. Android and iOS map the omission note onto English catalog strings.
@@ -82,6 +83,14 @@ Updated: 19 December 2026 (Europe/Dublin) — overnight departures stay visible 
 
 | Gate | Result |
 | --- | --- |
+| Compose nearby radius (shared radius) | PASS — about 1.1 km west of Aurora College Green, `radiusM=800` returns 0 stops and `radiusM=2000` returns 5 published stops; OTP UP; live polling off |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (shared radius) | PASS — shared 67 / Android 56, 0 failures; default nearby query is 2000 m and Android Nearby sends that radius |
+| `scripts/check-string-catalogs.sh` (shared radius) | PASS — 625 Android keys and 625 iOS keys; identical key sets |
+| `scripts/check-ios-pbxproj.sh` (shared radius) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (shared radius) | PASS — no leaks |
+| iOS `xcodebuild` (shared radius) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (shared radius) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `NearbyDeparturesEnricherTest` (overnight carry) | PASS — 5 tests; Sunday 00:30 keeps Harbour `25:15:00` on service date 2026-12-19 with 45 minutes remaining |
 | `GtfsRtDeparturesIT` (overnight carry) | PASS — 6 tests; current board at Sunday 00:30 includes Saturday Harbour `25:15:00`; explicit Sunday timetable stays empty; 01:30 drops the departed overnight row |
 | `GtfsScheduleIT` (overnight carry) | PASS — 8 tests |

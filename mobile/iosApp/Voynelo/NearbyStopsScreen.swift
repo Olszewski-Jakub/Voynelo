@@ -19,7 +19,8 @@ struct NearbyStopsScreen: View {
         }
     }
 
-    private static let radiusM = 800
+    /// Matches shared NearbyQuery.DEFAULT_RADIUS_M so Android and iOS search the same distance.
+    private static let radiusM = 2000
 
     @State private var phase: LoadPhase<NearbyScheduleBoard> = .loading
     @State private var mode: DisplayMode = .map

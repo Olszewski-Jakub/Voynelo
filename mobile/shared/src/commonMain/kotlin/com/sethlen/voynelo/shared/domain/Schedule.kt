@@ -351,9 +351,14 @@ data class ScheduleFetch<T>(
 data class NearbyQuery(
     val lat: Double,
     val lon: Double,
-    val radiusM: Int = 500,
+    val radiusM: Int = DEFAULT_RADIUS_M,
     val limit: Int = 50,
-)
+) {
+    companion object {
+        /** Shared nearby search radius for Android and iOS. The API default remains 500 m. */
+        const val DEFAULT_RADIUS_M = 2000
+    }
+}
 
 data class DeparturesQuery(
     val providerId: String,
