@@ -56,14 +56,14 @@ struct RouteDetailScreen: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(route.longName ?? route.externalId)
                                 .font(.title3.weight(.semibold))
-                            Text(modeLabel(route.routeType))
+                            Text(publishedModeLabel(route.mode, routeType: route.routeType))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(
-                        "Route \(route.shortName ?? route.externalId), \(route.longName ?? ""), \(modeLabel(route.routeType))"
+                        "Route \(route.shortName ?? route.externalId), \(route.longName ?? ""), \(publishedModeLabel(route.mode, routeType: route.routeType))"
                     )
 
                     if let description = route.description, !description.isEmpty {
@@ -166,15 +166,11 @@ struct RouteDetailScreen: View {
         .accessibilityLabel("\(title): \(value)")
     }
 
-    private func modeLabel(_ type: Int) -> String {
-        switch type {
-        case 0: return "Tram"
-        case 1: return "Metro"
-        case 2: return "Rail"
-        case 3: return "Bus"
-        case 4: return "Ferry"
-        default: return "GTFS route_type \(type)"
+    private func publishedModeLabel(_ mode: String?, routeType: Int) -> String {
+        if let mode, !mode.isEmpty {
+            return mode
         }
+        return "Mode unknown · GTFS route_type \(routeType)"
     }
 
     private func routeBackground(_ route: RouteDetailResponse) -> Color {

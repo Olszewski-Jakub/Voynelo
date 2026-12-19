@@ -42,12 +42,14 @@ data class NearbyNextDeparture(
     val provenance: String? = null,
     val plannedDepartureAt: String? = null,
     val estimatedDepartureAt: String? = null,
+    val mode: String? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
 fun nearbyNextDepartureLabel(stop: NearbyStop): String {
     val next = stop.nextDeparture ?: return "No remaining departure reported"
     val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
+    val mode = next.mode?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
     val headsign = next.headsign?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
     val countdown =
         when {
@@ -56,10 +58,10 @@ fun nearbyNextDepartureLabel(stop: NearbyStop): String {
             else -> "in ${next.minutesUntil} min"
         }
     if (next.freshness.equals("CANCELLED", ignoreCase = true)) {
-        return "$route$headsign · cancelled · ${next.departureTime} · CANCELLED"
+        return "$route$mode$headsign · cancelled · ${next.departureTime} · CANCELLED"
     }
     val delay = departureDelayLabel(next.delaySeconds)?.let { " · $it" }.orEmpty()
-    return "$route$headsign · $countdown · ${next.departureTime}$delay · ${next.freshness}"
+    return "$route$mode$headsign · $countdown · ${next.departureTime}$delay · ${next.freshness}"
 }
 
 /** Official delay copy. Null or zero delay stays absent; never invented. */
@@ -145,6 +147,7 @@ data class StopRouteHit(
     val shortName: String? = null,
     val longName: String? = null,
     val routeType: Int,
+    val mode: String? = null,
 )
 
 @Serializable
@@ -172,6 +175,7 @@ data class SearchRouteHit(
     val routeType: Int,
     val providerId: String,
     val feedId: String,
+    val mode: String? = null,
 )
 
 @Serializable
@@ -182,6 +186,7 @@ data class RouteDetail(
     val longName: String? = null,
     val description: String? = null,
     val routeType: Int,
+    val mode: String? = null,
     val color: String? = null,
     val textColor: String? = null,
     val agencyId: String? = null,
@@ -221,6 +226,9 @@ data class TripDetail(
     val feedId: String,
     val snapshotId: String,
     val timeZone: String,
+    val serviceDate: String? = null,
+    val routeType: Int? = null,
+    val mode: String? = null,
     val freshness: String = "SCHEDULED",
     val stopTimes: List<TripStopTime> = emptyList(),
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
@@ -240,6 +248,8 @@ data class TripStopTime(
     val arrivalTimeSeconds: Int? = null,
     val departureTime: String? = null,
     val departureTimeSeconds: Int? = null,
+    val plannedArrivalAt: String? = null,
+    val plannedDepartureAt: String? = null,
 )
 
 @Serializable
@@ -291,6 +301,7 @@ data class ScheduledDeparture(
     val provenance: String? = null,
     val plannedDepartureAt: String? = null,
     val estimatedDepartureAt: String? = null,
+    val mode: String? = null,
 )
 
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */

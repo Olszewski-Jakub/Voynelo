@@ -213,9 +213,14 @@ private fun RouteRow(
                 .fillMaxWidth()
                 .clickable(onClickLabel = "open route") { onOpenRoute(route.id) }
                 .padding(vertical = 8.dp)
-                .semantics { contentDescription = "Route $title" },
+                .semantics { contentDescription = "Route $title, ${route.mode ?: "mode unknown"}" },
     ) {
         Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(
+            route.mode ?: "Mode unknown",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Text(
             route.id,
             style = MaterialTheme.typography.bodySmall,

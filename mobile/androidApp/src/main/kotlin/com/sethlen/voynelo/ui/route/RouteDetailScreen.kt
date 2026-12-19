@@ -106,7 +106,11 @@ fun RouteDetailScreen(
                     route.description?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
                     }
-                    Text("Route type: ${route.routeType}", modifier = Modifier.padding(top = 12.dp))
+                    Text(
+                        route.mode?.let { "Mode $it · GTFS route type ${route.routeType}" }
+                            ?: "Mode unknown · GTFS route type ${route.routeType}",
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
                     Text("Agency: ${route.agencyId ?: "—"}")
                     Text("Snapshot: ${route.snapshotId}")
                     RoutePatterns(route, onOpenTrip, onOpenStop)

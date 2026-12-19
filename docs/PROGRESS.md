@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — planner OTP leg geometry <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — published GTFS mode and trip planned ISO times <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Published GTFS mode and trip planned ISO times:** Search, stop serving routes, route detail, trip detail, departure boards, and nearby next departures now include `mode` derived from the published GTFS `route_type`. Unknown types stay null; the API never invents a mode such as DART from a rail type. Trip detail accepts optional `serviceDate` and defaults to the agency local date. Stop times include `plannedArrivalAt` and `plannedDepartureAt`. Estimated trip times stay null because live trip updates are not merged. GTFS hours beyond 24:00 roll to the next local day. Android and iOS show the published mode, or `mode unknown` when it is absent, and trip screens show planned ISO times.
 - **Planner OTP leg geometry:** `POST /v1/journeys/plan` now returns lat/lon points decoded from OTP `legGeometry` encoded polylines. Missing or unusable geometry stays empty; paths are never inferred from endpoints or stop coordinates. Responses are bounded at 2000 points per leg. Android and iOS Plan screens draw the published walking and transit paths when a map surface is available. This remains Aurora demo routing, not an Ireland graph.
 - **Planned and estimated ISO departure times:** Departure boards and nearby next departures now include `plannedDepartureAt` and, when a trusted official delay applies, `estimatedDepartureAt`. Schedule-only and cancelled rows keep the estimate null. GTFS hours beyond 24:00 roll to the next local day. Android and iOS show the ISO instants when the API reports them.
 - **Cancelled departure honesty:** Nearby keeps the soonest remaining trip even when that trip is cancelled, and the row says `cancelled` without a countdown. Departure boards label cancelled rows `Cancelled · scheduled …`. A mixed board stays on the remaining running freshness; board freshness is `CANCELLED` only when every remaining departure is cancelled. OpenAPI now documents planned time, estimated time, and official `delaySeconds`.
@@ -64,6 +65,16 @@ Updated: 19 December 2026 (Europe/Dublin) — planner OTP leg geometry <!-- prag
 
 | Gate | Result |
 | --- | --- |
+| `GtfsRouteModeTest` | PASS — 3 tests; basic types, extended coach/rail/tram ranges, unknown stays null |
+| `GtfsScheduleIT` (mode and trip ISO) | PASS — 7 tests; B1 `mode` `BUS`; owl trip `serviceDate=2026-12-19` first stop planned `2026-12-19T23:45:00Z`; Harbour `25:15:00` planned `2026-12-20T01:15:00Z`; College Green serving route `mode` `BUS` |
+| `NearbyDeparturesEnricherTest` (mode) | PASS — 4 tests; nearby next departure copies published mode |
+| `:shared:testDebugUnitTest` (mode and trip ISO) | PASS — 58 tests, including route/trip/stop mode decode and nearby label with `BUS` |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (mode and trip ISO) | PASS — 53 Android unit tests |
+| Compose mode and trip planned ISO | PASS — B1 route/search/departures/nearby `mode` `BUS`; College Green serving routes B1 `BUS` and T1 `TRAM`; owl trip Harbour `25:15:00` planned `2026-12-20T01:15:00Z`; estimated times null; OTP UP; live polling off |
+| `scripts/check-ios-pbxproj.sh` (mode and trip ISO) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (mode and trip ISO) | PASS — no leaks |
+| iOS `xcodebuild` (mode and trip ISO) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (mode and trip ISO) | NOT RUN — no system image / emulator binary on this agent |
 | `EncodedPolylineTest` | PASS — 5 tests; Google example, OTP Aurora sample, malformed encoding stays empty, truncation keeps the last published point |
 | `OtpGtfsGraphQlTest` (leg geometry) | PASS — 5 tests; query requests `legGeometry { points }`; decoded walk has 5 points; malformed BUS geometry stays empty |
 | `:shared:testDebugUnitTest` (leg geometry) | PASS — 58 tests, including geometry decode on a BUS leg and empty WALK geometry |

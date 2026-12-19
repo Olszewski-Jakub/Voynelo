@@ -151,6 +151,7 @@ class ScheduleQueryService(
                         routeType = rs.getInt("route_type"),
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
+                        mode = GtfsRouteMode.of(rs.getInt("route_type")),
                     )
                 },
                 *routeArgs.toTypedArray(),
@@ -186,14 +187,17 @@ class ScheduleQueryService(
         )
     }
 
-    fun tripById(id: String): TripDetailResponse {
+    fun tripById(
+        id: String,
+        serviceDate: LocalDate? = null,
+    ): TripDetailResponse {
         val canonical = CanonicalId.parse(id)
         val trips =
             jdbcTemplate.query(
                 """
                 SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.direction_id,
                        t.service_id, t.shape_id, r.canonical_id AS route_canonical_id,
-                       r.route_short_name, r.route_long_name,
+                       r.route_short_name, r.route_long_name, r.route_type,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
@@ -208,6 +212,7 @@ class ScheduleQueryService(
                 LIMIT 1
                 """.trimIndent(),
                 { rs, _ ->
+                    val routeType = rs.getInt("route_type")
                     TripDetailResponse(
                         id = rs.getString("canonical_id"),
                         externalId = rs.getString("trip_id"),
@@ -223,6 +228,8 @@ class ScheduleQueryService(
                         feedId = rs.getString("feed_id"),
                         snapshotId = rs.getObject("snapshot_id", UUID::class.java),
                         timeZone = rs.getString("time_zone"),
+                        routeType = routeType,
+                        mode = GtfsRouteMode.of(routeType),
                         stopTimes = emptyList(),
                         shape = emptyList(),
                     )
@@ -232,9 +239,14 @@ class ScheduleQueryService(
         val trip =
             trips.firstOrNull()
                 ?: throw ScheduleNotFoundException("Trip '${canonical.value}' not found")
-        val stopLoad = loadTripStopTimes(trip.snapshotId, trip.externalId)
+        val zone =
+            runCatching { ZoneId.of(trip.timeZone) }
+                .getOrDefault(java.time.ZoneOffset.UTC)
+        val date = serviceDate ?: LocalDate.now(zone)
+        val stopLoad = loadTripStopTimes(trip.snapshotId, trip.externalId, date, trip.timeZone)
         val shapeLoad = loadShape(trip.snapshotId, trip.shapeId)
         return trip.copy(
+            serviceDate = date,
             stopTimes = stopLoad.stopTimes,
             stopTimesTruncated = stopLoad.truncated,
             shape = shapeLoad.points,
@@ -303,6 +315,7 @@ class ScheduleQueryService(
                         shortName = rs.getString("route_short_name"),
                         longName = rs.getString("route_long_name"),
                         routeType = rs.getInt("route_type"),
+                        mode = GtfsRouteMode.of(rs.getInt("route_type")),
                     )
                 },
                 snapshotId,
@@ -386,6 +399,7 @@ class ScheduleQueryService(
                        r.canonical_id AS route_canonical_id,
                        r.route_short_name,
                        r.route_long_name,
+                       r.route_type,
                        coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -418,6 +432,7 @@ class ScheduleQueryService(
                         stopSequence = rs.getInt("stop_sequence"),
                         serviceId = rs.getString("service_id"),
                         freshness = "SCHEDULED",
+                        mode = GtfsRouteMode.of(rs.getInt("route_type")),
                     )
                 },
                 *params.toTypedArray(),
@@ -572,6 +587,8 @@ class ScheduleQueryService(
     private fun loadTripStopTimes(
         snapshotId: UUID,
         tripId: String,
+        serviceDate: LocalDate,
+        timeZone: String,
     ): TripStopLoad {
         val rows =
             jdbcTemplate.query(
@@ -597,7 +614,7 @@ class ScheduleQueryService(
                         arrivalTimeSeconds = rs.getObject("arrival_time_seconds")?.let { (it as Number).toInt() },
                         departureTime = rs.getString("departure_time"),
                         departureTimeSeconds = rs.getObject("departure_time_seconds")?.let { (it as Number).toInt() },
-                    )
+                    ).withPlannedInstants(serviceDate, timeZone)
                 },
                 snapshotId,
                 tripId,
@@ -647,6 +664,7 @@ class ScheduleQueryService(
                 longName = rs.getString("route_long_name"),
                 description = rs.getString("route_desc"),
                 routeType = rs.getInt("route_type"),
+                mode = GtfsRouteMode.of(rs.getInt("route_type")),
                 color = rs.getString("route_color"),
                 textColor = rs.getString("route_text_color"),
                 agencyId = rs.getString("agency_id"),

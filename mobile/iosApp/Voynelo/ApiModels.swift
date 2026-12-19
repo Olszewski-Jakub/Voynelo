@@ -49,6 +49,7 @@ struct StopRouteHit: Decodable, Identifiable, Sendable {
     let shortName: String?
     let longName: String?
     let routeType: Int
+    let mode: String?
 }
 
 struct NearbyNextDeparture: Decodable, Sendable, Hashable {
@@ -67,6 +68,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     let provenance: String?
     let plannedDepartureAt: String?
     let estimatedDepartureAt: String?
+    let mode: String?
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -78,6 +80,8 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
         shortName.isEmpty
             ? (next.routeId.split(separator: "/").last.map(String.init) ?? next.routeId)
             : shortName
+    let publishedMode = next.mode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let mode = publishedMode.isEmpty ? "" : " · \(publishedMode)"
     let head = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let headsign = head.isEmpty ? "" : " · \(head)"
     let countdown: String
@@ -89,10 +93,10 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
         countdown = "in \(next.minutesUntil) min"
     }
     if next.freshness.uppercased() == "CANCELLED" {
-        return "\(route)\(headsign) · cancelled · \(next.departureTime) · CANCELLED"
+        return "\(route)\(mode)\(headsign) · cancelled · \(next.departureTime) · CANCELLED"
     }
     let delay = departureDelayLabel(next.delaySeconds).map { " · \($0)" } ?? ""
-    return "\(route)\(headsign) · \(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
+    return "\(route)\(mode)\(headsign) · \(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
 }
 
 func departureDelayLabel(_ delaySeconds: Int?) -> String? {
@@ -181,6 +185,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     let provenance: String?
     let plannedDepartureAt: String?
     let estimatedDepartureAt: String?
+    let mode: String?
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }
@@ -209,6 +214,7 @@ struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
     let routeType: Int
     let providerId: String
     let feedId: String
+    let mode: String?
 }
 
 // MARK: - Route detail
@@ -220,6 +226,7 @@ struct RouteDetailResponse: Decodable, Sendable {
     let longName: String?
     let description: String?
     let routeType: Int
+    let mode: String?
     let color: String?
     let textColor: String?
     let agencyId: String?
@@ -258,6 +265,9 @@ struct TripDetailResponse: Decodable, Sendable {
     let feedId: String
     let snapshotId: String
     let timeZone: String
+    let serviceDate: String?
+    let routeType: Int?
+    let mode: String?
     let freshness: String
     let stopTimes: [TripStopTime]?
     let stopTimesTruncated: Bool?
@@ -276,6 +286,8 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     let arrivalTimeSeconds: Int?
     let departureTime: String?
     let departureTimeSeconds: Int?
+    let plannedArrivalAt: String?
+    let plannedDepartureAt: String?
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {

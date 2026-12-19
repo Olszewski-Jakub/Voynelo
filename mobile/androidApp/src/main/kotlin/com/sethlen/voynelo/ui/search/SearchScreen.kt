@@ -140,7 +140,7 @@ fun SearchScreen(
                                 ) {
                                     Text(label, style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        "type ${route.routeType} · ${route.id}",
+                                        "${route.mode ?: "mode unknown"} · ${route.id}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

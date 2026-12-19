@@ -118,6 +118,13 @@ private fun TripDetailContent(
             modifier = Modifier.padding(top = 4.dp),
         )
         Text("Service ${trip.serviceId} · ${trip.timeZone}", modifier = Modifier.padding(top = 12.dp))
+        Text(
+            trip.mode?.let { "Mode $it" } ?: "Mode unknown",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        trip.serviceDate?.let {
+            Text("Service date $it", style = MaterialTheme.typography.bodySmall)
+        }
         TextButton(onClick = { onOpenRoute(trip.routeId) }) {
             Text("Open route ${trip.routeShortName ?: trip.routeId}")
         }
@@ -164,8 +171,13 @@ private fun TripDetailContent(
         }
         trip.stopTimes.forEach { stop ->
             val time = stop.departureTime ?: stop.arrivalTime ?: "—"
+            val planned = stop.plannedDepartureAt ?: stop.plannedArrivalAt
             Text(
-                "${stop.stopSequence}. ${stop.name}  $time",
+                if (planned.isNullOrBlank()) {
+                    "${stop.stopSequence}. ${stop.name}  $time"
+                } else {
+                    "${stop.stopSequence}. ${stop.name}  $time · $planned"
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier =
                     Modifier

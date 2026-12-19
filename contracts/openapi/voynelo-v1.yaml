@@ -120,6 +120,7 @@ paths:
             Route from the published snapshot, including representative trip
             stop sequences and published GTFS shape points. Missing shapes stay
             empty; the API does not invent geometry from stop coordinates.
+            mode is derived from the published GTFS route_type. Unknown types stay null.
         "404":
           description: Unknown route
   /v1/trips/{providerId}/{feedId}/{externalId}:
@@ -143,9 +144,18 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - name: serviceDate
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string, format: date }
+          description: Agency service date for planned ISO stop times. Defaults to the agency local date.
       responses:
         "200":
-          description: Trip from the published snapshot with stop times and optional shape
+          description: >
+            Trip from the published snapshot with stop times and optional shape.
+            Stop times include plannedArrivalAt and plannedDepartureAt. Estimated
+            times stay null because live trip updates are not merged. mode is
+            derived from the published GTFS route_type.
         "404":
           description: Unknown trip
   /v1/stops/{providerId}/{feedId}/{externalId}:
@@ -157,6 +167,7 @@ paths:
         fields and routes that call at the stop. Missing coordinates stay null.
         platformCode is returned when the published snapshot includes
         platform_code. Missing platform stays null and is never invented.
+        Serving routes include mode derived from the published GTFS route_type.
       parameters:
         - name: providerId
           in: path

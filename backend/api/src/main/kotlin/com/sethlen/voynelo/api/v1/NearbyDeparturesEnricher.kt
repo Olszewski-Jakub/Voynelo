@@ -78,6 +78,7 @@ class NearbyDeparturesEnricher(
                     provenance = next.provenance,
                     plannedDepartureAt = next.plannedDepartureAt,
                     estimatedDepartureAt = next.estimatedDepartureAt,
+                    mode = next.mode,
                 ),
         )
     }

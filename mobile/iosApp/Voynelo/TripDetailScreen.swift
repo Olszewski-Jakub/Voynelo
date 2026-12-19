@@ -48,6 +48,10 @@ struct TripDetailScreen: View {
                     labeled("Canonical id", trip.id)
                     labeled("Route", trip.routeShortName ?? trip.routeId)
                     labeled("Service", "\(trip.serviceId) · \(trip.timeZone)")
+                    labeled("Mode", trip.mode ?? "Mode unknown")
+                    if let serviceDate = trip.serviceDate, !serviceDate.isEmpty {
+                        labeled("Service date", serviceDate)
+                    }
                     NavigationLink("Open route") {
                         RouteDetailScreen(routeId: trip.routeId, titleHint: trip.routeShortName)
                     }
@@ -88,7 +92,14 @@ struct TripDetailScreen: View {
                             StopDetailScreen(stopId: stop.id, stopName: stop.name)
                         } label: {
                             HStack {
-                                Text("\(stop.stopSequence). \(stop.name)")
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(stop.stopSequence). \(stop.name)")
+                                    if let planned = stop.plannedDepartureAt ?? stop.plannedArrivalAt, !planned.isEmpty {
+                                        Text(planned)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
                                 Spacer()
                                 Text(stop.departureTime ?? stop.arrivalTime ?? "—")
                                     .monospacedDigit()

@@ -79,10 +79,11 @@ class ScheduleRepositoryTest {
                         serviceDate = "2026-12-19",
                         timeZone = "Europe/Dublin",
                         minutesUntil = 12,
+                        mode = "BUS",
                     ),
             )
         assertEquals(
-            "B1 · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · SCHEDULED",
+            "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · SCHEDULED",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(withNext), // pragma: allowlist secret
         )
         val delayed =
@@ -95,7 +96,7 @@ class ScheduleRepositoryTest {
                     ),
             )
         assertEquals(
-            "B1 · Harbour Night Owl (>24:00) · in 12 min · 23:48:00 · +3 min · LIVE_OPERATOR",
+            "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:48:00 · +3 min · LIVE_OPERATOR",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(delayed), // pragma: allowlist secret
         )
         assertEquals(
@@ -124,7 +125,7 @@ class ScheduleRepositoryTest {
                     ),
             )
         assertEquals(
-            "B1 · Harbour Night Owl (>24:00) · cancelled · 09:00:00 · CANCELLED",
+            "B1 · BUS · Harbour Night Owl (>24:00) · cancelled · 09:00:00 · CANCELLED",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(cancelled), // pragma: allowlist secret
         )
         assertEquals(
@@ -187,6 +188,7 @@ class ScheduleRepositoryTest {
                     "transit",
                     "aurora:bus1",
                 ).getOrThrow()
+            assertEquals("BUS", route.mode)
             assertEquals(1, route.directions.size)
             assertEquals("Harbour via Trinity", route.directions.first().headsign)
             assertEquals("Aurora College Green", route.directions.first().stops.first().name)
@@ -204,7 +206,10 @@ class ScheduleRepositoryTest {
                     "aurora:bus1:owl:out",
                 ).getOrThrow()
             assertEquals("Harbour Night Owl (>24:00)", trip.headsign)
+            assertEquals("BUS", trip.mode)
+            assertEquals("2026-12-19", trip.serviceDate)
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
+            assertEquals("2026-12-20T01:15:00Z", trip.stopTimes.last().plannedDepartureAt)
             assertEquals(2, trip.shape.size)
             assertEquals("SCHEDULED", trip.freshness)
         }
@@ -222,6 +227,7 @@ class ScheduleRepositoryTest {
             assertEquals("Europe/Dublin", stop.timeZone)
             assertEquals(53.34440, stop.lat)
             assertEquals("B1", stop.routes.first().shortName)
+            assertEquals("BUS", stop.routes.first().mode)
             assertEquals(false, stop.routesTruncated) // pragma: allowlist secret
         }
 
@@ -509,6 +515,7 @@ class ScheduleRepositoryTest {
               "longName": "Harbour Loop",
               "description": null,
               "routeType": 3,
+              "mode": "BUS",
               "color": "0B6E4F",
               "textColor": "FFFFFF",
               "agencyId": "aurora",
@@ -527,6 +534,7 @@ class ScheduleRepositoryTest {
               "longName": "Harbour Loop",
               "description": null,
               "routeType": 3,
+              "mode": "BUS",
               "color": "0B6E4F",
               "textColor": "FFFFFF",
               "agencyId": "aurora",
@@ -578,7 +586,8 @@ class ScheduleRepositoryTest {
                   "id": "xx-aurora/transit/aurora:bus1",
                   "shortName": "B1",
                   "longName": "Harbour Loop",
-                  "routeType": 3
+                  "routeType": 3,
+                  "mode": "BUS"
                 }
               ]
             }
@@ -601,6 +610,9 @@ class ScheduleRepositoryTest {
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111",
               "timeZone": "Europe/Dublin",
+              "serviceDate": "2026-12-19",
+              "routeType": 3,
+              "mode": "BUS",
               "freshness": "SCHEDULED",
               "stopTimes": [
                 {
@@ -613,7 +625,9 @@ class ScheduleRepositoryTest {
                   "arrivalTime": "23:45:00",
                   "arrivalTimeSeconds": 85500,
                   "departureTime": "23:45:00",
-                  "departureTimeSeconds": 85500
+                  "departureTimeSeconds": 85500,
+                  "plannedArrivalAt": "2026-12-19T23:45:00Z",
+                  "plannedDepartureAt": "2026-12-19T23:45:00Z"
                 },
                 {
                   "id": "xx-aurora/transit/aurora:harbour",
@@ -625,7 +639,9 @@ class ScheduleRepositoryTest {
                   "arrivalTime": "25:15:00",
                   "arrivalTimeSeconds": 90900,
                   "departureTime": "25:15:00",
-                  "departureTimeSeconds": 90900
+                  "departureTimeSeconds": 90900,
+                  "plannedArrivalAt": "2026-12-20T01:15:00Z",
+                  "plannedDepartureAt": "2026-12-20T01:15:00Z"
                 }
               ],
               "shape": [

@@ -52,6 +52,8 @@ data class NearbyNextDeparture(
     val plannedDepartureAt: Instant? = null,
     /** Official estimated instant when a trusted delay applies. Null when no estimate exists. */
     val estimatedDepartureAt: Instant? = null,
+    /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
+    val mode: String? = null,
 )
 
 data class StopDetailResponse(
@@ -78,6 +80,8 @@ data class StopRouteHit(
     val shortName: String?,
     val longName: String?,
     val routeType: Int,
+    /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
+    val mode: String? = null,
 )
 
 data class SearchResponse(
@@ -102,6 +106,8 @@ data class SearchRouteHit(
     val routeType: Int,
     val providerId: String,
     val feedId: String,
+    /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
+    val mode: String? = null,
 )
 
 data class RouteDetailResponse(
@@ -111,6 +117,8 @@ data class RouteDetailResponse(
     val longName: String?,
     val description: String?,
     val routeType: Int,
+    /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
+    val mode: String? = null,
     val color: String?,
     val textColor: String?,
     val agencyId: String?,
@@ -149,6 +157,11 @@ data class TripDetailResponse(
     val feedId: String,
     val snapshotId: UUID,
     val timeZone: String,
+    /** Service date used to interpret stop-time ISO instants. */
+    val serviceDate: LocalDate? = null,
+    val routeType: Int? = null,
+    /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
+    val mode: String? = null,
     /** Schedule snapshot only. Live trip updates are not merged on this endpoint. */
     val freshness: String = "SCHEDULED",
     val stopTimes: List<TripStopTime>,
@@ -169,6 +182,10 @@ data class TripStopTime(
     val arrivalTimeSeconds: Int?,
     val departureTime: String?,
     val departureTimeSeconds: Int?,
+    /** Planned arrival instant. Null when the published arrival time is missing. */
+    val plannedArrivalAt: Instant? = null,
+    /** Planned departure instant. Null when the published departure time is missing. */
+    val plannedDepartureAt: Instant? = null,
 )
 
 data class RouteStopCall(
@@ -232,4 +249,6 @@ data class ScheduledDeparture(
      * Null for schedule-only, cancelled, or delay-free live rows. Never invented.
      */
     val estimatedDepartureAt: Instant? = null,
+    /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
+    val mode: String? = null,
 )

@@ -116,6 +116,8 @@ class GtfsScheduleIT {
                 jsonPath("$.shortName") { value("B1") }
                 jsonPath("$.longName") { value("College Green City Loop (SYNTHETIC)") }
                 jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1") }
+                jsonPath("$.routeType") { value(3) }
+                jsonPath("$.mode") { value("BUS") }
                 jsonPath("$.directions.length()") { value(greaterThan(0)) }
                 jsonPath("$.directions[0].stops.length()") { value(greaterThan(0)) }
                 jsonPath("$.directions[0].shape.length()") { value(greaterThan(1)) }
@@ -145,6 +147,7 @@ class GtfsScheduleIT {
                 jsonPath("$.platformCode") { value("CG1") }
                 jsonPath("$.routes.length()") { value(greaterThan(0)) }
                 jsonPath("$.routes[0].id") { value(org.hamcrest.Matchers.containsString("aurora:")) }
+                jsonPath("$.routes[0].mode") { value("BUS") }
             }
 
         mockMvc
@@ -169,13 +172,18 @@ class GtfsScheduleIT {
         mockMvc
             .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:owl:out") {
                 accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-19")
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
                 jsonPath("$.routeShortName") { value("B1") }
+                jsonPath("$.mode") { value("BUS") }
+                jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.freshness") { value("SCHEDULED") }
                 jsonPath("$.stopTimes.length()") { value(4) }
+                jsonPath("$.stopTimes[0].plannedDepartureAt") { value("2026-12-19T23:45:00Z") }
                 jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }
+                jsonPath("$.stopTimes[3].plannedDepartureAt") { value("2026-12-20T01:15:00Z") }
                 jsonPath("$.shape.length()") { value(greaterThan(1)) }
             }
 

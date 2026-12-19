@@ -137,6 +137,11 @@ struct StopDeparturesScreen: View {
                 Text(row.routeShortName ?? "—")
                     .font(.title3.weight(.bold))
                     .accessibilityLabel("Route \(row.routeShortName ?? "unknown")")
+                if let mode = row.mode, !mode.isEmpty {
+                    Text(mode)
+                        .font(.subheadline.weight(.semibold))
+                        .accessibilityLabel("Mode \(mode)")
+                }
                 Text(row.headsign ?? row.routeLongName ?? "")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

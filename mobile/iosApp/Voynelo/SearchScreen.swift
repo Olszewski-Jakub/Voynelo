@@ -108,12 +108,12 @@ struct SearchScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
-                                    Text(routeTypeLabel(route.routeType))
+                                    Text(route.mode ?? "Mode unknown")
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .accessibilityLabel("Route \(routeTitle(route)), \(routeTypeLabel(route.routeType))")
+                            .accessibilityLabel("Route \(routeTitle(route)), \(route.mode ?? "mode unknown")")
                             .accessibilityHint("Opens route detail")
                         }
                     }
@@ -128,17 +128,6 @@ struct SearchScreen: View {
             return "\(short) · \(long)"
         }
         return route.shortName ?? route.longName ?? route.id
-    }
-
-    private func routeTypeLabel(_ type: Int) -> String {
-        switch type {
-        case 0: return "Tram"
-        case 1: return "Metro"
-        case 2: return "Rail"
-        case 3: return "Bus"
-        case 4: return "Ferry"
-        default: return "Mode \(type)"
-        }
     }
 
     @MainActor

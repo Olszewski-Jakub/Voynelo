@@ -117,12 +117,15 @@ struct StopDetailScreen: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(routeTitle(route))
                                         .font(.body.weight(.semibold))
+                                    Text(route.mode ?? "Mode unknown")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
                                     Text(route.id)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .accessibilityLabel("Route \(routeTitle(route))")
+                            .accessibilityLabel("Route \(routeTitle(route)), \(route.mode ?? "mode unknown")")
                         }
                     }
                     if stop.routesTruncated == true {

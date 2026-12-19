@@ -221,7 +221,7 @@ private fun DepartureRow(
     onOpenTrip: (String) -> Unit,
 ) {
     val title =
-        listOfNotNull(departure.routeShortName, departure.headsign)
+        listOfNotNull(departure.routeShortName, departure.mode, departure.headsign)
             .joinToString(" · ")
             .ifBlank { departure.routeLongName ?: departure.routeId }
     val freshness = parseFreshness(departure.freshness)
