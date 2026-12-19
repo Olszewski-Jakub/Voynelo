@@ -443,6 +443,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let timeZone = leg.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                        Text(L10n.format("timezone_value", timeZone))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let platform = leg.fromPlatformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
                                         Text(L10n.format("plan_board_platform", platform))
                                             .font(.caption)

@@ -602,6 +602,13 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            leg.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+                Text(
+                    stringResource(R.string.timezone_value, zone),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             leg.fromPlatformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { platform ->
                 Text(
                     stringResource(R.string.plan_board_platform, platform),

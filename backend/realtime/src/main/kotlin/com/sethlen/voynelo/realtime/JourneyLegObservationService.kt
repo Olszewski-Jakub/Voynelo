@@ -49,6 +49,7 @@ class JourneyLegObservationService(
             toPlatformCode = toStop?.platformCode,
             headsign = detail.headsign?.trim()?.takeIf { it.isNotEmpty() },
             provenance = detail.provenance.trim().takeIf { it.isNotEmpty() },
+            timeZone = detail.timeZone.trim().takeIf { it.isNotEmpty() },
         )
     }
 
@@ -106,4 +107,6 @@ data class JourneyLegObservation(
     val headsign: String? = null,
     /** Published trip data-origin token. Blank stays null. */
     val provenance: String? = null,
+    /** Published agency timezone. Blank stays null. */
+    val timeZone: String? = null,
 )

@@ -53,6 +53,7 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.toPlatformCode).isNull()
         assertThat(observation?.headsign).isEqualTo("Harbour")
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
+        assertThat(observation?.timeZone).isEqualTo("Europe/Dublin")
     }
 
     @Test

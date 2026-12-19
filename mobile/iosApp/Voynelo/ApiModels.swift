@@ -640,6 +640,7 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var toPlatformCode: String? = nil
     var headsign: String? = nil
     var provenance: String? = nil
+    var timeZone: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

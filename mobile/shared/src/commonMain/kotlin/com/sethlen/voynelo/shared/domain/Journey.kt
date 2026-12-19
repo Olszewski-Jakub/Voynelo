@@ -66,6 +66,7 @@ data class JourneyLeg(
     val toPlatformCode: String? = null,
     val headsign: String? = null,
     val provenance: String? = null,
+    val timeZone: String? = null,
 )
 
 @Serializable
