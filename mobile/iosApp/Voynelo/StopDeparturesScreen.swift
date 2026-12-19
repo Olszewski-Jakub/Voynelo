@@ -6,6 +6,8 @@ struct StopDeparturesScreen: View {
 
     @State private var phase: LoadPhase<DeparturesScheduleBoard> = .loading
     @State private var favourites = DeviceFavouritesStore.shared
+    @State private var boardDate = ""
+    @State private var dateError: String?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Departures board plus SharedSdk schedule provenance (NETWORK / CACHE / STALE).
@@ -18,6 +20,7 @@ struct StopDeparturesScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             DemoBannerView()
+            departureDateControls
             content
         }
         .navigationTitle(stopName)
@@ -45,6 +48,30 @@ struct StopDeparturesScreen: View {
             }
         }
         .task { await refresh() }
+    }
+
+    private var departureDateControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField(L10n.t("departures_date_label"), text: $boardDate)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.numbersAndPunctuation)
+            Text(dateError ?? L10n.t("departures_date_help"))
+                .font(.caption)
+                .foregroundStyle(dateError == nil ? Color.secondary : Color.red)
+            HStack {
+                Button(L10n.t("departures_show_date")) {
+                    Task { await showBoardDate() }
+                }
+                Button(L10n.t("departures_current_board")) {
+                    boardDate = ""
+                    dateError = nil
+                    Task { await refresh() }
+                }
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
@@ -180,10 +207,49 @@ struct StopDeparturesScreen: View {
     }
 
     @MainActor
+    private func showBoardDate() async {
+        let requested = boardDate.trimmingCharacters(in: .whitespacesAndNewlines)
+        if requested.isEmpty {
+            dateError = nil
+            await refresh()
+            return
+        }
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Europe/Dublin") ?? .gmt
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.isLenient = false // pragma: allowlist secret
+        guard let parsed = formatter.date(from: requested), formatter.string(from: parsed) == requested else {
+            dateError = L10n.t("plan_date_invalid")
+            return
+        }
+        boardDate = requested
+        dateError = nil
+        await refresh()
+    }
+
+    @MainActor
     private func refresh() async {
+        let requested = boardDate.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !requested.isEmpty {
+            let formatter = DateFormatter()
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd"
+            formatter.isLenient = false // pragma: allowlist secret
+            if formatter.date(from: requested) == nil {
+                dateError = L10n.t("plan_date_invalid")
+                return
+            }
+        }
         phase = .loading
         do {
-            let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId)
+            let requested = boardDate.trimmingCharacters(in: .whitespacesAndNewlines)
+            let fetch = try await ScheduleService.shared.stopDepartures(
+                stopId: stopId,
+                serviceDate: requested.isEmpty ? nil : requested
+            )
             phase = .content(
                 DeparturesScheduleBoard(
                     board: fetch.data,

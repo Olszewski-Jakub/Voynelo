@@ -493,6 +493,10 @@
     <string name="vehicle_coords_feed_only">Coordinates from feed only.</string>
     <string name="freshness_named">Freshness: %1$s.</string>
     <string name="open_window">open</string>
+    <string name="departures_date_label">Service date</string>
+    <string name="departures_date_help">Leave blank for the current board. YYYY-MM-DD shows that day timetable.</string>
+    <string name="departures_show_date">Show date</string>
+    <string name="departures_current_board">Current board</string>
     <string name="departures_board_line">%1$s · %2$s · %3$s</string>
     <string name="departures_row_a11y">%1$s, %2$s, %3$s</string>
     <string name="departures_row_cancelled_a11y">%1$s, %2$s</string>

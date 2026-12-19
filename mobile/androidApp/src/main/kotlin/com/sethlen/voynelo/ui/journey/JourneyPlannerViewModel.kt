@@ -350,6 +350,14 @@ internal fun JourneyPlannerForm.toRequest(): JourneyPlanRequest {
     )
 }
 
+internal fun itineraryServiceDate(startTime: String?): String? {
+    val raw = startTime?.trim().orEmpty()
+    if (raw.isEmpty()) return null
+    return runCatching {
+        java.time.Instant.parse(raw).atZone(DUBLIN).toLocalDate().toString()
+    }.getOrNull()
+}
+
 internal fun dublinDate(raw: String): LocalDate =
     try {
         LocalDate.parse(raw.trim())

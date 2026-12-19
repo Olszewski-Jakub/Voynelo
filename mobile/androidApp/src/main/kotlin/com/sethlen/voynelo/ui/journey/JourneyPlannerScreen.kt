@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
@@ -472,7 +471,7 @@ private fun ItineraryCard(
             )
         }
     }
-        val serviceDate = LocalDate.now(ZoneId.of("Europe/Dublin")).toString()
+        val serviceDate = itineraryServiceDate(itinerary.startTime)
         itinerary.legs.forEach { leg ->
             val canonicalTripId = leg.canonicalTripId?.takeIf { it.isNotBlank() } ?: return@forEach
             OutlinedButton(

@@ -4,6 +4,7 @@ import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secr
 import com.sethlen.voynelo.ui.journey.PlanWhen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.JourneyPlannerForm // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.dublinInstant // pragma: allowlist secret
+import com.sethlen.voynelo.ui.journey.itineraryServiceDate // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.formatClock // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.toEndpoint // pragma: allowlist secret
 import com.sethlen.voynelo.ui.journey.toRequest // pragma: allowlist secret
@@ -55,6 +56,12 @@ class JourneyPlanClockTest {
                     .toRequest()
             }.exceptionOrNull()
         assertEquals("Enter a date as YYYY-MM-DD.", error?.message)
+    }
+
+    @Test
+    fun itineraryStartUsesTheDublinServiceDate() {
+        assertEquals("2026-12-20", itineraryServiceDate("2026-12-20T09:00:00Z"))
+        assertEquals(null, itineraryServiceDate(null))
     }
 
     @Test

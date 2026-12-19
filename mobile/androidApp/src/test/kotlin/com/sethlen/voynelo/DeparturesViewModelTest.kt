@@ -118,6 +118,64 @@ class DeparturesViewModelTest {
         assertEquals("SCHEDULED", state.freshness.name)
     }
 
+    @Test
+    fun chosenDateRequestsThatTimetableAndKeepsEarlierRows() {
+        val schedule =
+            FakeDeparturesSchedule(
+                ScheduleDataSource.NETWORK,
+                fetchedAtEpochMs = 1_700_000_000_000L,
+                departures =
+                    listOf(
+                        sampleDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                            departureTime = "09:06:00",
+                            departureTimeSeconds = 9 * 3600 + 6 * 60,
+                            freshness = "CANCELLED",
+                        ),
+                    ),
+            )
+        val vm =
+            DeparturesViewModel(
+                getStopDepartures = GetStopDeparturesUseCase(schedule),
+                favouritesRepository = InMemoryFavouritesRepository(),
+                stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
+                stopNameHint = "College Green",
+                clock = Clock.fixed(Instant.parse("2026-12-19T13:50:00Z"), ZoneOffset.UTC),
+            )
+        vm.setBoardDate("2026-12-20")
+        vm.showBoardDate()
+
+        assertEquals("2026-12-20", schedule.lastServiceDate)
+        val state = vm.state.value as DeparturesUiState.Content
+        assertEquals("2026-12-20", state.serviceDate)
+        assertEquals(listOf("09:06:00"), state.departures.map { it.departureTime })
+    }
+
+    @Test
+    fun invalidDateDoesNotReplaceTheCurrentBoard() {
+        val schedule =
+            FakeDeparturesSchedule(
+                ScheduleDataSource.NETWORK,
+                fetchedAtEpochMs = 1_700_000_000_000L,
+                departures = listOf(sampleDeparture()),
+            )
+        val vm =
+            DeparturesViewModel(
+                getStopDepartures = GetStopDeparturesUseCase(schedule),
+                favouritesRepository = InMemoryFavouritesRepository(),
+                stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
+                stopNameHint = "College Green",
+                clock = Clock.fixed(Instant.parse("2026-12-19T12:00:00Z"), ZoneOffset.UTC),
+            )
+        val queriesAfterOpen = schedule.queryCount
+        vm.setBoardDate("19/12/2026")
+        vm.showBoardDate()
+
+        assertEquals(queriesAfterOpen, schedule.queryCount)
+        assertEquals("Enter a date as YYYY-MM-DD.", vm.dateError.value)
+        assertTrue(vm.state.value is DeparturesUiState.Content)
+    }
+
     private fun viewModel(
         source: ScheduleDataSource,
         fetchedAtEpochMs: Long,
@@ -157,6 +215,9 @@ private class FakeDeparturesSchedule(
     private val fetchedAtEpochMs: Long,
     private val departures: List<ScheduledDeparture>,
 ) : ScheduleRepository {
+    var lastServiceDate: String? = null
+    var queryCount: Int = 0
+
     override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
         Result.failure(UnsupportedOperationException())
 
@@ -184,14 +245,16 @@ private class FakeDeparturesSchedule(
         externalId: String,
     ): Result<StopDetail> = Result.failure(UnsupportedOperationException())
 
-    override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> =
-        Result.success(
+    override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> {
+        queryCount += 1
+        lastServiceDate = query.serviceDate
+        return Result.success(
             ScheduleFetch(
                 data =
                     StopDeparturesResponse(
                         stopId = "xx-aurora.transit/schedules/aurora:college-green",
                         stopName = "College Green",
-                        serviceDate = "2026-12-19",
+                        serviceDate = query.serviceDate ?: "2026-12-19",
                         timeZone = "Europe/Dublin",
                         freshness = "SCHEDULED",
                         departures = departures,
@@ -200,4 +263,5 @@ private class FakeDeparturesSchedule(
                 fetchedAtEpochMs = fetchedAtEpochMs,
             ),
         )
+    }
 }

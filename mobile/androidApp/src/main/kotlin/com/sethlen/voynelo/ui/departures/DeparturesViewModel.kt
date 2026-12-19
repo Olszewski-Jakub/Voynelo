@@ -69,7 +69,40 @@ class DeparturesViewModel(
     private val _state = MutableStateFlow<DeparturesUiState>(DeparturesUiState.Loading)
     val state: StateFlow<DeparturesUiState> = _state.asStateFlow()
 
+    private val _boardDate = MutableStateFlow("")
+    val boardDate: StateFlow<String> = _boardDate.asStateFlow()
+
+    private val _dateError = MutableStateFlow<String?>(null)
+    val dateError: StateFlow<String?> = _dateError.asStateFlow()
+
     init {
+        refresh()
+    }
+
+    fun setBoardDate(date: String) {
+        _boardDate.value = date
+        _dateError.value = null
+    }
+
+    fun showCurrentBoard() {
+        _boardDate.value = ""
+        _dateError.value = null
+        refresh()
+    }
+
+    fun showBoardDate() {
+        val raw = _boardDate.value.trim()
+        if (raw.isEmpty()) {
+            showCurrentBoard()
+            return
+        }
+        val parsed = runCatching { java.time.LocalDate.parse(raw) }.getOrNull()
+        if (parsed == null) {
+            _dateError.value = "Enter a date as YYYY-MM-DD."
+            return
+        }
+        _boardDate.value = parsed.toString()
+        _dateError.value = null
         refresh()
     }
 
@@ -83,6 +116,11 @@ class DeparturesViewModel(
                     )
                 return@launch
             }
+            val requestedDate = _boardDate.value.trim().ifEmpty { null }
+            if (requestedDate != null && runCatching { java.time.LocalDate.parse(requestedDate) }.isFailure) {
+                _dateError.value = "Enter a date as YYYY-MM-DD."
+                return@launch
+            }
             _state.value = DeparturesUiState.Loading
             val favourited = favouritesRepository.isStopFavourite(stopIdRaw)
             val query =
@@ -90,6 +128,7 @@ class DeparturesViewModel(
                     providerId = stopId.providerId,
                     feedId = stopId.feedId,
                     externalId = stopId.externalId,
+                    serviceDate = requestedDate,
                 )
             getStopDepartures(query).fold(
                 onSuccess = { fetch ->

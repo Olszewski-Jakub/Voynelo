@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -48,6 +49,7 @@ import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secre
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -65,6 +67,8 @@ fun DeparturesScreen(
         koinViewModel(parameters = { parametersOf(stopId, stopName) }),
 ) {
     val state by viewModel.state.collectAsState()
+    val boardDate by viewModel.boardDate.collectAsState()
+    val dateError by viewModel.dateError.collectAsState()
     val backDescription = stringResource(R.string.action_back)
 
     Scaffold(
@@ -120,14 +124,22 @@ fun DeparturesScreen(
             )
         },
     ) { padding ->
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            DepartureDateControls(
+                boardDate = boardDate,
+                dateError = dateError,
+                onDateChange = viewModel::setBoardDate,
+                onShowDate = viewModel::showBoardDate,
+                onShowCurrent = viewModel::showCurrentBoard,
+            )
         when (val ui = state) {
             DeparturesUiState.Loading ->
                 LoadingView(
                     message = stringResource(R.string.loading_departures),
-                    modifier = Modifier.padding(padding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             is DeparturesUiState.Empty ->
-                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
                     CachedDeparturesHonesty(
                         fromCache = ui.fromCache,
                         scheduleCacheStale = ui.scheduleCacheStale,
@@ -146,7 +158,7 @@ stringResource(
                     )
                 }
             is DeparturesUiState.Error ->
-                Column(modifier = Modifier.padding(padding)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     if (ui.offline) OfflineBanner()
                     ErrorView(
                         title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_departures),
@@ -155,7 +167,7 @@ stringResource(
                     )
                 }
             is DeparturesUiState.Content ->
-                Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
                     CachedDeparturesHonesty(
                         fromCache = ui.fromCache,
                         scheduleCacheStale = ui.scheduleCacheStale,
@@ -204,6 +216,38 @@ stringResource(
                         }
                     }
                 }
+        }
+        }
+    }
+}
+
+@Composable
+private fun DepartureDateControls(
+    boardDate: String,
+    dateError: String?,
+    onDateChange: (String) -> Unit,
+    onShowDate: () -> Unit,
+    onShowCurrent: () -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        OutlinedTextField(
+            value = boardDate,
+            onValueChange = onDateChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.departures_date_label)) },
+            supportingText = {
+                Text(dateError?.let { localizedKnownCopy(it) } ?: stringResource(R.string.departures_date_help))
+            },
+            isError = dateError != null,
+            singleLine = true,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onShowDate) {
+                Text(stringResource(R.string.departures_show_date))
+            }
+            TextButton(onClick = onShowCurrent) {
+                Text(stringResource(R.string.departures_current_board))
+            }
         }
     }
 }

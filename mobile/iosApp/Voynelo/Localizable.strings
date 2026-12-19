@@ -492,6 +492,10 @@
 "vehicle_coords_feed_only" = "Coordinates from feed only.";
 "freshness_named" = "Freshness: %@.";
 "open_window" = "open";
+"departures_date_label" = "Service date";
+"departures_date_help" = "Leave blank for the current board. YYYY-MM-DD shows that day timetable.";
+"departures_show_date" = "Show date";
+"departures_current_board" = "Current board";
 "departures_board_line" = "%@ · %@ · %@";
 "departures_row_a11y" = "%@, %@, %@";
 "departures_row_cancelled_a11y" = "%@, %@";

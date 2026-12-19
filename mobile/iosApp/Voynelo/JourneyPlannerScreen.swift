@@ -339,7 +339,7 @@ struct JourneyPlannerScreen: View {
                                     NavigationLink {
                                         TripDetailScreen(
                                             tripId: canonicalTripId,
-                                            serviceDate: planServiceDate()
+                                            serviceDate: planServiceDate(itineraryStart: itinerary.startTime)
                                         )
                                     } label: {
                                         Text(L10n.t("plan_open_trip"))
@@ -384,12 +384,18 @@ struct JourneyPlannerScreen: View {
         return leg.mode
     }
 
-    private func planServiceDate() -> String {
+    private func planServiceDate(itineraryStart: String?) -> String {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "Europe/Dublin") ?? .gmt
         formatter.dateFormat = "yyyy-MM-dd"
+        if let itineraryStart, let start = ISO8601DateFormatter().date(from: itineraryStart) {
+            return formatter.string(from: start)
+        }
+        if planWhen == .leaveNow {
+            return formatter.string(from: Date())
+        }
         return formatter.string(from: when)
     }
 
