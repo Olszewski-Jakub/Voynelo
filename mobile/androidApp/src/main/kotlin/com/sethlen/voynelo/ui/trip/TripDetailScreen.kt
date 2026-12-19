@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -294,6 +295,13 @@ private fun TripDetailContent(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                publishedPlatformLabel(stop.platformCode, scheduleCopy())?.let { platform ->
+                    Text(
+                        platform,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (cancelled) {
                     Text(
                         stringResource(R.string.trip_stop_cancelled),

@@ -15,6 +15,7 @@ import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: all
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.DeparturesUiState // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.NearbyUiState // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.loadDeparturesState // pragma: allowlist secret
@@ -543,6 +544,7 @@ class ScheduleRepositoryTest {
                   "serviceDate": "2026-03-16",
                   "timeZone": "Europe/Dublin",
                   "freshness": "LIVE_OPERATOR",
+                  "platformCode": "CG1",
                   "departures": [
                     {
                       "tripId": "xx-aurora/transit/aurora:bus1:wd:out",
@@ -559,7 +561,8 @@ class ScheduleRepositoryTest {
                       "scheduledDepartureTimeSeconds": 28800,
                       "provenance": "gtfs-rt-trip-update",
                       "plannedDepartureAt": "2026-03-16T08:00:00Z",
-                      "estimatedDepartureAt": "2026-03-16T08:03:00Z"
+                      "estimatedDepartureAt": "2026-03-16T08:03:00Z",
+                      "platformCode": "CG1"
                     }
                   ]
                 }
@@ -572,6 +575,9 @@ class ScheduleRepositoryTest {
             assertEquals(180, row.delaySeconds)
             assertEquals("08:00:00", row.scheduledDepartureTime)
             assertEquals("gtfs-rt-trip-update", row.provenance)
+            assertEquals("CG1", fetch.data.platformCode)
+            assertEquals("CG1", row.platformCode)
+            assertEquals("Platform CG1", publishedPlatformLabel(row.platformCode))
             assertEquals("2026-03-16T08:00:00Z", row.plannedDepartureAt)
             assertEquals("2026-03-16T08:03:00Z", row.estimatedDepartureAt)
             assertEquals(

@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
@@ -146,6 +147,14 @@ fun DeparturesScreen(
                         fetchedAtEpochMs = ui.fetchedAtEpochMs,
                         timeZone = ui.timeZone,
                     )
+                    publishedPlatformLabel(ui.platformCode, scheduleCopy())?.let { platform ->
+                        Text(
+                            platform,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     ui.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
                         Text(
                             stringResource(
@@ -214,6 +223,14 @@ stringResource(
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                                 .semantics { contentDescription = boardA11y },
                     )
+                    publishedPlatformLabel(ui.platformCode, scheduleCopy())?.let { platform ->
+                        Text(
+                            platform,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     ui.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
                         Text(
                             stringResource(

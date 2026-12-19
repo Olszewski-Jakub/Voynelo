@@ -34,6 +34,7 @@ import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
@@ -341,6 +342,13 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedPlatformLabel(departure.platformCode, scheduleCopy())?.let { platform ->
+            Text(
+                platform,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -494,7 +502,10 @@ private fun RouteDirectionBlock(
     direction.stops.forEach { stop ->
         val stopA11y = stringResource(R.string.search_stop_a11y, stop.name)
         Text(
-            "${stop.stopSequence}. ${stop.name}",
+            listOfNotNull(
+                "${stop.stopSequence}. ${stop.name}",
+                publishedPlatformLabel(stop.platformCode, scheduleCopy()),
+            ).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             modifier =
                 Modifier

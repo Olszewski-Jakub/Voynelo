@@ -172,6 +172,17 @@ class GtfsScheduleIT {
                 jsonPath("$.directionsTruncated") { value(false) } // pragma: allowlist secret
             }
 
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-19")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.directions[0].stops[0].name") { value("Aurora College Green") }
+                jsonPath("$.directions[0].stops[0].platformCode") { value("CG1") }
+                jsonPath("$.directions[0].stops[1].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
+            }
+
         val detail = scheduleQueryService.routeById("xx-aurora.transit/schedules/aurora:bus1")
         val stopNames = detail.directions.flatMap { direction -> direction.stops.map { it.name } }
         assertThat(stopNames).contains("Aurora College Green", "Aurora Trinity Gate", "Aurora Harbour Terminal")
@@ -346,6 +357,7 @@ class GtfsScheduleIT {
                 jsonPath("$.freshness") { value("SCHEDULED") }
                 jsonPath("$.stopTimes.length()") { value(4) }
                 jsonPath("$.stopTimes[0].plannedDepartureAt") { value("2026-12-19T23:45:00Z") }
+                jsonPath("$.stopTimes[0].platformCode") { value("CG1") }
                 jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }
                 jsonPath("$.stopTimes[3].plannedDepartureAt") { value("2026-12-20T01:15:00Z") }
                 jsonPath("$.shapeId") { value("aurora:shape:bus1:owl") }
@@ -415,12 +427,15 @@ class GtfsScheduleIT {
         assertThat(weekday.departures.map { it.departureTime })
             .contains("08:00:00", "08:10:00", "23:45:00")
         assertThat(weekday.freshness).isEqualTo("SCHEDULED")
+        assertThat(weekday.platformCode).isEqualTo("CG1")
+        assertThat(weekday.departures).allMatch { it.platformCode == "CG1" }
 
         val harbourOwl =
             scheduleQueryService.stopDepartures(
                 stopId = "xx-aurora.transit/schedules/aurora:harbour",
                 serviceDate = LocalDate.of(2026, 3, 16),
             )
+        assertThat(harbourOwl.platformCode).isNull()
         assertThat(harbourOwl.departures.map { it.arrivalTime }).contains("25:15:00")
         assertThat(
             harbourOwl.departures.first { it.arrivalTime == "25:15:00" }.arrivalTimeSeconds,

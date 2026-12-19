@@ -31,7 +31,8 @@ class TripsController(
                 "Stop times are returned 400 at a time. stopOffset skips earlier stops. " +
                 "stopTimesTruncated is true when more stop times exist past this page. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points. " +
-                "shapeTruncated is true when more shape points exist past this page.",
+                "shapeTruncated is true when more shape points exist past this page. " +
+                "Each stop time includes the published platform when the snapshot has one. Missing platform stays null.",
     )
     fun trip(
         @PathVariable providerId: String,

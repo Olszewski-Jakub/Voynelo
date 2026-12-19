@@ -145,6 +145,10 @@ struct StopDeparturesScreen: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+            if let platform = publishedPlatformLabel(board.platformCode) {
+                Text(platform)
+                    .font(.caption)
+            }
             if let source = board.sourceTimestamp, !source.isEmpty {
                 Text(L10n.format("source_received", source, board.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
                     .font(.caption2)

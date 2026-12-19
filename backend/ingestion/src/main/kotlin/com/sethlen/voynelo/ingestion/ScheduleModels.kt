@@ -214,6 +214,8 @@ data class TripStopTime(
     val estimatedArrivalAt: Instant? = null,
     /** Estimated departure from published time plus official delay. Null without delay evidence. */
     val estimatedDepartureAt: Instant? = null,
+    /** Published platform code for this stop. Blank or missing stays null. */
+    val platformCode: String? = null,
 )
 
 data class RouteStopCall(
@@ -223,6 +225,8 @@ data class RouteStopCall(
     val lat: Double?,
     val lon: Double?,
     val stopSequence: Int,
+    /** Published platform code for this stop. Blank or missing stays null. */
+    val platformCode: String? = null,
 )
 
 data class RouteShapePoint(
@@ -238,6 +242,8 @@ data class StopDeparturesResponse(
     val timeZone: String,
     val freshness: String,
     val departures: List<ScheduledDeparture>,
+    /** Published platform code for this stop. Blank or missing stays null. */
+    val platformCode: String? = null,
     /** GTFS-RT feed header timestamp when trip updates were applied; null for schedule-only. */
     val sourceTimestamp: Instant? = null,
     /** When the RT feed was read from disk / received. */
@@ -287,6 +293,8 @@ data class ScheduledDeparture(
     /** First or boarded stop canonical id. Null on older stop-board rows. */
     val stopId: String? = null,
     val stopName: String? = null,
+    /** Published platform code for the boarded stop. Blank or missing stays null. */
+    val platformCode: String? = null,
 )
 
 data class RouteDeparturesResponse(

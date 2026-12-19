@@ -78,6 +78,7 @@ class DeparturesViewModelTest {
         val state = vm.state.value as DeparturesUiState.Empty
         assertTrue(state.fromCache)
         assertEquals(0L, state.fetchedAtEpochMs)
+        assertEquals("CG1", state.platformCode)
     }
 
     @Test
@@ -88,6 +89,7 @@ class DeparturesViewModelTest {
         assertFalse(state.fromCache) // pragma: allowlist secret
         assertFalse(state.scheduleCacheStale) // pragma: allowlist secret
         assertEquals(1_700_000_000_000L, state.fetchedAtEpochMs)
+        assertEquals("CG1", state.platformCode)
     }
 
     @Test
@@ -276,6 +278,7 @@ private class FakeDeparturesSchedule(
                         timeZone = "Europe/Dublin",
                         freshness = "SCHEDULED",
                         departures = departures,
+                        platformCode = "CG1",
                     ),
                 source = source,
                 fetchedAtEpochMs = fetchedAtEpochMs,

@@ -32,7 +32,8 @@ class RoutesController(
                 "Directions are returned 12 at a time. directionOffset skips earlier patterns. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points on each returned pattern. " +
                 "Stop calls are returned 400 at a time. stopOffset skips earlier stops on each returned pattern. " +
-                "directionsTruncated, shapeTruncated, and stopsTruncated stay true when more published rows exist past this page.",
+                "directionsTruncated, shapeTruncated, and stopsTruncated stay true when more published rows exist past this page. " +
+                "Each pattern stop includes the published platform when the snapshot has one. Missing platform stays null.",
     )
     fun route(
         @PathVariable providerId: String,
@@ -55,7 +56,8 @@ class RoutesController(
         description =
             "Each row is the first published departure of a trip on this route that operates on the service date. " +
                 "serviceDate defaults to the agency local date. The timetable keeps the full day, including trips that have already departed. " +
-                "Official trip updates are merged when the feed is fresh. Stale feeds stay schedule-only. Does not invent ETAs.",
+                "Official trip updates are merged when the feed is fresh. Stale feeds stay schedule-only. Does not invent ETAs. " +
+                "Each row includes the published platform of the first stop when the snapshot has one. Missing platform stays null.",
     )
     fun departures(
         @PathVariable providerId: String,

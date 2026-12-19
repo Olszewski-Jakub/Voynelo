@@ -197,6 +197,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
+                            if let platform = publishedPlatformLabel(row.platformCode) {
+                                Text(platform)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                     .accessibilityLabel(
@@ -276,7 +281,11 @@ struct RouteDetailScreen: View {
                         NavigationLink {
                             StopDetailScreen(stopId: stop.id, stopName: stop.name)
                         } label: {
-                            Text("\(stop.stopSequence). \(stop.name)")
+                            Text(
+                                [ "\(stop.stopSequence). \(stop.name)", publishedPlatformLabel(stop.platformCode) ]
+                                    .compactMap { $0 }
+                                    .joined(separator: " · ")
+                            )
                                 .font(.body)
                         }
                         .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))

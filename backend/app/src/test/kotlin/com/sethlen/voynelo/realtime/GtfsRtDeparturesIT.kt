@@ -195,6 +195,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].departureTime") { value("09:00:00") }
                 jsonPath("$.departures[0].freshness") { value("CANCELLED") }
                 jsonPath("$.departures[0].stopName") { value("Aurora College Green") }
+                jsonPath("$.departures[0].platformCode") { value("CG1") }
                 jsonPath("$.departures[1].departureTime") { value("23:45:00") }
                 jsonPath("$.departures[1].tripId") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
             }

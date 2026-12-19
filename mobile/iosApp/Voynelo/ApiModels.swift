@@ -138,7 +138,11 @@ func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
 }
 
 func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
-    let platform = stop.platformCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    publishedPlatformLabel(stop.platformCode)
+}
+
+func publishedPlatformLabel(_ platformCode: String?) -> String? {
+    let platform = platformCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return platform.isEmpty ? nil : L10n.format("platform_named", platform)
 }
 
@@ -185,7 +189,8 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
         freshness: remainingBoardFreshness(sourceFreshness: board.freshness, remaining: remaining),
         departures: remaining,
         sourceTimestamp: board.sourceTimestamp,
-        receivedAt: board.receivedAt
+        receivedAt: board.receivedAt,
+        platformCode: board.platformCode
     )
 }
 
@@ -260,6 +265,7 @@ struct StopDeparturesResponse: Decodable, Sendable {
     let departures: [ScheduledDeparture]
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var platformCode: String? = nil
 }
 
 struct ScheduledDeparture: Decodable, Identifiable, Sendable {
@@ -285,6 +291,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     let serviceDate: String?
     let stopId: String?
     let stopName: String?
+    var platformCode: String? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }
@@ -534,6 +541,7 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     let provenance: String?
     let estimatedArrivalAt: String?
     let estimatedDepartureAt: String?
+    var platformCode: String? = nil
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {
@@ -543,6 +551,7 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     let lat: Double?
     let lon: Double?
     let stopSequence: Int
+    var platformCode: String? = nil
 }
 
 struct RouteShapePoint: Decodable, Sendable {

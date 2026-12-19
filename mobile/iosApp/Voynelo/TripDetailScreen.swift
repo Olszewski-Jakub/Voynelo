@@ -147,6 +147,11 @@ struct TripDetailScreen: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("\(stop.stopSequence). \(stop.name)")
+                                    if let platform = publishedPlatformLabel(stop.platformCode) {
+                                        Text(platform)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let planned = stop.plannedDepartureAt ?? stop.plannedArrivalAt, !planned.isEmpty {
                                         Text(planned)
                                             .font(.caption)

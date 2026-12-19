@@ -132,7 +132,13 @@ fun departureInstantCaption(
 fun nearbyPlatformLabel(
     stop: NearbyStop,
     copy: ScheduleCopy = ScheduleCopy(),
-): String? = stop.platformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.platform(it) }
+): String? = publishedPlatformLabel(stop.platformCode, copy)
+
+/** Published platform label. Blank or missing platform stays absent. */
+fun publishedPlatformLabel(
+    platformCode: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = platformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.platform(it) }
 
 @Serializable
 data class StopDetail(
@@ -279,6 +285,7 @@ data class TripStopTime(
     val provenance: String? = null,
     val estimatedArrivalAt: String? = null,
     val estimatedDepartureAt: String? = null,
+    val platformCode: String? = null,
 )
 
 @Serializable
@@ -289,6 +296,7 @@ data class RouteStopCall(
     val lat: Double? = null,
     val lon: Double? = null,
     val stopSequence: Int,
+    val platformCode: String? = null,
 )
 
 @Serializable
@@ -309,6 +317,7 @@ data class StopDeparturesResponse(
     val departures: List<ScheduledDeparture> = emptyList(),
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    val platformCode: String? = null,
 )
 
 @Serializable
@@ -337,6 +346,7 @@ data class ScheduledDeparture(
     val serviceDate: String? = null,
     val stopId: String? = null,
     val stopName: String? = null,
+    val platformCode: String? = null,
 )
 
 @Serializable
