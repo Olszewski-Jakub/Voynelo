@@ -30,6 +30,8 @@ struct NearbyStopsScreen: View {
     @State private var favourites = DeviceFavouritesStore.shared
     @StateObject private var location = LocationPermissionModel()
     @Environment(\.openURL) private var openURL
+    @AppStorage("locationPermissionExplained") private var locationPermissionExplained = false // pragma: allowlist secret
+    @State private var showLocationExplanation = false // pragma: allowlist secret
 
     /// Nearby payload plus SharedSdk schedule provenance (NETWORK / CACHE / STALE).
     struct NearbyScheduleBoard: Sendable {
@@ -68,6 +70,31 @@ struct NearbyStopsScreen: View {
                 }
             }
             .task { await refresh() }
+            .onAppear {
+                if !locationPermissionExplained {
+                    showLocationExplanation = true
+                }
+            }
+            .alert("Location is optional", isPresented: $showLocationExplanation) {
+                Button("Use my location") {
+                    locationPermissionExplained = true
+                    location.requestOneShotLocation()
+                }
+                Button("Not now", role: .cancel) {
+                    locationPermissionExplained = true
+                }
+            } message: {
+                Text(
+                    "Voynelo can use a one-shot location to find nearby stops. " + // pragma: allowlist secret
+                    "The fix is kept in memory only and is not stored as travel history. " +
+                    "If you deny permission, Search and the demo origin still work."
+                )
+            }
+            .onChange(of: showLocationExplanation) { _, shown in
+                if !shown {
+                    locationPermissionExplained = true
+                }
+            }
             .onChange(of: origin) { _, _ in
                 Task { await refresh() }
             }

@@ -110,6 +110,15 @@ private fun SettingsContent(
         item {
             PrivacySection(ui.privacyNote)
         }
+        item {
+            SectionHeading(
+                title = "Preferences",
+                body =
+                    "Distances and walking use metric units (metres). " +
+                        "Copy is English and ready for additional languages. " +
+                        "TalkBack labels, large text, and system dark mode are supported.",
+            )
+        }
         if (ui.offline) {
             item {
                 OfflineBanner()

@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -44,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
@@ -77,6 +79,49 @@ fun NearbyScreen(
         rememberLocationPermissionController { pin, usingDevice ->
             viewModel.setOrigin(pin, usingDevice)
         }
+    val context = LocalContext.current
+    val flagStore = remember(context) { SharedPreferencesFlagStore(context) }
+    var showLocationExplanation by remember {
+        mutableStateOf(LocationExplanationGate.needsExplanation(flagStore))
+    }
+
+    if (showLocationExplanation) {
+        AlertDialog(
+            onDismissRequest = {
+                LocationExplanationGate.markExplained(flagStore)
+                showLocationExplanation = false // pragma: allowlist secret
+            },
+            title = { Text("Location is optional") },
+            text = {
+                Text(
+                    "Voynelo can use a one-shot location to find nearby stops. " + // pragma: allowlist secret
+                        "The fix is kept in memory only and is not stored as travel history. " +
+                        "If you deny permission, Search and the demo origin still work.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        LocationExplanationGate.markExplained(flagStore)
+                        showLocationExplanation = false // pragma: allowlist secret
+                        requestLocation()
+                    },
+                ) {
+                    Text("Use my location")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        LocationExplanationGate.markExplained(flagStore)
+                        showLocationExplanation = false // pragma: allowlist secret
+                    },
+                ) {
+                    Text("Not now")
+                }
+            },
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
