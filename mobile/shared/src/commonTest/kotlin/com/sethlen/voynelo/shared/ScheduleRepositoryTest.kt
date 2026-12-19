@@ -13,6 +13,9 @@ import com.sethlen.voynelo.shared.domain.GetStopDetailUseCase // pragma: allowli
 import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.parsePublishedInstantEpochMs // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
@@ -191,6 +194,47 @@ class ScheduleRepositoryTest {
                 delaySeconds = null,
             ),
         )
+        val nightOwl = parsePublishedInstantEpochMs("2026-12-19T23:45:00Z")
+        assertEquals(1797723900000L, nightOwl)
+        assertEquals(
+            12,
+            departureCountdownMinutes(
+                freshness = "SCHEDULED",
+                plannedDepartureAt = "2026-12-19T23:45:00Z",
+                estimatedDepartureAt = null,
+                nowEpochMs = 1797723900000L - 12 * 60_000L,
+            ),
+        )
+        assertEquals(
+            3,
+            departureCountdownMinutes(
+                freshness = "LIVE_OPERATOR",
+                plannedDepartureAt = "2026-12-18T08:00:00Z",
+                estimatedDepartureAt = "2026-12-18T08:03:00Z",
+                nowEpochMs = 1797580980000L - 3 * 60_000L,
+            ),
+        )
+        assertEquals(
+            null,
+            departureCountdownMinutes(
+                freshness = "CANCELLED",
+                plannedDepartureAt = "2026-12-19T23:45:00Z",
+                estimatedDepartureAt = null,
+                nowEpochMs = 1797723900000L - 12 * 60_000L,
+            ),
+        )
+        assertEquals(
+            null,
+            departureCountdownMinutes(
+                freshness = "SCHEDULED",
+                plannedDepartureAt = "2026-12-19T23:45:00Z",
+                estimatedDepartureAt = null,
+                nowEpochMs = 1797723900000L - 120 * 60_000L,
+            ),
+        )
+        assertEquals(null, parsePublishedInstantEpochMs("not-an-instant"))
+        assertEquals("in 12 min", departureCountdownLabel(12))
+        assertEquals("due", departureCountdownLabel(0))
         val cancelled =
             withNext.copy(
                 nextDeparture =

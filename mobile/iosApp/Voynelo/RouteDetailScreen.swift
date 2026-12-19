@@ -208,6 +208,10 @@ struct RouteDetailScreen: View {
                                 )
                             )
                             .font(.body)
+                            if let countdown = departureCountdownLabel(row) {
+                                Text(countdown)
+                                    .font(.caption.weight(.semibold))
+                            }
                             if let arrival = publishedDistinctArrival(row.arrivalTime, row.departureTime) {
                                 Text(L10n.format("arrival_differs", arrival))
                                     .font(.caption)

@@ -60,6 +60,8 @@ import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: a
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
@@ -563,6 +565,21 @@ private fun DepartureRow(
                     dropOff,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            departureCountdownLabel(
+                departureCountdownMinutes(
+                    freshness = departure.freshness,
+                    plannedDepartureAt = departure.plannedDepartureAt,
+                    estimatedDepartureAt = departure.estimatedDepartureAt,
+                    nowEpochMs = System.currentTimeMillis(),
+                ),
+                scheduleCopy(),
+            )?.let { countdown ->
+                Text(
+                    countdown,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
             Row(

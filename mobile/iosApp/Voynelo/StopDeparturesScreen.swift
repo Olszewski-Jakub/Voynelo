@@ -318,6 +318,10 @@ struct StopDeparturesScreen: View {
                 if !accessibilitySize {
                     Spacer()
                 }
+                if let countdown = departureCountdownLabel(row) {
+                    Text(countdown)
+                        .font(.subheadline.weight(.semibold))
+                }
                 Text(departureBoardTimeLabel(row))
                     .font(.title3.monospacedDigit().weight(.semibold))
                     .accessibilityLabel(

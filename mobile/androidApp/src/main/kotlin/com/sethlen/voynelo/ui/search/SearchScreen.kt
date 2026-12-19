@@ -60,6 +60,7 @@ fun SearchScreen(
 ) {
     val query by viewModel.query.collectAsState()
     val state by viewModel.state.collectAsState()
+    var selectedStopId by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -178,7 +179,6 @@ fun SearchScreen(
                                 item {
                                     val mapsReady = com.sethlen.voynelo.data.map.MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true // pragma: allowlist secret
                                     if (mapsReady) {
-                                        var selectedStopId by remember(ui.result.stops) { mutableStateOf<String?>(null) }
                                         val selectedStop = searchMarkers.firstOrNull { it.id == selectedStopId }
                                         SearchStopsMap(
                                             markers = searchMarkers,

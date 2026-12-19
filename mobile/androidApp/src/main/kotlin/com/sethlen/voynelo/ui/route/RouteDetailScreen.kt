@@ -35,6 +35,8 @@ import com.sethlen.voynelo.shared.domain.RouteDirection // pragma: allowlist sec
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
@@ -383,6 +385,20 @@ private fun RouteTimetableRow(
             "$label · $freshness",
             style = MaterialTheme.typography.bodyMedium,
         )
+        departureCountdownLabel(
+            departureCountdownMinutes(
+                freshness = departure.freshness,
+                plannedDepartureAt = departure.plannedDepartureAt,
+                estimatedDepartureAt = departure.estimatedDepartureAt,
+                nowEpochMs = System.currentTimeMillis(),
+            ),
+            scheduleCopy(),
+        )?.let { countdown ->
+            Text(
+                countdown,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         publishedDistinctArrival(departure.arrivalTime, departure.departureTime)?.let { arrival ->
             Text(
                 stringResource(R.string.arrival_differs, arrival),

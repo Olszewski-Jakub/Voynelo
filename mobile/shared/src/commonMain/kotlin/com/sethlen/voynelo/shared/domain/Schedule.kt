@@ -157,6 +157,88 @@ fun departureInstantCaption(
     }
 }
 
+/**
+ * Minutes until a published departure instant.
+ * Prefers the official estimated instant, then the planned instant.
+ * Cancelled rows, missing or unreadable instants, and instants already past stay absent.
+ * The countdown is omitted when the departure is more than 90 minutes away, so a full-day
+ * timetable keeps the published clock as the primary time.
+ */
+fun departureCountdownMinutes(
+    freshness: String?,
+    plannedDepartureAt: String?,
+    estimatedDepartureAt: String?,
+    nowEpochMs: Long,
+): Int? {
+    if (freshness.equals("CANCELLED", ignoreCase = true)) return null
+    val instant =
+        parsePublishedInstantEpochMs(estimatedDepartureAt)
+            ?: parsePublishedInstantEpochMs(plannedDepartureAt)
+            ?: return null
+    val deltaMs = instant - nowEpochMs
+    if (deltaMs < 0L) return null
+    val minutes = (deltaMs / 60_000L).toInt()
+    if (minutes > 90) return null
+    return minutes
+}
+
+fun departureCountdownLabel(
+    minutesUntil: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? {
+    val minutes = minutesUntil ?: return null
+    if (minutes < 0) return null
+    return when (minutes) {
+        0 -> copy.due
+        1 -> copy.inOneMinute
+        else -> copy.inMinutes(minutes)
+    }
+}
+
+/** Parses a published ISO instant. Unreadable values stay absent. */
+fun parsePublishedInstantEpochMs(raw: String?): Long? {
+    val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val match =
+        Regex(
+            """^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$""",
+        ).matchEntire(value) ?: return null
+    val year = match.groupValues[1].toInt()
+    val month = match.groupValues[2].toInt()
+    val day = match.groupValues[3].toInt()
+    val hour = match.groupValues[4].toInt()
+    val minute = match.groupValues[5].toInt()
+    val second = match.groupValues[6].toInt()
+    if (month !in 1..12 || day !in 1..31 || hour !in 0..23 || minute !in 0..59 || second !in 0..59) return null
+    val zone = match.groupValues[7]
+    val offsetMinutes =
+        if (zone == "Z") {
+            0
+        } else {
+            val sign = if (zone.startsWith("-")) -1 else 1
+            val offsetHour = zone.substring(1, 3).toInt()
+            val offsetMinute = zone.substring(4, 6).toInt()
+            if (offsetHour !in 0..18 || offsetMinute !in 0..59) return null
+            sign * (offsetHour * 60 + offsetMinute)
+        }
+    val days = daysFromCivil(year, month, day) ?: return null
+    val localSeconds = days * 86_400L + hour * 3_600L + minute * 60L + second
+    return (localSeconds - offsetMinutes * 60L) * 1_000L
+}
+
+private fun daysFromCivil(year: Int, month: Int, day: Int): Long? {
+    val leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+    val monthDays = intArrayOf(31, if (leap) 29 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    if (day > monthDays[month - 1]) return null
+    var y = year
+    var m = month
+    y -= if (m <= 2) 1 else 0
+    val era = if (y >= 0) y / 400 else (y - 399) / 400
+    val yoe = y - era * 400
+    val doy = (153 * (m + if (m > 2) -3 else 9) + 2) / 5 + day - 1
+    val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    return era * 146_097L + doe - 719_468L
+}
+
 /** Published platform label. Blank or missing platform stays absent. */
 fun nearbyPlatformLabel(
     stop: NearbyStop,

@@ -172,6 +172,36 @@ func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
     return row.departureTime
 }
 
+/// Minutes until the official estimated instant, or the planned instant when no estimate exists.
+/// Cancelled, missing, past, and more-than-90-minute departures stay unmarked.
+func departureCountdownMinutes(_ row: ScheduledDeparture, now: Date = Date()) -> Int? {
+    if row.freshness.uppercased() == "CANCELLED" { return nil }
+    let raw = [row.estimatedDepartureAt, row.plannedDepartureAt]
+        .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        .first { !$0.isEmpty }
+    guard let raw, let instant = parsePublishedInstant(raw) else { return nil }
+    let delta = instant.timeIntervalSince(now)
+    if delta < 0 { return nil }
+    let minutes = Int(delta / 60)
+    if minutes > 90 { return nil }
+    return minutes
+}
+
+func departureCountdownLabel(_ row: ScheduledDeparture, now: Date = Date()) -> String? {
+    guard let minutes = departureCountdownMinutes(row, now: now) else { return nil }
+    if minutes == 0 { return L10n.t("nearby_due") }
+    if minutes == 1 { return L10n.t("nearby_in_one_min") }
+    return L10n.format("nearby_in_minutes", minutes)
+}
+
+func parsePublishedInstant(_ raw: String) -> Date? {
+    let formatter = ISO8601DateFormatter()
+    formatter.formatOptions = [.withInternetDateTime]
+    if let date = formatter.date(from: raw) { return date }
+    formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    return formatter.date(from: raw)
+}
+
 func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
     publishedPlatformLabel(stop.nextDeparture?.platformCode ?? stop.platformCode)
 }
