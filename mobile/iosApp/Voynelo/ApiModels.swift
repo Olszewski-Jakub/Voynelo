@@ -248,6 +248,47 @@ func plannerLegCountdownLabel(_ leg: JourneyLeg, now: Date = Date()) -> String? 
     return L10n.format("nearby_in_minutes", minutes)
 }
 
+/** Catalog alert cause. A missing cause stays absent. An unrecognized published token stays as published. */
+func publishedAlertCauseLabel(_ raw: String?) -> String? {
+    let token = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if token.isEmpty { return nil }
+    switch token.uppercased() {
+    case "UNKNOWN_CAUSE": return L10n.t("cause_unknown")
+    case "OTHER_CAUSE": return L10n.t("cause_other")
+    case "TECHNICAL_PROBLEM": return L10n.t("cause_technical")
+    case "STRIKE": return L10n.t("cause_strike")
+    case "DEMONSTRATION": return L10n.t("cause_demonstration")
+    case "ACCIDENT": return L10n.t("cause_accident")
+    case "HOLIDAY": return L10n.t("cause_holiday")
+    case "WEATHER": return L10n.t("cause_weather")
+    case "MAINTENANCE": return L10n.t("cause_maintenance")
+    case "CONSTRUCTION": return L10n.t("cause_construction")
+    case "POLICE_ACTIVITY": return L10n.t("cause_police")
+    case "MEDICAL_EMERGENCY": return L10n.t("cause_medical")
+    default: return token
+    }
+}
+
+/** Catalog alert effect. A missing effect stays absent. An unrecognized published token stays as published. */
+func publishedAlertEffectLabel(_ raw: String?) -> String? {
+    let token = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if token.isEmpty { return nil }
+    switch token.uppercased() {
+    case "NO_SERVICE": return L10n.t("effect_no_service")
+    case "REDUCED_SERVICE": return L10n.t("effect_reduced")
+    case "SIGNIFICANT_DELAYS": return L10n.t("effect_delays")
+    case "DETOUR": return L10n.t("effect_detour")
+    case "ADDITIONAL_SERVICE": return L10n.t("effect_additional")
+    case "MODIFIED_SERVICE": return L10n.t("effect_modified")
+    case "OTHER_EFFECT": return L10n.t("effect_other")
+    case "UNKNOWN_EFFECT": return L10n.t("effect_unknown")
+    case "STOP_MOVED": return L10n.t("effect_stop_moved")
+    case "NO_EFFECT": return L10n.t("effect_none")
+    case "ACCESSIBILITY_ISSUE": return L10n.t("effect_accessibility")
+    default: return token
+    }
+}
+
 /** Catalog mode label. A missing mode stays absent. An unrecognized published token stays as published. */
 func publishedModeLabel(_ raw: String?) -> String? {
     let token = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

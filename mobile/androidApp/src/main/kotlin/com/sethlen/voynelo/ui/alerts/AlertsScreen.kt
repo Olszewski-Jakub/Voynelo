@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAlertCauseLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAlertEffectLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
@@ -203,13 +205,13 @@ private fun AlertRow(
     val freshness = parseFreshness(alert.freshness)
     val header =
         alert.headerText?.takeIf { it.isNotBlank() }
-            ?: alert.effect?.takeIf { it.isNotBlank() }
+            ?: publishedAlertEffectLabel(alert.effect, scheduleCopy())
             ?: alert.entityId
     val alertA11y =
         buildString {
             append(stringResource(R.string.alert_a11y, header, freshness.catalogLabel()))
             alert.descriptionText?.takeIf { it.isNotBlank() }?.let { append(" $it") }
-            alert.effect?.let { append(" "); append(stringResource(R.string.plan_effect, it)); append(".") }
+            publishedAlertEffectLabel(alert.effect, scheduleCopy())?.let { append(" "); append(stringResource(R.string.plan_effect, it)); append(".") }
             val routeLabels = alert.routeDisplayLabels()
             val stopLabels = alert.stopDisplayLabels()
             if (routeLabels.isNotEmpty()) {
@@ -245,8 +247,8 @@ private fun AlertRow(
         }
         val causeEffect =
             listOfNotNull(
-                alert.cause?.let { stringResource(R.string.cause_named, it) },
-                alert.effect?.let { stringResource(R.string.effect_named, it) },
+                publishedAlertCauseLabel(alert.cause, scheduleCopy())?.let { stringResource(R.string.cause_named, it) },
+                publishedAlertEffectLabel(alert.effect, scheduleCopy())?.let { stringResource(R.string.effect_named, it) },
             ).joinToString(" · ")
         if (causeEffect.isNotEmpty()) {
             Text(

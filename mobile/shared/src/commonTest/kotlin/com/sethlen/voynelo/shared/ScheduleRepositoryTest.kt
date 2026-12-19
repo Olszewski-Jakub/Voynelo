@@ -17,6 +17,8 @@ import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allo
 import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedFreshnessLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAlertCauseLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAlertEffectLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerIntermediateCountdownMinutes // pragma: allowlist secret
@@ -178,6 +180,10 @@ class ScheduleRepositoryTest {
         assertEquals("Walk", publishedModeLabel("walk"))
         assertEquals("CUSTOM", publishedModeLabel("CUSTOM"))
         assertEquals(null, publishedModeLabel(" "))
+        assertEquals("Construction", publishedAlertCauseLabel("CONSTRUCTION"))
+        assertEquals("Stop moved", publishedAlertEffectLabel("STOP_MOVED"))
+        assertEquals("CUSTOM", publishedAlertCauseLabel("CUSTOM"))
+        assertEquals(null, publishedAlertEffectLabel(" "))
 
         val timed =
             withNext.copy(

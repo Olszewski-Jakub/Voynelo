@@ -518,7 +518,7 @@ struct JourneyPlannerScreen: View {
                                         }
                                     }
                                 }
-                                if let effect = alert.effect {
+                                if let effect = publishedAlertEffectLabel(alert.effect) {
                                     Text(L10n.format("plan_effect", effect))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)

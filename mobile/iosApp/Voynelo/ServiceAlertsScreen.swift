@@ -187,10 +187,10 @@ private struct AlertRow: View {
                     .foregroundStyle(.secondary)
             }
             HStack(spacing: 8) {
-                if let cause = alert.cause, !cause.isEmpty {
+                if let cause = publishedAlertCauseLabel(alert.cause) {
                     metaChip(cause)
                 }
-                if let effect = alert.effect, !effect.isEmpty {
+                if let effect = publishedAlertEffectLabel(alert.effect) {
                     metaChip(effect)
                 }
             }
@@ -312,8 +312,8 @@ private struct AlertRow: View {
     private var accessibilitySummary: String {
         var parts = [alert.headerText ?? alert.entityId]
         if let description = alert.descriptionText { parts.append(description) }
-        if let cause = alert.cause { parts.append(cause) }
-        if let effect = alert.effect { parts.append(effect) }
+        if let cause = publishedAlertCauseLabel(alert.cause) { parts.append(cause) }
+        if let effect = publishedAlertEffectLabel(alert.effect) { parts.append(effect) }
         parts.append(ObservationFreshness(raw: alert.freshness).accessibilityLabel)
         return parts.joined(separator: ", ")
     }

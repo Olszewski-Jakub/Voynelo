@@ -50,6 +50,7 @@ import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAlertEffectLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
@@ -635,7 +636,7 @@ private fun DisruptionBlock(
                                 }
                             }
                         }
-                        alert.effect?.let {
+                        publishedAlertEffectLabel(alert.effect, scheduleCopy())?.let {
                             Text(stringResource(R.string.plan_effect, it), style = MaterialTheme.typography.bodySmall)
                         }
                         alert.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->

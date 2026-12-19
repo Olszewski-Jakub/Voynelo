@@ -119,6 +119,53 @@ fun publishedModeLabel(
     }
 }
 
+/** Catalog alert cause. A missing cause stays absent. An unrecognized published token stays as published. */
+fun publishedAlertCauseLabel(
+    raw: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? {
+    val token = raw?.trim().orEmpty()
+    if (token.isEmpty()) return null
+    return when (token.uppercase()) {
+        "UNKNOWN_CAUSE" -> copy.causeUnknown
+        "OTHER_CAUSE" -> copy.causeOther
+        "TECHNICAL_PROBLEM" -> copy.causeTechnical
+        "STRIKE" -> copy.causeStrike
+        "DEMONSTRATION" -> copy.causeDemonstration
+        "ACCIDENT" -> copy.causeAccident
+        "HOLIDAY" -> copy.causeHoliday
+        "WEATHER" -> copy.causeWeather
+        "MAINTENANCE" -> copy.causeMaintenance
+        "CONSTRUCTION" -> copy.causeConstruction
+        "POLICE_ACTIVITY" -> copy.causePolice
+        "MEDICAL_EMERGENCY" -> copy.causeMedical
+        else -> token
+    }
+}
+
+/** Catalog alert effect. A missing effect stays absent. An unrecognized published token stays as published. */
+fun publishedAlertEffectLabel(
+    raw: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? {
+    val token = raw?.trim().orEmpty()
+    if (token.isEmpty()) return null
+    return when (token.uppercase()) {
+        "NO_SERVICE" -> copy.effectNoService
+        "REDUCED_SERVICE" -> copy.effectReduced
+        "SIGNIFICANT_DELAYS" -> copy.effectDelays
+        "DETOUR" -> copy.effectDetour
+        "ADDITIONAL_SERVICE" -> copy.effectAdditional
+        "MODIFIED_SERVICE" -> copy.effectModified
+        "OTHER_EFFECT" -> copy.effectOther
+        "UNKNOWN_EFFECT" -> copy.effectUnknown
+        "STOP_MOVED" -> copy.effectStopMoved
+        "NO_EFFECT" -> copy.effectNone
+        "ACCESSIBILITY_ISSUE" -> copy.effectAccessibility
+        else -> token
+    }
+}
+
 /** Catalog freshness label. An unrecognized published token stays as published. */
 fun publishedFreshnessLabel(
     raw: String?,
