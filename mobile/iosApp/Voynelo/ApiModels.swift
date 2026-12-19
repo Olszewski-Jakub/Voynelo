@@ -867,6 +867,9 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var fromDropOffType: Int? = nil
     var toPickupType: Int? = nil
     var toDropOffType: Int? = nil
+    var blockId: String? = nil
+    var fromTimepoint: Int? = nil
+    var toTimepoint: Int? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

@@ -496,6 +496,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let block = publishedBlockIdLabel(leg.blockId) {
+                                        Text(block)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let provenance = publishedProvenanceLabel(leg.provenance) {
                                         Text(provenance)
                                             .font(.caption)
@@ -553,6 +558,16 @@ struct JourneyPlannerScreen: View {
                                     }
                                     if let pickup = publishedPickupLabel(leg.toPickupType) {
                                         Text(L10n.format("plan_alight_pickup", pickup))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let timepoint = publishedApproximateTimepointLabel(leg.fromTimepoint) {
+                                        Text(L10n.format("plan_board_timepoint", timepoint))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let timepoint = publishedApproximateTimepointLabel(leg.toTimepoint) {
+                                        Text(L10n.format("plan_alight_timepoint", timepoint))
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }

@@ -30,8 +30,8 @@ class JourneyLegObservationServiceTest {
                 provenance = "gtfs-rt-trip-update",
                 stops =
                     listOf(
-                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1),
-                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0),
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1),
                     ),
             )
 
@@ -66,6 +66,9 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.fromDropOffType).isEqualTo(1)
         assertThat(observation?.toPickupType).isEqualTo(0)
         assertThat(observation?.toDropOffType).isEqualTo(0)
+        assertThat(observation?.blockId).isEqualTo("SYN-BLOCK-B1")
+        assertThat(observation?.fromTimepoint).isEqualTo(0)
+        assertThat(observation?.toTimepoint).isEqualTo(1)
     }
 
     @Test
@@ -119,6 +122,9 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.fromDropOffType).isNull()
         assertThat(observation?.toPickupType).isNull()
         assertThat(observation?.toDropOffType).isNull()
+        assertThat(observation?.blockId).isEqualTo("SYN-BLOCK-B1")
+        assertThat(observation?.fromTimepoint).isNull()
+        assertThat(observation?.toTimepoint).isNull()
     }
 
     @Test
@@ -179,6 +185,7 @@ class JourneyLegObservationServiceTest {
         color = "1F6FEB",
         textColor = "FFFFFF",
         agencyName = "Aurora Transit (SYNTHETIC DEMO)",
+        blockId = "SYN-BLOCK-B1",
         stopTimes = stops,
         shape = emptyList(),
     )
@@ -193,6 +200,7 @@ class JourneyLegObservationServiceTest {
         stopCode: String? = null,
         pickupType: Int? = null,
         dropOffType: Int? = null,
+        timepoint: Int? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
@@ -211,5 +219,6 @@ class JourneyLegObservationServiceTest {
         stopCode = stopCode,
         pickupType = pickupType,
         dropOffType = dropOffType,
+        timepoint = timepoint,
     )
 }

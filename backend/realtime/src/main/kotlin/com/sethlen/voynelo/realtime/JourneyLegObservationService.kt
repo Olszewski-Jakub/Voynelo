@@ -62,6 +62,9 @@ class JourneyLegObservationService(
             fromDropOffType = fromStop?.dropOffType,
             toPickupType = toStop?.pickupType,
             toDropOffType = toStop?.dropOffType,
+            blockId = detail.blockId?.trim()?.takeIf { it.isNotEmpty() },
+            fromTimepoint = publishedTimepoint(fromStop?.timepoint),
+            toTimepoint = publishedTimepoint(toStop?.timepoint),
         )
     }
 
@@ -145,4 +148,13 @@ data class JourneyLegObservation(
     val toPickupType: Int? = null,
     /** Published alighting drop-off type 0-3. Missing or unknown stays null. */
     val toDropOffType: Int? = null,
+    /** Published GTFS block_id from the matched trip. Blank or missing stays null. */
+    val blockId: String? = null,
+    /** Published boarding timepoint 0 or 1. Missing or unknown stays null. */
+    val fromTimepoint: Int? = null,
+    /** Published alighting timepoint 0 or 1. Missing or unknown stays null. */
+    val toTimepoint: Int? = null,
 )
+
+/** GTFS timepoint is 0 approximate or 1 exact. Blank, missing, and other values stay unpublished. */
+private fun publishedTimepoint(value: Int?): Int? = value?.takeIf { it == 0 || it == 1 }

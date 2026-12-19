@@ -79,6 +79,9 @@ data class JourneyLeg(
     val fromDropOffType: Int? = null,
     val toPickupType: Int? = null,
     val toDropOffType: Int? = null,
+    val blockId: String? = null,
+    val fromTimepoint: Int? = null,
+    val toTimepoint: Int? = null,
 )
 
 /** Published planner timezone. Blank or missing stays absent. */

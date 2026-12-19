@@ -52,6 +52,8 @@ import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
@@ -677,6 +679,13 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            publishedBlockIdLabel(leg.blockId, scheduleCopy())?.let { block ->
+                Text(
+                    block,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedProvenanceLabel(leg.provenance, scheduleCopy())?.let { provenance ->
                 Text(
                     provenance,
@@ -757,6 +766,20 @@ private fun ItineraryCard(
             publishedPickupLabel(leg.toPickupType, scheduleCopy())?.let { pickup ->
                 Text(
                     stringResource(R.string.plan_alight_pickup, pickup),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedApproximateTimepointLabel(leg.fromTimepoint, scheduleCopy())?.let { timepoint ->
+                Text(
+                    stringResource(R.string.plan_board_timepoint, timepoint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedApproximateTimepointLabel(leg.toTimepoint, scheduleCopy())?.let { timepoint ->
+                Text(
+                    stringResource(R.string.plan_alight_timepoint, timepoint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

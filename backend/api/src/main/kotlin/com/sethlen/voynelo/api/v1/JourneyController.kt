@@ -46,6 +46,8 @@ class JourneyController(
                 "A matched published trip also carries its published GTFS trip short name. Missing name stays null. " +
                 "A matched published trip also carries its published direction when the trip has one. " +
                 "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. " +
+                "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
+                "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
@@ -159,6 +161,9 @@ class JourneyController(
             fromDropOffType = observation?.fromDropOffType,
             toPickupType = observation?.toPickupType,
             toDropOffType = observation?.toDropOffType,
+            blockId = observation?.blockId,
+            fromTimepoint = observation?.fromTimepoint,
+            toTimepoint = observation?.toTimepoint,
         )
     }
 }
@@ -248,6 +253,12 @@ data class JourneyLegHttp(
     val toPickupType: Int? = null,
     /** Published alighting drop-off type 0-3. Missing or unknown stays null. */
     val toDropOffType: Int? = null,
+    /** Published GTFS block_id from the matched trip. Blank or missing stays null. */
+    val blockId: String? = null,
+    /** Published boarding timepoint 0 or 1. Missing or unknown stays null. */
+    val fromTimepoint: Int? = null,
+    /** Published alighting timepoint 0 or 1. Missing or unknown stays null. */
+    val toTimepoint: Int? = null,
 )
 
 data class JourneyGeometryPointHttp(
