@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — nearby next departure countdown <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — live vehicle route filter <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Live vehicle route filter:** Android and iOS live vehicle lists can filter GPS rows by published route id. Vehicles without a route id stay hidden while a route is selected. Missing GPS still means no row.
 - **Nearby next departure:** `GET /v1/stops/nearby` now includes agency `timeZone` and the next remaining departure for the current service date when one exists. The board skips departures already past, keeps GTFS times beyond 24:00, and leaves `nextDeparture` null when none remain. Android and iOS nearby rows show route, headsign, countdown, exact time, and freshness. Schedule-only rows stay labelled `SCHEDULED`.
 - **Nearby viewport vehicles and route filter:** Android and iOS nearby maps fetch `GET /v1/vehicles?bbox=` around the query origin. Markers require fresh `LIVE_OPERATOR` GPS inside the nearby radius. Aurora demo vehicles stay withheld on operator stops when that operator feed is not loaded. Both maps can filter visible markers by published route id. Stale or missing GPS still means no marker.
 - **Mobile bbox vehicles and disruptions:** Android and iOS vehicle, nearby, alerts, and planner disruption surfaces call `GET /v1/vehicles?bbox=` and `GET /v1/disruptions`. Markers still require finite GPS. Nearby maps still withhold Aurora demo vehicles when operator stops are shown and the operator vehicle feed is not loaded. An unloaded disruptions payload stays unavailable, not all-clear. Feed-scoped vehicle and alert clients remain for direct lookups.
@@ -178,6 +179,12 @@ Updated: 19 December 2026 (Europe/Dublin) — nearby next departure countdown <!
 | `gitleaks detect --no-git` | PASS — no leaks |
 | iOS `xcodebuild` (nearby departure) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (nearby departure) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (vehicle route filter) | PASS — Android 44 tests / 0 failures; route filter keeps matching GPS rows and drops unrouted rows |
+| `scripts/check-ios-pbxproj.sh` (vehicle route filter) | PASS — 30 Swift sources |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| iOS `xcodebuild` (vehicle route filter) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (vehicle route filter) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers

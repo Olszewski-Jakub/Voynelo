@@ -111,11 +111,25 @@ fun filterVehicleMarkers(
 ): List<VehicleMarker> {
     val selected = routeId?.trim().orEmpty()
     if (selected.isEmpty()) return markers
-    return markers.filter { marker ->
-        val markerRoute = marker.routeId?.trim().orEmpty()
-        markerRoute.isNotEmpty() &&
-            (markerRoute == selected || markerRoute.endsWith(selected) || selected.endsWith(markerRoute))
-    }
+    return markers.filter { marker -> routeIdMatches(marker.routeId, selected) }
+}
+
+fun filterVehiclePositions(
+    vehicles: List<com.sethlen.voynelo.shared.domain.VehiclePosition>, // pragma: allowlist secret
+    routeId: String?,
+): List<com.sethlen.voynelo.shared.domain.VehiclePosition> { // pragma: allowlist secret
+    val selected = routeId?.trim().orEmpty()
+    if (selected.isEmpty()) return vehicles
+    return vehicles.filter { vehicle -> routeIdMatches(vehicle.routeId, selected) }
+}
+
+internal fun routeIdMatches(
+    routeId: String?,
+    selected: String,
+): Boolean {
+    val markerRoute = routeId?.trim().orEmpty()
+    return markerRoute.isNotEmpty() &&
+        (markerRoute == selected || markerRoute.endsWith(selected) || selected.endsWith(markerRoute))
 }
 
 fun mapBounds(points: List<Pair<Double, Double>>): MapBounds? {

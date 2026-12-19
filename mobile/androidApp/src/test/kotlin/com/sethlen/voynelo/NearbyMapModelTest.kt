@@ -89,6 +89,26 @@ class NearbyMapModelTest {
             shown.markers +
                 VehicleMarker(entityId = "noroute", label = "noroute", lat = 53.3450, lon = -6.2580, routeId = null)
         assertEquals(listOf("b1"), filterVehicleMarkers(unrouted, "aurora:bus1").map { it.entityId })
+        val positions =
+            listOf(
+                VehiclePosition(
+                    entityId = "b1",
+                    routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                    lat = 53.3450,
+                    lon = -6.2580,
+                    freshness = "LIVE_OPERATOR",
+                ),
+                VehiclePosition(
+                    entityId = "noroute",
+                    lat = 53.3450,
+                    lon = -6.2580,
+                    freshness = "LIVE_OPERATOR",
+                ),
+            )
+        assertEquals(
+            listOf("b1"),
+            com.sethlen.voynelo.ui.nearby.filterVehiclePositions(positions, "aurora:bus1").map { it.entityId }, // pragma: allowlist secret
+        )
     }
 
     @Test

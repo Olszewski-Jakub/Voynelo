@@ -3,6 +3,7 @@ import SwiftUI
 /// Live vehicle positions — GPS rows only. Missing coordinates mean no row/marker (never invented).
 struct VehiclesScreen: View {
     @State private var phase: LoadPhase<VehiclePositionsResponse> = .loading
+    @State private var selectedRouteId: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -96,7 +97,32 @@ struct VehiclesScreen: View {
     private func vehicleList(_ response: VehiclePositionsResponse) -> some View {
         let freshness = ObservationFreshness(raw: response.freshness)
         let gpsVehicles = response.vehicles.filter(\.hasGps)
+        let routeIds = Array(
+            Set(gpsVehicles.compactMap { $0.routeId?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })
+        ).sorted()
+        let visibleVehicles = gpsVehicles.filter { vehicle in
+            vehicleRouteMatches(vehicle.routeId, selectedRouteId)
+        }
         return List {
+            if !routeIds.isEmpty {
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) { // pragma: allowlist secret
+                        HStack(spacing: 8) {
+                            vehicleRouteChip(title: "All routes", selected: selectedRouteId == nil) {
+                                selectedRouteId = nil
+                            }
+                            ForEach(routeIds, id: \.self) { routeId in
+                                let label = routeId.split(separator: "/").last.map(String.init) ?? routeId
+                                let short = label.split(separator: ":").last.map(String.init) ?? label
+                                vehicleRouteChip(title: short, selected: selectedRouteId == routeId) {
+                                    selectedRouteId = selectedRouteId == routeId ? nil : routeId
+                                }
+                            }
+                        }
+                    }
+                    .accessibilityLabel("Filter vehicles by route")
+                }
+            }
             Section {
                 HStack {
                     Text("Board freshness")
@@ -122,21 +148,23 @@ struct VehiclesScreen: View {
                 }
             }
             Section {
-                if gpsVehicles.isEmpty {
+                if visibleVehicles.isEmpty {
                     Text(
                         freshness == .stale
                             ? "No GPS markers while the feed is STALE. Coordinates are never invented."
-                            : "No vehicles with GPS in this response. Missing position means no marker."
+                            : gpsVehicles.isEmpty
+                                ? "No vehicles with GPS in this response. Missing position means no marker."
+                                : "No fresh GPS vehicles match the selected route."
                     )
                     .font(.body)
                     .foregroundStyle(.secondary)
                 } else {
-                    ForEach(gpsVehicles) { vehicle in
+                    ForEach(visibleVehicles) { vehicle in
                         VehicleRow(vehicle: vehicle)
                     }
                 }
             } header: {
-                Text("GPS positions (\(gpsVehicles.count))")
+                Text("GPS positions (\(visibleVehicles.count))")
             }
         }
         .listStyle(.insetGrouped)
@@ -155,9 +183,32 @@ struct VehiclesScreen: View {
         .accessibilityLabel("\(title) \(value)")
     }
 
+
+    private func vehicleRouteMatches(_ routeId: String?, _ selectedRouteId: String?) -> Bool {
+        let selected = selectedRouteId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !selected.isEmpty else { return true }
+        let markerRoute = routeId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return !markerRoute.isEmpty &&
+            (markerRoute == selected || markerRoute.hasSuffix(selected) || selected.hasSuffix(markerRoute))
+    }
+
+    private func vehicleRouteChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(selected ? VoyneloColors.accent.opacity(0.18) : Color.secondary.opacity(0.12)) // pragma: allowlist secret
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     @MainActor
     private func refresh() async {
         phase = .loading
+        selectedRouteId = nil
         do {
             let response = try await RealtimeService.shared.resolvedVehiclePositions()
             let gpsOnly = response.vehicles.filter(\.hasGps)
