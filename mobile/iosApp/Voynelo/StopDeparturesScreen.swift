@@ -63,7 +63,7 @@ struct StopDeparturesScreen: View {
                 Task { await refresh() }
             }
         case .content(let payload):
-            let board = payload.board
+            let board = remainingDeparturesBoard(payload.board)
             let boardFreshness = ObservationFreshness(raw: board.freshness)
             VStack(spacing: 0) {
                 ScheduleProvenanceBannerView(source: payload.source, surface: .departures)

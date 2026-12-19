@@ -27,6 +27,9 @@ import org.junit.Assert.assertFalse // pragma: allowlist secret
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeparturesViewModelTest {
@@ -87,10 +90,39 @@ class DeparturesViewModelTest {
         assertEquals(1_700_000_000_000L, state.fetchedAtEpochMs)
     }
 
+    @Test
+    fun currentBoardHidesDeparturesAlreadyPast() {
+        val vm =
+            viewModel(
+                source = ScheduleDataSource.NETWORK,
+                fetchedAtEpochMs = 1_700_000_000_000L,
+                departures =
+                    listOf(
+                        sampleDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                            departureTime = "09:06:00",
+                            departureTimeSeconds = 9 * 3600 + 6 * 60,
+                            freshness = "CANCELLED",
+                        ),
+                        sampleDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                            departureTime = "24:05:00",
+                            departureTimeSeconds = 24 * 3600 + 5 * 60,
+                        ),
+                    ),
+                clock = Clock.fixed(Instant.parse("2026-12-19T13:50:00Z"), ZoneOffset.UTC),
+            )
+
+        val state = vm.state.value as DeparturesUiState.Content
+        assertEquals(listOf("24:05:00"), state.departures.map { it.departureTime })
+        assertEquals("SCHEDULED", state.freshness.name)
+    }
+
     private fun viewModel(
         source: ScheduleDataSource,
         fetchedAtEpochMs: Long,
         departures: List<ScheduledDeparture> = listOf(sampleDeparture()),
+        clock: Clock = Clock.fixed(Instant.parse("2026-12-19T12:00:00Z"), ZoneOffset.UTC),
     ) = DeparturesViewModel(
         getStopDepartures =
             GetStopDeparturesUseCase(
@@ -99,19 +131,25 @@ class DeparturesViewModelTest {
         favouritesRepository = InMemoryFavouritesRepository(),
         stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
         stopNameHint = "College Green",
+        clock = clock,
     )
 
-    private fun sampleDeparture() =
-        ScheduledDeparture(
-            tripId = "xx-aurora.transit/schedules/aurora:bus1:am:out",
-            routeId = "xx-aurora.transit/schedules/aurora:bus1",
-            routeShortName = "B1",
-            headsign = "Harbour",
-            departureTime = "16:10:00",
-            departureTimeSeconds = 16 * 3600 + 10 * 60,
-            stopSequence = 1,
-            serviceId = "weekday",
-        )
+    private fun sampleDeparture(
+        tripId: String = "xx-aurora.transit/schedules/aurora:bus1:am:out",
+        departureTime: String = "16:10:00",
+        departureTimeSeconds: Int = 16 * 3600 + 10 * 60,
+        freshness: String = "SCHEDULED",
+    ) = ScheduledDeparture(
+        tripId = tripId,
+        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+        routeShortName = "B1",
+        headsign = "Harbour",
+        departureTime = departureTime,
+        departureTimeSeconds = departureTimeSeconds,
+        stopSequence = 1,
+        serviceId = "weekday",
+        freshness = freshness,
+    )
 }
 
 private class FakeDeparturesSchedule(

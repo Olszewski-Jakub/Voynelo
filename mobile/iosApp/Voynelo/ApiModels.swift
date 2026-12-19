@@ -140,6 +140,41 @@ func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
     return platform.isEmpty ? nil : L10n.format("platform_named", platform)
 }
 
+/// Current-day boards hide departures already past in the agency timezone.
+/// A board for another service date stays a full-day timetable.
+func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date()) -> StopDeparturesResponse {
+    let zone = TimeZone(identifier: board.timeZone) ?? TimeZone(secondsFromGMT: 0)!
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+    let currentServiceDate = String(
+        format: "%04d-%02d-%02d",
+        parts.year ?? 0,
+        parts.month ?? 0,
+        parts.day ?? 0
+    )
+    guard board.serviceDate == currentServiceDate else { return board }
+    let afterSeconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
+    let remaining = board.departures.filter { $0.departureTimeSeconds >= afterSeconds }
+    return StopDeparturesResponse(
+        stopId: board.stopId,
+        stopName: board.stopName,
+        serviceDate: board.serviceDate,
+        timeZone: board.timeZone,
+        freshness: remainingBoardFreshness(sourceFreshness: board.freshness, remaining: remaining),
+        departures: remaining
+    )
+}
+
+func remainingBoardFreshness(sourceFreshness: String, remaining: [ScheduledDeparture]) -> String {
+    if remaining.isEmpty { return sourceFreshness }
+    if remaining.allSatisfy({ $0.freshness.uppercased() == "CANCELLED" }) { return "CANCELLED" }
+    let anyLive = remaining.contains { $0.freshness.uppercased() == "LIVE_OPERATOR" }
+    if sourceFreshness.uppercased() == "STALE" && !anyLive { return "STALE" }
+    if anyLive { return "LIVE_OPERATOR" }
+    return "SCHEDULED"
+}
+
 func departureInstantCaption(plannedDepartureAt: String?, estimatedDepartureAt: String?) -> String? {
     let planned = plannedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let estimated = estimatedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

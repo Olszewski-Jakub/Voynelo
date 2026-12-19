@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — disruptions respect the alert active period <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — current departure boards hide trips already past <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Remaining departure boards:** Android and iOS stop boards for the current agency service date now hide departures whose GTFS time is already past. Nearby already skipped those rows. On Saturday 2026-12-19 afternoon the Trinity board had still listed the cancelled 09:06 trip beside the remaining Night Owl. A board for another service date stays a full-day timetable. Overnight GTFS times beyond 24:00 stay visible until that time. Board freshness follows the rows still shown. Cached boards keep their fetch timestamp and apply the same remaining filter when opened.
 - **Alert active periods:** `GET /v1/alerts/{providerId}/{feedId}` and `GET /v1/disruptions` omit an alert when the current wall-clock time is outside every published active period. A missing period stays active. The labelled Aurora harbour alert previously stayed visible with a window that ended on 2024-12-17. Its demo window now covers 2026-01-01T00:00:00Z through 2027-01-01T00:00:00Z, so the synthetic disruption remains current on Aurora calendar dates. Feed freshness still uses the pinned header timestamp. Android and iOS map the omission note onto English catalog strings.
 - **Planner leg trip ids:** `POST /v1/journeys/plan` now asks OTP for each leg trip gtfsId and returns it as `tripId`. Walk legs stay null. When exactly one published trip matches that OTP id, the leg also returns `canonicalTripId`. Saturday 2026-12-19 College Green to Harbour returns `aurora:aurora:bus1:sa:out` and canonical `xx-aurora.transit/schedules/aurora:bus1:sa:out`. Friday 2026-12-18 returns the weekday trip. Missing or ambiguous matches stay null. Android and iOS Plan screens open trip detail from a matched canonical trip id for the planner service date.
 - **Vehicle markers match the service date:** GPS vehicle markers are omitted when `start_date` does not match the agency service date, and when the published trip does not operate that day. Missing GPS still means no marker. Aurora demo vehicle trips omit `start_date`, so the labelled GPS marker can appear on dates `aurora:bus1:wd:out` runs. On Saturday 2026-12-19 that weekday trip does not operate, and both `GET /v1/vehicles?bbox=` and the feed vehicle endpoint return no marker with an honest omission note. Android and iOS map those omission notes onto English catalog strings. Unit tests without a schedule calendar keep the previous GPS behaviour.
@@ -80,6 +81,15 @@ Updated: 19 December 2026 (Europe/Dublin) — disruptions respect the alert acti
 
 | Gate | Result |
 | --- | --- |
+| `RemainingDeparturesTest` + `DeparturesViewModelTest` (remaining boards) | PASS — 5 + 5 tests; Saturday 13:50 keeps Night Owl 24:05 and hides the past cancelled 09:06 row; another service date stays a full timetable |
+| Compose Trinity board (remaining boards) | PASS — API still returns the full Saturday board; remaining filter keeps only `24:05:00` `SCHEDULED` after 13:52 Europe/Dublin |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (remaining boards) | PASS — shared 64 / Android 55, 0 failures |
+| `scripts/check-string-catalogs.sh` (remaining boards) | PASS — 625 Android keys and 625 iOS keys; identical key sets |
+| `scripts/check-ios-pbxproj.sh` (remaining boards) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (remaining boards) | PASS — no leaks |
+| iOS `xcodebuild` (remaining boards) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (remaining boards) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `AlertActivePeriodTest` + `GtfsRtFeedParserTest` + `RealtimeAliasQueryTest` (alert active period) | PASS — 2 + 4 + 5 tests; 2026-12-19 keeps the harbour alert; 2027-01-01 omits it with an honest note; parser reads the 2026 window |
 | `GtfsRtDeparturesIT` (alert active period) | PASS — 5 tests; disruptions still return the labelled harbour alert on the current date |
 | Compose disruptions (alert active period) | PASS — `/v1/disruptions` and the feed endpoint return the synthetic harbour alert with activeStart `2026-01-01T00:00:00Z` and activeEnd `2027-01-01T00:00:00Z`; OTP UP; live polling off |

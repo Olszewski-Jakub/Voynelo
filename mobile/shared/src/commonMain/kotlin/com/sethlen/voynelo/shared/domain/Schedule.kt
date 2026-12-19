@@ -365,3 +365,38 @@ data class DeparturesQuery(
         get() = listOf(providerId, feedId, externalId, serviceDate.orEmpty(), afterSeconds?.toString().orEmpty(), limit.toString())
             .joinToString("|")
 }
+
+/**
+ * Current-day boards show remaining departures only.
+ * A board for another service date stays a full-day timetable.
+ * GTFS seconds beyond 24:00 stay comparable to the agency local clock.
+ */
+fun remainingDepartures(
+    departures: List<ScheduledDeparture>,
+    boardServiceDate: String,
+    currentServiceDate: String,
+    afterSeconds: Int,
+): List<ScheduledDeparture> {
+    if (boardServiceDate != currentServiceDate) return departures
+    return departures.filter { it.departureTimeSeconds >= afterSeconds }
+}
+
+/**
+ * Freshness for the rows still shown on a remaining-departure board.
+ * A stale source stays stale unless a remaining row is live. Cancellation
+ * applies only when every remaining row is cancelled.
+ */
+fun remainingBoardFreshness(
+    sourceFreshness: String,
+    remaining: List<ScheduledDeparture>,
+): String {
+    if (remaining.isEmpty()) return sourceFreshness
+    if (remaining.all { it.freshness.equals("CANCELLED", ignoreCase = true) }) return "CANCELLED"
+    if (sourceFreshness.equals("STALE", ignoreCase = true) &&
+        remaining.none { it.freshness.equals("LIVE_OPERATOR", ignoreCase = true) }
+    ) {
+        return "STALE"
+    }
+    if (remaining.any { it.freshness.equals("LIVE_OPERATOR", ignoreCase = true) }) return "LIVE_OPERATOR"
+    return "SCHEDULED"
+}
