@@ -1,9 +1,11 @@
 package com.sethlen.voynelo.shared // pragma: allowlist secret
 
+import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.favouriteRouteBoard // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteStopBoard // pragma: allowlist secret
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -65,6 +67,37 @@ class FavouriteStopBoardTest {
             )
         assertNull(board.next)
         assertTrue(board.fromCache.not())
+    }
+
+    @Test
+    fun `route timetable keeps the remaining departure and cache timestamp`() {
+        val board =
+            favouriteRouteBoard(
+                fetch =
+                    ScheduleFetch(
+                        data =
+                            RouteDeparturesResponse(
+                                routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                                routeShortName = "B1",
+                                serviceDate = "2026-12-19",
+                                timeZone = "Europe/Dublin",
+                                freshness = "SCHEDULED",
+                                departures =
+                                    listOf(
+                                        departure("09:00:00", 9 * 3600, "CANCELLED"),
+                                        departure("23:45:00", 23 * 3600 + 45 * 60, "SCHEDULED"),
+                                    ),
+                            ),
+                        source = ScheduleDataSource.CACHE,
+                        fetchedAtEpochMs = 1_700_000_000_000L,
+                    ),
+                currentServiceDate = "2026-12-19",
+                afterSeconds = 16 * 3600,
+            )
+        assertEquals("23:45:00", board.next?.departureTime)
+        assertTrue(board.fromCache)
+        assertEquals(1_700_000_000_000L, board.fetchedAtEpochMs)
+        assertEquals("Europe/Dublin", board.timeZone)
     }
 
     private fun departure(

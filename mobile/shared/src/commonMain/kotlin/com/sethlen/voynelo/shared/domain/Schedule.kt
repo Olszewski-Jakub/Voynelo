@@ -503,6 +503,31 @@ data class FavouriteStopBoard(
     val timeZone: String? = null,
 )
 
+/**
+ * Next remaining departure for a saved route.
+ * The route timetable keeps the full day, so the current agency date drops rows already past.
+ */
+fun favouriteRouteBoard(
+    fetch: ScheduleFetch<RouteDeparturesResponse>,
+    currentServiceDate: String,
+    afterSeconds: Int,
+): FavouriteStopBoard {
+    val remaining =
+        remainingDepartures(
+            departures = fetch.data.departures,
+            boardServiceDate = fetch.data.serviceDate,
+            currentServiceDate = currentServiceDate,
+            afterSeconds = afterSeconds,
+        )
+    return FavouriteStopBoard(
+        next = remaining.firstOrNull(),
+        fromCache = fetch.source == ScheduleDataSource.CACHE,
+        scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+        fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+        timeZone = fetch.data.timeZone,
+    )
+}
+
 fun favouriteStopBoard(
     fetch: ScheduleFetch<StopDeparturesResponse>,
     currentServiceDate: String,

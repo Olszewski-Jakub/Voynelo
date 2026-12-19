@@ -4,6 +4,7 @@ import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist 
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetchJson // pragma: allowlist secret
@@ -67,6 +68,28 @@ class ScheduleIosFacade {
                 ),
             ).onSuccess { fetch ->
                 callback(ScheduleFetchJson.encodeDepartures(fetch), null)
+            }.onFailure { throwable ->
+                callback(null, Exception(throwable.toScheduleUserMessage()))
+            }
+        }
+    }
+
+    fun routeDepartures(
+        useCase: GetRouteDeparturesFetchUseCase,
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(
+                providerId = providerId,
+                feedId = feedId,
+                externalId = externalId,
+                serviceDate = serviceDate,
+            ).onSuccess { fetch ->
+                callback(ScheduleFetchJson.encodeRouteDepartures(fetch), null)
             }.onFailure { throwable ->
                 callback(null, Exception(throwable.toScheduleUserMessage()))
             }

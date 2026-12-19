@@ -9,7 +9,9 @@ import com.sethlen.voynelo.shared.domain.FavouriteDestination // pragma: allowli
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStopBoard // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.favouriteRouteBoard // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteStopBoard // pragma: allowlist secret
 import java.time.Clock
 import java.time.ZoneId
@@ -38,12 +40,15 @@ sealed interface FavouritesUiState {
         val routes: List<FavouriteRoute>,
         val destinations: List<FavouriteDestination>,
         val stopBoards: Map<String, FavouriteStopBoard> = emptyMap(),
+        val routeBoards: Map<String, FavouriteStopBoard> = emptyMap(),
+        val destinationBoards: Map<String, FavouriteStopBoard> = emptyMap(),
     ) : FavouritesUiState
 }
 
 class FavouritesViewModel(
     private val favouritesRepository: FavouritesRepository,
     private val getStopDepartures: GetStopDeparturesUseCase,
+    private val getRouteDepartures: GetRouteDeparturesFetchUseCase,
     private val clock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
     private val _state = MutableStateFlow<FavouritesUiState>(FavouritesUiState.Loading)
@@ -76,12 +81,29 @@ class FavouritesViewModel(
             }.collect { ui ->
                 when (ui) {
                     is FavouritesUiState.Content -> {
-                        val previous = (_state.value as? FavouritesUiState.Content)?.stopBoards.orEmpty()
-                        val loading =
+                        val previous = _state.value as? FavouritesUiState.Content
+                        val loadingStops =
                             ui.stops.associate { stop ->
-                                stop.stopId to (previous[stop.stopId] ?: FavouriteStopBoard(loading = true))
+                                stop.stopId to (previous?.stopBoards?.get(stop.stopId) ?: FavouriteStopBoard(loading = true))
                             }
-                        _state.value = ui.copy(stopBoards = loading)
+                        val loadingRoutes =
+                            ui.routes.associate { route ->
+                                route.routeId to (previous?.routeBoards?.get(route.routeId) ?: FavouriteStopBoard(loading = true))
+                            }
+                        val loadingDestinations =
+                            ui.destinations.mapNotNull { destination ->
+                                val stopId = destination.stopId?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                                destination.destinationId to (
+                                    previous?.destinationBoards?.get(destination.destinationId)
+                                        ?: FavouriteStopBoard(loading = true)
+                                )
+                            }.toMap()
+                        _state.value =
+                            ui.copy(
+                                stopBoards = loadingStops,
+                                routeBoards = loadingRoutes,
+                                destinationBoards = loadingDestinations,
+                            )
                         refreshDepartures()
                     }
                     else -> {
@@ -101,16 +123,31 @@ class FavouritesViewModel(
             viewModelScope.launch {
                 val boards = current.stopBoards.toMutableMap()
                 for (stop in current.stops) {
-                    boards[stop.stopId] = loadBoard(stop)
+                    boards[stop.stopId] = loadBoard(stop.stopId)
                     if (generation != boardGeneration) return@launch
                     val latest = _state.value as? FavouritesUiState.Content ?: return@launch
                     _state.value = latest.copy(stopBoards = boards.toMap())
                 }
+                val routeBoards = current.routeBoards.toMutableMap()
+                for (route in current.routes) {
+                    routeBoards[route.routeId] = loadRouteBoard(route)
+                    if (generation != boardGeneration) return@launch
+                    val latest = _state.value as? FavouritesUiState.Content ?: return@launch
+                    _state.value = latest.copy(routeBoards = routeBoards.toMap())
+                }
+                val destinationBoards = current.destinationBoards.toMutableMap()
+                for (destination in current.destinations) {
+                    val stopId = destination.stopId?.takeIf { it.isNotBlank() } ?: continue
+                    destinationBoards[destination.destinationId] = loadBoard(stopId)
+                    if (generation != boardGeneration) return@launch
+                    val latest = _state.value as? FavouritesUiState.Content ?: return@launch
+                    _state.value = latest.copy(destinationBoards = destinationBoards.toMap())
+                }
             }
     }
 
-    private suspend fun loadBoard(stop: FavouriteStop): FavouriteStopBoard {
-        val id = CanonicalId.parse(stop.stopId) ?: return FavouriteStopBoard(unavailable = true)
+    private suspend fun loadBoard(stopId: String): FavouriteStopBoard {
+        val id = CanonicalId.parse(stopId) ?: return FavouriteStopBoard(unavailable = true)
         val fetch =
             getStopDepartures(
                 DeparturesQuery(
@@ -124,6 +161,25 @@ class FavouritesViewModel(
                 .getOrDefault(ZoneOffset.UTC)
         val localNow = clock.instant().atZone(zone)
         return favouriteStopBoard(
+            fetch = fetch,
+            currentServiceDate = localNow.toLocalDate().toString(),
+            afterSeconds = localNow.toLocalTime().toSecondOfDay(),
+        )
+    }
+
+    private suspend fun loadRouteBoard(route: FavouriteRoute): FavouriteStopBoard {
+        val id = CanonicalId.parse(route.routeId) ?: return FavouriteStopBoard(unavailable = true)
+        val fetch =
+            getRouteDepartures(
+                id.providerId,
+                id.feedId,
+                id.externalId,
+            ).getOrElse { return FavouriteStopBoard(unavailable = true) }
+        val zone =
+            runCatching { ZoneId.of(fetch.data.timeZone) }
+                .getOrDefault(ZoneOffset.UTC)
+        val localNow = clock.instant().atZone(zone)
+        return favouriteRouteBoard(
             fetch = fetch,
             currentServiceDate = localNow.toLocalDate().toString(),
             afterSeconds = localNow.toLocalTime().toSecondOfDay(),

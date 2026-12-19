@@ -3,6 +3,7 @@ package com.sethlen.voynelo // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.InMemoryFavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
@@ -59,6 +60,7 @@ class FavouritesViewModelTest {
                 FavouritesViewModel(
                     favouritesRepository = favourites,
                     getStopDepartures = GetStopDeparturesUseCase(FakeFavouriteSchedule()),
+                    getRouteDepartures = GetRouteDeparturesFetchUseCase(FakeFavouriteSchedule()),
                     clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC),
                 )
 
@@ -82,6 +84,7 @@ class FavouritesViewModelTest {
                 FavouritesViewModel(
                     favouritesRepository = favourites,
                     getStopDepartures = GetStopDeparturesUseCase(FakeFavouriteSchedule(fail = true)),
+                    getRouteDepartures = GetRouteDeparturesFetchUseCase(FakeFavouriteSchedule(fail = true)),
                     clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC),
                 )
 
@@ -90,6 +93,33 @@ class FavouritesViewModelTest {
             assertTrue(board.unavailable)
             assertNull(board.next)
             assertEquals(0L, board.fetchedAtEpochMs)
+        }
+
+    @Test
+    fun cachedFavouriteRouteShowsRemainingDepartureAndFetchTime() =
+        runTest {
+            val favourites = InMemoryFavouritesRepository()
+            favourites.addRoute(
+                routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                shortName = "B1",
+                longName = "College Green City Loop",
+            )
+            val schedule = FakeFavouriteSchedule()
+            val vm =
+                FavouritesViewModel(
+                    favouritesRepository = favourites,
+                    getStopDepartures = GetStopDeparturesUseCase(schedule),
+                    getRouteDepartures = GetRouteDeparturesFetchUseCase(schedule),
+                    clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC),
+                )
+
+            val state = vm.state.value as FavouritesUiState.Content
+            val board = state.routeBoards.getValue("xx-aurora.transit/schedules/aurora:bus1")
+            assertEquals("23:45:00", board.next?.departureTime)
+            assertEquals("Harbour", board.next?.headsign)
+            assertTrue(board.fromCache)
+            assertEquals(1_700_000_000_000L, board.fetchedAtEpochMs)
+            assertEquals("Europe/Dublin", board.timeZone)
         }
 }
 
@@ -121,7 +151,55 @@ private class FakeFavouriteSchedule(
         feedId: String,
         externalId: String,
         serviceDate: String?,
-    ): Result<RouteDeparturesResponse> = Result.failure(UnsupportedOperationException())
+    ): Result<RouteDeparturesResponse> = routeDeparturesFetch(providerId, feedId, externalId, serviceDate).map { it.data }
+
+    override suspend fun routeDeparturesFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): Result<ScheduleFetch<RouteDeparturesResponse>> {
+        if (fail) return Result.failure(UnsupportedOperationException("offline"))
+        return Result.success(
+            ScheduleFetch(
+                data =
+                    RouteDeparturesResponse(
+                        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                        routeShortName = "B1",
+                        serviceDate = "2026-12-19",
+                        timeZone = "Europe/Dublin",
+                        freshness = "SCHEDULED",
+                        departures =
+                            listOf(
+                                ScheduledDeparture(
+                                    tripId = "aurora:bus1:sa:out",
+                                    routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                                    routeShortName = "B1",
+                                    headsign = "Harbour",
+                                    departureTime = "09:00:00",
+                                    departureTimeSeconds = 9 * 3600,
+                                    stopSequence = 1,
+                                    serviceId = "aurora:saturday",
+                                    freshness = "CANCELLED",
+                                ),
+                                ScheduledDeparture(
+                                    tripId = "aurora:bus1:owl:out",
+                                    routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                                    routeShortName = "B1",
+                                    headsign = "Harbour",
+                                    departureTime = "23:45:00",
+                                    departureTimeSeconds = 23 * 3600 + 45 * 60,
+                                    stopSequence = 1,
+                                    serviceId = "aurora:saturday",
+                                    freshness = "SCHEDULED",
+                                ),
+                            ),
+                    ),
+                source = ScheduleDataSource.CACHE,
+                fetchedAtEpochMs = 1_700_000_000_000L,
+            ),
+        )
+    }
 
     override suspend fun tripDetail(
         providerId: String,

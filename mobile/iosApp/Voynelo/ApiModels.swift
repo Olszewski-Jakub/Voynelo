@@ -189,6 +189,42 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
     )
 }
 
+/// Current-day route timetables hide departures already past in the agency timezone.
+func remainingRouteDepartures(_ board: RouteDeparturesResponse, now: Date = Date()) -> [ScheduledDeparture] {
+    let zone = TimeZone(identifier: board.timeZone) ?? TimeZone(secondsFromGMT: 0)!
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+    let currentServiceDate = String(
+        format: "%04d-%02d-%02d",
+        parts.year ?? 0,
+        parts.month ?? 0,
+        parts.day ?? 0
+    )
+    guard board.serviceDate == currentServiceDate else { return board.departures }
+    let afterSeconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
+    let previousServiceDate = calendar.date(byAdding: .day, value: -1, to: calendar.date(from: parts) ?? now)
+        .map { previous -> String in
+            let previousParts = calendar.dateComponents([.year, .month, .day], from: previous)
+            return String(
+                format: "%04d-%02d-%02d",
+                previousParts.year ?? 0,
+                previousParts.month ?? 0,
+                previousParts.day ?? 0
+            )
+        }
+    return board.departures.filter { row in
+        let rowDate = row.serviceDate ?? board.serviceDate
+        if rowDate == currentServiceDate {
+            return row.departureTimeSeconds >= afterSeconds
+        }
+        if rowDate == previousServiceDate {
+            return row.departureTimeSeconds >= 86_400 + afterSeconds
+        }
+        return true
+    }
+}
+
 func remainingBoardFreshness(sourceFreshness: String, remaining: [ScheduledDeparture]) -> String {
     if remaining.isEmpty { return sourceFreshness }
     if remaining.allSatisfy({ $0.freshness.uppercased() == "CANCELLED" }) { return "CANCELLED" }

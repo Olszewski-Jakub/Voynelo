@@ -585,6 +585,27 @@ class ScheduleRepositoryTest {
         }
 
     @Test
+    fun `route timetable falls back to cache when offline`() =
+        runTest {
+            val cache = InMemoryScheduleCache()
+            val seeded =
+                KtorScheduleRepository(mockClient(HttpStatusCode.OK, routeTimetablePage(1, startSeconds = 9 * 3600)), cache, clock)
+                    .routeDeparturesFetch("xx-aurora.transit", "schedules", "aurora:bus1", "2026-12-19")
+                    .getOrThrow()
+            assertEquals(ScheduleDataSource.NETWORK, seeded.source)
+
+            val cached =
+                KtorScheduleRepository(
+                    mockClient(HttpStatusCode.ServiceUnavailable, "down"),
+                    cache,
+                    clock,
+                ).routeDeparturesFetch("xx-aurora.transit", "schedules", "aurora:bus1", "2026-12-19").getOrThrow()
+            assertEquals(ScheduleDataSource.CACHE, cached.source)
+            assertEquals("Aurora College Green", cached.data.departures.first().stopName)
+            assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
+        }
+
+    @Test
     fun `explicit timetable reads the next page when the first page is full`() =
         runTest {
             val seen = mutableListOf<String?>()

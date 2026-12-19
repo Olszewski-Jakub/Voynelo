@@ -47,5 +47,9 @@ enum SharedSdkHost {
     static func stopDeparturesUseCase() -> GetStopDeparturesUseCase {
         SharedSdkIos.shared.stopDeparturesUseCase(apiBaseUrl: apiBaseUrl)
     }
+
+    static func routeDeparturesFetchUseCase() -> GetRouteDeparturesFetchUseCase {
+        SharedSdkIos.shared.routeDeparturesFetchUseCase(apiBaseUrl: apiBaseUrl)
+    }
     #endif
 }

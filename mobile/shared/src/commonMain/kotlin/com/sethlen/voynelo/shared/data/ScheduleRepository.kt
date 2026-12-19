@@ -50,6 +50,16 @@ interface ScheduleRepository {
         serviceDate: String? = null,
     ): Result<RouteDeparturesResponse>
 
+    suspend fun routeDeparturesFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String? = null,
+    ): Result<ScheduleFetch<RouteDeparturesResponse>> =
+        routeDepartures(providerId, feedId, externalId, serviceDate).map { board ->
+            ScheduleFetch(board, ScheduleDataSource.NETWORK, 0L)
+        }
+
     suspend fun tripDetail(
         providerId: String,
         feedId: String,
@@ -173,7 +183,16 @@ class KtorScheduleRepository(
         externalId: String,
         serviceDate: String?,
     ): Result<RouteDeparturesResponse> =
-        try {
+        routeDeparturesFetch(providerId, feedId, externalId, serviceDate).map { it.data }
+
+    override suspend fun routeDeparturesFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): Result<ScheduleFetch<RouteDeparturesResponse>> {
+        val cacheKey = routeDeparturesCacheKey(providerId, feedId, externalId, serviceDate)
+        return try {
             val path = "v1/routes/$providerId/$feedId/$externalId/departures"
             val pageSize = DeparturesQuery.DEFAULT_LIMIT
             val first = fetchRouteDeparturePage(path, serviceDate, pageSize, 0)
@@ -187,15 +206,26 @@ class KtorScheduleRepository(
                 lastSize = page.departures.size
                 offset += page.departures.size
             }
-            Result.success(first.copy(departures = collected.take(DeparturesQuery.MAX_TIMETABLE_ROWS)))
+            val body = first.copy(departures = collected.take(DeparturesQuery.MAX_TIMETABLE_ROWS))
+            val fetchedAt = clock.now()
+            cache.putRouteDepartures(cacheKey, body, fetchedAt)
+            Result.success(ScheduleFetch(body, ScheduleDataSource.NETWORK, fetchedAt))
         } catch (ex: SerializationException) {
-            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad route timetable payload"), ex))
+            failureOrCacheRouteDepartures(
+                cacheKey,
+                RepositoryException(AppError.Serialization(ex.message ?: "Bad route timetable payload"), ex),
+            )
         } catch (ex: Throwable) {
             when (ex) {
-                is RepositoryException -> Result.failure(ex)
-                else -> Result.failure(RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex))
+                is RepositoryException -> failureOrCacheRouteDepartures(cacheKey, ex)
+                else ->
+                    failureOrCacheRouteDepartures(
+                        cacheKey,
+                        RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex),
+                    )
             }
         }
+    }
 
     override suspend fun tripDetail(
         providerId: String,
@@ -354,6 +384,23 @@ class KtorScheduleRepository(
             ?: return Result.failure(error)
         return Result.success(cached.copy(source = source))
     }
+
+    private suspend fun failureOrCacheRouteDepartures(
+        cacheKey: String,
+        error: RepositoryException,
+    ): Result<ScheduleFetch<RouteDeparturesResponse>> {
+        val cached = cache.getRouteDepartures(cacheKey) ?: return Result.failure(error)
+        val source = cachePolicy.classifyDepartures(cached.fetchedAtEpochMs, clock.now())
+            ?: return Result.failure(error)
+        return Result.success(cached.copy(source = source))
+    }
+
+    private fun routeDeparturesCacheKey(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): String = listOf("route", providerId, feedId, externalId, serviceDate.orEmpty()).joinToString("|")
 
     private suspend fun failureOrCacheDepartures(
         query: DeparturesQuery,

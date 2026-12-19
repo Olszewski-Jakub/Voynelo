@@ -13,6 +13,8 @@ private struct FavouriteStopBoard {
 struct FavouritesScreen: View {
     @State private var store = DeviceFavouritesStore.shared
     @State private var stopBoards: [String: FavouriteStopBoard] = [:]
+    @State private var routeBoards: [String: FavouriteStopBoard] = [:]
+    @State private var destinationBoards: [String: FavouriteStopBoard] = [:]
 
     var body: some View {
         NavigationStack {
@@ -57,10 +59,19 @@ struct FavouritesScreen: View {
                 }
             }
             .navigationTitle(L10n.t("tab_favourites"))
-            .task(id: store.stops.map(\.id).joined(separator: "|")) {
+            .task(id: favouriteBoardKey) {
                 await loadStopBoards()
+                await loadRouteBoards()
+                await loadDestinationBoards()
             }
         }
+    }
+
+    private var favouriteBoardKey: String {
+        let stops = store.stops.map(\.id).joined(separator: "|")
+        let routes = store.routes.map(\.id).joined(separator: "|")
+        let destinations = store.destinations.map { "\($0.id):\($0.stopId ?? "")" }.joined(separator: "|")
+        return "\(stops)#\(routes)#\(destinations)"
     }
 
     private func loadStopBoards() async {
@@ -92,6 +103,54 @@ struct FavouritesScreen: View {
             )
         } catch {
             return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
+        }
+    }
+
+
+    private func loadRouteBoards() async {
+        let routes = store.routes
+        var next: [String: FavouriteStopBoard] = [:]
+        for route in routes {
+            next[route.id] = FavouriteStopBoard(loading: true)
+        }
+        routeBoards = next
+        for route in routes {
+            routeBoards[route.id] = await loadRouteBoard(routeId: route.id)
+        }
+    }
+
+    private func loadRouteBoard(routeId: String) async -> FavouriteStopBoard {
+        guard CanonicalTransitId.parts(of: routeId) != nil else {
+            return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
+        }
+        do {
+            let fetch = try await ScheduleService.shared.routeDepartures(routeId: routeId)
+            let remaining = remainingRouteDepartures(fetch.data)
+            return FavouriteStopBoard(
+                loading: false, // pragma: allowlist secret
+                next: remaining.first,
+                fromCache: fetch.source == .cache,
+                scheduleCacheStale: fetch.source == .stale,
+                fetchedAtEpochMs: fetch.fetchedAtEpochMs,
+                timeZone: fetch.data.timeZone
+            )
+        } catch {
+            return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
+        }
+    }
+
+    private func loadDestinationBoards() async {
+        let destinations = store.destinations
+        var next: [String: FavouriteStopBoard] = [:]
+        for destination in destinations {
+            if let stopId = destination.stopId, !stopId.isEmpty {
+                next[destination.id] = FavouriteStopBoard(loading: true)
+            }
+        }
+        destinationBoards = next
+        for destination in destinations {
+            guard let stopId = destination.stopId, !stopId.isEmpty else { continue }
+            destinationBoards[destination.id] = await loadBoard(stopId: stopId)
         }
     }
 
@@ -147,6 +206,7 @@ struct FavouritesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                    favouriteRouteDepartureCaption(board: routeBoards[route.id])
                 }
             }
             .accessibilityLabel(L10n.format("favourite_route_a11y", route.displayName))
@@ -187,6 +247,7 @@ struct FavouritesScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                        favouriteDepartureCaption(board: destinationBoards[destination.id])
                     }
                 }
                 .accessibilityLabel(L10n.format("favourite_destination_a11y", destination.name))
@@ -224,6 +285,40 @@ struct FavouritesScreen: View {
         }
     }
 
+
+    @ViewBuilder
+    private func favouriteRouteDepartureCaption(board: FavouriteStopBoard?) -> some View {
+        if board == nil || board?.loading == true {
+            Text(L10n.t("loading_departures"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if board?.unavailable == true {
+            Text(L10n.t("favourite_departure_unavailable"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if let next = board?.next {
+            let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? next.routeShortName
+                ?? next.routeId
+            Text(L10n.format("favourite_next_departure", headsign, departureBoardTimeLabel(next), next.freshness))
+                .font(.caption)
+            if board?.fromCache == true || board?.scheduleCacheStale == true {
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            Text(L10n.t("nearby_no_remaining"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if board?.fromCache == true || board?.scheduleCacheStale == true {
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
 
     @ViewBuilder
     private func favouriteDepartureCaption(board: FavouriteStopBoard?) -> some View {

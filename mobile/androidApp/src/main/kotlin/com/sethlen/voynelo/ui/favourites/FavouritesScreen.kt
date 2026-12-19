@@ -163,6 +163,7 @@ private fun FavouritesContent(
             itemsIndexed(ui.routes, key = { _, route -> "r-${route.routeId}" }) { index, route ->
                 FavouriteRouteRow(
                     route = route,
+                    board = ui.routeBoards[route.routeId],
                     canMoveUp = index > 0,
                     canMoveDown = index < ui.routes.lastIndex,
                     onOpen = { onOpenRoute(route.routeId) },
@@ -183,6 +184,7 @@ private fun FavouritesContent(
             itemsIndexed(ui.destinations, key = { _, destination -> "d-${destination.destinationId}" }) { index, destination ->
                 FavouriteDestinationRow(
                     destination = destination,
+                    board = ui.destinationBoards[destination.destinationId],
                     canMoveUp = index > 0,
                     canMoveDown = index < ui.destinations.lastIndex,
                     onOpen = {
@@ -319,6 +321,53 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface,
     )
+    FavouriteCachedTimestamp(board)
+}
+
+@Composable
+private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
+    if (board == null || board.loading) {
+        Text(
+            stringResource(R.string.loading_departures),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    if (board.unavailable) {
+        Text(
+            stringResource(R.string.favourite_departure_unavailable),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    val next = board.next
+    val line =
+        if (next == null) {
+            stringResource(R.string.nearby_no_remaining)
+        } else {
+            val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.routeShortName ?: next.routeId.substringAfterLast('/')
+            val time =
+                departureBoardTimeLabel(
+                    departureTime = next.departureTime,
+                    scheduledDepartureTime = next.scheduledDepartureTime,
+                    delaySeconds = next.delaySeconds,
+                    freshness = next.freshness,
+                    copy = scheduleCopy(),
+                )
+            stringResource(R.string.favourite_next_departure, headsign, time, next.freshness)
+        }
+    Text(
+        line,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    FavouriteCachedTimestamp(board)
+}
+
+@Composable
+private fun FavouriteCachedTimestamp(board: FavouriteStopBoard) {
     if (board.fromCache || board.scheduleCacheStale) {
         val timestamp = cachedScheduleTimestampLabel(board.fetchedAtEpochMs, board.timeZone, scheduleCopy())
         Text(
@@ -333,6 +382,7 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
 @Composable
 private fun FavouriteDestinationRow(
     destination: FavouriteDestination,
+    board: FavouriteStopBoard?,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onOpen: () -> Unit,
@@ -368,6 +418,9 @@ private fun FavouriteDestinationRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (!destination.stopId.isNullOrBlank()) {
+                    FavouriteStopDepartureCaption(board)
+                }
             }
             if (canMoveUp) {
                 IconButton(
@@ -411,6 +464,7 @@ private fun FavouriteDestinationRow(
 @Composable
 private fun FavouriteRouteRow(
     route: FavouriteRoute,
+    board: FavouriteStopBoard?,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onOpen: () -> Unit,
@@ -452,6 +506,7 @@ private fun FavouriteRouteRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                FavouriteRouteDepartureCaption(board)
             }
             if (canMoveUp) {
                 IconButton(

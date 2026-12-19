@@ -5,6 +5,7 @@ import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
 
 /**
@@ -28,6 +29,14 @@ interface ScheduleCache {
         fetchedAtEpochMs: Long,
     )
 
+    suspend fun getRouteDepartures(cacheKey: String): ScheduleFetch<RouteDeparturesResponse>?
+
+    suspend fun putRouteDepartures(
+        cacheKey: String,
+        response: RouteDeparturesResponse,
+        fetchedAtEpochMs: Long,
+    )
+
     suspend fun clear()
 }
 
@@ -39,6 +48,7 @@ class InMemoryScheduleCache : ScheduleCache {
 
     private val nearby = linkedMapOf<String, Entry<NearbyStopsResponse>>()
     private val departures = linkedMapOf<String, Entry<StopDeparturesResponse>>()
+    private val routeDepartures = linkedMapOf<String, Entry<RouteDeparturesResponse>>()
 
     override suspend fun getNearby(query: NearbyQuery): ScheduleFetch<NearbyStopsResponse>? {
         val entry = nearby[nearbyKey(query)] ?: return null
@@ -66,9 +76,23 @@ class InMemoryScheduleCache : ScheduleCache {
         departures[query.cacheKey] = Entry(response, fetchedAtEpochMs)
     }
 
+    override suspend fun getRouteDepartures(cacheKey: String): ScheduleFetch<RouteDeparturesResponse>? {
+        val entry = routeDepartures[cacheKey] ?: return null
+        return ScheduleFetch(entry.value, ScheduleDataSource.CACHE, entry.fetchedAtEpochMs)
+    }
+
+    override suspend fun putRouteDepartures(
+        cacheKey: String,
+        response: RouteDeparturesResponse,
+        fetchedAtEpochMs: Long,
+    ) {
+        routeDepartures[cacheKey] = Entry(response, fetchedAtEpochMs)
+    }
+
     override suspend fun clear() {
         nearby.clear()
         departures.clear()
+        routeDepartures.clear()
     }
 
     private fun nearbyKey(query: NearbyQuery): String =
