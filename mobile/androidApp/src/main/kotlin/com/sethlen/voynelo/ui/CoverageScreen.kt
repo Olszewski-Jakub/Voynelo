@@ -194,14 +194,18 @@ private fun CoverageContent(
                         } else {
                             stringResource(R.string.settings_not_verified)
                         }
-                    Text(
+                    val providerLine =
                         buildString {
-                            append("• ${provider.name} (${provider.id})")
-                            provider.licenseStatus?.let { append(" — licence=$it") }
-                            append(" — feeds=${provider.feedCount}")
-                            append(" liveEnabled=${provider.livePollingEnabledFeeds}")
-                            append(" — $verifiedLabel")
-                        },
+                            append(stringResource(R.string.settings_provider_line, provider.name, provider.id))
+                            provider.licenseStatus?.trim()?.takeIf { it.isNotEmpty() }?.let { licence ->
+                                append(stringResource(R.string.settings_provider_licence_line, licence))
+                            }
+                            append(stringResource(R.string.coverage_provider_feeds, provider.feedCount))
+                            append(stringResource(R.string.coverage_provider_live_polling, provider.livePollingEnabledFeeds))
+                            append(stringResource(R.string.coverage_provider_verified_line, verifiedLabel))
+                        }
+                    Text(
+                        providerLine,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
                     )

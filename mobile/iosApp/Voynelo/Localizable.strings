@@ -465,6 +465,9 @@
 "effect_named" = "effect %@";
 "region_named" = "Region %@";
 "coverage_region_meta" = "%@ · %@ · %d providers";
+"coverage_provider_feeds" = " — %d feeds";
+"coverage_provider_live_polling" = " — %d live polling enabled";
+"coverage_provider_verified_line" = " — %@";
 "coverage_settings_a11y" = "Settings, About and Attribution";
 "settings_coverage_note" = "Coverage note: %@";
 "settings_synthetic" = "SYNTHETIC — not live operator coverage.";

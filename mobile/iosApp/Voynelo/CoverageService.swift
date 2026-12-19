@@ -47,10 +47,15 @@ struct CoverageServiceBackend {
                 title: region.name,
                 subtitle: "\(region.countryCode) · \(region.timeZone)",
                 providers: region.providers.map { provider in
-                    let live = provider.livePollingEnabledFeeds
-                    let licence = provider.licenseStatus ?? "unknown"
                     let verified = provider.liveFeedsVerified ? L10n.t("settings_verified") : L10n.t("settings_not_verified")
-                    return "• \(provider.name) (feeds=\(provider.feedCount) liveEnabled=\(live) licence=\(licence) \(verified))"
+                    var line = L10n.format("settings_provider_line", provider.name, provider.id)
+                    if let licence = provider.licenseStatus?.trimmingCharacters(in: .whitespacesAndNewlines), !licence.isEmpty {
+                        line += L10n.format("settings_provider_licence_line", licence)
+                    }
+                    line += L10n.format("coverage_provider_feeds", provider.feedCount)
+                    line += L10n.format("coverage_provider_live_polling", provider.livePollingEnabledFeeds)
+                    line += L10n.format("coverage_provider_verified_line", verified)
+                    return line
                 }
             )
         }

@@ -361,15 +361,17 @@ private fun CapabilitiesCard(caps: SettingsCapabilitiesSection) {
             style = MaterialTheme.typography.titleSmall,
         )
         if (caps.implemented.isNotEmpty()) {
+            val implementedLabels = caps.implemented.map { capabilityCatalogLabel(it) }.joinToString()
             Text(
-                stringResource(R.string.settings_implemented, caps.implemented.joinToString()),
+                stringResource(R.string.settings_implemented, implementedLabels),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
         if (caps.planned.isNotEmpty()) {
+            val plannedLabels = caps.planned.map { capabilityCatalogLabel(it) }.joinToString()
             Text(
-                stringResource(R.string.settings_planned, caps.planned.joinToString()),
+                stringResource(R.string.settings_planned, plannedLabels),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 2.dp),
             )
@@ -406,5 +408,21 @@ private fun CapabilitiesCard(caps: SettingsCapabilitiesSection) {
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun capabilityCatalogLabel(token: String): String {
+    val trimmed = token.trim()
+    return when (trimmed) {
+        "coverage" -> stringResource(R.string.coverage_title)
+        "favourites_local" -> stringResource(R.string.favourites_title)
+        "nearby_stops" -> stringResource(R.string.nearby_title)
+        "search" -> stringResource(R.string.search_title)
+        "departures" -> stringResource(R.string.departures_title)
+        "journey_planning" -> stringResource(R.string.plan_title)
+        "live_vehicles" -> stringResource(R.string.live_vehicles)
+        "disruptions" -> stringResource(R.string.live_alerts)
+        else -> trimmed
     }
 }

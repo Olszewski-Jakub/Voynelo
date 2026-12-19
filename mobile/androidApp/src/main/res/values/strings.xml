@@ -437,6 +437,9 @@
     <string name="effect_named">effect %1$s</string>
     <string name="region_named">Region %1$s</string>
     <string name="coverage_region_meta">%1$s · %2$s · %3$d providers</string>
+    <string name="coverage_provider_feeds"> — %1$d feeds</string>
+    <string name="coverage_provider_live_polling"> — %1$d live polling enabled</string>
+    <string name="coverage_provider_verified_line"> — %1$s</string>
     <string name="coverage_settings_a11y">Settings, About and Attribution</string>
     <string name="settings_coverage_note">Coverage note: %1$s</string>
     <string name="settings_synthetic">SYNTHETIC — not live operator coverage.</string>
