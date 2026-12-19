@@ -165,6 +165,11 @@ struct TripDetailScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let source = stop.sourceTimestamp?.trimmingCharacters(in: .whitespacesAndNewlines), !source.isEmpty {
+                                        Text(L10n.format("source_received", source, stop.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let planned = stop.plannedDepartureAt ?? stop.plannedArrivalAt, !planned.isEmpty {
                                         Text(planned)
                                             .font(.caption)

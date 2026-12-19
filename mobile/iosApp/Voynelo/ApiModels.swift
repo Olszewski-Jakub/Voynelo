@@ -309,6 +309,9 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     let stopId: String?
     let stopName: String?
     var platformCode: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var timeZone: String? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }
@@ -581,6 +584,8 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     let estimatedDepartureAt: String?
     var platformCode: String? = nil
     var timeZone: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {
@@ -603,6 +608,8 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     var provenance: String? = nil
     var estimatedArrivalAt: String? = nil
     var estimatedDepartureAt: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
 }
 
 struct RouteShapePoint: Decodable, Sendable {

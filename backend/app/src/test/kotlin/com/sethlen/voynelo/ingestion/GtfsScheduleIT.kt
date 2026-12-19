@@ -193,6 +193,7 @@ class GtfsScheduleIT {
                 jsonPath("$.directions[0].stops[0].freshness") { value("SCHEDULED") }
                 jsonPath("$.directions[0].stops[0].provenance") { value("gtfs-schedule") }
                 jsonPath("$.directions[0].stops[0].estimatedDepartureAt") { doesNotExist() }
+                jsonPath("$.directions[0].stops[0].sourceTimestamp") { doesNotExist() }
                 jsonPath("$.directions[0].stops[1].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
             }
 
@@ -373,6 +374,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stopTimes[0].plannedDepartureAt") { value("2026-12-19T23:45:00Z") }
                 jsonPath("$.stopTimes[0].platformCode") { value("CG1") }
                 jsonPath("$.stopTimes[0].timeZone") { value("Europe/Dublin") }
+                jsonPath("$.stopTimes[0].sourceTimestamp") { doesNotExist() }
                 jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }
                 jsonPath("$.stopTimes[3].plannedDepartureAt") { value("2026-12-20T01:15:00Z") }
                 jsonPath("$.shapeId") { value("aurora:shape:bus1:owl") }
@@ -444,6 +446,8 @@ class GtfsScheduleIT {
         assertThat(weekday.freshness).isEqualTo("SCHEDULED")
         assertThat(weekday.platformCode).isEqualTo("CG1")
         assertThat(weekday.departures).allMatch { it.platformCode == "CG1" }
+        assertThat(weekday.departures).allMatch { it.timeZone == "Europe/Dublin" }
+        assertThat(weekday.departures).allMatch { it.sourceTimestamp == null }
 
         val harbourOwl =
             scheduleQueryService.stopDepartures(

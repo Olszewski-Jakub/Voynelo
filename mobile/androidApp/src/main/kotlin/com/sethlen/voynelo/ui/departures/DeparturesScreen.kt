@@ -392,6 +392,27 @@ private fun DepartureRow(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
+            departure.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+                Text(
+                    stringResource(R.string.timezone_value, zone),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            departure.sourceTimestamp?.trim()?.takeIf { it.isNotEmpty() }?.let { source ->
+                Text(
+                    stringResource(
+                        R.string.source_received,
+                        source,
+                        departure.receivedAt?.trim()?.takeIf { it.isNotEmpty() }
+                            ?: stringResource(R.string.freshness_unknown).lowercase(),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
         Text(
             timeLabel,

@@ -235,6 +235,10 @@ data class TripStopTime(
     val platformCode: String? = null,
     /** Agency timezone used to interpret the published stop clocks. */
     val timeZone: String? = null,
+    /** Observation time of the applied trip update. Null when this stop stayed schedule-only. */
+    val sourceTimestamp: Instant? = null,
+    /** Receipt time of the trip-update feed when this stop was updated. Null when schedule-only. */
+    val receivedAt: Instant? = null,
 )
 
 data class RouteStopCall(
@@ -266,6 +270,10 @@ data class RouteStopCall(
     val estimatedArrivalAt: Instant? = null,
     /** Estimated departure from published time plus official delay. Null without delay evidence. */
     val estimatedDepartureAt: Instant? = null,
+    /** Observation time of the applied trip update. Null when this stop stayed schedule-only. */
+    val sourceTimestamp: Instant? = null,
+    /** Receipt time of the trip-update feed when this stop was updated. Null when schedule-only. */
+    val receivedAt: Instant? = null,
 )
 
 data class RouteShapePoint(
@@ -334,6 +342,8 @@ data class ScheduledDeparture(
     val stopName: String? = null,
     /** Published platform code for the boarded stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Agency timezone used to interpret this departure clock. Blank stays null. */
+    val timeZone: String? = null,
 )
 
 data class RouteDeparturesResponse(

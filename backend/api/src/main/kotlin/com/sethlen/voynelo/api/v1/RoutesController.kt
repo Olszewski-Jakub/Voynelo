@@ -35,7 +35,8 @@ class RoutesController(
                 "directionsTruncated, shapeTruncated, and stopsTruncated stay true when more published rows exist past this page. " +
                 "Each pattern stop includes the published platform and published arrival or departure time when the snapshot has them. Missing values stay null. GTFS times beyond 24:00 stay on the service date. " +
                 "Each pattern stop includes the agency timezone used to interpret its published clocks. " +
-                "A fresh matching trip update adds official delay, estimated ISO times, or cancellation when the representative trip operates on the requested service date. Published times stay unchanged. Stale trip updates are rejected.",
+                "A fresh matching trip update adds official delay, estimated ISO times, or cancellation when the representative trip operates on the requested service date. Published times stay unchanged. Stale trip updates are rejected. " +
+                "A stop updated by that trip update also carries the observation time and receipt time. Schedule-only stops leave those times absent.",
     )
     fun route(
         @PathVariable providerId: String,
@@ -59,7 +60,8 @@ class RoutesController(
             "Each row is the first published departure of a trip on this route that operates on the service date. " +
                 "serviceDate defaults to the agency local date. The timetable keeps the full day, including trips that have already departed. " +
                 "Official trip updates are merged when the feed is fresh. Stale feeds stay schedule-only. Does not invent ETAs. " +
-                "Each row includes the published platform of the first stop when the snapshot has one. Missing platform stays null.",
+                "Each row includes the published platform of the first stop when the snapshot has one. Missing platform stays null. " +
+                "Each row includes the agency timezone used to interpret its departure clock. Blank timezone stays null.",
     )
     fun departures(
         @PathVariable providerId: String,

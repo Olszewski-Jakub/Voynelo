@@ -503,6 +503,7 @@ class ScheduleRepositoryTest {
             assertEquals("2026-12-20T01:15:00Z", trip.stopTimes.last().plannedDepartureAt)
             assertEquals("gtfs-schedule", trip.stopTimes.first().provenance)
             assertEquals("Europe/Dublin", trip.stopTimes.first().timeZone)
+            assertEquals(null, trip.stopTimes.first().sourceTimestamp)
             assertEquals(
                 "Source gtfs-schedule",
                 com.sethlen.voynelo.shared.domain.publishedProvenanceLabel(trip.stopTimes.first().provenance), // pragma: allowlist secret
@@ -627,7 +628,10 @@ class ScheduleRepositoryTest {
                       "provenance": "gtfs-rt-trip-update",
                       "plannedDepartureAt": "2026-03-16T08:00:00Z",
                       "estimatedDepartureAt": "2026-03-16T08:03:00Z",
-                      "platformCode": "CG1"
+                      "platformCode": "CG1",
+                      "timeZone": "Europe/Dublin",
+                      "sourceTimestamp": "2024-12-16T16:00:00Z",
+                      "receivedAt": "2024-12-16T16:00:30Z"
                     }
                   ]
                 }
@@ -645,6 +649,9 @@ class ScheduleRepositoryTest {
             assertEquals("Platform CG1", publishedPlatformLabel(row.platformCode))
             assertEquals("2026-03-16T08:00:00Z", row.plannedDepartureAt)
             assertEquals("2026-03-16T08:03:00Z", row.estimatedDepartureAt)
+            assertEquals("Europe/Dublin", row.timeZone)
+            assertEquals("2024-12-16T16:00:00Z", row.sourceTimestamp)
+            assertEquals("2024-12-16T16:00:30Z", row.receivedAt)
             assertEquals(
                 "Planned 2026-03-16T08:00:00Z · estimated 2026-03-16T08:03:00Z",
                 com.sethlen.voynelo.shared.domain.departureInstantCaption( // pragma: allowlist secret

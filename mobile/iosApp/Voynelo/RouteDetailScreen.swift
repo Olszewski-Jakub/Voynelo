@@ -205,6 +205,16 @@ struct RouteDetailScreen: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
+                            if let timeZone = row.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                Text(L10n.format("timezone_value", timeZone))
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if let source = row.sourceTimestamp?.trimmingCharacters(in: .whitespacesAndNewlines), !source.isEmpty {
+                                Text(L10n.format("source_received", source, row.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let platform = publishedPlatformLabel(row.platformCode) {
                                 Text(platform)
                                     .font(.caption2)
@@ -317,6 +327,11 @@ struct RouteDetailScreen: View {
                                 }
                                 if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
                                     Text(L10n.format("timezone_value", timeZone))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let source = stop.sourceTimestamp?.trimmingCharacters(in: .whitespacesAndNewlines), !source.isEmpty {
+                                    Text(L10n.format("source_received", source, stop.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }

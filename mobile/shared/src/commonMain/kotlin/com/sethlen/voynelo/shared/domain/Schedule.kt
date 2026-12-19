@@ -323,6 +323,8 @@ data class TripStopTime(
     val estimatedDepartureAt: String? = null,
     val platformCode: String? = null,
     val timeZone: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
 )
 
 @Serializable
@@ -346,6 +348,8 @@ data class RouteStopCall(
     val provenance: String? = null,
     val estimatedArrivalAt: String? = null,
     val estimatedDepartureAt: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
 )
 
 @Serializable
@@ -396,6 +400,9 @@ data class ScheduledDeparture(
     val stopId: String? = null,
     val stopName: String? = null,
     val platformCode: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val timeZone: String? = null,
 )
 
 @Serializable

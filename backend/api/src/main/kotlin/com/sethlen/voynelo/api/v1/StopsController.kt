@@ -75,6 +75,7 @@ class StopsController(
                 "The current board scans later schedule pages when the first page is already past. " +
                 "A delayed row stays until its predicted departure. An explicit serviceDate stays a single-day timetable and accepts offset to read later rows. " +
                 "platformCode is the published stop platform when the snapshot has one. Missing platform stays null. " +
+                "Each departure row includes the agency timezone used to interpret its clock. Blank timezone stays null. " +
                 "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(

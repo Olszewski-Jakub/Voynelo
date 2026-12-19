@@ -156,6 +156,8 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.stopTimes[1].departureTime") { value("08:06:00") }
                 jsonPath("$.stopTimes[1].delaySeconds") { value(180) }
                 jsonPath("$.stopTimes[1].estimatedDepartureAt") { value("2026-12-18T08:09:00Z") }
+                jsonPath("$.stopTimes[1].sourceTimestamp") { exists() }
+                jsonPath("$.stopTimes[1].receivedAt") { exists() }
             }
 
         mockMvc
@@ -167,6 +169,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.freshness") { value("CANCELLED") }
                 jsonPath("$.operatesOnServiceDate") { value(true) }
                 jsonPath("$.stopTimes[0].estimatedDepartureAt") { doesNotExist() }
+                jsonPath("$.stopTimes[0].sourceTimestamp") { exists() }
             }
 
         mockMvc
@@ -193,6 +196,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.directions[?(@.tripId=='aurora:bus1:wd:out')].stops[0].estimatedDepartureAt") {
                     value(hasItem("2026-12-18T08:03:00Z"))
                 }
+                jsonPath("$.directions[?(@.tripId=='aurora:bus1:wd:out')].stops[0].sourceTimestamp") { exists() }
             }
 
         mockMvc
@@ -206,6 +210,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.directions[0].stops[0].freshness") { value("CANCELLED") }
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
                 jsonPath("$.directions[0].stops[0].estimatedDepartureAt") { doesNotExist() }
+                jsonPath("$.directions[0].stops[0].sourceTimestamp") { exists() }
             }
     }
 
@@ -223,6 +228,9 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].freshness") { value("CANCELLED") }
                 jsonPath("$.departures[0].stopName") { value("Aurora College Green") }
                 jsonPath("$.departures[0].platformCode") { value("CG1") }
+                jsonPath("$.departures[0].timeZone") { value("Europe/Dublin") }
+                jsonPath("$.departures[0].sourceTimestamp") { exists() }
+                jsonPath("$.departures[1].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.departures[1].departureTime") { value("23:45:00") }
                 jsonPath("$.departures[1].tripId") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
             }

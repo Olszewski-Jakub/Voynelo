@@ -63,6 +63,9 @@ class RouteDetailMergeServiceTest {
         assertThat(college.delaySeconds).isEqualTo(180)
         assertThat(college.estimatedDepartureAt).isEqualTo(Instant.parse("2026-12-18T08:03:00Z"))
         assertThat(college.timeZone).isEqualTo("Europe/Dublin")
+        assertThat(college.sourceTimestamp).isEqualTo(weekday.sourceTimestamp)
+        assertThat(college.receivedAt).isEqualTo(weekday.receivedAt)
+        assertThat(college.sourceTimestamp).isNotNull()
         val saturdayPattern = friday.directions.single { it.tripId == "aurora:bus1:sa:out" }
         assertThat(saturdayPattern.operatesOnServiceDate).isEqualTo(false) // pragma: allowlist secret
         assertThat(saturdayPattern.freshness).isEqualTo("SCHEDULED")
@@ -77,6 +80,8 @@ class RouteDetailMergeServiceTest {
         val weekdayOnSaturday = saturday.directions.single { it.tripId == "aurora:bus1:wd:out" }
         assertThat(weekdayOnSaturday.operatesOnServiceDate).isEqualTo(false) // pragma: allowlist secret
         assertThat(weekdayOnSaturday.stops.single().freshness).isEqualTo("SCHEDULED")
+        assertThat(weekdayOnSaturday.stops.single().sourceTimestamp).isNull()
+        assertThat(cancelled.stops.single().sourceTimestamp).isEqualTo(cancelled.sourceTimestamp)
 
         store.clear()
         val stale = load("trip_updates_stale.pb")
@@ -89,6 +94,7 @@ class RouteDetailMergeServiceTest {
         assertThat(rejectedWeekday.freshness).isEqualTo("STALE")
         assertThat(rejectedWeekday.stops.single().estimatedDepartureAt).isNull()
         assertThat(rejectedWeekday.stops.single().departureTime).isEqualTo("08:00:00")
+        assertThat(rejectedWeekday.stops.single().sourceTimestamp).isNull()
     }
 
     private fun routeDetail(date: LocalDate): RouteDetailResponse {

@@ -353,6 +353,25 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        departure.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+            Text(
+                stringResource(R.string.timezone_value, zone),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        departure.sourceTimestamp?.trim()?.takeIf { it.isNotEmpty() }?.let { source ->
+            Text(
+                stringResource(
+                    R.string.source_received,
+                    source,
+                    departure.receivedAt?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: stringResource(R.string.freshness_unknown).lowercase(),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedPlatformLabel(departure.platformCode, scheduleCopy())?.let { platform ->
             Text(
                 platform,
@@ -558,6 +577,18 @@ private fun RouteDirectionBlock(
         stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
             Text(
                 stringResource(R.string.timezone_value, zone),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        stop.sourceTimestamp?.trim()?.takeIf { it.isNotEmpty() }?.let { source ->
+            Text(
+                stringResource(
+                    R.string.source_received,
+                    source,
+                    stop.receivedAt?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: stringResource(R.string.freshness_unknown).lowercase(),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

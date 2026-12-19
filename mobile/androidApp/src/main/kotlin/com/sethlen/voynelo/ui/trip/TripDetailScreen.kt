@@ -322,6 +322,18 @@ private fun TripDetailContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                stop.sourceTimestamp?.trim()?.takeIf { it.isNotEmpty() }?.let { source ->
+                    Text(
+                        stringResource(
+                            R.string.source_received,
+                            source,
+                            stop.receivedAt?.trim()?.takeIf { it.isNotEmpty() }
+                                ?: stringResource(R.string.freshness_unknown).lowercase(),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (cancelled) {
                     Text(
                         stringResource(R.string.trip_stop_cancelled),

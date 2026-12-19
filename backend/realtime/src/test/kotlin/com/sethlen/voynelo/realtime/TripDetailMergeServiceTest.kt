@@ -119,6 +119,9 @@ class TripDetailMergeServiceTest {
         val college = delayed.stopTimes.single { it.externalId == "aurora:college-green" }
         assertThat(college.delaySeconds).isEqualTo(180)
         assertThat(college.estimatedDepartureAt).isEqualTo(Instant.parse("2026-12-18T08:03:00Z"))
+        assertThat(college.sourceTimestamp).isEqualTo(delayed.sourceTimestamp)
+        assertThat(college.receivedAt).isEqualTo(delayed.receivedAt)
+        assertThat(college.sourceTimestamp).isNotNull()
 
         val cancelled =
             merge.tripById(
@@ -142,6 +145,7 @@ class TripDetailMergeServiceTest {
         assertThat(rejected.realtimeStaleRejected).isTrue()
         assertThat(rejected.freshness).isEqualTo("STALE")
         assertThat(rejected.stopTimes.single { it.externalId == "aurora:trinity" }.estimatedDepartureAt).isNull()
+        assertThat(rejected.stopTimes.single { it.externalId == "aurora:trinity" }.sourceTimestamp).isNull()
         assertThat(rejected.stopTimes.single { it.externalId == "aurora:trinity" }.departureTime).isEqualTo("08:06:00")
 
         store.clear()

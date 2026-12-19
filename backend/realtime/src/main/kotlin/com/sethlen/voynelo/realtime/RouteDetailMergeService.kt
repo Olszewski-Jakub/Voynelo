@@ -111,7 +111,7 @@ class RouteDetailMergeService(
                         date,
                         stop.timeZone ?: timeZone,
                     )
-                stop.fromTripStop(merged)
+                stop.fromTripStop(merged).copy(sourceTimestamp = sourceTs, receivedAt = receivedAt)
             }
         val freshness =
             when {
@@ -160,5 +160,7 @@ class RouteDetailMergeService(
             provenance = merged.provenance,
             estimatedArrivalAt = merged.estimatedArrivalAt,
             estimatedDepartureAt = merged.estimatedDepartureAt,
+            sourceTimestamp = merged.sourceTimestamp,
+            receivedAt = merged.receivedAt,
         )
 }

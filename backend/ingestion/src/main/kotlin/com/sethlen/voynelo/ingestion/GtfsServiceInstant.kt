@@ -70,6 +70,7 @@ fun ScheduledDeparture.withDepartureInstants(
         serviceDate = rowDate,
         plannedDepartureAt = planned,
         estimatedDepartureAt = estimated,
+        timeZone = timeZone.trim().takeIf { it.isNotEmpty() },
     )
 }
 

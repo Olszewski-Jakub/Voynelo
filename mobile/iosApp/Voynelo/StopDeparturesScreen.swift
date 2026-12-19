@@ -215,6 +215,16 @@ struct StopDeparturesScreen: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
+            if let timeZone = row.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                Text(L10n.format("timezone_value", timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            if let source = row.sourceTimestamp?.trimmingCharacters(in: .whitespacesAndNewlines), !source.isEmpty {
+                Text(L10n.format("source_received", source, row.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

@@ -33,7 +33,8 @@ class TripsController(
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points. " +
                 "shapeTruncated is true when more shape points exist past this page. " +
                 "Each stop time includes the published platform when the snapshot has one. Missing platform stays null. " +
-                "Each stop time includes the agency timezone used to interpret its published clocks.",
+                "Each stop time includes the agency timezone used to interpret its published clocks. " +
+                "A stop updated by a fresh trip update also carries that observation time and receipt time. Schedule-only stops leave those times absent.",
     )
     fun trip(
         @PathVariable providerId: String,

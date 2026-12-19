@@ -79,4 +79,39 @@ class GtfsServiceInstantTest {
         assertEquals("Europe/Dublin", routeStop.timeZone)
         assertEquals(null, blankZone.timeZone)
     }
+
+    @Test
+    fun `departure rows keep the board timezone used to interpret the clock`() {
+        val row =
+            ScheduledDeparture(
+                tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                routeShortName = "B1",
+                routeLongName = "College Green City Loop",
+                headsign = "Harbour",
+                departureTime = "09:00:00",
+                departureTimeSeconds = 9 * 3600,
+                arrivalTime = "09:00:00",
+                arrivalTimeSeconds = 9 * 3600,
+                stopSequence = 1,
+                serviceId = "saturday",
+            ).withDepartureInstants(LocalDate.of(2026, 12, 19), " Europe/Dublin ")
+        val blank =
+            ScheduledDeparture(
+                tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                routeShortName = "B1",
+                routeLongName = "College Green City Loop",
+                headsign = "Harbour",
+                departureTime = "09:00:00",
+                departureTimeSeconds = 9 * 3600,
+                arrivalTime = "09:00:00",
+                arrivalTimeSeconds = 9 * 3600,
+                stopSequence = 1,
+                serviceId = "saturday",
+            ).withDepartureInstants(LocalDate.of(2026, 12, 19), "   ")
+        assertEquals("Europe/Dublin", row.timeZone)
+        assertEquals(Instant.parse("2026-12-19T09:00:00Z"), row.plannedDepartureAt)
+        assertEquals(null, blank.timeZone)
+    }
 }

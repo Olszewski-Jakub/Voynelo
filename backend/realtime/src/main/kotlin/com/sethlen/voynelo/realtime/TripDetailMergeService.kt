@@ -87,6 +87,7 @@ class TripDetailMergeService(
         val stops =
             scheduled.stopTimes.map { stop ->
                 TripStopUpdateMerge.apply(stop, update, cancelled, fallbackDelay, date, scheduled.timeZone)
+                    .copy(sourceTimestamp = sourceTs, receivedAt = receivedAt)
             }
         val freshness =
             when {
