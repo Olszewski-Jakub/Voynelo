@@ -66,7 +66,8 @@ class StopsController(
             "Canonical stop id is providerId/feedId/externalId (externalId may contain colons). " +
                 "Applies trusted local trip updates when fresh; rejects STALE feeds; marks CANCELLED rows. " +
                 "Board freshness is CANCELLED only when every remaining departure is cancelled. " +
-                "When serviceDate and afterSeconds are omitted, previous-day overnight rows still remaining after midnight are included with their own serviceDate. " +
+                "When serviceDate and afterSeconds are omitted, past departures are hidden and previous-day overnight rows still remaining after midnight are included with their own serviceDate. " +
+                "A delayed row stays until its predicted departure. An explicit serviceDate stays a full-day timetable. " +
                 "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(

@@ -214,12 +214,14 @@ paths:
         Cancellations are marked CANCELLED on the row. Board freshness is CANCELLED
         only when every remaining departure is cancelled. Delayed rows keep the
         published scheduled time and official delaySeconds when a fresh trip update
-        applies. Does not invent ETAs.         Supports GTFS times beyond 24:00. When serviceDate
-        and afterSeconds are both omitted, the board is the current agency
-        service date and also includes previous-day overnight rows whose GTFS
-        time is still remaining. Each row carries its own serviceDate. An
-        explicit serviceDate stays a single-day timetable. Live NTA
-        polling is disabled.
+        applies. Does not invent ETAs. Supports GTFS times beyond 24:00. When
+        serviceDate and afterSeconds are both omitted, the board is the current
+        agency service date and also includes previous-day overnight rows whose
+        GTFS time is still remaining. Each row carries its own serviceDate. The
+        default current board hides departures whose predicted or scheduled GTFS
+        time is already past. A delayed row stays until that predicted time.
+        An explicit serviceDate stays a single-day timetable. Live NTA polling
+        is disabled.
       parameters:
         - name: providerId
           in: path

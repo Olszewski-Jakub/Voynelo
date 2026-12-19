@@ -53,19 +53,31 @@ class DeparturesMergeService(
         val now = clock.instant().atZone(zone)
         val today = now.toLocalDate()
         val afterSeconds = now.toLocalTime().toSecondOfDay()
-        val todayBoard = singleDateBoard(stopId, today, afterSeconds = null, limit = limit)
+        // Fetch the bounded day before filtering so a delayed row whose scheduled
+        // time has passed can stay until its predicted departure. The schedule
+        // query is ordered and capped at 200.
+        val fetchLimit = 200
+        val todayBoard = singleDateBoard(stopId, today, afterSeconds = null, limit = fetchLimit)
         val yesterday = today.minusDays(1)
         val yesterdayBoard =
             singleDateBoard(
                 stopId,
                 yesterday,
                 afterSeconds = 86_400,
-                limit = limit,
+                limit = fetchLimit,
             )
         val overnight =
             yesterdayBoard.departures.filter { it.departureTimeSeconds >= 86_400 + afterSeconds }
         val merged =
             (overnight + todayBoard.departures)
+                .filter { departure ->
+                    val rowDate = departure.serviceDate ?: today
+                    when (rowDate) {
+                        today -> departure.departureTimeSeconds >= afterSeconds
+                        yesterday -> departure.departureTimeSeconds >= 86_400 + afterSeconds
+                        else -> true
+                    }
+                }
                 .sortedWith(
                     compareBy<ScheduledDeparture> {
                         it.plannedDepartureAt ?: java.time.Instant.MAX

@@ -205,6 +205,42 @@ class GtfsRtDeparturesIT {
     }
 
     @Test
+    fun `current board hides past departures and keeps a still-future delay`() {
+        val saturdayAfternoon =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                clock = Clock.fixed(Instant.parse("2026-12-19T14:30:00Z"), ZoneOffset.UTC),
+            )
+        assertThat(saturdayAfternoon.departures.map { it.departureTime }).containsExactly("23:45:00")
+        assertThat(saturdayAfternoon.departures.none { it.freshness == "CANCELLED" }).isTrue()
+        assertThat(saturdayAfternoon.freshness).isEqualTo("SCHEDULED")
+
+        val saturdayTimetable =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                serviceDate = LocalDate.of(2026, 12, 19),
+            )
+        assertThat(saturdayTimetable.departures.any { it.freshness == "CANCELLED" }).isTrue()
+
+        val justAfterSchedule =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                clock = Clock.fixed(Instant.parse("2026-12-18T08:01:00Z"), ZoneOffset.UTC),
+            )
+        val delayed = justAfterSchedule.departures.single { it.tripId.endsWith("aurora:bus1:wd:out") }
+        assertThat(delayed.freshness).isEqualTo("LIVE_OPERATOR")
+        assertThat(delayed.departureTime).isEqualTo("08:03:00")
+        assertThat(delayed.scheduledDepartureTime).isEqualTo("08:00:00")
+
+        val afterEstimate =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                clock = Clock.fixed(Instant.parse("2026-12-18T08:04:00Z"), ZoneOffset.UTC),
+            )
+        assertThat(afterEstimate.departures.none { it.tripId.endsWith("aurora:bus1:wd:out") }).isTrue()
+    }
+
+    @Test
     fun `stale trip updates are rejected`() {
         store.clear()
         loader.load(
