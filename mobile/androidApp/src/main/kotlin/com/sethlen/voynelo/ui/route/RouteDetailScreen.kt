@@ -35,6 +35,7 @@ import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allo
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
@@ -580,6 +581,7 @@ private fun RouteDirectionBlock(
             listOfNotNull(
                 "${stop.stopSequence}. ${stop.name}",
                 publishedTime?.takeIf { it.isNotBlank() },
+                publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
                 publishedPlatformLabel(stop.platformCode, scheduleCopy()),
             ).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,

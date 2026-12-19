@@ -93,7 +93,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       s.platform_code, snap.provider_id, snap.feed_id,
+                       s.platform_code, s.stop_code, snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
                           WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
@@ -123,7 +123,8 @@ class ScheduleQueryService(
                         distanceM = rs.getDouble("distance_m"),
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
-                        platformCode = rs.getString("platform_code"),
+                        platformCode = publishedPlatform(rs.getString("platform_code")),
+                        stopCode = publishedPlatform(rs.getString("stop_code")),
                         timeZone = rs.getString("time_zone"),
                     )
                 },
@@ -148,7 +149,7 @@ class ScheduleQueryService(
         val (providerClause, providerArgs) = publishedScheduleScope.sqlAndArgs()
 
         val fetchLimit = limit + 1
-        val stopArgs = mutableListOf<Any>(like, like, like)
+        val stopArgs = mutableListOf<Any>(like, like, like, like)
         stopArgs.addAll(providerArgs)
         stopArgs += fetchLimit
         stopArgs += stopOffset
@@ -156,7 +157,7 @@ class ScheduleQueryService(
         val stopRows =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code,
+                SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code, s.stop_code,
                        snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
@@ -170,6 +171,7 @@ class ScheduleQueryService(
                     lower(s.stop_name) LIKE ?
                     OR lower(s.stop_id) LIKE ?
                     OR lower(s.canonical_id) LIKE ?
+                    OR lower(coalesce(s.stop_code, '')) LIKE ?
                   )
                   $providerClause
                 ORDER BY s.stop_name ASC
@@ -184,6 +186,7 @@ class ScheduleQueryService(
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
+                        stopCode = publishedPlatform(rs.getString("stop_code")),
                         timeZone = rs.getString("time_zone"),
                     )
                 },
@@ -550,7 +553,7 @@ class ScheduleQueryService(
                         id = rs.getString("canonical_id"),
                         externalId = rs.getString("stop_id"),
                         name = rs.getString("stop_name"),
-                        stopCode = rs.getString("stop_code"),
+                        stopCode = publishedPlatform(rs.getString("stop_code")),
                         platformCode = rs.getString("platform_code"),
                         description = rs.getString("stop_desc"),
                         lat = rs.getObject("stop_lat") as Double?,
@@ -880,7 +883,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       s.platform_code,
+                       s.platform_code, s.stop_code,
                        st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
@@ -899,6 +902,7 @@ class ScheduleQueryService(
                         lon = rs.getObject("stop_lon")?.let { (it as Number).toDouble() },
                         stopSequence = rs.getInt("stop_sequence"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
+                        stopCode = publishedPlatform(rs.getString("stop_code")),
                         arrivalTime = rs.getString("arrival_time"),
                         arrivalTimeSeconds = rs.getObject("arrival_time_seconds")?.let { (it as Number).toInt() },
                         departureTime = rs.getString("departure_time"),
@@ -925,7 +929,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       s.platform_code,
+                       s.platform_code, s.stop_code,
                        st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
@@ -948,6 +952,7 @@ class ScheduleQueryService(
                         departureTime = rs.getString("departure_time"),
                         departureTimeSeconds = rs.getObject("departure_time_seconds")?.let { (it as Number).toInt() },
                         platformCode = publishedPlatform(rs.getString("platform_code")),
+                        stopCode = publishedPlatform(rs.getString("stop_code")),
                     ).withPlannedInstants(serviceDate, timeZone)
                 },
                 snapshotId,

@@ -37,6 +37,7 @@ import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secr
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
@@ -174,6 +175,13 @@ fun SearchScreen(
                                             .semantics { contentDescription = stopDescription },
                                 ) {
                                     Text(stop.name, style = MaterialTheme.typography.titleSmall)
+                                    publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
+                                        Text(
+                                            code,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                     publishedPlatformLabel(stop.platformCode, scheduleCopy())?.let { platform ->
                                         Text(
                                             platform,

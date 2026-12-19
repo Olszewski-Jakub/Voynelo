@@ -22,6 +22,8 @@ data class NearbyStop(
     val feedId: String,
     /** Published GTFS platform_code. Null when the snapshot omits it. */
     val platformCode: String? = null,
+    /** Published GTFS stop_code. Null when the snapshot omits it. */
+    val stopCode: String? = null,
     /** Agency timezone used to interpret the next departure. */
     val timeZone: String? = null,
     /**
@@ -118,6 +120,8 @@ data class SearchStopHit(
     val feedId: String,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Published GTFS stop_code. Null when the snapshot omits it. */
+    val stopCode: String? = null,
     /** Agency timezone from the published snapshot. */
     val timeZone: String? = null,
 )
@@ -249,6 +253,8 @@ data class TripStopTime(
     val estimatedDepartureAt: Instant? = null,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Published GTFS stop_code. Blank or missing stays null. */
+    val stopCode: String? = null,
     /** Agency timezone used to interpret the published stop clocks. */
     val timeZone: String? = null,
     /** Observation time of the applied trip update. Null when this stop stayed schedule-only. */
@@ -266,6 +272,8 @@ data class RouteStopCall(
     val stopSequence: Int,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Published GTFS stop_code. Blank or missing stays null. */
+    val stopCode: String? = null,
     /** Published GTFS arrival clock. May be beyond 24:00. Null when the snapshot omits it. */
     val arrivalTime: String? = null,
     val arrivalTimeSeconds: Int? = null,

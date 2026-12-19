@@ -386,6 +386,11 @@ struct NearbyStopsScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(stop.name)
                         .font(.headline)
+                    if let code = publishedStopCodeLabel(stop.stopCode) {
+                        Text(code)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     DistanceLabel(meters: stop.distanceM)
                     if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
                         RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
@@ -460,6 +465,11 @@ struct NearbyStopsScreen: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(stop.name)
                             .font(.headline)
+                        if let code = publishedStopCodeLabel(stop.stopCode) {
+                            Text(code)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         Text(stop.id)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -508,7 +518,7 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(
-                [stop.name, L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
+                [stop.name, publishedStopCodeLabel(stop.stopCode), L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )

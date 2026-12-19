@@ -74,6 +74,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].distanceM") { value(0.0) }
                 jsonPath("$.stops[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stops[0].platformCode") { value("CG1") }
+                jsonPath("$.stops[0].stopCode") { value("SYN-CG") }
             }
 
         val nearbyBody =
@@ -115,11 +116,24 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.stops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.stops[0].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.stops[0].stopCode") { value("SYN-HARBOUR") }
                 jsonPath("$.stops[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.routes[0].shortName") { value("T1") }
                 jsonPath("$.routes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stopsTruncated") { value(false) } // pragma: allowlist secret
                 jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
+            }
+
+
+        mockMvc
+            .get("/v1/search") {
+                param("q", "SYN-CG")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.stops.length()") { value(1) }
+                jsonPath("$.stops[0].name") { value("Aurora College Green") }
+                jsonPath("$.stops[0].stopCode") { value("SYN-CG") }
             }
 
         mockMvc
@@ -135,6 +149,7 @@ class GtfsScheduleIT {
                 jsonPath("$.routesTruncated") { value(true) }
                 jsonPath("$.stops[0].name") { value("Aurora College Green") }
                 jsonPath("$.stops[0].platformCode") { value("CG1") }
+                jsonPath("$.stops[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.routes[0].shortName") { value("B1") }
                 jsonPath("$.routes[0].color") { value("1F6FEB") }
                 jsonPath("$.routes[0].textColor") { value("FFFFFF") }
@@ -194,6 +209,7 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.directions[0].stops[0].name") { value("Aurora College Green") }
                 jsonPath("$.directions[0].stops[0].platformCode") { value("CG1") }
+                jsonPath("$.directions[0].stops[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
                 jsonPath("$.directions[0].stops[0].plannedDepartureAt") { value("2026-12-19T09:00:00Z") }
                 jsonPath("$.directions[0].stops[0].timeZone") { value("Europe/Dublin") }
@@ -321,6 +337,7 @@ class GtfsScheduleIT {
                 jsonPath("$.lat") { value(53.34440) }
                 jsonPath("$.lon") { value(-6.25970) }
                 jsonPath("$.platformCode") { value("CG1") }
+                jsonPath("$.stopCode") { value("SYN-CG") }
                 jsonPath("$.routes.length()") { value(greaterThan(0)) }
                 jsonPath("$.routes[0].id") { value(org.hamcrest.Matchers.containsString("aurora:")) }
                 jsonPath("$.routes[0].shortName") { value("B1") }
@@ -383,6 +400,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stopTimes.length()") { value(4) }
                 jsonPath("$.stopTimes[0].plannedDepartureAt") { value("2026-12-19T23:45:00Z") }
                 jsonPath("$.stopTimes[0].platformCode") { value("CG1") }
+                jsonPath("$.stopTimes[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.stopTimes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stopTimes[0].sourceTimestamp") { doesNotExist() }
                 jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }

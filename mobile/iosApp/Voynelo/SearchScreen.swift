@@ -126,6 +126,11 @@ struct SearchScreen: View {
                             NavigationLink(value: stop) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(stop.name).font(.headline)
+                                    if let code = publishedStopCodeLabel(stop.stopCode) {
+                                        Text(code)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let platform = publishedPlatformLabel(stop.platformCode) {
                                         Text(platform)
                                             .font(.caption)

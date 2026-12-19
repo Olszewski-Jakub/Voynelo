@@ -314,7 +314,7 @@ struct RouteDetailScreen: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(
-                                    [ "\(stop.stopSequence). \(stop.name)", stop.departureTime ?? stop.arrivalTime, publishedPlatformLabel(stop.platformCode) ]
+                                    [ "\(stop.stopSequence). \(stop.name)", publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedPlatformLabel(stop.platformCode) ]
                                         .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                                         .filter { !$0.isEmpty }
                                         .joined(separator: " · ")

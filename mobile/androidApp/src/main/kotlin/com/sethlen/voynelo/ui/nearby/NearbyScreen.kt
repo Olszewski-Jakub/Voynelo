@@ -63,6 +63,7 @@ import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
@@ -625,6 +626,13 @@ private fun SelectedStopCard(
         val closeDetailsDescription = stringResource(R.string.nearby_close_details)
         Column(modifier = Modifier.padding(16.dp)) {
             Text(stop.name, style = MaterialTheme.typography.titleMedium)
+            publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
+                Text(
+                    code,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
                 style = MaterialTheme.typography.bodySmall,
@@ -789,6 +797,13 @@ private fun NearbyStopRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(stop.name, style = MaterialTheme.typography.titleMedium)
+            publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
+                Text(
+                    code,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
                 style = MaterialTheme.typography.bodySmall,

@@ -16,6 +16,7 @@ import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.DeparturesUiState // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.NearbyUiState // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.loadDeparturesState // pragma: allowlist secret
@@ -45,6 +46,7 @@ class ScheduleRepositoryTest {
             val fetch = repo.nearbyStops(DEMO_NEARBY_QUERY).getOrThrow()
             assertEquals(ScheduleDataSource.NETWORK, fetch.source)
             assertEquals("Aurora College Green", fetch.data.stops.first().name)
+            assertEquals("SYN-CG", fetch.data.stops.first().stopCode)
             assertEquals("xx-aurora", fetch.data.stops.first().providerId)
             assertEquals("Europe/Dublin", fetch.data.stops.first().timeZone)
             assertEquals(
@@ -77,6 +79,10 @@ class ScheduleRepositoryTest {
         assertEquals(
             "Platform CG1",
             com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(stop.copy(platformCode = "CG1")), // pragma: allowlist secret
+        )
+        assertEquals(
+            "Stop code: SYN-CG",
+            com.sethlen.voynelo.shared.domain.publishedStopCodeLabel("SYN-CG"), // pragma: allowlist secret
         )
         assertEquals(null, com.sethlen.voynelo.shared.domain.publishedProvenanceLabel("  ")) // pragma: allowlist secret
         assertEquals(
@@ -220,6 +226,8 @@ class ScheduleRepositoryTest {
             assertEquals(1, search.routes.size)
             assertEquals("B1", search.routes.first().shortName)
             assertEquals("CG1", search.stops.first().platformCode)
+            assertEquals("SYN-CG", search.stops.first().stopCode)
+            assertEquals("Stop code: SYN-CG", publishedStopCodeLabel(search.stops.first().stopCode))
             assertEquals("Europe/Dublin", search.stops.first().timeZone)
             assertEquals("Europe/Dublin", search.routes.first().timeZone)
             assertEquals("1F6FEB", search.routes.first().color)
@@ -1054,6 +1062,7 @@ class ScheduleRepositoryTest {
                   "distanceM": 12.5,
                   "providerId": "xx-aurora",
                   "feedId": "transit",
+                  "stopCode": "SYN-CG",
                   "timeZone": "Europe/Dublin"
                 }
               ]
@@ -1073,6 +1082,7 @@ class ScheduleRepositoryTest {
                   "providerId": "xx-aurora",
                   "feedId": "transit",
                   "platformCode": "CG1",
+                  "stopCode": "SYN-CG",
                   "timeZone": "Europe/Dublin"
                 }
               ],

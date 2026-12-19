@@ -22,6 +22,7 @@ struct NearbyStop: Decodable, Identifiable, Sendable, Hashable {
     let providerId: String
     let feedId: String
     let platformCode: String?
+    var stopCode: String? = nil
     let timeZone: String?
     let nextDeparture: NearbyNextDeparture?
 }
@@ -164,6 +165,11 @@ func nearbyRouteLongNameLabel(_ stop: NearbyStop) -> String? {
 func favouriteTimeZoneLabel(_ timeZone: String?) -> String? {
     let zone = timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return zone.isEmpty ? nil : L10n.format("timezone_value", zone)
+}
+
+func publishedStopCodeLabel(_ stopCode: String?) -> String? {
+    let code = stopCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return code.isEmpty ? nil : L10n.format("stop_code_value", code)
 }
 
 func publishedPlatformLabel(_ platformCode: String?) -> String? {
@@ -361,6 +367,7 @@ struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {
     let providerId: String
     let feedId: String
     var platformCode: String? = nil
+    var stopCode: String? = nil
     var timeZone: String? = nil
 }
 
@@ -606,6 +613,7 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     let estimatedArrivalAt: String?
     let estimatedDepartureAt: String?
     var platformCode: String? = nil
+    var stopCode: String? = nil
     var timeZone: String? = nil
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
@@ -619,6 +627,7 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     let lon: Double?
     let stopSequence: Int
     var platformCode: String? = nil
+    var stopCode: String? = nil
     var arrivalTime: String? = nil
     var arrivalTimeSeconds: Int? = nil
     var departureTime: String? = nil

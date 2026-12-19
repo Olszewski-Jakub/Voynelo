@@ -21,6 +21,7 @@ data class NearbyStop(
     val providerId: String,
     val feedId: String,
     val platformCode: String? = null,
+    val stopCode: String? = null,
     val timeZone: String? = null,
     val nextDeparture: NearbyNextDeparture? = null,
 )
@@ -149,6 +150,12 @@ fun publishedRouteLongName(name: String?): String? =
 fun nearbyRouteLongNameLabel(stop: NearbyStop): String? =
     publishedRouteLongName(stop.nextDeparture?.routeLongName)
 
+/** Published stop code label. Blank or missing code stays absent. */
+fun publishedStopCodeLabel(
+    stopCode: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = stopCode?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.stopCode(it) }
+
 /** Published platform label. Blank or missing platform stays absent. */
 fun publishedPlatformLabel(
     platformCode: String?,
@@ -225,6 +232,7 @@ data class SearchStopHit(
     val providerId: String,
     val feedId: String,
     val platformCode: String? = null,
+    val stopCode: String? = null,
     val timeZone: String? = null,
 )
 
@@ -338,6 +346,7 @@ data class TripStopTime(
     val estimatedArrivalAt: String? = null,
     val estimatedDepartureAt: String? = null,
     val platformCode: String? = null,
+    val stopCode: String? = null,
     val timeZone: String? = null,
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
@@ -352,6 +361,7 @@ data class RouteStopCall(
     val lon: Double? = null,
     val stopSequence: Int,
     val platformCode: String? = null,
+    val stopCode: String? = null,
     val arrivalTime: String? = null,
     val arrivalTimeSeconds: Int? = null,
     val departureTime: String? = null,

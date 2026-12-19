@@ -22,6 +22,7 @@ fun scheduleCopy(): ScheduleCopy {
     val estimated = stringResource(R.string.estimated_named)
     val plannedEstimated = stringResource(R.string.planned_estimated)
     val platform = stringResource(R.string.platform_named)
+    val stopCode = stringResource(R.string.stop_code_value)
     val provenance = stringResource(R.string.provenance_named)
     val cacheFetched = stringResource(R.string.cache_fetched_at)
     return ScheduleCopy(
@@ -40,6 +41,7 @@ fun scheduleCopy(): ScheduleCopy {
         estimated = { instant -> String.format(Locale.US, estimated, instant) },
         plannedEstimated = { plannedAt, estimatedAt -> String.format(Locale.US, plannedEstimated, plannedAt, estimatedAt) },
         platform = { code -> String.format(Locale.US, platform, code) },
+        stopCode = { code -> String.format(Locale.US, stopCode, code) },
         provenance = { token -> String.format(Locale.US, provenance, token) },
         cacheUnavailable = stringResource(R.string.cache_timestamp_unavailable),
         cacheFetched = { formatted, zone -> String.format(Locale.US, cacheFetched, formatted, zone) },
