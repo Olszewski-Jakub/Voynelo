@@ -154,7 +154,14 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                 VehiclesScreen()
             }
             composable("alerts") {
-                AlertsScreen()
+                AlertsScreen(
+                    onOpenRoute = { routeId ->
+                        navController.navigate(routeDetailRoute(routeId))
+                    },
+                    onOpenStop = { stopId, stopName ->
+                        navController.navigate(stopDetailRoute(stopId, stopName))
+                    },
+                )
             }
             composable("coverage") {
                 CoverageScreen(

@@ -249,6 +249,29 @@ private struct AlertRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
+            ForEach(alert.informedRoutes ?? [], id: \.id) { route in
+                let routeId = route.id.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !routeId.isEmpty {
+                    let shortName = route.shortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    NavigationLink {
+                        RouteDetailScreen(routeId: routeId, titleHint: route.shortName)
+                    } label: {
+                        Text(L10n.format("alert_open_route", shortName.isEmpty ? routeId : shortName))
+                    }
+                }
+            }
+            ForEach(alert.informedStops ?? [], id: \.id) { stop in
+                let stopId = stop.id.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !stopId.isEmpty {
+                    let trimmedName = stop.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    let stopName = trimmedName.isEmpty ? stopId : trimmedName
+                    NavigationLink {
+                        StopDetailScreen(stopId: stopId, stopName: stopName)
+                    } label: {
+                        Text(L10n.format("alert_open_stop", stopName))
+                    }
+                }
+            }
             if let start = alert.activeStart {
                 Text(activeWindow(start: start, end: alert.activeEnd))
                     .font(.caption2)

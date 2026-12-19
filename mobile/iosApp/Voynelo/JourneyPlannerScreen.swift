@@ -429,6 +429,33 @@ struct JourneyPlannerScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                ForEach(alert.informedRoutes ?? [], id: \.id) { route in
+                                    let routeId = route.id.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    if !routeId.isEmpty {
+                                        NavigationLink {
+                                            RouteDetailScreen(routeId: routeId, titleHint: route.shortName)
+                                        } label: {
+                                            Text(L10n.format("alert_open_route", {
+                                                let shortName = route.shortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                                                return shortName.isEmpty ? routeId : shortName
+                                            }()))
+                                        }
+                                    }
+                                }
+                                ForEach(alert.informedStops ?? [], id: \.id) { stop in
+                                    let stopId = stop.id.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    if !stopId.isEmpty {
+                                        let stopName = {
+                                            let name = stop.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                                            return name.isEmpty ? stopId : name
+                                        }()
+                                        NavigationLink {
+                                            StopDetailScreen(stopId: stopId, stopName: stopName)
+                                        } label: {
+                                            Text(L10n.format("alert_open_stop", stopName))
+                                        }
+                                    }
+                                }
                                 if let effect = alert.effect {
                                     Text(L10n.format("plan_effect", effect))
                                         .font(.caption)

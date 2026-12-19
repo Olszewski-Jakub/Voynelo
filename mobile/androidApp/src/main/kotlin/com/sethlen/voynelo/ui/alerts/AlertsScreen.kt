@@ -55,6 +55,8 @@ import org.koin.androidx.compose.koinViewModel
 fun AlertsScreen(
     modifier: Modifier = Modifier,
     viewModel: AlertsViewModel = koinViewModel(),
+    onOpenRoute: (routeId: String) -> Unit = {},
+    onOpenStop: (stopId: String, stopName: String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsState()
     val refreshDescription = stringResource(R.string.alerts_refresh)
@@ -109,6 +111,8 @@ fun AlertsScreen(
             is AlertsUiState.Content ->
                 AlertsContent(
                     ui = ui,
+                    onOpenRoute = onOpenRoute,
+                    onOpenStop = onOpenStop,
                     modifier = Modifier.padding(padding),
                 )
         }
@@ -118,6 +122,8 @@ fun AlertsScreen(
 @Composable
 private fun AlertsContent(
     ui: AlertsUiState.Content,
+    onOpenRoute: (routeId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val feedDescription = stringResource(R.string.synthetic_feed, localizedKnownCopy(ui.feedLabel))
@@ -172,7 +178,7 @@ private fun AlertsContent(
             modifier = Modifier.fillMaxSize(),
         ) {
             items(ui.alerts, key = { it.entityId }) { alert ->
-                AlertRow(alert)
+                AlertRow(alert, onOpenRoute, onOpenStop)
             }
             if (ui.notes.isNotEmpty()) {
                 item {
@@ -189,7 +195,11 @@ private fun AlertsContent(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AlertRow(alert: ServiceAlert) {
+private fun AlertRow(
+    alert: ServiceAlert,
+    onOpenRoute: (routeId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String) -> Unit,
+) {
     val freshness = parseFreshness(alert.freshness)
     val header =
         alert.headerText?.takeIf { it.isNotBlank() }
@@ -307,6 +317,23 @@ private fun AlertRow(alert: ServiceAlert) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        alert.informedRoutes.forEach { route ->
+            val routeId = route.id.trim()
+            if (routeId.isNotEmpty()) {
+                TextButton(onClick = { onOpenRoute(routeId) }) {
+                    Text(stringResource(R.string.alert_open_route, route.shortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId))
+                }
+            }
+        }
+        alert.informedStops.forEach { stop ->
+            val stopId = stop.id.trim()
+            if (stopId.isNotEmpty()) {
+                val stopName = stop.name?.trim()?.takeIf { it.isNotEmpty() } ?: stopId
+                TextButton(onClick = { onOpenStop(stopId, stopName) }) {
+                    Text(stringResource(R.string.alert_open_stop, stopName))
+                }
+            }
         }
         if (alert.activeStart != null || alert.activeEnd != null) {
             Text(

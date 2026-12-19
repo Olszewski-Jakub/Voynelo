@@ -439,7 +439,7 @@ private fun JourneyResult(
                     modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    DisruptionBlock(disruptions)
+                    DisruptionBlock(disruptions, onOpenRoute, onOpenStop)
                     ui.response.itineraries.forEachIndexed { index, itinerary ->
                         ItineraryCard(index + 1, itinerary, onOpenTrip, onOpenStop, onOpenRoute)
                     }
@@ -456,7 +456,11 @@ private fun JourneyResult(
 }
 
 @Composable
-private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
+private fun DisruptionBlock(
+    disruptions: PlannerDisruptionState,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit,
+) {
     when (disruptions) {
         PlannerDisruptionState.Idle -> Unit
         PlannerDisruptionState.Loading ->
@@ -526,6 +530,23 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                                 stringResource(R.string.stops_list, stopLabels.joinToString()),
                                 style = MaterialTheme.typography.bodySmall,
                             )
+                        }
+                        alert.informedRoutes.forEach { route ->
+                            val routeId = route.id.trim()
+                            if (routeId.isNotEmpty()) {
+                                TextButton(onClick = { onOpenRoute(routeId, null) }) {
+                                    Text(stringResource(R.string.alert_open_route, route.shortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId))
+                                }
+                            }
+                        }
+                        alert.informedStops.forEach { stop ->
+                            val stopId = stop.id.trim()
+                            if (stopId.isNotEmpty()) {
+                                val stopName = stop.name?.trim()?.takeIf { it.isNotEmpty() } ?: stopId
+                                TextButton(onClick = { onOpenStop(stopId, stopName, null) }) {
+                                    Text(stringResource(R.string.alert_open_stop, stopName))
+                                }
+                            }
                         }
                         alert.effect?.let {
                             Text(stringResource(R.string.plan_effect, it), style = MaterialTheme.typography.bodySmall)
