@@ -184,6 +184,25 @@ class GtfsScheduleIT {
         val firstDirectionTrip = detail.directions.first().tripId
         val secondDirectionTrip = detail.directions[1].tripId
         val firstShapeSequence = detail.directions.first().shape[1].sequence
+        val firstStopSequence = detail.directions.first().stops[1].stopSequence
+        assertThat(detail.directions.first().stops.size).isGreaterThan(1)
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+                param("stopOffset", "1")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.directions[0].tripId") { value(firstDirectionTrip) }
+                jsonPath("$.directions[0].stops[0].stopSequence") { value(firstStopSequence) }
+                jsonPath("$.directions[0].stopsTruncated") { value(false) } // pragma: allowlist secret
+            }
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+                param("stopOffset", "10001")
+            }.andExpect {
+                status { isBadRequest() }
+            }
         mockMvc
             .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
                 accept = MediaType.APPLICATION_JSON

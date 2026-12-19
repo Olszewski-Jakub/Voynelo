@@ -346,6 +346,7 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     let shapeId: String?
     let operatesOnServiceDate: Bool?
     let stops: [RouteStopCall]?
+    let stopsTruncated: Bool?
     let shape: [RouteShapePoint]?
     let shapeTruncated: Bool?
 
@@ -360,8 +361,24 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             shapeId: shapeId,
             operatesOnServiceDate: operatesOnServiceDate,
             stops: stops,
+            stopsTruncated: stopsTruncated,
             shape: shape,
             shapeTruncated: truncated
+        )
+    }
+
+    func replacingStops(_ stops: [RouteStopCall], truncated: Bool) -> RouteDirection {
+        RouteDirection(
+            directionId: directionId,
+            headsign: headsign,
+            tripId: tripId,
+            canonicalTripId: canonicalTripId,
+            shapeId: shapeId,
+            operatesOnServiceDate: operatesOnServiceDate,
+            stops: stops,
+            stopsTruncated: truncated,
+            shape: shape,
+            shapeTruncated: shapeTruncated
         )
     }
 }

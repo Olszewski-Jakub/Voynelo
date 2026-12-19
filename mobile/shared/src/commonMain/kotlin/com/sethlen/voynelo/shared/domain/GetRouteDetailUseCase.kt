@@ -13,8 +13,9 @@ class GetRouteDetailUseCase(
         serviceDate: String? = null,
         directionOffset: Int = 0,
         shapeOffset: Int = 0,
+        stopOffset: Int = 0,
     ): Result<RouteDetail> =
-        repository.routeDetail(providerId, feedId, externalId, serviceDate, directionOffset, shapeOffset).fold(
+        repository.routeDetail(providerId, feedId, externalId, serviceDate, directionOffset, shapeOffset, stopOffset).fold(
             onSuccess = { Result.success(it) },
             onFailure = { throwable ->
                 val error =

@@ -299,10 +299,12 @@ class ScheduleRepositoryTest {
         runTest {
             var directionOffset: String? = "unset"
             var shapeOffset: String? = "unset"
+            var stopOffset: String? = "unset"
             val engine =
                 MockEngine { request ->
                     directionOffset = request.url.parameters["directionOffset"]
                     shapeOffset = request.url.parameters["shapeOffset"]
+                    stopOffset = request.url.parameters["stopOffset"]
                     respond(
                         content = ROUTE_DIRECTIONS_JSON,
                         status = HttpStatusCode.OK,
@@ -324,9 +326,11 @@ class ScheduleRepositoryTest {
                 "2026-12-18",
                 1,
                 1,
+                1,
             ).getOrThrow()
             assertEquals("1", directionOffset)
             assertEquals("1", shapeOffset)
+            assertEquals("1", stopOffset)
         }
 
     @Test

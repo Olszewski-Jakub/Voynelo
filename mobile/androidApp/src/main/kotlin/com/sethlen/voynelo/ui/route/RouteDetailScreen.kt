@@ -147,10 +147,12 @@ fun RouteDetailScreen(
                         route = route,
                         loadingMoreDirections = ui.loadingMoreDirections,
                         loadingShapeTripId = ui.loadingShapeTripId,
+                        loadingStopsTripId = ui.loadingStopsTripId,
                         onOpenTrip = onOpenTrip,
                         onOpenStop = onOpenStop,
                         onLoadMoreDirections = viewModel::loadMoreDirections,
                         onLoadMoreShape = viewModel::loadMoreShape,
+                        onLoadMoreStops = viewModel::loadMoreStops,
                     )
                     Text(
                         stringResource(R.string.schedule_snapshot_no_tracking),
@@ -310,10 +312,12 @@ private fun RoutePatterns(
     route: RouteDetail,
     loadingMoreDirections: Boolean,
     loadingShapeTripId: String?,
+    loadingStopsTripId: String?,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     onLoadMoreDirections: () -> Unit,
     onLoadMoreShape: (tripId: String) -> Unit,
+    onLoadMoreStops: (tripId: String) -> Unit,
 ) {
     if (route.directions.isEmpty()) {
         Text(
@@ -343,9 +347,11 @@ private fun RoutePatterns(
             mapConfig?.mapsApiKeyPresent == true,
             route.serviceDate,
             loadingShape = loadingShapeTripId == direction.tripId,
+            loadingStops = loadingStopsTripId == direction.tripId,
             onOpenTrip,
             onOpenStop,
             onLoadMoreShape,
+            onLoadMoreStops,
         )
     }
 }
@@ -356,9 +362,11 @@ private fun RouteDirectionBlock(
     mapsReady: Boolean,
     serviceDate: String?,
     loadingShape: Boolean,
+    loadingStops: Boolean,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     onLoadMoreShape: (tripId: String) -> Unit,
+    onLoadMoreStops: (tripId: String) -> Unit,
 ) {
     val title = direction.headsign ?: stringResource(R.string.route_direction, direction.directionId?.toString() ?: "—")
     Text(
@@ -426,5 +434,18 @@ private fun RouteDirectionBlock(
                     .clickable(onClickLabel = stringResource(R.string.open_stop_details)) { onOpenStop(stop.id, stop.name) }
                     .semantics { contentDescription = stopA11y },
         )
+    }
+    if (direction.stopsTruncated) {
+        Text(
+            stringResource(R.string.route_stops_truncated),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        TextButton(
+            onClick = { onLoadMoreStops(direction.tripId) },
+            enabled = !loadingStops,
+        ) {
+            Text(stringResource(R.string.trip_stops_load_more))
+        }
     }
 }

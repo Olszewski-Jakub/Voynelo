@@ -99,6 +99,7 @@
 "map_unavailable" = "Map unavailable";
 "google_maps_key_required" = "Google Maps key required";
 "shape_truncated" = "Shape points were truncated at the API bound.";
+"route_stops_truncated" = "Stop calls were truncated at the API bound.";
 "shape_load_more" = "Show more shape points";
 "route_directions_load_more" = "Show more patterns";
 "shape_missing" = "No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.";

@@ -31,7 +31,8 @@ class RoutesController(
                 "serviceDate defaults to the agency local date. " +
                 "Directions are returned 12 at a time. directionOffset skips earlier patterns. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points on each returned pattern. " +
-                "directionsTruncated and shapeTruncated stay true when more published rows exist past this page.",
+                "Stop calls are returned 400 at a time. stopOffset skips earlier stops on each returned pattern. " +
+                "directionsTruncated, shapeTruncated, and stopsTruncated stay true when more published rows exist past this page.",
     )
     fun route(
         @PathVariable providerId: String,
@@ -42,9 +43,10 @@ class RoutesController(
         serviceDate: LocalDate?,
         @RequestParam(defaultValue = "0") directionOffset: Int,
         @RequestParam(defaultValue = "0") shapeOffset: Int,
+        @RequestParam(defaultValue = "0") stopOffset: Int,
     ): RouteDetailResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
-        return scheduleQueryService.routeById(id, serviceDate, directionOffset, shapeOffset)
+        return scheduleQueryService.routeById(id, serviceDate, directionOffset, shapeOffset, stopOffset)
     }
 
     @GetMapping("/routes/{providerId}/{feedId}/{externalId}/departures")

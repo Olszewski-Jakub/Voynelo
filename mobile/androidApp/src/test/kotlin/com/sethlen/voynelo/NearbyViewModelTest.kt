@@ -303,6 +303,7 @@ private class FakeSchedule(
         serviceDate: String?,
         directionOffset: Int,
         shapeOffset: Int,
+        stopOffset: Int,
     ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
 
 

@@ -141,6 +141,11 @@ paths:
           required: false # pragma: allowlist secret
           schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
           description: Skip this many published shape points on each returned pattern. Values outside 0 to 10000 return 400.
+        - name: stopOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many published stop calls on each returned pattern. Values outside 0 to 10000 return 400.
       responses:
         "200":
           description: >
@@ -153,10 +158,12 @@ paths:
             Unknown types stay null. Directions are returned 12 at a time.
             directionOffset skips earlier patterns. Shape points are returned
             4000 at a time. shapeOffset skips earlier points on each returned
-            pattern. directionsTruncated and shapeTruncated stay true when more
-            published rows exist past this page.
+            pattern. Stop calls are returned 400 at a time. stopOffset skips
+            earlier stops on each returned pattern. directionsTruncated,
+            shapeTruncated, and stopsTruncated stay true when more published
+            rows exist past this page.
         "400":
-          description: directionOffset or shapeOffset outside 0 to 10000
+          description: directionOffset, shapeOffset, or stopOffset outside 0 to 10000
         "404":
           description: Unknown route
   /v1/routes/{providerId}/{feedId}/{externalId}/departures:

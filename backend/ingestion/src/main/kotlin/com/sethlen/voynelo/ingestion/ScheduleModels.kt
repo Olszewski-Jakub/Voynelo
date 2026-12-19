@@ -149,6 +149,7 @@ data class RouteDirection(
     /** True when the representative trip runs on the route service date. */
     val operatesOnServiceDate: Boolean? = null,
     val stops: List<RouteStopCall>,
+    val stopsTruncated: Boolean = false, // pragma: allowlist secret
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
     val shapeTruncated: Boolean = false, // pragma: allowlist secret

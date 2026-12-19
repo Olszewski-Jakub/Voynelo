@@ -223,6 +223,7 @@ data class RouteDirection(
     val shapeId: String? = null,
     val operatesOnServiceDate: Boolean? = null,
     val stops: List<RouteStopCall> = emptyList(),
+    val stopsTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
 )

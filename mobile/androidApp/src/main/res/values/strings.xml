@@ -74,6 +74,7 @@
     <string name="map_unavailable">Map unavailable</string>
     <string name="google_maps_key_required">Google Maps key required</string>
     <string name="shape_truncated">Shape points were truncated at the API bound.</string>
+    <string name="route_stops_truncated">Stop calls were truncated at the API bound.</string>
     <string name="shape_load_more">Show more shape points</string>
     <string name="route_directions_load_more">Show more patterns</string>
     <string name="shape_missing">No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.</string>

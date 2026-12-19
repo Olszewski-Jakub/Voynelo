@@ -122,6 +122,7 @@ private class FakeTripSchedule : ScheduleRepository {
         serviceDate: String?,
         directionOffset: Int,
         shapeOffset: Int,
+        stopOffset: Int,
     ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
 
 

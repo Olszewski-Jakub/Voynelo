@@ -102,6 +102,7 @@ private class FakeRouteSchedule : ScheduleRepository {
         serviceDate: String?,
         directionOffset: Int,
         shapeOffset: Int,
+        stopOffset: Int,
     ): Result<RouteDetail> {
         queryCount += 1
         lastServiceDate = serviceDate

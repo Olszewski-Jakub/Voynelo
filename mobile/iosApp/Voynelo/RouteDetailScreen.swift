@@ -11,6 +11,7 @@ struct RouteDetailScreen: View {
     @State private var timetable: RouteDeparturesResponse?
     @State private var loadingMoreDirections = false // pragma: allowlist secret
     @State private var loadingShapeTripId: String?
+    @State private var loadingStopsTripId: String?
     @State private var timetableFailed = false // pragma: allowlist secret
 
     var body: some View {
@@ -263,6 +264,15 @@ struct RouteDetailScreen: View {
                         }
                         .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))
                     }
+                    if direction.stopsTruncated == true {
+                        Text(L10n.t("route_stops_truncated"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button(L10n.t("trip_stops_load_more")) {
+                            Task { await loadMoreStops(current: route, direction: direction) }
+                        }
+                        .disabled(loadingStopsTripId != nil)
+                    }
                 }
             }
         }
@@ -415,6 +425,38 @@ struct RouteDetailScreen: View {
             phase = .content(current.replacingDirections(updated, truncated: current.directionsTruncated == true))
         } catch {
             // Keep the shape points already shown.
+        }
+    }
+
+    @MainActor
+    private func loadMoreStops(current: RouteDetailResponse, direction: RouteDirection) async {
+        let shownDirections = current.directions ?? []
+        guard let index = shownDirections.firstIndex(where: { $0.tripId == direction.tripId }) else { return }
+        let shown = direction.stops ?? []
+        guard direction.stopsTruncated == true, loadingStopsTripId == nil, shown.count < 10_000 else { return }
+        loadingStopsTripId = direction.tripId
+        defer { loadingStopsTripId = nil }
+        do {
+            let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
+            let page = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+                routeId: routeId,
+                serviceDate: requested.isEmpty ? nil : requested,
+                directionOffset: index,
+                stopOffset: shown.count
+            )
+            guard let incoming = (page.directions ?? []).first(where: { $0.tripId == direction.tripId }) else { return }
+            var seen = Set(shown.map(\.stopSequence))
+            var merged = shown
+            for stop in incoming.stops ?? [] where seen.insert(stop.stopSequence).inserted {
+                merged.append(stop)
+            }
+            let truncated = incoming.stopsTruncated == true && merged.count < 10_000
+            let updated = shownDirections.map { item in
+                item.tripId == direction.tripId ? item.replacingStops(merged, truncated: truncated) : item
+            }
+            phase = .content(current.replacingDirections(updated, truncated: current.directionsTruncated == true))
+        } catch {
+            // Keep the stops already shown.
         }
     }
 

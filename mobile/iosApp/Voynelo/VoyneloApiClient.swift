@@ -187,7 +187,8 @@ actor VoyneloApiClient { // pragma: allowlist secret
         routeId: String,
         serviceDate: String? = nil,
         directionOffset: Int = 0,
-        shapeOffset: Int = 0
+        shapeOffset: Int = 0,
+        stopOffset: Int = 0
     ) async throws -> RouteDetailResponse {
         guard let parts = CanonicalTransitId.parts(of: routeId) else {
             throw ApiClientError.invalidCanonicalId(routeId)
@@ -209,6 +210,9 @@ actor VoyneloApiClient { // pragma: allowlist secret
         }
         if shapeOffset > 0 {
             items.append(URLQueryItem(name: "shapeOffset", value: String(shapeOffset)))
+        }
+        if stopOffset > 0 {
+            items.append(URLQueryItem(name: "stopOffset", value: String(stopOffset)))
         }
         if !items.isEmpty {
             components.queryItems = items

@@ -28,6 +28,7 @@ sealed interface RouteDetailUiState {
         val timetable: RouteDeparturesResponse? = null,
         val loadingMoreDirections: Boolean = false, // pragma: allowlist secret
         val loadingShapeTripId: String? = null,
+        val loadingStopsTripId: String? = null,
     ) : RouteDetailUiState
 }
 
@@ -198,6 +199,56 @@ class RouteDetailViewModel(
                 onFailure = {
                     val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
                     _state.value = latest.copy(loadingShapeTripId = null)
+                },
+            )
+        }
+    }
+
+    fun loadMoreStops(tripId: String) {
+        val content = _state.value as? RouteDetailUiState.Content ?: return
+        val id = routeId ?: return
+        val index = content.route.directions.indexOfFirst { it.tripId == tripId }
+        if (index < 0) return
+        val direction = content.route.directions[index]
+        if (!direction.stopsTruncated || content.loadingStopsTripId != null) return
+        if (direction.stops.size >= 10_000) return
+        _state.value = content.copy(loadingStopsTripId = tripId)
+        val requestedDate = _routeDate.value.trim().ifEmpty { null }
+        viewModelScope.launch {
+            getRouteDetail(
+                id.providerId,
+                id.feedId,
+                id.externalId,
+                requestedDate,
+                index,
+                0,
+                direction.stops.size,
+            ).fold(
+                onSuccess = { page ->
+                    val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
+                    val incoming = page.directions.firstOrNull { it.tripId == tripId }
+                    val updated =
+                        latest.route.directions.map { current ->
+                            if (current.tripId != tripId || incoming == null) {
+                                current
+                            } else {
+                                val seen = current.stops.map { it.stopSequence }.toSet()
+                                val stops = current.stops + incoming.stops.filter { it.stopSequence !in seen }
+                                current.copy(
+                                    stops = stops,
+                                    stopsTruncated = incoming.stopsTruncated && stops.size < 10_000,
+                                )
+                            }
+                        }
+                    _state.value =
+                        latest.copy(
+                            route = latest.route.copy(directions = updated),
+                            loadingStopsTripId = null,
+                        )
+                },
+                onFailure = {
+                    val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
+                    _state.value = latest.copy(loadingStopsTripId = null)
                 },
             )
         }

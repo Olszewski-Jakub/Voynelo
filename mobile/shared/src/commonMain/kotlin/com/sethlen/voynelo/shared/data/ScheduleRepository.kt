@@ -40,6 +40,7 @@ interface ScheduleRepository {
         serviceDate: String? = null,
         directionOffset: Int = 0,
         shapeOffset: Int = 0,
+        stopOffset: Int = 0,
     ): Result<RouteDetail>
 
     suspend fun routeDepartures(
@@ -138,6 +139,7 @@ class KtorScheduleRepository(
         serviceDate: String?,
         directionOffset: Int,
         shapeOffset: Int,
+        stopOffset: Int,
     ): Result<RouteDetail> =
         try {
             val response =
@@ -145,6 +147,7 @@ class KtorScheduleRepository(
                     serviceDate?.takeIf { it.isNotBlank() }?.let { parameter("serviceDate", it) }
                     if (directionOffset > 0) parameter("directionOffset", directionOffset)
                     if (shapeOffset > 0) parameter("shapeOffset", shapeOffset)
+                    if (stopOffset > 0) parameter("stopOffset", stopOffset)
                 }
             when {
                 response.status.value == 404 ->
