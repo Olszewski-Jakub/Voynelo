@@ -271,4 +271,9 @@ data class ScheduledDeparture(
     val estimatedDepartureAt: Instant? = null,
     /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
     val mode: String? = null,
+    /**
+     * GTFS service date for this row. Overnight times beyond 24:00 stay on this date
+     * even when the board itself is labelled with the following local day.
+     */
+    val serviceDate: LocalDate? = null,
 )

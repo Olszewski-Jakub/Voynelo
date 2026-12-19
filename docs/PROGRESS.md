@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — current departure boards hide trips already past <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — overnight departures stay visible after midnight <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Overnight service-date carry:** A current departure board and nearby next departure now keep a previous-day GTFS time beyond 24:00 until that trip actually departs. Each departure row carries its own `serviceDate`. Saturday Harbour `25:15:00` stays on service date 2026-12-19 and plans at `2026-12-20T01:15:00Z`. An explicit Sunday timetable stays empty because overnight service does not run on Sunday. Android and iOS open trip detail with the row service date and drop the overnight row after it departs.
 - **Remaining departure boards:** Android and iOS stop boards for the current agency service date now hide departures whose GTFS time is already past. Nearby already skipped those rows. On Saturday 2026-12-19 afternoon the Trinity board had still listed the cancelled 09:06 trip beside the remaining Night Owl. A board for another service date stays a full-day timetable. Overnight GTFS times beyond 24:00 stay visible until that time. Board freshness follows the rows still shown. Cached boards keep their fetch timestamp and apply the same remaining filter when opened.
 - **Alert active periods:** `GET /v1/alerts/{providerId}/{feedId}` and `GET /v1/disruptions` omit an alert when the current wall-clock time is outside every published active period. A missing period stays active. The labelled Aurora harbour alert previously stayed visible with a window that ended on 2024-12-17. Its demo window now covers 2026-01-01T00:00:00Z through 2027-01-01T00:00:00Z, so the synthetic disruption remains current on Aurora calendar dates. Feed freshness still uses the pinned header timestamp. Android and iOS map the omission note onto English catalog strings.
 - **Planner leg trip ids:** `POST /v1/journeys/plan` now asks OTP for each leg trip gtfsId and returns it as `tripId`. Walk legs stay null. When exactly one published trip matches that OTP id, the leg also returns `canonicalTripId`. Saturday 2026-12-19 College Green to Harbour returns `aurora:aurora:bus1:sa:out` and canonical `xx-aurora.transit/schedules/aurora:bus1:sa:out`. Friday 2026-12-18 returns the weekday trip. Missing or ambiguous matches stay null. Android and iOS Plan screens open trip detail from a matched canonical trip id for the planner service date.
@@ -81,6 +82,17 @@ Updated: 19 December 2026 (Europe/Dublin) — current departure boards hide trip
 
 | Gate | Result |
 | --- | --- |
+| `NearbyDeparturesEnricherTest` (overnight carry) | PASS — 5 tests; Sunday 00:30 keeps Harbour `25:15:00` on service date 2026-12-19 with 45 minutes remaining |
+| `GtfsRtDeparturesIT` (overnight carry) | PASS — 6 tests; current board at Sunday 00:30 includes Saturday Harbour `25:15:00`; explicit Sunday timetable stays empty; 01:30 drops the departed overnight row |
+| `GtfsScheduleIT` (overnight carry) | PASS — 8 tests |
+| Compose Harbour board (overnight carry) | PASS — Saturday afternoon rows carry `serviceDate` 2026-12-19; `25:15:00` plans at `2026-12-20T01:15:00Z`; explicit Sunday board stays empty; OTP UP; live polling off |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (overnight carry) | PASS — shared 66 / Android 55, 0 failures |
+| `scripts/check-string-catalogs.sh` (overnight carry) | PASS — 625 Android keys and 625 iOS keys; identical key sets |
+| `scripts/check-ios-pbxproj.sh` (overnight carry) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (overnight carry) | PASS — no leaks |
+| iOS `xcodebuild` (overnight carry) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (overnight carry) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `RemainingDeparturesTest` + `DeparturesViewModelTest` (remaining boards) | PASS — 5 + 5 tests; Saturday 13:50 keeps Night Owl 24:05 and hides the past cancelled 09:06 row; another service date stays a full timetable |
 | Compose Trinity board (remaining boards) | PASS — API still returns the full Saturday board; remaining filter keeps only `24:05:00` `SCHEDULED` after 13:52 Europe/Dublin |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (remaining boards) | PASS — shared 64 / Android 55, 0 failures |

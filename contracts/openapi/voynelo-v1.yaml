@@ -75,7 +75,8 @@ paths:
           description: >
             Distance-sorted stops from published schedule snapshots. Each stop
             includes timeZone and the next remaining departure for the current
-            agency service date when one exists. Missing departures stay null.
+            agency service date when one exists, including a previous-day overnight
+            trip whose GTFS time is still remaining after midnight. Missing departures stay null.
             platformCode is included when the snapshot publishes platform_code.
         "400":
           description: Invalid coordinates or radius
@@ -213,7 +214,11 @@ paths:
         Cancellations are marked CANCELLED on the row. Board freshness is CANCELLED
         only when every remaining departure is cancelled. Delayed rows keep the
         published scheduled time and official delaySeconds when a fresh trip update
-        applies. Does not invent ETAs. Supports GTFS times beyond 24:00. Live NTA
+        applies. Does not invent ETAs.         Supports GTFS times beyond 24:00. When serviceDate
+        and afterSeconds are both omitted, the board is the current agency
+        service date and also includes previous-day overnight rows whose GTFS
+        time is still remaining. Each row carries its own serviceDate. An
+        explicit serviceDate stays a single-day timetable. Live NTA
         polling is disabled.
       parameters:
         - name: providerId
@@ -429,3 +434,8 @@ components:
           description: Official estimated instant when a trusted delay applies. Null when no estimate exists.
         freshness: { type: string }
         provenance: { type: string, nullable: true }
+        serviceDate:
+          type: string
+          format: date
+          nullable: true
+          description: GTFS service date for this departure. Overnight rows keep the previous service date after midnight.

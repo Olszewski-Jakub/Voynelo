@@ -155,7 +155,26 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
     )
     guard board.serviceDate == currentServiceDate else { return board }
     let afterSeconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
-    let remaining = board.departures.filter { $0.departureTimeSeconds >= afterSeconds }
+    let previousServiceDate = calendar.date(byAdding: .day, value: -1, to: calendar.date(from: parts) ?? now)
+        .map { previous ->
+            let previousParts = calendar.dateComponents([.year, .month, .day], from: previous)
+            return String(
+                format: "%04d-%02d-%02d",
+                previousParts.year ?? 0,
+                previousParts.month ?? 0,
+                previousParts.day ?? 0
+            )
+        }
+    let remaining = board.departures.filter { row in
+        let rowDate = row.serviceDate ?? board.serviceDate
+        if rowDate == currentServiceDate {
+            return row.departureTimeSeconds >= afterSeconds
+        }
+        if rowDate == previousServiceDate {
+            return row.departureTimeSeconds >= 86_400 + afterSeconds
+        }
+        return true
+    }
     return StopDeparturesResponse(
         stopId: board.stopId,
         stopName: board.stopName,
@@ -221,6 +240,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     let plannedDepartureAt: String?
     let estimatedDepartureAt: String?
     let mode: String?
+    let serviceDate: String?
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }

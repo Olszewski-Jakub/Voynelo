@@ -326,6 +326,8 @@ data class ScheduledDeparture(
     val plannedDepartureAt: String? = null,
     val estimatedDepartureAt: String? = null,
     val mode: String? = null,
+    /** GTFS service date for this row. Null on older cached boards. */
+    val serviceDate: String? = null,
 )
 
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */
@@ -378,8 +380,52 @@ fun remainingDepartures(
     afterSeconds: Int,
 ): List<ScheduledDeparture> {
     if (boardServiceDate != currentServiceDate) return departures
-    return departures.filter { it.departureTimeSeconds >= afterSeconds }
+    val previousServiceDate = previousIsoDate(currentServiceDate)
+    return departures.filter { departure ->
+        val rowDate = departure.serviceDate ?: boardServiceDate
+        when (rowDate) {
+            currentServiceDate -> departure.departureTimeSeconds >= afterSeconds
+            previousServiceDate -> departure.departureTimeSeconds >= 86_400 + afterSeconds
+            else -> true
+        }
+    }
 }
+
+private fun previousIsoDate(isoDate: String): String? {
+    val parts = isoDate.split("-")
+    if (parts.size != 3) return null
+    val year = parts[0].toIntOrNull() ?: return null
+    val month = parts[1].toIntOrNull() ?: return null
+    val day = parts[2].toIntOrNull() ?: return null
+    val previous = previousCivilDate(year, month, day)
+    return previous.first.toString().padStart(4, '0') + "-" +
+        previous.second.toString().padStart(2, '0') + "-" +
+        previous.third.toString().padStart(2, '0')
+}
+
+private fun previousCivilDate(
+    year: Int,
+    month: Int,
+    day: Int,
+): Triple<Int, Int, Int> {
+    if (day > 1) return Triple(year, month, day - 1)
+    if (month > 1) {
+        val previousMonth = month - 1
+        return Triple(year, previousMonth, daysInMonth(year, previousMonth))
+    }
+    return Triple(year - 1, 12, 31)
+}
+
+private fun daysInMonth(
+    year: Int,
+    month: Int,
+): Int =
+    when (month) {
+        1, 3, 5, 7, 8, 10, 12 -> 31
+        4, 6, 9, 11 -> 30
+        2 -> if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) 29 else 28
+        else -> 30
+    }
 
 /**
  * Freshness for the rows still shown on a remaining-departure board.

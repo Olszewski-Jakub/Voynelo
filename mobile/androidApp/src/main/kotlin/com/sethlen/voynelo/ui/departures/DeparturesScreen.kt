@@ -197,7 +197,9 @@ stringResource(
                             DepartureRow(
                                 dep,
                                 onOpenRoute = onOpenRoute,
-                                onOpenTrip = { tripId -> onOpenTrip(tripId, ui.serviceDate) },
+                                onOpenTrip = { tripId, rowDate ->
+                                    onOpenTrip(tripId, rowDate ?: ui.serviceDate)
+                                },
                             )
                         }
                     }
@@ -239,7 +241,7 @@ private fun CachedDeparturesHonesty(
 private fun DepartureRow(
     departure: ScheduledDeparture,
     onOpenRoute: (String) -> Unit,
-    onOpenTrip: (String) -> Unit,
+    onOpenTrip: (String, String?) -> Unit,
 ) {
     val title =
         listOfNotNull(departure.routeShortName, departure.mode, departure.headsign)
@@ -267,7 +269,7 @@ private fun DepartureRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = openTripLabel) { onOpenTrip(departure.tripId) }
+                .clickable(onClickLabel = openTripLabel) { onOpenTrip(departure.tripId, departure.serviceDate) }
                 .clearAndSetSemantics { contentDescription = rowDescription },
         verticalAlignment = Alignment.CenterVertically,
     ) {

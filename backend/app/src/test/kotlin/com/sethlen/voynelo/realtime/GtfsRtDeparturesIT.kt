@@ -21,7 +21,10 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -171,6 +174,34 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.stopTimes[1].departureTime") { value("08:06:00") }
                 jsonPath("$.stopTimes[1].estimatedDepartureAt") { doesNotExist() }
             }
+    }
+
+    @Test
+    fun `current board keeps previous overnight departure after midnight`() {
+        val afterMidnight = Clock.fixed(Instant.parse("2026-12-20T00:30:00Z"), ZoneOffset.UTC)
+        val board =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:harbour",
+                clock = afterMidnight,
+            )
+        assertThat(board.serviceDate).isEqualTo(LocalDate.of(2026, 12, 20))
+        val overnight = board.departures.single { it.departureTime == "25:15:00" }
+        assertThat(overnight.serviceDate).isEqualTo(LocalDate.of(2026, 12, 19))
+        assertThat(overnight.plannedDepartureAt).isEqualTo(Instant.parse("2026-12-20T01:15:00Z"))
+
+        val sundayOnly =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:harbour",
+                serviceDate = LocalDate.of(2026, 12, 20),
+            )
+        assertThat(sundayOnly.departures).isEmpty()
+
+        val later =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:harbour",
+                clock = Clock.fixed(Instant.parse("2026-12-20T01:30:00Z"), ZoneOffset.UTC),
+            )
+        assertThat(later.departures.none { it.departureTime == "25:15:00" }).isTrue()
     }
 
     @Test

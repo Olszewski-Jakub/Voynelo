@@ -57,6 +57,55 @@ class RemainingDeparturesTest {
     }
 
     @Test
+    fun `previous overnight row stays until its GTFS time after midnight`() {
+        val remaining =
+            remainingDepartures(
+                departures =
+                    listOf(
+                        departure(
+                            "aurora:bus1:owl:out",
+                            "25:15:00",
+                            25 * 3600 + 15 * 60,
+                            "SCHEDULED",
+                            serviceDate = "2026-12-19",
+                        ),
+                        departure(
+                            "aurora:bus1:sa:out",
+                            "09:14:00",
+                            9 * 3600 + 14 * 60,
+                            "CANCELLED",
+                            serviceDate = "2026-12-20",
+                        ),
+                    ),
+                boardServiceDate = "2026-12-20",
+                currentServiceDate = "2026-12-20",
+                afterSeconds = 30 * 60,
+            )
+        assertEquals(listOf("25:15:00", "09:14:00"), remaining.map { it.departureTime })
+    }
+
+    @Test
+    fun `previous overnight row drops after it departs`() {
+        val remaining =
+            remainingDepartures(
+                departures =
+                    listOf(
+                        departure(
+                            "aurora:bus1:owl:out",
+                            "25:15:00",
+                            25 * 3600 + 15 * 60,
+                            "SCHEDULED",
+                            serviceDate = "2026-12-19",
+                        ),
+                    ),
+                boardServiceDate = "2026-12-20",
+                currentServiceDate = "2026-12-20",
+                afterSeconds = 90 * 60,
+            )
+        assertEquals(emptyList(), remaining)
+    }
+
+    @Test
     fun `remaining cancelled rows make the board cancelled`() {
         val remaining =
             listOf(departure("aurora:bus1:sa:out", "23:10:00", 23 * 3600 + 10 * 60, "CANCELLED"))
@@ -75,6 +124,7 @@ class RemainingDeparturesTest {
         departureTime: String,
         departureTimeSeconds: Int,
         freshness: String,
+        serviceDate: String? = null,
     ) = ScheduledDeparture(
         tripId = tripId,
         routeId = "aurora:bus1",
@@ -83,5 +133,6 @@ class RemainingDeparturesTest {
         stopSequence = 1,
         serviceId = "aurora:saturday",
         freshness = freshness,
+        serviceDate = serviceDate,
     )
 }

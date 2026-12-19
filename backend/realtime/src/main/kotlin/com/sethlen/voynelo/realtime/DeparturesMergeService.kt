@@ -8,7 +8,10 @@ import com.sethlen.voynelo.ingestion.ScheduledDeparture // pragma: allowlist sec
 import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.withDepartureInstants // pragma: allowlist secret
 import org.springframework.stereotype.Service
+import java.time.Clock
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * Merges published schedule departures with official GTFS-RT trip updates.
@@ -25,6 +28,77 @@ class DeparturesMergeService(
         serviceDate: LocalDate? = null,
         afterSeconds: Int? = null,
         limit: Int = 50,
+        clock: Clock = Clock.systemUTC(),
+    ): StopDeparturesResponse {
+        if (serviceDate == null && afterSeconds == null) {
+            return currentBoard(stopId, limit, clock)
+        }
+        return singleDateBoard(stopId, serviceDate, afterSeconds, limit)
+    }
+
+    /**
+     * Current board for the agency local date, plus previous-day overnight rows
+     * whose GTFS time is still remaining after midnight.
+     * Uses the wall clock. The realtime evaluation clock stays pinned for feed freshness.
+     */
+    private fun currentBoard(
+        stopId: String,
+        limit: Int,
+        clock: Clock,
+    ): StopDeparturesResponse {
+        val probe = singleDateBoard(stopId, serviceDate = null, afterSeconds = null, limit = 1)
+        val zone =
+            runCatching { ZoneId.of(probe.timeZone) }
+                .getOrDefault(ZoneOffset.UTC)
+        val now = clock.instant().atZone(zone)
+        val today = now.toLocalDate()
+        val afterSeconds = now.toLocalTime().toSecondOfDay()
+        val todayBoard = singleDateBoard(stopId, today, afterSeconds = null, limit = limit)
+        val yesterday = today.minusDays(1)
+        val yesterdayBoard =
+            singleDateBoard(
+                stopId,
+                yesterday,
+                afterSeconds = 86_400,
+                limit = limit,
+            )
+        val overnight =
+            yesterdayBoard.departures.filter { it.departureTimeSeconds >= 86_400 + afterSeconds }
+        val merged =
+            (overnight + todayBoard.departures)
+                .sortedWith(
+                    compareBy<ScheduledDeparture> {
+                        it.plannedDepartureAt ?: java.time.Instant.MAX
+                    }.thenBy { it.departureTimeSeconds },
+                ).take(limit)
+        val freshness =
+            when {
+                merged.isNotEmpty() &&
+                    merged.all { it.freshness == FreshnessState.CANCELLED.name } ->
+                    FreshnessState.CANCELLED.name
+                merged.any { it.freshness == FreshnessState.LIVE_OPERATOR.name } ->
+                    FreshnessState.LIVE_OPERATOR.name // pragma: allowlist secret
+                todayBoard.realtimeStaleRejected || yesterdayBoard.realtimeStaleRejected ->
+                    FreshnessState.STALE.name
+                else -> FreshnessState.SCHEDULED.name
+            }
+        return todayBoard.copy(
+            freshness = freshness,
+            sourceTimestamp = listOfNotNull(todayBoard.sourceTimestamp, yesterdayBoard.sourceTimestamp).maxOrNull(),
+            receivedAt = listOfNotNull(todayBoard.receivedAt, yesterdayBoard.receivedAt).maxOrNull(),
+            realtimeApplied = todayBoard.realtimeApplied || yesterdayBoard.realtimeApplied,
+            realtimeStaleRejected =
+                (todayBoard.realtimeStaleRejected || yesterdayBoard.realtimeStaleRejected) &&
+                    !(todayBoard.realtimeApplied || yesterdayBoard.realtimeApplied),
+            departures = merged,
+        )
+    }
+
+    private fun singleDateBoard(
+        stopId: String,
+        serviceDate: LocalDate?,
+        afterSeconds: Int?,
+        limit: Int,
     ): StopDeparturesResponse {
         val scheduled =
             scheduleQueryService.stopDepartures(

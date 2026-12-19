@@ -24,6 +24,22 @@ class NearbyDeparturesEnricherTest {
         every {
             merge.stopDepartures(
                 stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                serviceDate = LocalDate.of(2026, 12, 18),
+                afterSeconds = 86_400 + 16 * 3600,
+                limit = 5,
+            )
+        } returns
+            StopDeparturesResponse(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                stopName = "Aurora College Green",
+                serviceDate = LocalDate.of(2026, 12, 18),
+                timeZone = "UTC",
+                freshness = "SCHEDULED",
+                departures = emptyList(),
+            )
+        every {
+            merge.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
                 serviceDate = LocalDate.of(2026, 12, 19),
                 afterSeconds = 16 * 3600,
                 limit = 5,
@@ -121,6 +137,73 @@ class NearbyDeparturesEnricherTest {
 
         val enriched = NearbyDeparturesEnricher(merge).enrich(nearby(), clock)
         assertThat(enriched.stops.single().nextDeparture).isNull()
+    }
+
+    @Test
+    fun `previous overnight departure stays visible after midnight`() {
+        val merge = mockk<DeparturesMergeService>()
+        val afterMidnight = Clock.fixed(Instant.parse("2026-12-20T00:30:00Z"), ZoneOffset.UTC)
+        every {
+            merge.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:harbour",
+                serviceDate = LocalDate.of(2026, 12, 20),
+                afterSeconds = 30 * 60,
+                limit = 5,
+            )
+        } returns
+            StopDeparturesResponse(
+                stopId = "xx-aurora.transit/schedules/aurora:harbour",
+                stopName = "Aurora Harbour Terminal",
+                serviceDate = LocalDate.of(2026, 12, 20),
+                timeZone = "UTC",
+                freshness = "SCHEDULED",
+                departures = emptyList(),
+            )
+        every {
+            merge.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:harbour",
+                serviceDate = LocalDate.of(2026, 12, 19),
+                afterSeconds = 86_400 + 30 * 60,
+                limit = 5,
+            )
+        } returns
+            harbourOwlBoard().copy(
+                serviceDate = LocalDate.of(2026, 12, 19),
+                departures =
+                    harbourOwlBoard().departures.map {
+                        it.copy(serviceDate = LocalDate.of(2026, 12, 19))
+                    },
+            )
+
+        val next =
+            NearbyDeparturesEnricher(merge)
+                .enrich(
+                    NearbyStopsResponse(
+                        lat = 53.35,
+                        lon = -6.26,
+                        radiusM = 800,
+                        stops =
+                            listOf(
+                                NearbyStop(
+                                    id = "xx-aurora.transit/schedules/aurora:harbour",
+                                    externalId = "aurora:harbour",
+                                    name = "Aurora Harbour Terminal",
+                                    lat = 53.35,
+                                    lon = -6.26,
+                                    distanceM = 10.0,
+                                    providerId = "xx-aurora.transit",
+                                    feedId = "schedules",
+                                    timeZone = "UTC",
+                                ),
+                            ),
+                    ),
+                    afterMidnight,
+                ).stops
+                .single()
+                .nextDeparture
+        assertThat(next!!.departureTime).isEqualTo("25:15:00")
+        assertThat(next.serviceDate).isEqualTo("2026-12-19")
+        assertThat(next.minutesUntil).isEqualTo(45)
     }
 
     @Test

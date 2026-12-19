@@ -532,6 +532,7 @@ class ScheduleQueryService(
                         serviceId = rs.getString("service_id"),
                         freshness = "SCHEDULED",
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
+                        serviceDate = date,
                     )
                 },
                 *params.toTypedArray(),

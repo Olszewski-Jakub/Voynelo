@@ -92,7 +92,7 @@ struct StopDeparturesScreen: View {
                 } else {
                     List(board.departures) { row in
                         NavigationLink {
-                            TripDetailScreen(tripId: row.tripId, serviceDate: board.serviceDate)
+                            TripDetailScreen(tripId: row.tripId, serviceDate: row.serviceDate ?? board.serviceDate)
                         } label: {
                             departureRow(row)
                         }

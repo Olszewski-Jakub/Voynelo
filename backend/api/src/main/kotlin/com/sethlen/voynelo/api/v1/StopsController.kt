@@ -30,7 +30,8 @@ class StopsController(
         description =
             "Prefers published snapshots for the default region's providers when any exist; " +
                 "otherwise falls back to other published snapshots. Each stop includes the next " +
-                "remaining departure for the current agency service date when one exists. " +
+                "remaining departure for the current agency service date when one exists, " +
+                "including a previous-day overnight trip whose GTFS time is still remaining after midnight. " +
                 "Missing departures stay null; times are not invented.",
     )
     fun nearby(
@@ -65,6 +66,7 @@ class StopsController(
             "Canonical stop id is providerId/feedId/externalId (externalId may contain colons). " +
                 "Applies trusted local trip updates when fresh; rejects STALE feeds; marks CANCELLED rows. " +
                 "Board freshness is CANCELLED only when every remaining departure is cancelled. " +
+                "When serviceDate and afterSeconds are omitted, previous-day overnight rows still remaining after midnight are included with their own serviceDate. " +
                 "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(

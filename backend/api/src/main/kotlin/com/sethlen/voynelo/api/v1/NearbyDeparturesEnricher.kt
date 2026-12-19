@@ -50,11 +50,31 @@ class NearbyDeparturesEnricher(
             } catch (_: IllegalArgumentException) {
                 return stop.copy(timeZone = stop.timeZone ?: zone.id, nextDeparture = null)
             }
+        val yesterday = serviceDate.minusDays(1)
+        val overnightAfter = 86_400 + afterSeconds
+        val overnight =
+            try {
+                departuresMergeService.stopDepartures(
+                    stopId = stop.id,
+                    serviceDate = yesterday,
+                    afterSeconds = overnightAfter,
+                    limit = 5,
+                ).departures
+                .filter { it.departureTimeSeconds >= overnightAfter }
+                .map { it.copy(serviceDate = it.serviceDate ?: yesterday) }
+            } catch (_: ScheduleNotFoundException) {
+                emptyList()
+            } catch (_: IllegalArgumentException) {
+                emptyList()
+            }
         val next =
-            board.departures.firstOrNull()
-                ?: return stop.copy(timeZone = board.timeZone, nextDeparture = null)
+            (overnight + board.departures).minByOrNull { departure ->
+                val rowDate = departure.serviceDate ?: board.serviceDate
+                rowDate.atStartOfDay(zone).plusSeconds(departure.departureTimeSeconds.toLong()).toInstant()
+            } ?: return stop.copy(timeZone = board.timeZone, nextDeparture = null)
+        val rowDate = next.serviceDate ?: board.serviceDate
         val departAt =
-            board.serviceDate
+            rowDate
                 .atStartOfDay(zone)
                 .plusSeconds(next.departureTimeSeconds.toLong())
                 .toInstant()
@@ -71,7 +91,7 @@ class NearbyDeparturesEnricher(
                     departureTime = next.departureTime,
                     departureTimeSeconds = next.departureTimeSeconds,
                     freshness = next.freshness,
-                    serviceDate = board.serviceDate.toString(),
+                    serviceDate = rowDate.toString(),
                     timeZone = board.timeZone,
                     minutesUntil = minutes,
                     delaySeconds = next.delaySeconds,

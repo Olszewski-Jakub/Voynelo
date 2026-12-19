@@ -41,15 +41,17 @@ fun ScheduledDeparture.withDepartureInstants(
     serviceDate: LocalDate,
     timeZone: String,
 ): ScheduledDeparture {
+    val rowDate = this.serviceDate ?: serviceDate
     val plannedSeconds = scheduledDepartureTimeSeconds ?: departureTimeSeconds
-    val planned = GtfsServiceInstant.at(serviceDate, timeZone, plannedSeconds)
+    val planned = GtfsServiceInstant.at(rowDate, timeZone, plannedSeconds)
     val estimated =
         when {
             freshness == "CANCELLED" -> null
-            delaySeconds != null -> GtfsServiceInstant.at(serviceDate, timeZone, departureTimeSeconds)
+            delaySeconds != null -> GtfsServiceInstant.at(rowDate, timeZone, departureTimeSeconds)
             else -> null
         }
     return copy(
+        serviceDate = rowDate,
         plannedDepartureAt = planned,
         estimatedDepartureAt = estimated,
     )
