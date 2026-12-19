@@ -174,6 +174,31 @@ func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
 
 /// Minutes until the official estimated instant, or the planned instant when no estimate exists.
 /// Cancelled, missing, past, and more-than-90-minute departures stay unmarked.
+func plannerIntermediateCountdownMinutes(_ stop: JourneyIntermediateStop, now: Date = Date()) -> Int? {
+    let freshness = (stop.freshness ?? "SCHEDULED").uppercased()
+    if freshness == "CANCELLED" { return nil }
+    let estimatedDeparture = stop.estimatedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let estimatedArrival = stop.estimatedArrivalAt?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let plannedDeparture = stop.plannedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let plannedArrival = stop.plannedArrivalAt?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let raw = [estimatedDeparture, estimatedArrival, plannedDeparture, plannedArrival]
+        .compactMap { $0 }
+        .first { !$0.isEmpty }
+    guard let raw, let instant = parsePublishedInstant(raw) else { return nil }
+    let delta = instant.timeIntervalSince(now)
+    if delta < 0 { return nil }
+    let minutes = Int(delta / 60)
+    if minutes > 90 { return nil }
+    return minutes
+}
+
+func plannerIntermediateCountdownLabel(_ stop: JourneyIntermediateStop, now: Date = Date()) -> String? {
+    guard let minutes = plannerIntermediateCountdownMinutes(stop, now: now) else { return nil }
+    if minutes == 0 { return L10n.t("nearby_due") }
+    if minutes == 1 { return L10n.t("nearby_in_one_min") }
+    return L10n.format("nearby_in_minutes", minutes)
+}
+
 func plannerLegCountdownMinutes(_ leg: JourneyLeg, now: Date = Date()) -> Int? {
     let mode = leg.mode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
     if mode.isEmpty || mode == "WALK" { return nil }

@@ -16,6 +16,7 @@ import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.plannerIntermediateCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.parsePublishedInstantEpochMs // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
@@ -275,6 +276,28 @@ class ScheduleRepositoryTest {
                 plannedDepartureAt = "2026-12-18T08:00:00Z",
                 startTime = "2026-12-18T08:00:00Z",
                 nowEpochMs = 1797723900000L,
+            ),
+        )
+        assertEquals(
+            20,
+            plannerIntermediateCountdownMinutes(
+                freshness = "SCHEDULED",
+                estimatedDepartureAt = null,
+                estimatedArrivalAt = null,
+                plannedDepartureAt = "2026-12-20T00:05:00Z",
+                plannedArrivalAt = "2026-12-20T00:05:00Z",
+                nowEpochMs = 1797725100000L - 20 * 60_000L,
+            ),
+        )
+        assertEquals(
+            null,
+            plannerIntermediateCountdownMinutes(
+                freshness = "CANCELLED",
+                estimatedDepartureAt = null,
+                estimatedArrivalAt = null,
+                plannedDepartureAt = "2026-12-19T09:06:00Z",
+                plannedArrivalAt = "2026-12-19T09:06:00Z",
+                nowEpochMs = 1797671160000L - 10 * 60_000L,
             ),
         )
         assertEquals(null, parsePublishedInstantEpochMs("not-an-instant"))

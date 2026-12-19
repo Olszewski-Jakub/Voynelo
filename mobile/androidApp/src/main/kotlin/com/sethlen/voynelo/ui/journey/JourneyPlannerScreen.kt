@@ -51,6 +51,7 @@ import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.plannerIntermediateCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.itineraryClockTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
@@ -1098,6 +1099,22 @@ private fun ItineraryCard(
                         stringResource(R.string.stop_headsign_value, headsign),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                departureCountdownLabel(
+                    plannerIntermediateCountdownMinutes(
+                        freshness = stop.freshness,
+                        estimatedDepartureAt = stop.estimatedDepartureAt,
+                        estimatedArrivalAt = stop.estimatedArrivalAt,
+                        plannedDepartureAt = stop.plannedDepartureAt,
+                        plannedArrivalAt = stop.plannedArrivalAt,
+                        nowEpochMs = System.currentTimeMillis(),
+                    ),
+                    scheduleCopy(),
+                )?.let { countdown ->
+                    Text(
+                        countdown,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 val estimated = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt

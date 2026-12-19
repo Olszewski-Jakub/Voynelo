@@ -972,6 +972,10 @@ struct JourneyPlannerScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+        if let countdown = plannerIntermediateCountdownLabel(stop) {
+            Text(countdown)
+                .font(.caption)
+        }
         if let estimated = stop.estimatedDepartureAt ?? stop.estimatedArrivalAt,
            let clock = formatClock(estimated, timeZone: timeZone) {
             Text(L10n.format("plan_intermediate_estimated", clock))

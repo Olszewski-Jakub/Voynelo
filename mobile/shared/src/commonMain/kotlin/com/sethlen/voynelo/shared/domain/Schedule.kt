@@ -158,6 +158,28 @@ fun departureInstantCaption(
 }
 
 /**
+ * Countdown for a planner intermediate stop.
+ * Prefers the official estimated departure, then the estimated arrival, then the
+ * published planned departure or arrival. Cancelled, past, missing, and
+ * more-than-90-minute times stay unmarked.
+ */
+fun plannerIntermediateCountdownMinutes(
+    freshness: String?,
+    estimatedDepartureAt: String?,
+    estimatedArrivalAt: String?,
+    plannedDepartureAt: String?,
+    plannedArrivalAt: String?,
+    nowEpochMs: Long,
+): Int? {
+    return departureCountdownMinutes(
+        freshness = freshness ?: "SCHEDULED",
+        plannedDepartureAt = plannedDepartureAt?.trim()?.takeIf { it.isNotEmpty() } ?: plannedArrivalAt,
+        estimatedDepartureAt = estimatedDepartureAt?.trim()?.takeIf { it.isNotEmpty() } ?: estimatedArrivalAt,
+        nowEpochMs = nowEpochMs,
+    )
+}
+
+/**
  * Countdown for a planner transit leg.
  * Walk legs stay unmarked. The official estimated start is preferred, then the
  * published planned departure, then the routing-engine start. Cancelled, past,
