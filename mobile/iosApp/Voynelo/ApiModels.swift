@@ -314,6 +314,28 @@ struct RouteDetailResponse: Decodable, Sendable {
     let timeZone: String?
     let directions: [RouteDirection]?
     let directionsTruncated: Bool?
+
+    func replacingDirections(_ directions: [RouteDirection], truncated: Bool) -> RouteDetailResponse {
+        RouteDetailResponse(
+            id: id,
+            externalId: externalId,
+            shortName: shortName,
+            longName: longName,
+            description: description,
+            routeType: routeType,
+            mode: mode,
+            color: color,
+            textColor: textColor,
+            agencyId: agencyId,
+            providerId: providerId,
+            feedId: feedId,
+            snapshotId: snapshotId,
+            serviceDate: serviceDate,
+            timeZone: timeZone,
+            directions: directions,
+            directionsTruncated: truncated
+        )
+    }
 }
 
 struct RouteDirection: Decodable, Identifiable, Sendable {
@@ -328,6 +350,20 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     let shapeTruncated: Bool?
 
     var id: String { tripId }
+
+    func replacingShape(_ shape: [RouteShapePoint], truncated: Bool) -> RouteDirection {
+        RouteDirection(
+            directionId: directionId,
+            headsign: headsign,
+            tripId: tripId,
+            canonicalTripId: canonicalTripId,
+            shapeId: shapeId,
+            operatesOnServiceDate: operatesOnServiceDate,
+            stops: stops,
+            shape: shape,
+            shapeTruncated: truncated
+        )
+    }
 }
 
 struct TripDetailResponse: Decodable, Sendable {
@@ -390,6 +426,39 @@ struct TripDetailResponse: Decodable, Sendable {
             stopTimesTruncated: truncated,
             shape: shape,
             shapeTruncated: shapeTruncated
+        )
+    }
+
+    func replacingShape(_ shape: [RouteShapePoint], truncated: Bool) -> TripDetailResponse {
+        TripDetailResponse(
+            id: id,
+            externalId: externalId,
+            routeId: routeId,
+            routeShortName: routeShortName,
+            routeLongName: routeLongName,
+            headsign: headsign,
+            tripShortName: tripShortName,
+            directionId: directionId,
+            serviceId: serviceId,
+            shapeId: shapeId,
+            providerId: providerId,
+            feedId: feedId,
+            snapshotId: snapshotId,
+            timeZone: timeZone,
+            serviceDate: serviceDate,
+            operatesOnServiceDate: operatesOnServiceDate,
+            routeType: routeType,
+            mode: mode,
+            freshness: freshness,
+            provenance: provenance,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            realtimeApplied: realtimeApplied,
+            realtimeStaleRejected: realtimeStaleRejected,
+            stopTimes: stopTimes,
+            stopTimesTruncated: stopTimesTruncated,
+            shape: shape,
+            shapeTruncated: truncated
         )
     }
 }

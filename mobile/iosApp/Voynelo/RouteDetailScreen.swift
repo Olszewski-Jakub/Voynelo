@@ -9,6 +9,8 @@ struct RouteDetailScreen: View {
     @State private var routeDate = ""
     @State private var dateError: String?
     @State private var timetable: RouteDeparturesResponse?
+    @State private var loadingMoreDirections = false // pragma: allowlist secret
+    @State private var loadingShapeTripId: String?
     @State private var timetableFailed = false // pragma: allowlist secret
 
     var body: some View {
@@ -204,6 +206,10 @@ struct RouteDetailScreen: View {
                 Text(L10n.t("route_bounded_patterns"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                Button(L10n.t("route_directions_load_more")) {
+                    Task { await loadMoreDirections(current: route) }
+                }
+                .disabled(loadingMoreDirections)
             }
             ForEach(directions) { direction in
                 VStack(alignment: .leading, spacing: 8) {
@@ -238,6 +244,10 @@ struct RouteDetailScreen: View {
                             Text(L10n.t("shape_truncated"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            Button(L10n.t("shape_load_more")) {
+                                Task { await loadMoreShape(current: route, direction: direction) }
+                            }
+                            .disabled(loadingShapeTripId != nil)
                         }
                     } else {
                         Text(L10n.t("shape_missing"))
@@ -351,6 +361,63 @@ struct RouteDetailScreen: View {
             phase = .error(error.localizedDescription)
         }
     }
+    @MainActor
+    private func loadMoreDirections(current: RouteDetailResponse) async {
+        let shown = current.directions ?? []
+        guard current.directionsTruncated == true, !loadingMoreDirections, shown.count < 10_000 else { return }
+        loadingMoreDirections = true
+        defer { loadingMoreDirections = false } // pragma: allowlist secret
+        do {
+            let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
+            let page = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+                routeId: routeId,
+                serviceDate: requested.isEmpty ? nil : requested,
+                directionOffset: shown.count
+            )
+            var seen = Set(shown.map(\.tripId))
+            var merged = shown
+            for direction in page.directions ?? [] where seen.insert(direction.tripId).inserted {
+                merged.append(direction)
+            }
+            let truncated = page.directionsTruncated == true && merged.count < 10_000
+            phase = .content(current.replacingDirections(merged, truncated: truncated))
+        } catch {
+            // Keep the patterns already shown. The truncated note stays so the next page can be retried.
+        }
+    }
+
+    @MainActor
+    private func loadMoreShape(current: RouteDetailResponse, direction: RouteDirection) async {
+        let shownDirections = current.directions ?? []
+        guard let index = shownDirections.firstIndex(where: { $0.tripId == direction.tripId }) else { return }
+        let shown = direction.shape ?? []
+        guard direction.shapeTruncated == true, loadingShapeTripId == nil, shown.count < 10_000 else { return }
+        loadingShapeTripId = direction.tripId
+        defer { loadingShapeTripId = nil }
+        do {
+            let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
+            let page = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+                routeId: routeId,
+                serviceDate: requested.isEmpty ? nil : requested,
+                directionOffset: index,
+                shapeOffset: shown.count
+            )
+            guard let incoming = (page.directions ?? []).first(where: { $0.tripId == direction.tripId }) else { return }
+            var seen = Set(shown.map(\.sequence))
+            var merged = shown
+            for point in incoming.shape ?? [] where seen.insert(point.sequence).inserted {
+                merged.append(point)
+            }
+            let truncated = incoming.shapeTruncated == true && merged.count < 10_000
+            let updated = shownDirections.map { item in
+                item.tripId == direction.tripId ? item.replacingShape(merged, truncated: truncated) : item
+            }
+            phase = .content(current.replacingDirections(updated, truncated: current.directionsTruncated == true))
+        } catch {
+            // Keep the shape points already shown.
+        }
+    }
+
 }
 
 private extension Color {

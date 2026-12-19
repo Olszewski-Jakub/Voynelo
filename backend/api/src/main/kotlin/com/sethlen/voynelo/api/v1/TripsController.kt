@@ -29,7 +29,9 @@ class TripsController(
                 "on the requested service date. Published times stay unchanged. " +
                 "Stale trip updates are rejected. serviceDate defaults to the agency local date. " +
                 "Stop times are returned 400 at a time. stopOffset skips earlier stops. " +
-                "stopTimesTruncated is true when more stop times exist past this page.",
+                "stopTimesTruncated is true when more stop times exist past this page. " +
+                "Shape points are returned 4000 at a time. shapeOffset skips earlier points. " +
+                "shapeTruncated is true when more shape points exist past this page.",
     )
     fun trip(
         @PathVariable providerId: String,
@@ -39,8 +41,9 @@ class TripsController(
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         serviceDate: LocalDate?,
         @RequestParam(defaultValue = "0") stopOffset: Int,
+        @RequestParam(defaultValue = "0") shapeOffset: Int,
     ): TripDetailResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
-        return tripDetailMergeService.tripById(id, serviceDate, stopOffset)
+        return tripDetailMergeService.tripById(id, serviceDate, stopOffset, shapeOffset)
     }
 }

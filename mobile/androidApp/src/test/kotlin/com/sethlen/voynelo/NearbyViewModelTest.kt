@@ -301,6 +301,8 @@ private class FakeSchedule(
         feedId: String,
         externalId: String,
         serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
     ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
 
 
@@ -318,6 +320,7 @@ private class FakeSchedule(
         externalId: String,
         serviceDate: String?,
         stopOffset: Int,
+        shapeOffset: Int,
     ): Result<com.sethlen.voynelo.shared.domain.TripDetail> = // pragma: allowlist secret
         Result.failure(UnsupportedOperationException())
 

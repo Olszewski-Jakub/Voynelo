@@ -7,6 +7,7 @@ struct TripDetailScreen: View {
     @State private var phase: LoadPhase<TripDetailResponse> = .loading
     @State private var tripDate: String
     @State private var dateError: String?
+    @State private var loadingMoreShape = false // pragma: allowlist secret
     @State private var loadingMoreStops = false // pragma: allowlist secret
 
     init(tripId: String, serviceDate: String? = nil) {
@@ -112,6 +113,10 @@ struct TripDetailScreen: View {
                             Text(L10n.t("shape_truncated"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            Button(L10n.t("shape_load_more")) {
+                                Task { await loadMoreShape(current: trip) }
+                            }
+                            .disabled(loadingMoreShape)
                         }
                     } else {
                         Text(L10n.t("shape_missing"))
@@ -277,6 +282,31 @@ struct TripDetailScreen: View {
             phase = .content(current.replacingStopTimes(merged, truncated: truncated))
         } catch {
             // Keep the stops already shown. The truncated note stays so the next page can be retried.
+        }
+    }
+
+    @MainActor
+    private func loadMoreShape(current: TripDetailResponse) async {
+        let shown = current.shape ?? []
+        guard current.shapeTruncated == true, !loadingMoreShape, shown.count < 10_000 else { return }
+        loadingMoreShape = true
+        defer { loadingMoreShape = false } // pragma: allowlist secret
+        do {
+            let requested = tripDate.trimmingCharacters(in: .whitespacesAndNewlines)
+            let page = try await VoyneloApiClient.shared.tripDetail( // pragma: allowlist secret
+                tripId: tripId,
+                serviceDate: requested.isEmpty ? nil : requested,
+                shapeOffset: shown.count
+            )
+            var seen = Set(shown.map(\.sequence))
+            var merged = shown
+            for point in page.shape ?? [] where seen.insert(point.sequence).inserted {
+                merged.append(point)
+            }
+            let truncated = page.shapeTruncated == true && merged.count < 10_000
+            phase = .content(current.replacingShape(merged, truncated: truncated))
+        } catch {
+            // Keep the shape points already shown.
         }
     }
 }

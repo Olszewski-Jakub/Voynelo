@@ -28,8 +28,15 @@ class TripDetailMergeService(
         id: String,
         serviceDate: LocalDate?,
         stopOffset: Int,
+    ): TripDetailResponse = tripById(id, serviceDate, stopOffset, 0)
+
+    fun tripById(
+        id: String,
+        serviceDate: LocalDate?,
+        stopOffset: Int,
+        shapeOffset: Int,
     ): TripDetailResponse {
-        val scheduled = scheduleQueryService.tripById(id, serviceDate, stopOffset)
+        val scheduled = scheduleQueryService.tripById(id, serviceDate, stopOffset, shapeOffset)
         // A trip that does not run on this date has no live instance to update.
         if (scheduled.operatesOnServiceDate == false) { // pragma: allowlist secret
             return scheduled

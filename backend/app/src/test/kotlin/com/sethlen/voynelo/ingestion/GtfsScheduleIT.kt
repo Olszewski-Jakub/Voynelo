@@ -180,6 +180,53 @@ class GtfsScheduleIT {
         assertThat(detail.directions.map { it.canonicalTripId })
             .allMatch { it.startsWith("xx-aurora.transit/schedules/") }
 
+        assertThat(detail.directions.size).isGreaterThan(1)
+        val firstDirectionTrip = detail.directions.first().tripId
+        val secondDirectionTrip = detail.directions[1].tripId
+        val firstShapeSequence = detail.directions.first().shape[1].sequence
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+                param("directionOffset", "1")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.directions[0].tripId") { value(secondDirectionTrip) }
+                jsonPath("$.directionsTruncated") { value(false) } // pragma: allowlist secret
+            }
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+                param("shapeOffset", "1")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.directions[0].tripId") { value(firstDirectionTrip) }
+                jsonPath("$.directions[0].shape[0].sequence") { value(firstShapeSequence) }
+            }
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                accept = MediaType.APPLICATION_JSON
+                param("directionOffset", "10001")
+            }.andExpect {
+                status { isBadRequest() }
+            }
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:owl:out") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-19")
+                param("shapeOffset", "1")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.shape[0].sequence") { value(2) }
+                jsonPath("$.shapeTruncated") { value(false) } // pragma: allowlist secret
+            }
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:owl:out") {
+                accept = MediaType.APPLICATION_JSON
+                param("shapeOffset", "10001")
+            }.andExpect {
+                status { isBadRequest() }
+            }
+
         mockMvc
             .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
                 accept = MediaType.APPLICATION_JSON

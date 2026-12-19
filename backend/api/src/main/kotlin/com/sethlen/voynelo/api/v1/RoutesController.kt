@@ -28,7 +28,10 @@ class RoutesController(
         description =
             "Canonical route id is providerId/feedId/externalId. Representative trips are chosen " +
                 "from patterns that operate on the requested service date when one exists. " +
-                "serviceDate defaults to the agency local date.",
+                "serviceDate defaults to the agency local date. " +
+                "Directions are returned 12 at a time. directionOffset skips earlier patterns. " +
+                "Shape points are returned 4000 at a time. shapeOffset skips earlier points on each returned pattern. " +
+                "directionsTruncated and shapeTruncated stay true when more published rows exist past this page.",
     )
     fun route(
         @PathVariable providerId: String,
@@ -37,9 +40,11 @@ class RoutesController(
         @RequestParam(required = false) // pragma: allowlist secret
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
         serviceDate: LocalDate?,
+        @RequestParam(defaultValue = "0") directionOffset: Int,
+        @RequestParam(defaultValue = "0") shapeOffset: Int,
     ): RouteDetailResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
-        return scheduleQueryService.routeById(id, serviceDate)
+        return scheduleQueryService.routeById(id, serviceDate, directionOffset, shapeOffset)
     }
 
     @GetMapping("/routes/{providerId}/{feedId}/{externalId}/departures")

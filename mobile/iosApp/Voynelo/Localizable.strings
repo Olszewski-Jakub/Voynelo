@@ -99,6 +99,8 @@
 "map_unavailable" = "Map unavailable";
 "google_maps_key_required" = "Google Maps key required";
 "shape_truncated" = "Shape points were truncated at the API bound.";
+"shape_load_more" = "Show more shape points";
+"route_directions_load_more" = "Show more patterns";
 "shape_missing" = "No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.";
 "stop_times_truncated" = "Stop times were truncated at the API bound.";
 "schedule_only_live_updates" = "Schedule snapshot only — %@. Live trip updates are not merged on this screen.";

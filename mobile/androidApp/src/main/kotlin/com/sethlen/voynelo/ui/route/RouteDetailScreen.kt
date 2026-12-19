@@ -143,7 +143,15 @@ fun RouteDetailScreen(
                         Text(stringResource(R.string.service_date_named, it), style = MaterialTheme.typography.bodySmall)
                     }
                     RouteTimetable(ui.timetable, route.serviceDate, onOpenTrip)
-                    RoutePatterns(route, onOpenTrip, onOpenStop)
+                    RoutePatterns(
+                        route = route,
+                        loadingMoreDirections = ui.loadingMoreDirections,
+                        loadingShapeTripId = ui.loadingShapeTripId,
+                        onOpenTrip = onOpenTrip,
+                        onOpenStop = onOpenStop,
+                        onLoadMoreDirections = viewModel::loadMoreDirections,
+                        onLoadMoreShape = viewModel::loadMoreShape,
+                    )
                     Text(
                         stringResource(R.string.schedule_snapshot_no_tracking),
                         style = MaterialTheme.typography.bodySmall,
@@ -300,8 +308,12 @@ private fun RouteDateControls(
 @Composable
 private fun RoutePatterns(
     route: RouteDetail,
+    loadingMoreDirections: Boolean,
+    loadingShapeTripId: String?,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
+    onLoadMoreDirections: () -> Unit,
+    onLoadMoreShape: (tripId: String) -> Unit,
 ) {
     if (route.directions.isEmpty()) {
         Text(
@@ -317,6 +329,12 @@ private fun RoutePatterns(
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 16.dp),
         )
+        TextButton(
+            onClick = onLoadMoreDirections,
+            enabled = !loadingMoreDirections,
+        ) {
+            Text(stringResource(R.string.route_directions_load_more))
+        }
     }
     val mapConfig = MapStyleConfig.fromBuildConfig()
     route.directions.forEach { direction ->
@@ -324,8 +342,10 @@ private fun RoutePatterns(
             direction,
             mapConfig?.mapsApiKeyPresent == true,
             route.serviceDate,
+            loadingShape = loadingShapeTripId == direction.tripId,
             onOpenTrip,
             onOpenStop,
+            onLoadMoreShape,
         )
     }
 }
@@ -335,8 +355,10 @@ private fun RouteDirectionBlock(
     direction: RouteDirection,
     mapsReady: Boolean,
     serviceDate: String?,
+    loadingShape: Boolean,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
+    onLoadMoreShape: (tripId: String) -> Unit,
 ) {
     val title = direction.headsign ?: stringResource(R.string.route_direction, direction.directionId?.toString() ?: "—")
     Text(
@@ -379,6 +401,12 @@ private fun RouteDirectionBlock(
                 stringResource(R.string.shape_truncated),
                 style = MaterialTheme.typography.bodySmall,
             )
+            TextButton(
+                onClick = { onLoadMoreShape(direction.tripId) },
+                enabled = !loadingShape,
+            ) {
+                Text(stringResource(R.string.shape_load_more))
+            }
         }
     } else {
         Text(

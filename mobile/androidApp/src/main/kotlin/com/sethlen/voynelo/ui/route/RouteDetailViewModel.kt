@@ -26,6 +26,8 @@ sealed interface RouteDetailUiState {
     data class Content(
         val route: RouteDetail,
         val timetable: RouteDeparturesResponse? = null,
+        val loadingMoreDirections: Boolean = false, // pragma: allowlist secret
+        val loadingShapeTripId: String? = null,
     ) : RouteDetailUiState
 }
 
@@ -110,6 +112,92 @@ class RouteDetailViewModel(
                             error = error,
                             offline = error.isOffline(),
                         )
+                },
+            )
+        }
+    }
+
+    fun loadMoreDirections() {
+        val content = _state.value as? RouteDetailUiState.Content ?: return
+        val id = routeId ?: return
+        if (!content.route.directionsTruncated || content.loadingMoreDirections) return
+        if (content.route.directions.size >= 10_000) return
+        _state.value = content.copy(loadingMoreDirections = true)
+        val requestedDate = _routeDate.value.trim().ifEmpty { null }
+        viewModelScope.launch {
+            getRouteDetail(
+                id.providerId,
+                id.feedId,
+                id.externalId,
+                requestedDate,
+                content.route.directions.size,
+            ).fold(
+                onSuccess = { page ->
+                    val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
+                    val seen = latest.route.directions.map { it.tripId }.toSet()
+                    val merged = latest.route.directions + page.directions.filter { it.tripId !in seen }
+                    _state.value =
+                        latest.copy(
+                            route =
+                                latest.route.copy(
+                                    directions = merged,
+                                    directionsTruncated = page.directionsTruncated && merged.size < 10_000,
+                                ),
+                            loadingMoreDirections = false, // pragma: allowlist secret
+                        )
+                },
+                onFailure = {
+                    val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
+                    _state.value = latest.copy(loadingMoreDirections = false) // pragma: allowlist secret
+                },
+            )
+        }
+    }
+
+    fun loadMoreShape(tripId: String) {
+        val content = _state.value as? RouteDetailUiState.Content ?: return
+        val id = routeId ?: return
+        val index = content.route.directions.indexOfFirst { it.tripId == tripId }
+        if (index < 0) return
+        val direction = content.route.directions[index]
+        if (!direction.shapeTruncated || content.loadingShapeTripId != null) return
+        if (direction.shape.size >= 10_000) return
+        _state.value = content.copy(loadingShapeTripId = tripId)
+        val requestedDate = _routeDate.value.trim().ifEmpty { null }
+        viewModelScope.launch {
+            getRouteDetail(
+                id.providerId,
+                id.feedId,
+                id.externalId,
+                requestedDate,
+                index,
+                direction.shape.size,
+            ).fold(
+                onSuccess = { page ->
+                    val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
+                    val incoming = page.directions.firstOrNull { it.tripId == tripId }
+                    val updated =
+                        latest.route.directions.map { current ->
+                            if (current.tripId != tripId || incoming == null) {
+                                current
+                            } else {
+                                val seen = current.shape.map { it.sequence }.toSet()
+                                val shape = current.shape + incoming.shape.filter { it.sequence !in seen }
+                                current.copy(
+                                    shape = shape,
+                                    shapeTruncated = incoming.shapeTruncated && shape.size < 10_000,
+                                )
+                            }
+                        }
+                    _state.value =
+                        latest.copy(
+                            route = latest.route.copy(directions = updated),
+                            loadingShapeTripId = null,
+                        )
+                },
+                onFailure = {
+                    val latest = _state.value as? RouteDetailUiState.Content ?: return@fold
+                    _state.value = latest.copy(loadingShapeTripId = null)
                 },
             )
         }

@@ -231,7 +231,16 @@ class ScheduleQueryService(
     fun routeById(
         id: String,
         serviceDate: LocalDate? = null,
+    ): RouteDetailResponse = routeById(id, serviceDate, 0, 0)
+
+    fun routeById(
+        id: String,
+        serviceDate: LocalDate?,
+        directionOffset: Int,
+        shapeOffset: Int,
     ): RouteDetailResponse {
+        require(directionOffset in 0..MAX_SEARCH_OFFSET) { "directionOffset must be between 0 and $MAX_SEARCH_OFFSET" }
+        require(shapeOffset in 0..MAX_SEARCH_OFFSET) { "shapeOffset must be between 0 and $MAX_SEARCH_OFFSET" }
         val canonical = CanonicalId.parse(id)
         val routes =
             jdbcTemplate.query(
@@ -260,7 +269,7 @@ class ScheduleQueryService(
             runCatching { ZoneId.of(route.timeZone ?: "UTC") }
                 .getOrDefault(java.time.ZoneOffset.UTC)
         val date = serviceDate ?: LocalDate.now(zone)
-        val loaded = loadRouteDirections(route, date)
+        val loaded = loadRouteDirections(route, date, directionOffset, shapeOffset)
         return route.copy(
             serviceDate = date,
             timeZone = zone.id,
@@ -403,8 +412,16 @@ class ScheduleQueryService(
         id: String,
         serviceDate: LocalDate?,
         stopOffset: Int,
+    ): TripDetailResponse = tripById(id, serviceDate, stopOffset, 0)
+
+    fun tripById(
+        id: String,
+        serviceDate: LocalDate?,
+        stopOffset: Int,
+        shapeOffset: Int,
     ): TripDetailResponse {
         require(stopOffset in 0..MAX_SEARCH_OFFSET) { "stopOffset must be between 0 and $MAX_SEARCH_OFFSET" }
+        require(shapeOffset in 0..MAX_SEARCH_OFFSET) { "shapeOffset must be between 0 and $MAX_SEARCH_OFFSET" }
         val canonical = CanonicalId.parse(id)
         val trips =
             jdbcTemplate.query(
@@ -458,7 +475,7 @@ class ScheduleQueryService(
                 .getOrDefault(java.time.ZoneOffset.UTC)
         val date = serviceDate ?: LocalDate.now(zone)
         val stopLoad = loadTripStopTimes(trip.snapshotId, trip.externalId, date, trip.timeZone, stopOffset)
-        val shapeLoad = loadShape(trip.snapshotId, trip.shapeId)
+        val shapeLoad = loadShape(trip.snapshotId, trip.shapeId, shapeOffset)
         val operates = trip.serviceId in activeServiceIds(trip.snapshotId, date)
         return trip.copy(
             serviceDate = date,
@@ -737,6 +754,8 @@ class ScheduleQueryService(
     private fun loadRouteDirections(
         route: RouteDetailResponse,
         serviceDate: LocalDate,
+        directionOffset: Int,
+        shapeOffset: Int,
     ): DirectionsLoad {
         val active = activeServiceIds(route.snapshotId, serviceDate).toSet()
         val trips =
@@ -780,10 +799,11 @@ class ScheduleQueryService(
                         { it.first.tripId },
                     ),
                 )
-        val truncated = patterns.size > MAX_ROUTE_DIRECTIONS
+        val remaining = patterns.drop(directionOffset)
+        val truncated = remaining.size > MAX_ROUTE_DIRECTIONS
         val directions =
-            patterns.take(MAX_ROUTE_DIRECTIONS).map { (trip, operates) ->
-                val shapeLoad = loadShape(route.snapshotId, trip.shapeId)
+            remaining.take(MAX_ROUTE_DIRECTIONS).map { (trip, operates) ->
+                val shapeLoad = loadShape(route.snapshotId, trip.shapeId, shapeOffset)
                 RouteDirection(
                     directionId = trip.directionId,
                     headsign = trip.headsign,
@@ -872,6 +892,7 @@ class ScheduleQueryService(
     private fun loadShape(
         snapshotId: UUID,
         shapeId: String?,
+        shapeOffset: Int,
     ): ShapeLoad {
         if (shapeId.isNullOrBlank()) {
             return ShapeLoad(emptyList(), truncated = false) // pragma: allowlist secret
@@ -884,6 +905,7 @@ class ScheduleQueryService(
                 WHERE snapshot_id = ? AND shape_id = ?
                 ORDER BY shape_pt_sequence
                 LIMIT ?
+                OFFSET ?
                 """.trimIndent(),
                 { rs, _ ->
                     RouteShapePoint(
@@ -895,6 +917,7 @@ class ScheduleQueryService(
                 snapshotId,
                 shapeId,
                 MAX_SHAPE_POINTS + 1,
+                shapeOffset,
             )
         val truncated = points.size > MAX_SHAPE_POINTS
         return ShapeLoad(points.take(MAX_SHAPE_POINTS), truncated)

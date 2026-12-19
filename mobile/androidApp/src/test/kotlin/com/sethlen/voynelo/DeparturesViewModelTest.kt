@@ -233,6 +233,8 @@ private class FakeDeparturesSchedule(
         feedId: String,
         externalId: String,
         serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
     ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
 
 
@@ -250,6 +252,7 @@ private class FakeDeparturesSchedule(
         externalId: String,
         serviceDate: String?,
         stopOffset: Int,
+        shapeOffset: Int,
     ): Result<TripDetail> = Result.failure(UnsupportedOperationException())
 
     override suspend fun stopDetail(

@@ -295,6 +295,41 @@ class ScheduleRepositoryTest {
         }
 
     @Test
+    fun `route detail sends the requested direction and shape offsets`() =
+        runTest {
+            var directionOffset: String? = "unset"
+            var shapeOffset: String? = "unset"
+            val engine =
+                MockEngine { request ->
+                    directionOffset = request.url.parameters["directionOffset"]
+                    shapeOffset = request.url.parameters["shapeOffset"]
+                    respond(
+                        content = ROUTE_DIRECTIONS_JSON,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            val client =
+                HttpClient(engine) {
+                    install(ContentNegotiation) {
+                        json(Json { ignoreUnknownKeys = true })
+                    }
+                }
+            GetRouteDetailUseCase(
+                KtorScheduleRepository(client, InMemoryScheduleCache(), clock),
+            )(
+                "xx-aurora",
+                "transit",
+                "aurora:bus1",
+                "2026-12-18",
+                1,
+                1,
+            ).getOrThrow()
+            assertEquals("1", directionOffset)
+            assertEquals("1", shapeOffset)
+        }
+
+    @Test
     fun `trip detail sends the requested service date`() =
         runTest {
             var seen: String? = "unset"

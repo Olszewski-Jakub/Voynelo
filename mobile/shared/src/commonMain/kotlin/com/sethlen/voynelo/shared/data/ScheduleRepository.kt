@@ -38,6 +38,8 @@ interface ScheduleRepository {
         feedId: String,
         externalId: String,
         serviceDate: String? = null,
+        directionOffset: Int = 0,
+        shapeOffset: Int = 0,
     ): Result<RouteDetail>
 
     suspend fun routeDepartures(
@@ -53,6 +55,7 @@ interface ScheduleRepository {
         externalId: String,
         serviceDate: String? = null,
         stopOffset: Int = 0,
+        shapeOffset: Int = 0,
     ): Result<TripDetail>
 
     suspend fun stopDetail(
@@ -133,11 +136,15 @@ class KtorScheduleRepository(
         feedId: String,
         externalId: String,
         serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
     ): Result<RouteDetail> =
         try {
             val response =
                 client.get("v1/routes/$providerId/$feedId/$externalId") {
                     serviceDate?.takeIf { it.isNotBlank() }?.let { parameter("serviceDate", it) }
+                    if (directionOffset > 0) parameter("directionOffset", directionOffset)
+                    if (shapeOffset > 0) parameter("shapeOffset", shapeOffset)
                 }
             when {
                 response.status.value == 404 ->
@@ -193,12 +200,14 @@ class KtorScheduleRepository(
         externalId: String,
         serviceDate: String?,
         stopOffset: Int,
+        shapeOffset: Int,
     ): Result<TripDetail> =
         try {
             val response =
                 client.get("v1/trips/$providerId/$feedId/$externalId") {
                     serviceDate?.let { parameter("serviceDate", it) }
                     if (stopOffset > 0) parameter("stopOffset", stopOffset)
+                    if (shapeOffset > 0) parameter("shapeOffset", shapeOffset)
                 }
             when {
                 response.status.value == 404 ->

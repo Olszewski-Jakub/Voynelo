@@ -104,9 +104,11 @@ fun TripDetailScreen(
                     TripDetailContent(
                         trip = ui.trip,
                         loadingMoreStops = ui.loadingMoreStops,
+                        loadingMoreShape = ui.loadingMoreShape,
                         onOpenStop = onOpenStop,
                         onOpenRoute = onOpenRoute,
                         onLoadMoreStops = viewModel::loadMoreStops,
+                        onLoadMoreShape = viewModel::loadMoreShape,
                     )
             }
         }
@@ -148,9 +150,11 @@ private fun TripDateControls(
 private fun TripDetailContent(
     trip: TripDetail,
     loadingMoreStops: Boolean,
+    loadingMoreShape: Boolean,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     onLoadMoreStops: () -> Unit,
+    onLoadMoreShape: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val mapsReady = MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true
@@ -207,6 +211,12 @@ private fun TripDetailContent(
             }
             if (trip.shapeTruncated) {
                 Text(stringResource(R.string.shape_truncated), style = MaterialTheme.typography.bodySmall)
+                TextButton(
+                    onClick = onLoadMoreShape,
+                    enabled = !loadingMoreShape,
+                ) {
+                    Text(stringResource(R.string.shape_load_more))
+                }
             }
         } else {
             Text(

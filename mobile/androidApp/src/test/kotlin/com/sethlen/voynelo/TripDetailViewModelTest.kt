@@ -120,6 +120,8 @@ private class FakeTripSchedule : ScheduleRepository {
         feedId: String,
         externalId: String,
         serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
     ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
 
 
@@ -137,6 +139,7 @@ private class FakeTripSchedule : ScheduleRepository {
         externalId: String,
         serviceDate: String?,
         stopOffset: Int,
+        shapeOffset: Int,
     ): Result<TripDetail> {
         queryCount += 1
         lastServiceDate = serviceDate

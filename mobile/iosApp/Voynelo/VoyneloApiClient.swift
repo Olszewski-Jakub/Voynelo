@@ -183,7 +183,12 @@ actor VoyneloApiClient { // pragma: allowlist secret
         return try await get(components.url!)
     }
 
-    func routeDetail(routeId: String, serviceDate: String? = nil) async throws -> RouteDetailResponse {
+    func routeDetail(
+        routeId: String,
+        serviceDate: String? = nil,
+        directionOffset: Int = 0,
+        shapeOffset: Int = 0
+    ) async throws -> RouteDetailResponse {
         guard let parts = CanonicalTransitId.parts(of: routeId) else {
             throw ApiClientError.invalidCanonicalId(routeId)
         }
@@ -195,13 +200,23 @@ actor VoyneloApiClient { // pragma: allowlist secret
             encodePathSegment(parts.externalId),
         ].joined(separator: "/")
         var components = URLComponents(url: apiURL(path), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        var items: [URLQueryItem] = []
         if let serviceDate, !serviceDate.isEmpty {
-            components.queryItems = [URLQueryItem(name: "serviceDate", value: serviceDate)]
+            items.append(URLQueryItem(name: "serviceDate", value: serviceDate))
+        }
+        if directionOffset > 0 {
+            items.append(URLQueryItem(name: "directionOffset", value: String(directionOffset)))
+        }
+        if shapeOffset > 0 {
+            items.append(URLQueryItem(name: "shapeOffset", value: String(shapeOffset)))
+        }
+        if !items.isEmpty {
+            components.queryItems = items
         }
         return try await get(components.url!)
     }
 
-    func tripDetail(tripId: String, serviceDate: String? = nil, stopOffset: Int = 0) async throws -> TripDetailResponse {
+    func tripDetail(tripId: String, serviceDate: String? = nil, stopOffset: Int = 0, shapeOffset: Int = 0) async throws -> TripDetailResponse {
         guard let parts = CanonicalTransitId.parts(of: tripId) else {
             throw ApiClientError.invalidCanonicalId(tripId)
         }
@@ -219,6 +234,9 @@ actor VoyneloApiClient { // pragma: allowlist secret
         }
         if stopOffset > 0 {
             items.append(URLQueryItem(name: "stopOffset", value: String(stopOffset)))
+        }
+        if shapeOffset > 0 {
+            items.append(URLQueryItem(name: "shapeOffset", value: String(shapeOffset)))
         }
         if !items.isEmpty {
             components.queryItems = items

@@ -100,6 +100,8 @@ private class FakeRouteSchedule : ScheduleRepository {
         feedId: String,
         externalId: String,
         serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
     ): Result<RouteDetail> {
         queryCount += 1
         lastServiceDate = serviceDate
@@ -159,6 +161,7 @@ private class FakeRouteSchedule : ScheduleRepository {
         externalId: String,
         serviceDate: String?,
         stopOffset: Int,
+        shapeOffset: Int,
     ): Result<TripDetail> = Result.failure(UnsupportedOperationException())
 
     override suspend fun stopDetail(

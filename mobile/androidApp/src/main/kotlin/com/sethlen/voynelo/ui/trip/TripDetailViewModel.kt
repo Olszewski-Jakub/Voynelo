@@ -24,6 +24,7 @@ sealed interface TripDetailUiState {
     data class Content(
         val trip: TripDetail,
         val loadingMoreStops: Boolean = false, // pragma: allowlist secret
+        val loadingMoreShape: Boolean = false, // pragma: allowlist secret
     ) : TripDetailUiState
 }
 
@@ -141,6 +142,44 @@ class TripDetailViewModel(
                 onFailure = {
                     val latest = _state.value as? TripDetailUiState.Content ?: return@fold
                     _state.value = latest.copy(loadingMoreStops = false) // pragma: allowlist secret
+                },
+            )
+        }
+    }
+
+    fun loadMoreShape() {
+        val content = _state.value as? TripDetailUiState.Content ?: return
+        val id = tripId ?: return
+        if (!content.trip.shapeTruncated || content.loadingMoreShape) return
+        if (content.trip.shape.size >= 10_000) return
+        _state.value = content.copy(loadingMoreShape = true)
+        val requestedDate = _tripDate.value.trim().ifEmpty { null }
+        viewModelScope.launch {
+            getTripDetail(
+                id.providerId,
+                id.feedId,
+                id.externalId,
+                requestedDate,
+                0,
+                content.trip.shape.size,
+            ).fold(
+                onSuccess = { page ->
+                    val latest = _state.value as? TripDetailUiState.Content ?: return@fold
+                    val seen = latest.trip.shape.map { it.sequence }.toSet()
+                    val shape = latest.trip.shape + page.shape.filter { it.sequence !in seen }
+                    _state.value =
+                        latest.copy(
+                            trip =
+                                latest.trip.copy(
+                                    shape = shape,
+                                    shapeTruncated = page.shapeTruncated && shape.size < 10_000,
+                                ),
+                            loadingMoreShape = false, // pragma: allowlist secret
+                        )
+                },
+                onFailure = {
+                    val latest = _state.value as? TripDetailUiState.Content ?: return@fold
+                    _state.value = latest.copy(loadingMoreShape = false) // pragma: allowlist secret
                 },
             )
         }

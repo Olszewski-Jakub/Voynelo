@@ -111,6 +111,8 @@ private class FakeFavouriteSchedule(
         feedId: String,
         externalId: String,
         serviceDate: String?,
+        directionOffset: Int,
+        shapeOffset: Int,
     ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
 
     override suspend fun routeDepartures(
@@ -126,6 +128,7 @@ private class FakeFavouriteSchedule(
         externalId: String,
         serviceDate: String?,
         stopOffset: Int,
+        shapeOffset: Int,
     ): Result<TripDetail> = Result.failure(UnsupportedOperationException())
 
     override suspend fun stopDetail(

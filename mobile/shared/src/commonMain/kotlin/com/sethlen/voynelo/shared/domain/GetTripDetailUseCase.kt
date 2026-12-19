@@ -12,8 +12,9 @@ class GetTripDetailUseCase(
         externalId: String,
         serviceDate: String? = null,
         stopOffset: Int = 0,
+        shapeOffset: Int = 0,
     ): Result<TripDetail> =
-        repository.tripDetail(providerId, feedId, externalId, serviceDate, stopOffset).fold(
+        repository.tripDetail(providerId, feedId, externalId, serviceDate, stopOffset, shapeOffset).fold(
             onSuccess = { Result.success(it) },
             onFailure = { throwable ->
                 val error =
