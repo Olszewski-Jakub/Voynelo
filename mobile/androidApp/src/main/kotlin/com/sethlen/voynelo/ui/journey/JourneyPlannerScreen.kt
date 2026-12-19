@@ -410,6 +410,17 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                         alert.effect?.let {
                             Text(stringResource(R.string.plan_effect, it), style = MaterialTheme.typography.bodySmall)
                         }
+                        alert.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+                            Text(
+                                stringResource(
+                                    R.string.source_received,
+                                    source,
+                                    alert.receivedAt?.takeIf { it.isNotBlank() }
+                                        ?: stringResource(R.string.freshness_unknown).lowercase(),
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                     }
                 }
             }

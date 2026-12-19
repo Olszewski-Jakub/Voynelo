@@ -348,6 +348,11 @@ struct JourneyPlannerScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                if let source = alert.sourceTimestamp, !source.isEmpty {
+                                    Text(L10n.format("source_received", source, alert.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         }
                     }

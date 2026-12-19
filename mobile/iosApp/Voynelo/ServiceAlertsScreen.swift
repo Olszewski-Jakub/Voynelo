@@ -211,6 +211,11 @@ private struct AlertRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
+            if let source = alert.sourceTimestamp, !source.isEmpty {
+                Text(L10n.format("source_received", source, alert.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

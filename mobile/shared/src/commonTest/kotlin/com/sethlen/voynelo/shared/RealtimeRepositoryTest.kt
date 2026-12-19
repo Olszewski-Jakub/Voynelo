@@ -61,6 +61,8 @@ class RealtimeRepositoryTest {
             assertEquals("STOP_MOVED", response.alerts.single().effect)
             assertEquals("CONSTRUCTION", response.alerts.single().cause)
             assertEquals("LIVE_OPERATOR", response.freshness)
+            assertEquals("2026-03-16T12:00:00Z", response.alerts.single().sourceTimestamp)
+            assertEquals("2026-03-16T12:00:01Z", response.alerts.single().receivedAt)
         }
 
     @Test
@@ -95,6 +97,7 @@ class RealtimeRepositoryTest {
             assertEquals(1, response.alerts.size)
             assertEquals("STOP_MOVED", response.alerts.single().effect)
             assertEquals("LIVE_OPERATOR", response.freshness)
+            assertEquals("2026-03-16T12:00:00Z", response.alerts.single().sourceTimestamp)
             val unloaded =
                 GetDisruptionsUseCase(repository(HttpStatusCode.OK, DISRUPTIONS_UNLOADED_JSON))().getOrThrow()
             assertTrue(unloaded.alerts.isEmpty())
@@ -190,7 +193,9 @@ class RealtimeRepositoryTest {
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
                   "activeStart":"2026-03-16T08:00:00Z",
                   "activeEnd":null,
-                  "freshness":"LIVE_OPERATOR"
+                  "freshness":"LIVE_OPERATOR",
+                  "sourceTimestamp":"2026-03-16T12:00:00Z",
+                  "receivedAt":"2026-03-16T12:00:01Z"
                 }
               ],
               "notes":["Synthetic/local protobuf only."]
@@ -239,7 +244,9 @@ class RealtimeRepositoryTest {
                   "headerText":"Harbour works",
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
-                  "freshness":"LIVE_OPERATOR"
+                  "freshness":"LIVE_OPERATOR",
+                  "sourceTimestamp":"2026-03-16T12:00:00Z",
+                  "receivedAt":"2026-03-16T12:00:01Z"
                 }
               ],
               "feeds":[

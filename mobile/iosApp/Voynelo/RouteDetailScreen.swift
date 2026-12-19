@@ -132,6 +132,21 @@ struct RouteDetailScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("route_timetable"))
                 .font(.headline)
+            if let timetable {
+                let freshness = ObservationFreshness(raw: timetable.freshness)
+                HStack(spacing: 8) {
+                    FreshnessBadge(freshness: freshness)
+                    Text(L10n.format("departures_board_line", freshness.accessibilityLabel, timetable.serviceDate, timetable.timeZone))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                StaleBannerView(freshness: freshness)
+                if let source = timetable.sourceTimestamp, !source.isEmpty {
+                    Text(L10n.format("source_received", source, timetable.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
             if timetableFailed || timetable == nil {
                 Text(L10n.t("route_timetable_unavailable"))
                     .font(.footnote)

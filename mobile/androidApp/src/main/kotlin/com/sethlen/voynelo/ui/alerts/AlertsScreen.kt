@@ -258,5 +258,17 @@ private fun AlertRow(alert: ServiceAlert) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        val source = alert.sourceTimestamp?.takeIf { it.isNotBlank() }
+        if (source != null) {
+            Text(
+                stringResource(
+                    R.string.source_received,
+                    source,
+                    alert.receivedAt?.takeIf { it.isNotBlank() } ?: stringResource(R.string.freshness_unknown).lowercase(),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

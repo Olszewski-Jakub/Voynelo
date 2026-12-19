@@ -35,6 +35,9 @@ import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allo
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
+import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -165,6 +168,43 @@ private fun RouteTimetable(
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(top = 16.dp),
     )
+    if (timetable != null) {
+        val freshness = parseFreshness(timetable.freshness)
+        if (freshness == FreshnessKind.STALE) {
+            StaleBanner(message = stringResource(R.string.banner_stale_board))
+        }
+        if (freshness == FreshnessKind.CANCELLED) {
+            StaleBanner(message = stringResource(R.string.departures_all_cancelled))
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 8.dp),
+        ) {
+            FreshnessBadge(freshness)
+            Text(
+                stringResource(
+                    R.string.departures_board_line,
+                    freshness.catalogLabel(),
+                    timetable.serviceDate,
+                    timetable.timeZone,
+                ),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        timetable.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+            Text(
+                stringResource(
+                    R.string.source_received,
+                    source,
+                    timetable.receivedAt?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.freshness_unknown).lowercase(),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
     if (timetable == null) {
         Text(
             stringResource(R.string.route_timetable_unavailable),

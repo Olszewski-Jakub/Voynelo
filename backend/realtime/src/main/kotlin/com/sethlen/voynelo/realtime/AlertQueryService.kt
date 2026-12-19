@@ -67,6 +67,8 @@ class AlertQueryService(
                         activeStart = alert.activeStart,
                         activeEnd = alert.activeEnd,
                         freshness = freshness.name,
+                        sourceTimestamp = feed.headerTimestamp,
+                        receivedAt = feed.receivedAt,
                     )
                 }
             }
@@ -150,6 +152,8 @@ class AlertQueryService(
                         activeStart = alert.activeStart,
                         activeEnd = alert.activeEnd,
                         freshness = alert.freshness,
+                        sourceTimestamp = alert.sourceTimestamp,
+                        receivedAt = alert.receivedAt,
                     )
             }
         }

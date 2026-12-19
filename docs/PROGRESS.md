@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — route timetables list trips that operate that day <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — alerts and route timetables show observation times <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Alert and route timetable observation times:** `GET /v1/disruptions` and `GET /v1/alerts/...` now put the feed header timestamp and receipt time on each alert. A missing header stays null. GTFS-RT alerts have no separate entity timestamp, so the feed header is the observation time. Android and iOS alert rows and planner disruption rows show that source and receipt time when it is present. Route screens now show timetable freshness, a stale or all-cancelled banner, and the source and receipt timestamps already returned by `GET /v1/routes/{id}/departures`. Live Aurora harbour alert source is `2024-12-16T16:00:00Z` and received `2024-12-16T16:00:30Z`. Saturday B1 timetable freshness stays `SCHEDULED`, with source `2024-12-16T16:00:00Z`, cancelled `09:00:00`, and Night Owl `23:45:00`. `AlertActivePeriodTest` 2 PASS. `GtfsRtDeparturesIT` 8 PASS. Shared unit tests 76 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. Catalogs 652/652. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Route timetable:** `GET /v1/routes/{id}/departures` lists the first published departure of each trip on that route that operates on the service date. The date defaults to the agency local day and the list keeps the full day. Official trip updates are merged at the first stop. Android and iOS route screens show that timetable and open trip detail on the row service date. Mobile requests page at 200 until a short page or 2000 rows. Saturday 2026-12-19 B1 returns cancelled `09:00:00` from Aurora College Green and Night Owl `23:45:00`. Sunday 2026-12-20 returns no trips. `limit=1&offset=1` returns the Night Owl. `offset=10001` returns 400. Shared unit tests 76 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsRtDeparturesIT` 8 PASS. `GtfsScheduleIT` 8 PASS. Catalogs 652/652. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Search paging:** `GET /v1/search` accepts `stopOffset` and `routeOffset`, each capped at 10000. Android and iOS search and planner screens can load the next page when a list is truncated. Live Aurora search `q=a&limit=1` returns College Green and B1. The next page returns Harbour Terminal and T1, and routes are no longer truncated. `stopOffset=10001` returns 400. Shared unit tests 75 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. Catalogs 648/648. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Search truncation honesty:** `GET /v1/search` returns `stopsTruncated` and `routesTruncated` when more published matches exist past the requested limit. Android and iOS search now request 100 matches, and the search and planner screens say when the list is incomplete. Live Aurora search `q=a&limit=1` returns College Green and B1 with both flags set. `q=Harbour` and `q=a&limit=100` stay untruncated. Shared unit tests 74 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. Catalogs 647/647. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
@@ -99,6 +100,15 @@ Updated: 19 December 2026 (Europe/Dublin) — route timetables list trips that o
 
 | Gate | Result |
 | --- | --- |
+| `AlertActivePeriodTest` (alert timestamps) | PASS — 2 tests, 0 failures; the labelled alert carries source `2024-12-16T16:00:00Z` and received `2024-12-16T16:00:30Z` |
+| `GtfsRtDeparturesIT` (alert timestamps) | PASS — 8 tests, 0 failures; disruptions alert includes the same source and receipt times |
+| Shared `RealtimeRepositoryTest` (alert timestamps) | PASS — alert and disruption payloads keep per-alert `sourceTimestamp` |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (alert timestamps) | PASS — shared 76 / Android 65, 0 failures |
+| `scripts/check-string-catalogs.sh` (alert timestamps) | PASS — 652 Android keys and 652 iOS keys |
+| Compose alert and route timetable timestamps | PASS — harbour alert and Saturday B1 timetable expose source and receipt times; OTP UP; live polling off |
+| `gitleaks detect --no-git` (alert timestamps) | PASS — no leaks |
+| iOS `xcodebuild` (alert timestamps) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (alert timestamps) | NOT RUN — no system image / emulator binary on this agent |
 | `GtfsRtDeparturesIT` (route timetable) | PASS — 8 tests, 0 failures; Saturday B1 lists cancelled `09:00:00` and Night Owl `23:45:00`; Sunday is empty; offset 1 returns the Night Owl |
 | `GtfsScheduleIT` (route timetable) | PASS — 8 tests, 0 failures |
 | Shared `ScheduleRepositoryTest` (route timetable) | PASS — a full 200-row route page is joined with the next row |

@@ -255,6 +255,8 @@ struct RouteDeparturesResponse: Decodable, Sendable {
     let timeZone: String
     let freshness: String
     let departures: [ScheduledDeparture]
+    let sourceTimestamp: String?
+    let receivedAt: String?
 }
 
 // MARK: - Search
@@ -506,6 +508,8 @@ struct ServiceAlert: Decodable, Identifiable, Sendable {
     let activeStart: String?
     let activeEnd: String?
     let freshness: String
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
 
     var id: String { entityId }
 }
@@ -628,6 +632,8 @@ struct DisruptionAlert: Decodable, Sendable {
     let activeStart: String?
     let activeEnd: String?
     let freshness: String
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
 
     var asServiceAlert: ServiceAlert {
         ServiceAlert(
@@ -640,7 +646,9 @@ struct DisruptionAlert: Decodable, Sendable {
             stopIds: stopIds,
             activeStart: activeStart,
             activeEnd: activeEnd,
-            freshness: freshness
+            freshness: freshness,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt
         )
     }
 }
