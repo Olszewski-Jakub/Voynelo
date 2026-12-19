@@ -88,11 +88,28 @@ fun nearbyNextDepartureLabel(
             .orEmpty()
     val countdown = departureCountdownLabel(nearbyCountdownMinutes(next, nowEpochMs), copy)
     if (next.freshness.equals("CANCELLED", ignoreCase = true)) {
-        return "$route$mode$headsign · ${copy.cancelledWord} · ${next.departureTime} · ${copy.cancelledStatus}"
+        return "$route$mode$headsign · ${copy.cancelledWord} · ${next.departureTime} · ${publishedFreshnessLabel(next.freshness, copy)}"
     }
     val delay = departureDelayLabel(next.delaySeconds, copy)?.let { " · $it" }.orEmpty()
     val countdownPart = countdown?.let { " · $it" }.orEmpty()
-    return "$route$mode$headsign$countdownPart · ${next.departureTime}$delay · ${next.freshness}"
+    return "$route$mode$headsign$countdownPart · ${next.departureTime}$delay · ${publishedFreshnessLabel(next.freshness, copy)}"
+}
+
+/** Catalog freshness label. An unrecognized published token stays as published. */
+fun publishedFreshnessLabel(
+    raw: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String {
+    val token = raw?.trim().orEmpty()
+    return when (token.uppercase()) {
+        "SCHEDULED" -> copy.freshnessScheduled
+        "LIVE_OPERATOR" -> copy.freshnessLiveOperator
+        "PREDICTED" -> copy.freshnessPredicted
+        "STALE" -> copy.freshnessStale
+        "CANCELLED" -> copy.freshnessCancelled
+        "", "UNKNOWN" -> copy.freshnessUnknown
+        else -> token
+    }
 }
 
 /** Nearby countdown from the official instant when one is published, otherwise the API minute count. */

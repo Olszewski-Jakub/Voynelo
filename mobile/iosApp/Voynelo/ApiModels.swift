@@ -122,11 +122,11 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
     let head = publishedHead.isEmpty ? publishedStopHead : publishedHead
     let headsign = head.isEmpty ? "" : " · \(head)"
     if next.freshness.uppercased() == "CANCELLED" {
-        return "\(route)\(mode)\(headsign) · \(L10n.t("nearby_cancelled_word")) · \(next.departureTime) · CANCELLED"
+        return "\(route)\(mode)\(headsign) · \(L10n.t("nearby_cancelled_word")) · \(next.departureTime) · \(ObservationFreshness(raw: next.freshness).displayLabel)"
     }
     let countdown = nearbyCountdownLabel(next).map { " · \($0)" } ?? ""
     let delay = departureDelayLabel(next.delaySeconds).map { " · \($0)" } ?? ""
-    return "\(route)\(mode)\(headsign)\(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
+    return "\(route)\(mode)\(headsign)\(countdown) · \(next.departureTime)\(delay) · \(ObservationFreshness(raw: next.freshness).displayLabel)"
 }
 
 func nearbyCountdownLabel(_ next: NearbyNextDeparture, now: Date = Date()) -> String? {

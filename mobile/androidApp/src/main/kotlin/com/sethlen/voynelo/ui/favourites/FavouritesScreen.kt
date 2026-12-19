@@ -67,6 +67,7 @@ import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: al
 import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedOvernightPlanned // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedFreshnessLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
@@ -418,7 +419,7 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
                     scheduleCopy(),
                 )
             val time = if (countdown == null) clock else "$countdown · $clock"
-            stringResource(R.string.favourite_next_departure, routeLabel, time, next.freshness)
+            stringResource(R.string.favourite_next_departure, routeLabel, time, publishedFreshnessLabel(next.freshness, scheduleCopy()))
         }
     board.next?.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
         RouteBadge(
@@ -653,7 +654,7 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
                     scheduleCopy(),
                 )
             val time = if (countdown == null) clock else "$countdown · $clock"
-            stringResource(R.string.favourite_next_departure, headsign, time, next.freshness)
+            stringResource(R.string.favourite_next_departure, headsign, time, publishedFreshnessLabel(next.freshness, scheduleCopy()))
         }
     board.next?.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
         RouteBadge(

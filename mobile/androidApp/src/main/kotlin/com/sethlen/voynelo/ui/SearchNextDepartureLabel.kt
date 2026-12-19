@@ -6,6 +6,7 @@ import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedOvernightPlanned // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedFreshnessLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
@@ -42,7 +43,7 @@ fun searchNextDepartureLine(state: SearchStopNext?): String? {
                     scheduleCopy(),
                 )
             val time = if (countdown == null) clock else "$countdown · $clock"
-            stringResource(R.string.search_next_departure, routeLabel, time, next.freshness)
+            stringResource(R.string.search_next_departure, routeLabel, time, publishedFreshnessLabel(next.freshness, scheduleCopy()))
         }
     }
 }
@@ -78,7 +79,7 @@ fun stopDepartureLine(state: SearchStopNext?, serviceDate: String?): String? {
                     scheduleCopy(),
                 )
             val time = if (countdown == null) clock else "$countdown · $clock"
-            stringResource(R.string.stop_dated_departure, dated, routeLabel, time, next.freshness)
+            stringResource(R.string.stop_dated_departure, dated, routeLabel, time, publishedFreshnessLabel(next.freshness, scheduleCopy()))
         }
     }
 }
@@ -113,7 +114,7 @@ fun searchRouteNextDepartureLine(state: SearchStopNext?): String? {
                     scheduleCopy(),
                 )
             val time = if (countdown == null) clock else "$countdown · $clock"
-            val line = stringResource(R.string.search_route_next_departure, from, time, next.freshness)
+            val line = stringResource(R.string.search_route_next_departure, from, time, publishedFreshnessLabel(next.freshness, scheduleCopy()))
             val platform = publishedPlatformLabel(next.platformCode, scheduleCopy())
             if (platform == null) line else "$line · $platform"
         }
@@ -175,9 +176,9 @@ fun stopRouteDepartureLine(
             val time = if (countdown == null) clock else "$countdown · $clock"
             val detail = if (headsign == null) time else "$time · $headsign"
             if (dated == null) {
-                stringResource(R.string.stop_route_next_departure, detail, next.freshness)
+                stringResource(R.string.stop_route_next_departure, detail, publishedFreshnessLabel(next.freshness, scheduleCopy()))
             } else {
-                stringResource(R.string.stop_route_dated_departure, dated, detail, next.freshness)
+                stringResource(R.string.stop_route_dated_departure, dated, detail, publishedFreshnessLabel(next.freshness, scheduleCopy()))
             }
         }
     }

@@ -387,7 +387,7 @@ struct FavouritesScreen: View {
             if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
                 RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
             }
-            Text(L10n.format("favourite_next_departure", headsign, favouriteDepartureTimeLabel(next), next.freshness))
+            Text(L10n.format("favourite_next_departure", headsign, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel))
                 .font(.caption)
             if let planned = publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt) {
                 Text(L10n.format("planned_named", planned))
@@ -574,7 +574,7 @@ struct FavouritesScreen: View {
             if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
                 RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
             }
-            Text(L10n.format("favourite_next_departure", routeLabel, favouriteDepartureTimeLabel(next), next.freshness))
+            Text(L10n.format("favourite_next_departure", routeLabel, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel))
                 .font(.caption)
             if let planned = publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt) {
                 Text(L10n.format("planned_named", planned))
