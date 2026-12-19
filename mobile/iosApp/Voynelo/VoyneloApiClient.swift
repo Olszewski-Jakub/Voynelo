@@ -38,7 +38,7 @@ actor VoyneloApiClient { // pragma: allowlist secret
     func stopDepartures(
         stopId: String,
         serviceDate: String? = nil,
-        limit: Int = 50
+        limit: Int = 200
     ) async throws -> StopDeparturesResponse {
         guard let parts = CanonicalTransitId.parts(of: stopId) else {
             throw ApiClientError.invalidCanonicalId(stopId)
@@ -51,10 +51,41 @@ actor VoyneloApiClient { // pragma: allowlist secret
             encodePathSegment(parts.externalId),
             "departures",
         ].joined(separator: "/")
+        let first = try await fetchDeparturePage(path: path, serviceDate: serviceDate, limit: limit, offset: 0)
+        guard serviceDate != nil, first.departures.count == limit else { return first }
+        var collected = first.departures
+        var offset = first.departures.count
+        var lastCount = first.departures.count
+        while lastCount == limit && collected.count < 2000 {
+            let page = try await fetchDeparturePage(path: path, serviceDate: serviceDate, limit: limit, offset: offset)
+            if page.departures.isEmpty { break }
+            collected.append(contentsOf: page.departures)
+            lastCount = page.departures.count
+            offset += page.departures.count
+        }
+        return StopDeparturesResponse(
+            stopId: first.stopId,
+            stopName: first.stopName,
+            serviceDate: first.serviceDate,
+            timeZone: first.timeZone,
+            freshness: first.freshness,
+            departures: Array(collected.prefix(2000))
+        )
+    }
+
+    private func fetchDeparturePage(
+        path: String,
+        serviceDate: String?,
+        limit: Int,
+        offset: Int
+    ) async throws -> StopDeparturesResponse {
         var components = URLComponents(url: apiURL(path), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
         var items = [URLQueryItem(name: "limit", value: String(limit))]
         if let serviceDate {
             items.insert(URLQueryItem(name: "serviceDate", value: serviceDate), at: 0)
+        }
+        if offset > 0 {
+            items.append(URLQueryItem(name: "offset", value: String(offset)))
         }
         components.queryItems = items
         return try await get(components.url!)

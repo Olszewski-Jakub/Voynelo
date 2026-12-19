@@ -420,6 +420,37 @@ class ScheduleRepositoryTest {
         }
 
     @Test
+    fun `explicit timetable reads the next page when the first page is full`() =
+        runTest {
+            val seen = mutableListOf<String?>()
+            val engine =
+                MockEngine { request ->
+                    seen += request.url.parameters["offset"]
+                    assertEquals("200", request.url.parameters["limit"])
+                    val offset = request.url.parameters["offset"]?.toInt() ?: 0
+                    val body = if (offset == 0) timetablePage(200, startSeconds = 8 * 3600) else timetablePage(1, startSeconds = 23 * 3600)
+                    respond(
+                        content = body,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            val client =
+                HttpClient(engine) {
+                    install(ContentNegotiation) {
+                        json(Json { ignoreUnknownKeys = true })
+                    }
+                }
+            val board =
+                KtorScheduleRepository(client, InMemoryScheduleCache(), clock)
+                    .stopDepartures(DEMO_DEPARTURES_QUERY)
+                    .getOrThrow()
+            assertEquals(201, board.data.departures.size)
+            assertEquals(listOf(null, "200"), seen)
+            assertEquals(200, DeparturesQuery.DEFAULT_LIMIT)
+        }
+
+    @Test
     fun `nearby loader emits content`() =
         runTest {
             val state =
@@ -720,6 +751,39 @@ class ScheduleRepositoryTest {
               ]
             }
             """.trimIndent()
+
+        private fun timetablePage(
+            count: Int,
+            startSeconds: Int,
+        ): String {
+            val rows =
+                (0 until count).joinToString(",") { index ->
+                    val seconds = startSeconds + index
+                    """
+                    {
+                      "tripId": "xx-aurora/transit/aurora:bus1:$index",
+                      "routeId": "xx-aurora/transit/aurora:bus1",
+                      "routeShortName": "B1",
+                      "headsign": "Harbour",
+                      "departureTime": "08:00:00",
+                      "departureTimeSeconds": $seconds,
+                      "stopSequence": 1,
+                      "serviceId": "weekday",
+                      "freshness": "SCHEDULED"
+                    }
+                    """.trimIndent()
+                }
+            return """
+                {
+                  "stopId": "xx-aurora/transit/aurora:harbour",
+                  "stopName": "Aurora Harbour",
+                  "serviceDate": "2026-03-16",
+                  "timeZone": "Europe/Dublin",
+                  "freshness": "SCHEDULED",
+                  "departures": [$rows]
+                }
+                """.trimIndent()
+        }
 
         private val DEPARTURES_JSON =
             """

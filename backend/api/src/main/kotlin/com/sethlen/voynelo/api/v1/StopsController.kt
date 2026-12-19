@@ -68,7 +68,7 @@ class StopsController(
                 "Board freshness is CANCELLED only when every remaining departure is cancelled. " +
                 "When serviceDate and afterSeconds are omitted, past departures are hidden and previous-day overnight rows still remaining after midnight are included with their own serviceDate. " +
                 "The current board scans later schedule pages when the first page is already past. " +
-                "A delayed row stays until its predicted departure. An explicit serviceDate stays a full-day timetable. " +
+                "A delayed row stays until its predicted departure. An explicit serviceDate stays a single-day timetable and accepts offset to read later rows. " +
                 "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(
@@ -80,6 +80,7 @@ class StopsController(
         serviceDate: LocalDate?,
         @RequestParam(required = false) afterSeconds: Int?, // pragma: allowlist secret
         @RequestParam(defaultValue = "50") limit: Int,
+        @RequestParam(defaultValue = "0") offset: Int,
     ): StopDeparturesResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
         return departuresMergeService.stopDepartures(
@@ -87,6 +88,7 @@ class StopsController(
             serviceDate = serviceDate,
             afterSeconds = afterSeconds,
             limit = limit,
+            offset = offset,
         )
     }
 }

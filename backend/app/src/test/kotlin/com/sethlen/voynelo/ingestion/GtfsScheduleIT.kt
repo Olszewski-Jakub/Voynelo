@@ -298,6 +298,25 @@ class GtfsScheduleIT {
         assertThat(saturdaySecond.departures.single().departureTime).isEqualTo("23:45:00")
 
         mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:college-green/departures") {
+                param("serviceDate", "2026-12-19")
+                param("limit", "1")
+                param("offset", "1")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.departures[0].departureTime") { value("23:45:00") }
+            }
+
+        mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:college-green/departures") {
+                param("offset", "1")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isBadRequest() }
+            }
+
+        mockMvc
             .get("/v1/stops/xx-aurora.transit/schedules/aurora:harbour/departures") {
                 param("serviceDate", "2026-03-16")
                 accept = MediaType.APPLICATION_JSON

@@ -198,22 +198,7 @@ class KtorScheduleRepository(
         try {
             val path =
                 "v1/stops/${query.providerId}/${query.feedId}/${query.externalId}/departures"
-            val response =
-                client.get(path) {
-                    query.serviceDate?.let { parameter("serviceDate", it) }
-                    query.afterSeconds?.let { parameter("afterSeconds", it) }
-                    parameter("limit", query.limit)
-                }
-            when {
-                response.status.value == 404 ->
-                    return failureOrCacheDepartures(
-                        query,
-                        RepositoryException(AppError.NotFound(response.bodyAsText().ifBlank { "Stop not found" })),
-                    )
-                !response.status.isSuccess() ->
-                    return failureOrCacheDepartures(query, httpError(response.status.value, response.bodyAsText()))
-            }
-            val body = response.body<StopDeparturesResponse>()
+            val body = fetchDeparturePages(path, query)
             val fetchedAt = clock.now()
             cache.putDepartures(query, body, fetchedAt)
             Result.success(ScheduleFetch(body, ScheduleDataSource.NETWORK, fetchedAt))
@@ -229,6 +214,50 @@ class KtorScheduleRepository(
                     )
             }
         }
+
+    private suspend fun fetchDeparturePages(
+        path: String,
+        query: DeparturesQuery,
+    ): StopDeparturesResponse {
+        val pageSize = query.limit.coerceIn(1, DeparturesQuery.DEFAULT_LIMIT)
+        val first = fetchDeparturePage(path, query, pageSize, query.offset)
+        if (query.serviceDate.isNullOrBlank() || query.offset != 0) {
+            return first
+        }
+        val collected = first.departures.toMutableList()
+        var offset = query.offset + first.departures.size
+        var lastSize = first.departures.size
+        while (lastSize == pageSize && collected.size < DeparturesQuery.MAX_TIMETABLE_ROWS) {
+            val page = fetchDeparturePage(path, query, pageSize, offset)
+            if (page.departures.isEmpty()) break
+            collected += page.departures
+            lastSize = page.departures.size
+            offset += page.departures.size
+        }
+        return first.copy(departures = collected.take(DeparturesQuery.MAX_TIMETABLE_ROWS))
+    }
+
+    private suspend fun fetchDeparturePage(
+        path: String,
+        query: DeparturesQuery,
+        limit: Int,
+        offset: Int,
+    ): StopDeparturesResponse {
+        val response =
+            client.get(path) {
+                query.serviceDate?.let { parameter("serviceDate", it) }
+                query.afterSeconds?.let { parameter("afterSeconds", it) }
+                parameter("limit", limit)
+                if (offset > 0) parameter("offset", offset)
+            }
+        when {
+            response.status.value == 404 ->
+                throw RepositoryException(AppError.NotFound(response.bodyAsText().ifBlank { "Stop not found" }))
+            !response.status.isSuccess() ->
+                throw httpError(response.status.value, response.bodyAsText())
+        }
+        return response.body()
+    }
 
     private suspend fun failureOrCacheNearby(
         query: NearbyQuery,

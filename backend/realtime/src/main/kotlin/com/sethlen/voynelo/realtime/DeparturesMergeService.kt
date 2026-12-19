@@ -29,11 +29,13 @@ class DeparturesMergeService(
         afterSeconds: Int? = null,
         limit: Int = 50,
         clock: Clock = Clock.systemUTC(),
+        offset: Int = 0,
     ): StopDeparturesResponse {
         if (serviceDate == null && afterSeconds == null) {
+            require(offset == 0) { "offset requires serviceDate or afterSeconds" }
             return currentBoard(stopId, limit, clock)
         }
-        return singleDateBoard(stopId, serviceDate, afterSeconds, limit)
+        return singleDateBoard(stopId, serviceDate, afterSeconds, limit, offset)
     }
 
     /**

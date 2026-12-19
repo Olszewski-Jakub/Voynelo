@@ -57,7 +57,7 @@ struct ScheduleServiceBackend {
     func stopDepartures(
         stopId: String,
         serviceDate: String? = nil,
-        limit: Int = 50
+        limit: Int = 200
     ) async throws -> ScheduleFetchEnvelope<StopDeparturesResponse> {
         guard let parts = CanonicalTransitId.parts(of: stopId) else {
             throw ApiClientError.invalidCanonicalId(stopId)

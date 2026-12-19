@@ -366,11 +366,26 @@ data class DeparturesQuery(
     val externalId: String,
     val serviceDate: String? = null,
     val afterSeconds: Int? = null,
-    val limit: Int = 50,
+    val limit: Int = DEFAULT_LIMIT,
+    val offset: Int = 0,
 ) {
     val cacheKey: String
-        get() = listOf(providerId, feedId, externalId, serviceDate.orEmpty(), afterSeconds?.toString().orEmpty(), limit.toString())
-            .joinToString("|")
+        get() =
+            listOf(
+                providerId,
+                feedId,
+                externalId,
+                serviceDate.orEmpty(),
+                afterSeconds?.toString().orEmpty(),
+                limit.toString(),
+                offset.toString(),
+            ).joinToString("|")
+
+    companion object {
+        /** Mobile departure boards request the API page maximum. */
+        const val DEFAULT_LIMIT = 200
+        const val MAX_TIMETABLE_ROWS = 2000
+    }
 }
 
 /**
