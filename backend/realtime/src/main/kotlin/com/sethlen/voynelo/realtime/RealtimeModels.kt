@@ -137,6 +137,8 @@ data class ServiceAlertDto(
     /** Feed header timestamp for this alert observation. Null when the feed did not publish one. */
     val sourceTimestamp: Instant? = null,
     val receivedAt: Instant? = null,
+    /** Data origin of the alert observation. */
+    val provenance: String? = null,
 )
 
 data class RealtimeFeedSummary(
@@ -199,6 +201,8 @@ data class DisruptionAlertDto(
     val freshness: String,
     val sourceTimestamp: Instant? = null,
     val receivedAt: Instant? = null,
+    /** Data origin of the alert observation. */
+    val provenance: String? = null,
 )
 
 data class DisruptionsResponse(

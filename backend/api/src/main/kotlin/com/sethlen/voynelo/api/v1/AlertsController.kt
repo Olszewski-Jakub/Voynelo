@@ -21,6 +21,7 @@ class AlertsController(
         description =
             "Synthetic/local protobuf only. STALE feeds withhold alerts. " +
                 "An alert whose active period does not include the current time is omitted. " +
+                "Each returned alert carries provenance gtfs-rt-service-alert. " +
                 "Live NTA polling is disabled; coverage is not claimed.",
     )
     fun alerts(

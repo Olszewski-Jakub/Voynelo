@@ -216,6 +216,11 @@ private struct AlertRow: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
+            if let provenance = publishedProvenanceLabel(alert.provenance) {
+                Text(provenance)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

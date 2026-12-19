@@ -69,6 +69,7 @@ data class ServiceAlert(
     val freshness: String,
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    val provenance: String? = null,
 )
 
 @Serializable
@@ -163,6 +164,7 @@ data class DisruptionAlert(
     val freshness: String,
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    val provenance: String? = null,
 ) {
     fun toServiceAlert(): ServiceAlert =
         ServiceAlert(
@@ -178,6 +180,7 @@ data class DisruptionAlert(
             freshness = freshness,
             sourceTimestamp = sourceTimestamp,
             receivedAt = receivedAt,
+            provenance = provenance,
         )
 }
 

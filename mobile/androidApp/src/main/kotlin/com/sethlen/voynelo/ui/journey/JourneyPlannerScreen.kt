@@ -447,6 +447,13 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
+                        publishedProvenanceLabel(alert.provenance, scheduleCopy())?.let { provenance ->
+                            Text(
+                                provenance,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }

@@ -69,6 +69,7 @@ class AlertQueryService(
                         freshness = freshness.name,
                         sourceTimestamp = feed.headerTimestamp,
                         receivedAt = feed.receivedAt,
+                        provenance = PROVENANCE_SERVICE_ALERT,
                     )
                 }
             }
@@ -154,6 +155,7 @@ class AlertQueryService(
                         freshness = alert.freshness,
                         sourceTimestamp = alert.sourceTimestamp,
                         receivedAt = alert.receivedAt,
+                        provenance = alert.provenance,
                     )
             }
         }
@@ -191,6 +193,7 @@ class AlertQueryService(
 
     companion object {
         const val MAX_DISRUPTIONS = 200
+        const val PROVENANCE_SERVICE_ALERT = "gtfs-rt-service-alert"
     }
 }
 

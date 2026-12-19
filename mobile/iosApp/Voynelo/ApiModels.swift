@@ -697,6 +697,7 @@ struct ServiceAlert: Decodable, Identifiable, Sendable {
     let freshness: String
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var provenance: String? = nil
 
     var id: String { entityId }
 }
@@ -831,6 +832,7 @@ struct DisruptionAlert: Decodable, Sendable {
     let freshness: String
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var provenance: String? = nil
 
     var asServiceAlert: ServiceAlert {
         ServiceAlert(
@@ -845,7 +847,8 @@ struct DisruptionAlert: Decodable, Sendable {
             activeEnd: activeEnd,
             freshness: freshness,
             sourceTimestamp: sourceTimestamp,
-            receivedAt: receivedAt
+            receivedAt: receivedAt,
+            provenance: provenance
         )
     }
 }

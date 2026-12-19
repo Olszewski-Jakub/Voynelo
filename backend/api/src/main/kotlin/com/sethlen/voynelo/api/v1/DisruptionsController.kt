@@ -22,7 +22,8 @@ class DisruptionsController(
             "Aggregates loaded service-alerts feeds. Prefers loaded default-region alert feeds and " +
                 "otherwise falls back to other loaded feeds, including the labelled Aurora demo. " +
                 "An unloaded feed is UNKNOWN and unavailable, not all-clear. STALE feeds withhold alerts. " +
-                "An alert whose active period does not include the current time is omitted.",
+                "An alert whose active period does not include the current time is omitted. " +
+                "Each returned alert carries provenance gtfs-rt-service-alert.",
     )
     fun disruptions(
         @RequestParam(required = false) routeId: String?, // pragma: allowlist secret

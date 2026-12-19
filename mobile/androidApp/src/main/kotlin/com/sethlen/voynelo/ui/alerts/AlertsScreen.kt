@@ -30,6 +30,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -266,6 +268,13 @@ private fun AlertRow(alert: ServiceAlert) {
                     source,
                     alert.receivedAt?.takeIf { it.isNotBlank() } ?: stringResource(R.string.freshness_unknown).lowercase(),
                 ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedProvenanceLabel(alert.provenance, scheduleCopy())?.let { provenance ->
+            Text(
+                provenance,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -67,6 +67,7 @@ class RealtimeRepositoryTest {
             assertEquals("LIVE_OPERATOR", response.freshness)
             assertEquals("2026-03-16T12:00:00Z", response.alerts.single().sourceTimestamp)
             assertEquals("2026-03-16T12:00:01Z", response.alerts.single().receivedAt)
+            assertEquals("gtfs-rt-service-alert", response.alerts.single().provenance)
         }
 
     @Test
@@ -204,7 +205,8 @@ class RealtimeRepositoryTest {
                   "activeEnd":null,
                   "freshness":"LIVE_OPERATOR",
                   "sourceTimestamp":"2026-03-16T12:00:00Z",
-                  "receivedAt":"2026-03-16T12:00:01Z"
+                  "receivedAt":"2026-03-16T12:00:01Z",
+                  "provenance":"gtfs-rt-service-alert"
                 }
               ],
               "notes":["Synthetic/local protobuf only."]

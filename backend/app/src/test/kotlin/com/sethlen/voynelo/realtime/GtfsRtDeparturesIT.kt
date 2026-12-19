@@ -384,6 +384,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts.length()") { value(1) }
                 jsonPath("$.alerts[0].effect") { value("STOP_MOVED") }
                 jsonPath("$.alerts[0].cause") { value("CONSTRUCTION") }
+                jsonPath("$.alerts[0].provenance") { value("gtfs-rt-service-alert") }
             }
     }
 
@@ -441,6 +442,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].effect") { value("STOP_MOVED") }
                 jsonPath("$.alerts[0].sourceTimestamp") { value("2024-12-16T16:00:00Z") }
                 jsonPath("$.alerts[0].receivedAt") { value("2024-12-16T16:00:30Z") }
+                jsonPath("$.alerts[0].provenance") { value("gtfs-rt-service-alert") }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }
             }
 

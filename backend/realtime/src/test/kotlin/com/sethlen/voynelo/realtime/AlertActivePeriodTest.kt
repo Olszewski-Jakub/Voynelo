@@ -61,6 +61,7 @@ class AlertActivePeriodTest {
         assertThat(response.alerts.single().activeStart).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"))
         assertThat(response.alerts.single().sourceTimestamp).isEqualTo(Instant.parse("2024-12-16T16:00:00Z"))
         assertThat(response.alerts.single().receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
+        assertThat(response.alerts.single().provenance).isEqualTo("gtfs-rt-service-alert")
     }
 
     @Test
