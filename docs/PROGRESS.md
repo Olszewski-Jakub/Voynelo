@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — camera viewport vehicle refetch <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — planned vs delayed departure times <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Planned vs delayed departures:** Departure boards and nearby next-departure labels now keep the published scheduled time and official delay when the API reports them. A delayed live row shows the predicted GTFS time, the scheduled time, and `+N min`. Missing delay stays unlabelled. GTFS-RT predicted times now format with a leading zero hour (`08:03:00`). Cancelled rows keep the `CANCELLED` badge.
 - **Camera viewport vehicles:** Nearby maps and live vehicle map/list surfaces refetch `GET /v1/vehicles?bbox=` from the visible map region after the camera settles. Markers still require fresh published GPS. A visible span wider than 5 degrees withholds markers and asks the user to zoom in; the client does not invent a smaller box. Nearby maps still withhold Aurora demo vehicles on operator stops when that operator feed is not loaded. Live vehicle screens now offer a map as well as the GPS list.
 - **Published platform codes:** GTFS `platform_code` is imported into `gtfs_stops` and returned as `platformCode` on nearby stops and stop detail. Missing platform stays null. Android and iOS show `Platform …` on nearby rows and stop detail only when the snapshot publishes a value. Aurora College Green publishes synthetic platform `CG1`; Harbour stays unpublished.
 - **Cached departure timestamps:** Android and iOS departure boards now show the last fetch time when the board came from CACHE or STALE schedule cache. The timestamp uses the board timezone. A missing or zero fetch time stays `Cache timestamp unavailable` and is never invented. NETWORK boards stay untimestamped. Empty cached boards keep the same honesty line. Schedule CACHE/STALE banners remain distinct from observation STALE banners.
@@ -59,6 +60,15 @@ Updated: 19 December 2026 (Europe/Dublin) — camera viewport vehicle refetch <!
 
 | Gate | Result |
 | --- | --- |
+| `GtfsTimeTest` (padded predicted hours) | PASS — 4 tests; `08:03:00` and `25:15:00` |
+| `:shared:testDebugUnitTest` (delay labels) | PASS — 58 tests, including delay decode and board/nearby labels |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (delay labels) | PASS — 52 Android unit tests |
+| Compose delayed/cancelled departures | PASS — Trinity 2026-03-16 `aurora:bus1:wd:out` returned `08:09:00`, scheduled `08:06:00`, delay 180, `LIVE_OPERATOR`; College Green 2026-03-21 Saturday trip `CANCELLED`; nearby still `xx-aurora.transit` |
+| `scripts/check-ios-pbxproj.sh` (delay labels) | PASS — 31 Swift sources |
+| `gitleaks detect --no-git` (delay labels) | PASS — no leaks |
+| iOS `xcodebuild` (delay labels) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (delay labels) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `:shared:testDebugUnitTest` (viewport bbox) | PASS — 57 tests, including visible-region bbox spec order and oversized-span rejection |
 | `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (viewport vehicles) | PASS — 52 Android unit tests, including nearby/live viewport refetch and oversized withhold |
 | Compose `GET /v1/vehicles?bbox=` (viewport vehicles) | PASS — College Green viewport returned `aurora:vehicle:1001` `LIVE_OPERATOR`; far bbox empty; span > 5 degrees returned 400; 1 no-GPS entity omitted |

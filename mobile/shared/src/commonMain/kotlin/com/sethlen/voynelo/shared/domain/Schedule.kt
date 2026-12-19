@@ -53,7 +53,42 @@ fun nearbyNextDepartureLabel(stop: NearbyStop): String {
             next.minutesUntil == 1 -> "in 1 min"
             else -> "in ${next.minutesUntil} min"
         }
-    return "$route$headsign · $countdown · ${next.departureTime} · ${next.freshness}"
+    val delay = departureDelayLabel(next.delaySeconds)?.let { " · $it" }.orEmpty()
+    return "$route$headsign · $countdown · ${next.departureTime}$delay · ${next.freshness}"
+}
+
+/** Official delay copy. Null or zero delay stays absent; never invented. */
+fun departureDelayLabel(delaySeconds: Int?): String? {
+    val delay = delaySeconds ?: return null
+    if (delay == 0) return null
+    val abs = kotlin.math.abs(delay)
+    val minutes = abs / 60
+    val seconds = abs % 60
+    val magnitude =
+        when {
+            minutes > 0 && seconds == 0 -> if (minutes == 1) "1 min" else "$minutes min"
+            minutes > 0 -> "$minutes min ${seconds}s"
+            else -> "${seconds}s"
+        }
+    return if (delay > 0) "+$magnitude" else "-$magnitude"
+}
+
+/** Board time plus published scheduled time and delay when the API reports them. */
+fun departureBoardTimeLabel(
+    departureTime: String,
+    scheduledDepartureTime: String?,
+    delaySeconds: Int?,
+): String {
+    val scheduled = scheduledDepartureTime?.trim()?.takeIf { it.isNotEmpty() }
+    val delay = departureDelayLabel(delaySeconds)
+    return when {
+        scheduled != null && scheduled != departureTime && delay != null ->
+            "$departureTime · scheduled $scheduled · $delay"
+        scheduled != null && scheduled != departureTime ->
+            "$departureTime · scheduled $scheduled"
+        delay != null -> "$departureTime · $delay"
+        else -> departureTime
+    }
 }
 
 /** Published platform label. Blank or missing platform stays absent. */
@@ -225,6 +260,10 @@ data class ScheduledDeparture(
     val stopSequence: Int,
     val serviceId: String,
     val freshness: String = "SCHEDULED",
+    val delaySeconds: Int? = null,
+    val scheduledDepartureTime: String? = null,
+    val scheduledDepartureTimeSeconds: Int? = null,
+    val provenance: String? = null,
 )
 
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */

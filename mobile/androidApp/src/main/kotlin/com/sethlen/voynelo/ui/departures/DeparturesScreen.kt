@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -217,6 +218,12 @@ private fun DepartureRow(
             .joinToString(" · ")
             .ifBlank { departure.routeLongName ?: departure.routeId }
     val freshness = parseFreshness(departure.freshness)
+    val timeLabel =
+        departureBoardTimeLabel(
+            departureTime = departure.departureTime,
+            scheduledDepartureTime = departure.scheduledDepartureTime,
+            delaySeconds = departure.delaySeconds,
+        )
     Row(
         modifier =
             Modifier
@@ -224,7 +231,7 @@ private fun DepartureRow(
                 .clickable(onClickLabel = "open trip timetable") { onOpenTrip(departure.tripId) }
                 .clearAndSetSemantics {
                     contentDescription =
-                        "$title, departs ${departure.departureTime}, ${freshness.userLabel()}"
+                        "$title, departs $timeLabel, ${freshness.userLabel()}"
                 },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -244,8 +251,8 @@ private fun DepartureRow(
             }
         }
         Text(
-            departure.departureTime,
-            style = MaterialTheme.typography.titleLarge,
+            timeLabel,
+            style = MaterialTheme.typography.titleMedium,
         )
     }
 }

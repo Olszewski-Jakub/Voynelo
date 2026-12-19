@@ -18,6 +18,12 @@ class GtfsTimeTest {
     }
 
     @Test
+    fun `formats single-digit hours with a leading zero`() {
+        assertThat(GtfsTime.formatSeconds(8 * 3600 + 3 * 60)).isEqualTo("08:03:00")
+        assertThat(GtfsTime.formatSeconds(25 * 3600 + 15 * 60)).isEqualTo("25:15:00")
+    }
+
+    @Test
     fun `rejects malformed times`() {
         assertThatThrownBy { GtfsTime.parseToSeconds("24:60:00") }
             .isInstanceOf(IllegalArgumentException::class.java)

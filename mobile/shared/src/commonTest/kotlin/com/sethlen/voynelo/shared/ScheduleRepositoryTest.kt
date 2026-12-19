@@ -85,6 +85,35 @@ class ScheduleRepositoryTest {
             "B1 · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · SCHEDULED",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(withNext), // pragma: allowlist secret
         )
+        val delayed =
+            withNext.copy(
+                nextDeparture =
+                    withNext.nextDeparture?.copy(
+                        departureTime = "23:48:00",
+                        freshness = "LIVE_OPERATOR",
+                        delaySeconds = 180,
+                    ),
+            )
+        assertEquals(
+            "B1 · Harbour Night Owl (>24:00) · in 12 min · 23:48:00 · +3 min · LIVE_OPERATOR",
+            com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(delayed), // pragma: allowlist secret
+        )
+        assertEquals(
+            "08:03:00 · scheduled 08:00:00 · +3 min",
+            com.sethlen.voynelo.shared.domain.departureBoardTimeLabel( // pragma: allowlist secret
+                departureTime = "08:03:00",
+                scheduledDepartureTime = "08:00:00",
+                delaySeconds = 180,
+            ),
+        )
+        assertEquals(
+            "09:00:00",
+            com.sethlen.voynelo.shared.domain.departureBoardTimeLabel( // pragma: allowlist secret
+                departureTime = "09:00:00",
+                scheduledDepartureTime = "09:00:00",
+                delaySeconds = null,
+            ),
+        )
     }
 
     @Test
@@ -210,6 +239,54 @@ class ScheduleRepositoryTest {
             assertEquals(ScheduleDataSource.NETWORK, fetch.source)
             assertTrue(fetch.data.departures.any { it.departureTime == "25:15:00" })
             assertEquals("SCHEDULED", fetch.data.freshness)
+        }
+
+    @Test
+    fun `departures decode official delay and scheduled time`() =
+        runTest {
+            val json =
+                """
+                {
+                  "stopId": "xx-aurora/transit/aurora:college-green",
+                  "stopName": "Aurora College Green",
+                  "serviceDate": "2026-03-16",
+                  "timeZone": "Europe/Dublin",
+                  "freshness": "LIVE_OPERATOR",
+                  "departures": [
+                    {
+                      "tripId": "xx-aurora/transit/aurora:bus1:wd:out",
+                      "routeId": "xx-aurora/transit/aurora:bus1",
+                      "routeShortName": "B1",
+                      "headsign": "Harbour via Trinity",
+                      "departureTime": "08:03:00",
+                      "departureTimeSeconds": 28980,
+                      "stopSequence": 1,
+                      "serviceId": "weekday",
+                      "freshness": "LIVE_OPERATOR",
+                      "delaySeconds": 180,
+                      "scheduledDepartureTime": "08:00:00",
+                      "scheduledDepartureTimeSeconds": 28800,
+                      "provenance": "gtfs-rt-trip-update"
+                    }
+                  ]
+                }
+                """.trimIndent()
+            val fetch =
+                GetStopDeparturesUseCase(repository(HttpStatusCode.OK, json))(
+                    DEMO_DEPARTURES_QUERY,
+                ).getOrThrow()
+            val row = fetch.data.departures.single()
+            assertEquals(180, row.delaySeconds)
+            assertEquals("08:00:00", row.scheduledDepartureTime)
+            assertEquals("gtfs-rt-trip-update", row.provenance)
+            assertEquals(
+                "08:03:00 · scheduled 08:00:00 · +3 min",
+                com.sethlen.voynelo.shared.domain.departureBoardTimeLabel( // pragma: allowlist secret
+                    row.departureTime,
+                    row.scheduledDepartureTime,
+                    row.delaySeconds,
+                ),
+            )
         }
 
     @Test

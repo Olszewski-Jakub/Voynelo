@@ -86,7 +86,39 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
     } else {
         countdown = "in \(next.minutesUntil) min"
     }
-    return "\(route)\(headsign) · \(countdown) · \(next.departureTime) · \(next.freshness)"
+    let delay = departureDelayLabel(next.delaySeconds).map { " · \($0)" } ?? ""
+    return "\(route)\(headsign) · \(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
+}
+
+func departureDelayLabel(_ delaySeconds: Int?) -> String? {
+    guard let delay = delaySeconds, delay != 0 else { return nil }
+    let absDelay = abs(delay)
+    let minutes = absDelay / 60
+    let seconds = absDelay % 60
+    let magnitude: String
+    if minutes > 0 && seconds == 0 {
+        magnitude = minutes == 1 ? "1 min" : "\(minutes) min"
+    } else if minutes > 0 {
+        magnitude = "\(minutes) min \(seconds)s"
+    } else {
+        magnitude = "\(seconds)s"
+    }
+    return delay > 0 ? "+\(magnitude)" : "-\(magnitude)"
+}
+
+func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
+    let scheduled = row.scheduledDepartureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let delay = departureDelayLabel(row.delaySeconds)
+    if !scheduled.isEmpty && scheduled != row.departureTime, let delay {
+        return "\(row.departureTime) · scheduled \(scheduled) · \(delay)"
+    }
+    if !scheduled.isEmpty && scheduled != row.departureTime {
+        return "\(row.departureTime) · scheduled \(scheduled)"
+    }
+    if let delay {
+        return "\(row.departureTime) · \(delay)"
+    }
+    return row.departureTime
 }
 
 func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
@@ -118,6 +150,10 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     let stopSequence: Int
     let serviceId: String
     let freshness: String
+    let delaySeconds: Int?
+    let scheduledDepartureTime: String?
+    let scheduledDepartureTimeSeconds: Int?
+    let provenance: String?
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }

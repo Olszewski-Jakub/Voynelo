@@ -144,9 +144,9 @@ struct StopDeparturesScreen: View {
                 if !accessibilitySize {
                     Spacer()
                 }
-                Text(row.departureTime)
+                Text(departureBoardTimeLabel(row))
                     .font(.title3.monospacedDigit().weight(.semibold))
-                    .accessibilityLabel("Departs \(row.departureTime)")
+                    .accessibilityLabel("Departs \(departureBoardTimeLabel(row))")
             }
             lineLayout {
                 FreshnessBadge(freshness: freshness)
