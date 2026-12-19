@@ -109,7 +109,7 @@ PY
 echo "==> Route + departures"
 curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/routes/xx-aurora.transit/schedules/aurora:bus1" \
   | tee /tmp/voynelo-smoke-route.json >/dev/null # pragma: allowlist secret
-curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/stops/xx-aurora.transit/schedules/aurora:harbour/departures?serviceDate=2026-03-16" \
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/stops/xx-aurora.transit/schedules/aurora:trinity/departures?serviceDate=2026-03-16" \
   | tee /tmp/voynelo-smoke-departures.json >/dev/null # pragma: allowlist secret
 python3 - <<'PY'
 import json
@@ -119,7 +119,7 @@ assert route.get("shortName")=="B1", route
 assert route.get("directions"), route
 assert any(len(d.get("stops") or []) > 0 for d in route.get("directions") or []), route
 assert any(len(d.get("shape") or []) > 1 for d in route.get("directions") or []), route
-assert any(d.get("arrivalTime")=="25:15:00" or d.get("departureTime")=="25:15:00" for d in deps.get("departures",[])), deps
+assert any(d.get("departureTime")=="24:05:00" for d in deps.get("departures",[])), deps
 print("route+departures ok; overnight preserved")
 PY
 

@@ -60,7 +60,7 @@ class RoutesController(
     @Operation(
         summary = "Route timetable for trips that operate on the service date",
         description =
-            "Each row is the first published departure of a trip on this route that operates on the service date. " +
+            "Each row is the first published departure of a trip on this route that operates on the service date and allows pickup. A first stop with pickup_type 1 is skipped. " +
                 "serviceDate defaults to the agency local date. The timetable keeps the full day, including trips that have already departed. " +
                 "Official trip updates are merged when the feed is fresh. Stale feeds stay schedule-only. Does not invent ETAs. " +
                 "Each row includes the published platform of the first stop when the snapshot has one. Missing platform stays null. " +

@@ -381,6 +381,13 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedPickupLabel(departure.pickupType, scheduleCopy())?.let { pickup ->
+            Text(
+                pickup,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt, scheduleCopy())?.let { caption ->
             Text(
                 caption,

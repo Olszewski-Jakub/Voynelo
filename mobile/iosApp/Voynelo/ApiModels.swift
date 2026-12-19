@@ -81,6 +81,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var textColor: String? = nil
     var agencyName: String? = nil
     var tripShortName: String? = nil
+    var pickupType: Int? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -382,6 +383,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var textColor: String? = nil
     var agencyName: String? = nil
     var tripShortName: String? = nil
+    var pickupType: Int? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }

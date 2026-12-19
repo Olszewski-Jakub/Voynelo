@@ -270,30 +270,38 @@ class GtfsRtDeparturesIT {
 
     @Test
     fun `current board keeps previous overnight departure after midnight`() {
-        val afterMidnight = Clock.fixed(Instant.parse("2026-12-20T00:30:00Z"), ZoneOffset.UTC)
+        val afterMidnight = Clock.fixed(Instant.parse("2026-12-20T00:02:00Z"), ZoneOffset.UTC)
         val board =
+            mergeService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                clock = afterMidnight,
+            )
+        assertThat(board.serviceDate).isEqualTo(LocalDate.of(2026, 12, 20))
+        val overnight = board.departures.single { it.departureTime == "24:05:00" }
+        assertThat(overnight.serviceDate).isEqualTo(LocalDate.of(2026, 12, 19))
+        assertThat(overnight.plannedDepartureAt).isEqualTo(Instant.parse("2026-12-20T00:05:00Z"))
+        assertThat(overnight.pickupType).isEqualTo(0)
+
+        val harbourAfterMidnight =
             mergeService.stopDepartures(
                 stopId = "xx-aurora.transit/schedules/aurora:harbour",
                 clock = afterMidnight,
             )
-        assertThat(board.serviceDate).isEqualTo(LocalDate.of(2026, 12, 20))
-        val overnight = board.departures.single { it.departureTime == "25:15:00" }
-        assertThat(overnight.serviceDate).isEqualTo(LocalDate.of(2026, 12, 19))
-        assertThat(overnight.plannedDepartureAt).isEqualTo(Instant.parse("2026-12-20T01:15:00Z"))
+        assertThat(harbourAfterMidnight.departures.none { it.departureTime == "25:15:00" }).isTrue()
 
         val sundayOnly =
             mergeService.stopDepartures(
-                stopId = "xx-aurora.transit/schedules/aurora:harbour",
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
                 serviceDate = LocalDate.of(2026, 12, 20),
             )
         assertThat(sundayOnly.departures).isEmpty()
 
         val later =
             mergeService.stopDepartures(
-                stopId = "xx-aurora.transit/schedules/aurora:harbour",
-                clock = Clock.fixed(Instant.parse("2026-12-20T01:30:00Z"), ZoneOffset.UTC),
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                clock = Clock.fixed(Instant.parse("2026-12-20T00:10:00Z"), ZoneOffset.UTC),
             )
-        assertThat(later.departures.none { it.departureTime == "25:15:00" }).isTrue()
+        assertThat(later.departures.none { it.departureTime == "24:05:00" }).isTrue()
     }
 
     @Test

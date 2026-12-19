@@ -498,6 +498,15 @@ class GtfsScheduleIT {
         assertThat(weekday.departures).allMatch { it.timeZone == "Europe/Dublin" }
         assertThat(weekday.departures).allMatch { it.sourceTimestamp == null }
 
+        val trinityOwl =
+            scheduleQueryService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                serviceDate = LocalDate.of(2026, 3, 16),
+            )
+        assertThat(trinityOwl.departures.map { it.departureTime }).contains("24:05:00")
+        assertThat(
+            trinityOwl.departures.first { it.departureTime == "24:05:00" }.departureTimeSeconds,
+        ).isEqualTo(24 * 3600 + 5 * 60)
         val harbourOwl =
             scheduleQueryService.stopDepartures(
                 stopId = "xx-aurora.transit/schedules/aurora:harbour",
@@ -505,10 +514,8 @@ class GtfsScheduleIT {
             )
         assertThat(harbourOwl.platformCode).isNull()
         assertThat(harbourOwl.stopCode).isEqualTo("SYN-HARBOUR")
-        assertThat(harbourOwl.departures.map { it.arrivalTime }).contains("25:15:00")
-        assertThat(
-            harbourOwl.departures.first { it.arrivalTime == "25:15:00" }.arrivalTimeSeconds,
-        ).isEqualTo(25 * 3600 + 15 * 60)
+        assertThat(harbourOwl.departures.map { it.departureTime }).doesNotContain("25:15:00")
+        assertThat(harbourOwl.departures).allMatch { it.pickupType == null || it.pickupType != 1 }
 
         val dstBridge =
             scheduleQueryService.stopDepartures(
@@ -564,14 +571,24 @@ class GtfsScheduleIT {
             }
 
         mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:trinity/departures") {
+                param("serviceDate", "2026-03-16")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.departures[?(@.departureTime=='24:05:00')].departureTimeSeconds") {
+                    value(hasItem(24 * 3600 + 5 * 60))
+                }
+            }
+
+        mockMvc
             .get("/v1/stops/xx-aurora.transit/schedules/aurora:harbour/departures") {
                 param("serviceDate", "2026-03-16")
                 accept = MediaType.APPLICATION_JSON
             }.andExpect {
                 status { isOk() }
-                jsonPath("$.departures[?(@.arrivalTime=='25:15:00')].arrivalTimeSeconds") {
-                    value(hasItem(25 * 3600 + 15 * 60))
-                }
+                jsonPath("$.stopCode") { value("SYN-HARBOUR") }
+                jsonPath("$.departures[?(@.departureTime=='25:15:00')].departureTime") { doesNotExist() }
             }
     }
 

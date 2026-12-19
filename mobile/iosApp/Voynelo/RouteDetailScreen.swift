@@ -206,6 +206,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let pickup = publishedPickupLabel(row.pickupType) {
+                                Text(pickup)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             FreshnessBadge(freshness: freshness)
                             if let caption = departureInstantCaption(plannedDepartureAt: row.plannedDepartureAt, estimatedDepartureAt: row.estimatedDepartureAt) {
                                 Text(caption)

@@ -200,6 +200,11 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let pickup = publishedPickupLabel(row.pickupType) {
+                    Text(pickup)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if !accessibilitySize {
                     Spacer()
                 }

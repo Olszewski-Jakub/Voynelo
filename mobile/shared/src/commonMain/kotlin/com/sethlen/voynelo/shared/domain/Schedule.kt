@@ -51,6 +51,7 @@ data class NearbyNextDeparture(
     val textColor: String? = null,
     val agencyName: String? = null,
     val tripShortName: String? = null,
+    val pickupType: Int? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -499,6 +500,7 @@ data class ScheduledDeparture(
     val textColor: String? = null,
     val agencyName: String? = null,
     val tripShortName: String? = null,
+    val pickupType: Int? = null,
 )
 
 @Serializable

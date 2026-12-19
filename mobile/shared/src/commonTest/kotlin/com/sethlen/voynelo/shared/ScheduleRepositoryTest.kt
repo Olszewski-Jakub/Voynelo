@@ -657,6 +657,9 @@ class ScheduleRepositoryTest {
             assertEquals("SCHEDULED", fetch.data.freshness)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
             assertEquals("SYN-OWL", fetch.data.departures.first().tripShortName)
+            assertEquals(null, fetch.data.departures.first().pickupType)
+            assertEquals(null, publishedPickupLabel(fetch.data.departures.first().pickupType))
+            assertEquals("Pickup by phone", publishedPickupLabel(2))
         }
 
     @Test

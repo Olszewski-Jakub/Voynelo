@@ -410,6 +410,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let pickup = publishedPickupLabel(stop.nextDeparture?.pickupType) {
+                        Text(pickup)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(nearbyNextDepartureLabel(stop))
                         .font(.caption)
                     if let caption = departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt) {
@@ -500,6 +505,11 @@ struct NearbyStopsScreen: View {
                         }
                         if let tripName = nearbyTripShortNameLabel(stop) {
                             Text(tripName)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let pickup = publishedPickupLabel(stop.nextDeparture?.pickupType) {
+                            Text(pickup)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

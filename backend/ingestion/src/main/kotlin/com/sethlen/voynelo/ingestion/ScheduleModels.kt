@@ -69,6 +69,8 @@ data class NearbyNextDeparture(
     val agencyName: String? = null,
     /** Published GTFS trip short name. Blank or missing stays null. */
     val tripShortName: String? = null,
+    /** Published GTFS pickup_type 0-3. Missing or unknown stays null. Type 1 is omitted from departure lists. */
+    val pickupType: Int? = null,
 )
 
 data class StopDetailResponse(
@@ -408,6 +410,8 @@ data class ScheduledDeparture(
     val agencyName: String? = null,
     /** Published GTFS trip short name. Blank or missing stays null. */
     val tripShortName: String? = null,
+    /** Published GTFS pickup_type 0-3. Missing or unknown stays null. Type 1 is omitted from departure lists. */
+    val pickupType: Int? = null,
 )
 
 data class RouteDeparturesResponse(

@@ -68,6 +68,7 @@ import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -668,6 +669,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            publishedPickupLabel(stop.nextDeparture?.pickupType, scheduleCopy())?.let { pickup ->
+                Text(
+                    pickup,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             val nextDepartureLabel = nearbyNextDepartureLabel(stop, scheduleCopy())
             Text(
                 nextDepartureLabel,
@@ -851,6 +859,13 @@ private fun NearbyStopRow(
             nearbyTripShortNameLabel(stop)?.let { tripName ->
                 Text(
                     tripName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedPickupLabel(stop.nextDeparture?.pickupType, scheduleCopy())?.let { pickup ->
+                Text(
+                    pickup,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

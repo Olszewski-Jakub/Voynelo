@@ -369,7 +369,8 @@ class ScheduleQueryService(
                        s.canonical_id AS stop_canonical_id,
                        s.stop_name,
                        s.platform_code,
-                       s.stop_code
+                       s.stop_code,
+                       st.pickup_type
                 FROM gtfs_trips t
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
                 JOIN gtfs_stop_times st ON st.snapshot_id = t.snapshot_id AND st.trip_id = t.trip_id
@@ -382,6 +383,7 @@ class ScheduleQueryService(
                     SELECT MIN(st2.stop_sequence)
                     FROM gtfs_stop_times st2
                     WHERE st2.snapshot_id = t.snapshot_id AND st2.trip_id = t.trip_id
+                      AND (st2.pickup_type IS NULL OR st2.pickup_type <> 1)
                   )
                 ORDER BY st.departure_time_seconds ASC, t.trip_id ASC
                 LIMIT ? OFFSET ?
@@ -410,6 +412,7 @@ class ScheduleQueryService(
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
+                        pickupType = publishedBoardType(rs.getObject("pickup_type")),
                     )
                 },
                 *params.toTypedArray(),
@@ -724,7 +727,8 @@ class ScheduleQueryService(
                        st.arrival_time,
                        st.arrival_time_seconds,
                        st.stop_sequence,
-                       t.service_id
+                       t.service_id,
+                       st.pickup_type
                 FROM gtfs_stop_times st
                 JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
@@ -732,6 +736,7 @@ class ScheduleQueryService(
                   AND st.stop_id = ?
                   AND t.service_id IN ($placeholders)
                   AND st.departure_time_seconds IS NOT NULL
+                  AND (st.pickup_type IS NULL OR st.pickup_type <> 1)
                   $afterClause
                 ORDER BY st.departure_time_seconds ASC, st.stop_sequence ASC
                 LIMIT ? OFFSET ?
@@ -758,6 +763,7 @@ class ScheduleQueryService(
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
+                        pickupType = publishedBoardType(rs.getObject("pickup_type")),
                     )
                 },
                 *params.toTypedArray(),
