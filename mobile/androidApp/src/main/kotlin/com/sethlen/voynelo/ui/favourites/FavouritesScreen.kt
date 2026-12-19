@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,6 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -215,6 +219,43 @@ private fun FavouritesContent(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
+            }
+            val destinationMarkers = favouriteDestinationMarkers(ui.destinations)
+            if (destinationMarkers.isNotEmpty()) {
+                item {
+                    val mapsReady = com.sethlen.voynelo.data.map.MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true // pragma: allowlist secret
+                    if (mapsReady) {
+                        var selectedDestinationId by remember(ui.destinations) { mutableStateOf<String?>(null) }
+                        val selectedDestination = destinationMarkers.firstOrNull { it.id == selectedDestinationId }
+                        FavouriteDestinationsMap(
+                            markers = destinationMarkers,
+                            modifier = Modifier.fillMaxWidth().height(220.dp),
+                            onStopClick = { selectedDestinationId = it },
+                        )
+                        Text(
+                            stringResource(R.string.favourites_map_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (selectedDestination != null) {
+                            Text(selectedDestination.name, style = MaterialTheme.typography.titleSmall)
+                            selectedDestination.stopId?.let { stopId ->
+                                TextButton(onClick = { onOpenDestination(stopId, selectedDestination.name) }) {
+                                    Text(stringResource(R.string.map_open_stop))
+                                }
+                            }
+                            TextButton(onClick = { selectedDestinationId = null }) {
+                                Text(stringResource(R.string.action_close))
+                            }
+                        }
+                    } else {
+                        Text(
+                            stringResource(R.string.favourites_maps_key, destinationMarkers.size),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
             itemsIndexed(ui.destinations, key = { _, destination -> "d-${destination.destinationId}" }) { index, destination ->
                 FavouriteDestinationRow(

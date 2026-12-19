@@ -18,6 +18,7 @@ struct FavouritesScreen: View {
     @State private var stopBoards: [String: FavouriteStopBoard] = [:]
     @State private var routeBoards: [String: FavouriteStopBoard] = [:]
     @State private var destinationBoards: [String: FavouriteStopBoard] = [:]
+    @State private var selectedDestinationId: String?
 
     var body: some View {
         NavigationStack {
@@ -52,6 +53,27 @@ struct FavouritesScreen: View {
                         }
                         if !store.destinations.isEmpty {
                             Section(L10n.t("section_destinations")) {
+                                let markers = favouriteDestinationMarkers(store.destinations)
+                                if !markers.isEmpty {
+                                    FavouriteDestinationsMap(markers: markers, selectedDestinationId: $selectedDestinationId)
+                                    Text(L10n.t("favourites_map_note"))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    if let selected = markers.first(where: { $0.id == selectedDestinationId }) {
+                                        Text(selected.name)
+                                            .font(.headline)
+                                        if let stopId = selected.stopId {
+                                            NavigationLink {
+                                                StopDetailScreen(stopId: stopId, stopName: selected.name)
+                                            } label: {
+                                                Text(L10n.t("map_open_stop"))
+                                            }
+                                        }
+                                        Button(L10n.t("action_close")) {
+                                            selectedDestinationId = nil
+                                        }
+                                    }
+                                }
                                 ForEach(Array(store.destinations.enumerated()), id: \.element.id) { index, destination in
                                     destinationRow(destination: destination, index: index)
                                 }

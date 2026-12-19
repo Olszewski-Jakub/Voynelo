@@ -772,7 +772,7 @@ struct NearbyStopsScreen: View {
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )
-            .accessibilityHint(L10n.t("opens_departures"))
+            .accessibilityHint(L10n.t("open_stop_details"))
             .accessibilityAction(
                 named: favourites.contains(stop.id) ? L10n.t("remove_from_favourites") : L10n.t("add_to_favourites")
             ) {

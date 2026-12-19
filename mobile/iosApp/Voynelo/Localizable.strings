@@ -74,6 +74,9 @@
 "section_stops" = "Stops";
 "section_routes" = "Routes";
 "section_destinations" = "Destinations";
+"favourites_map_note" = "Destination map markers use the coordinates saved with the destination.";
+"favourites_map_a11y" = "Map of %d saved destinations with coordinates";
+"favourites_maps_key" = "%d saved destinations have coordinates. A Google Maps key is required to draw them; the list below still shows those destinations.";
 "label_canonical_id" = "Canonical id";
 "label_external_id" = "External id";
 "label_provider" = "Provider";
