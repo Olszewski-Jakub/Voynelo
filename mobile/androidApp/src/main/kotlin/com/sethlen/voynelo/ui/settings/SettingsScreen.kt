@@ -130,6 +130,51 @@ private fun SettingsContent(
                 body = stringResource(R.string.settings_about_body),
             )
         }
+        if (ui.publishedSchedules.isNotEmpty()) {
+            item {
+                SectionHeading(
+                    title = stringResource(R.string.settings_published_schedules),
+                    body = stringResource(R.string.settings_published_schedules_body),
+                )
+                ui.publishedSchedules.forEach { feed ->
+                    Text(
+                        stringResource(
+                            R.string.settings_published_schedule_line,
+                            feed.publisherName,
+                            feed.providerId,
+                            feed.feedId,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    feed.publisherUrl?.let { url ->
+                        Text(
+                            stringResource(R.string.agency_url_value, url),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    feed.feedVersion?.let { version ->
+                        Text(
+                            stringResource(R.string.settings_published_feed_version, version),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    if (feed.feedStartDate != null || feed.feedEndDate != null) {
+                        Text(
+                            stringResource(
+                                R.string.settings_published_feed_dates,
+                                feed.feedStartDate ?: stringResource(R.string.freshness_unknown),
+                                feed.feedEndDate ?: stringResource(R.string.freshness_unknown),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                }
+            }
+        }
         if (ui.coverageNotes.isNotEmpty()) {
             item {
                 SectionHeading(title = stringResource(R.string.settings_coverage_notes), body = null)

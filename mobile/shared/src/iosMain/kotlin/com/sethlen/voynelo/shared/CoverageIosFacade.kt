@@ -7,6 +7,7 @@ import com.sethlen.voynelo.shared.domain.userFacingNetworkDetail // pragma: allo
 import com.sethlen.voynelo.shared.domain.userFacingParseDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.CoverageRegion // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.PublishedScheduleFeed // pragma: allowlist secret
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +26,22 @@ class CoverageIosFacade {
         scope.launch {
             useCase()
                 .onSuccess { snapshot -> callback(snapshot.regions, null) }
+                .onFailure { throwable ->
+                    val message =
+                        (throwable as? RepositoryException)?.error?.toUserMessage()
+                            ?: "Network failure"
+                    callback(null, Exception(message))
+                }
+        }
+    }
+
+    fun fetchPublishedSchedules(
+        useCase: GetCoverageUseCase,
+        callback: (List<PublishedScheduleFeed>?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase()
+                .onSuccess { snapshot -> callback(snapshot.publishedSchedules, null) }
                 .onFailure { throwable ->
                     val message =
                         (throwable as? RepositoryException)?.error?.toUserMessage()

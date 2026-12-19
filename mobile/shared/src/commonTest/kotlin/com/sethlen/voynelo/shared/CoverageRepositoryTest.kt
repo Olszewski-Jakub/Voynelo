@@ -56,6 +56,8 @@ class CoverageRepositoryTest {
             val state = loadCoverageState(useCase)
             assertIs<CoverageUiState.Content>(state)
             assertTrue(state.coverage.regions.isNotEmpty())
+            assertEquals("Aurora SYNTHETIC DEMO pack (not NTA)", state.coverage.publishedSchedules.single().publisherName)
+            assertEquals("https://example.invalid/aurora-transit", state.coverage.publishedSchedules.single().publisherUrl)
         }
 
     @Test
@@ -114,6 +116,18 @@ class CoverageRepositoryTest {
                       "livePollingEnabledFeeds": 0
                     }
                   ]
+                }
+              ],
+              "publishedSchedules": [
+                {
+                  "providerId": "xx-aurora.transit",
+                  "feedId": "schedules",
+                  "publisherName": "Aurora SYNTHETIC DEMO pack (not NTA)",
+                  "publisherUrl": "https://example.invalid/aurora-transit",
+                  "feedVersion": "aurora-gtfs-2026.1-synthetic",
+                  "feedLang": "en",
+                  "feedStartDate": "2026-01-01",
+                  "feedEndDate": "2026-12-31"
                 }
               ]
             }

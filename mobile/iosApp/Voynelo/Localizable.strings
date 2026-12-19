@@ -698,3 +698,8 @@
 "bikes_allowed" = "Bikes allowed";
 "bikes_not_allowed" = "Bikes not allowed";
 "agency_url_value" = "Agency website %@";
+"settings_published_schedules" = "Published schedule feeds";
+"settings_published_schedules_body" = "These publisher details come from the imported GTFS feed_info. They are not live verification.";
+"settings_published_schedule_line" = "%@ · %@/%@";
+"settings_published_feed_version" = "Feed version %@";
+"settings_published_feed_dates" = "Feed dates %@ to %@";

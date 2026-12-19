@@ -4,6 +4,7 @@ import SwiftUI
 /// and licence strings from `GET /v1/coverage`. Not a seventh tab; opened from Coverage.
 struct SettingsScreen: View {
     @State private var phase: AttributionPhase = .loading
+    @State private var publishedSchedules: [CoverageServiceBackend.PublishedScheduleRow] = []
 
     enum AttributionPhase {
         case loading
@@ -22,6 +23,7 @@ struct SettingsScreen: View {
                 privacySection
                 preferencesSection
                 mapSection
+                publishedScheduleSection
                 attributionSection
             }
             .listStyle(.insetGrouped)
@@ -97,6 +99,46 @@ struct SettingsScreen: View {
     }
 
     @ViewBuilder
+    private var publishedScheduleSection: some View {
+        if !publishedSchedules.isEmpty {
+            Section {
+                Text(L10n.t("settings_published_schedules_body"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                ForEach(publishedSchedules) { feed in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L10n.format("settings_published_schedule_line", feed.publisherName, feed.providerId, feed.feedId))
+                            .font(.body)
+                        if let url = feed.publisherUrl {
+                            Text(L10n.format("agency_url_value", url))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let version = feed.feedVersion {
+                            Text(L10n.format("settings_published_feed_version", version))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if feed.feedStartDate != nil || feed.feedEndDate != nil {
+                            Text(
+                                L10n.format(
+                                    "settings_published_feed_dates",
+                                    feed.feedStartDate ?? L10n.t("freshness_unknown"),
+                                    feed.feedEndDate ?? L10n.t("freshness_unknown")
+                                )
+                            )
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } header: {
+                Text(L10n.t("settings_published_schedules"))
+            }
+        }
+    }
+
+    @ViewBuilder
     private var attributionSection: some View {
         Section {
             switch phase {
@@ -156,6 +198,7 @@ struct SettingsScreen: View {
         phase = .loading
         do {
             let rows = try await CoverageService.shared.loadAttributions()
+            publishedSchedules = (try? await CoverageService.shared.loadPublishedSchedules()) ?? []
             phase = rows.isEmpty ? .empty : .content(rows)
         } catch {
             let ns = error as NSError

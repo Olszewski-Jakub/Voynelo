@@ -16,6 +16,10 @@ paths:
     get:
       summary: Configured transport coverage
       operationId: getCoverage
+      description: >
+        Config metadata plus publishedSchedules copied from imported GTFS feed_info.
+        A missing feed_info row stays absent. publisherUrl is returned only when it is http or https.
+        Published schedule metadata is not live verification.
       responses:
         "200":
           description: Coverage snapshot

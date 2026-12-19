@@ -101,6 +101,7 @@ class GtfsSnapshotImporter(
 
         val stats = linkedMapOf<String, Int>()
         stats["agencies"] = insertAgencies(snapshotId, tableSet)
+        stats["feed_info"] = insertFeedInfo(snapshotId, tableSet)
         stats["stops"] = insertStops(snapshotId, providerId, request.feedId, tableSet)
         stats["routes"] = insertRoutes(snapshotId, providerId, request.feedId, tableSet)
         stats["calendar"] = insertCalendar(snapshotId, tableSet)
@@ -170,6 +171,51 @@ class GtfsSnapshotImporter(
         require(count == 1L) {
             "Unknown feed '$providerId'/'$feedId' — sync registry before importing"
         }
+    }
+
+    private fun insertFeedInfo(
+        snapshotId: UUID,
+        tableSet: GtfsTableSet,
+    ): Int {
+        val input = tableSet.openTable("feed_info.txt") ?: return 0
+        var inserted = 0
+        input.use { stream ->
+            GtfsCsv.forEachRow(stream) { row ->
+                if (inserted > 0) return@forEachRow
+                val publisher = optional(row, "feed_publisher_name") ?: return@forEachRow
+                jdbcTemplate.update(
+                    """
+                    INSERT INTO gtfs_feed_info (
+                        snapshot_id, publisher_name, publisher_url, feed_lang, feed_version,
+                        feed_start_date, feed_end_date
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """.trimIndent(),
+                    snapshotId,
+                    publisher,
+                    optional(row, "feed_publisher_url"),
+                    optional(row, "feed_lang"),
+                    optional(row, "feed_version"),
+                    parseGtfsDate(optional(row, "feed_start_date")),
+                    parseGtfsDate(optional(row, "feed_end_date")),
+                )
+                inserted = 1
+            }
+        }
+        return inserted
+    }
+
+    private fun parseGtfsDate(raw: String?): java.sql.Date? {
+        val value = raw?.trim().orEmpty()
+        if (value.length != 8 || value.any { !it.isDigit() }) return null
+        return runCatching {
+            java.sql.Date.valueOf(
+                LocalDate.of(
+                    value.substring(0, 4).toInt(),
+                    value.substring(4, 6).toInt(),
+                    value.substring(6, 8).toInt(),
+                ),
+            )
+        }.getOrNull()
     }
 
     private fun insertAgencies(

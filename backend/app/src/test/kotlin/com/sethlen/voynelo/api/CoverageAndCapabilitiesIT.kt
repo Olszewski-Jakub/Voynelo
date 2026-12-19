@@ -35,6 +35,7 @@ class CoverageAndCapabilitiesIT {
                 status { isOk() }
                 jsonPath("$.regions[?(@.id=='ie')].countryCode") { value(hasItem("IE")) }
                 jsonPath("$.regions[?(@.id=='xx-aurora')].name") { value(hasItem("Aurora Isles (Synthetic)")) }
+                jsonPath("$.publishedSchedules") { value(hasSize<Any>(0)) }
                 header { exists("X-Correlation-Id") }
             }
     }

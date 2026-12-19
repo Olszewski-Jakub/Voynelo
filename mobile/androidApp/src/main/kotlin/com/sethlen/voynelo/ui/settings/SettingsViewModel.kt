@@ -10,6 +10,7 @@ import com.sethlen.voynelo.shared.domain.CoverageRegion // pragma: allowlist sec
 import com.sethlen.voynelo.shared.domain.GetCapabilitiesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -44,6 +45,7 @@ sealed interface SettingsUiState {
         val regions: List<SettingsRegionSection>,
         val capabilityLoads: List<SettingsCapabilitiesSection>,
         val capabilityErrors: List<String>,
+        val publishedSchedules: List<SettingsPublishedSchedule> = emptyList(),
         val offline: Boolean = false, // pragma: allowlist secret
     ) : SettingsUiState
 }
@@ -80,6 +82,16 @@ data class SettingsLicenseRow(
     val providerId: String,
     val licenseStatus: String,
     val liveFeedsVerified: Boolean,
+)
+
+data class SettingsPublishedSchedule(
+    val providerId: String,
+    val feedId: String,
+    val publisherName: String,
+    val publisherUrl: String?,
+    val feedVersion: String?,
+    val feedStartDate: String?,
+    val feedEndDate: String?,
 )
 
 class SettingsViewModel(
@@ -130,6 +142,19 @@ class SettingsViewModel(
                             privacyNote = LOCAL_FAVOURITES_PRIVACY_NOTE,
                             coverageNotes = coverage.notes,
                             regions = coverage.regions.map { it.toSection() },
+                            publishedSchedules =
+                                coverage.publishedSchedules.mapNotNull { feed ->
+                                    val name = feed.publisherName.trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                                    SettingsPublishedSchedule(
+                                        providerId = feed.providerId,
+                                        feedId = feed.feedId,
+                                        publisherName = name,
+                                        publisherUrl = publishedAgencyUrl(feed.publisherUrl),
+                                        feedVersion = feed.feedVersion?.trim()?.takeIf { it.isNotEmpty() },
+                                        feedStartDate = feed.feedStartDate?.trim()?.takeIf { it.isNotEmpty() },
+                                        feedEndDate = feed.feedEndDate?.trim()?.takeIf { it.isNotEmpty() },
+                                    )
+                                },
                             capabilityLoads = capabilityLoads,
                             capabilityErrors = capabilityErrors,
                             offline = false, // pragma: allowlist secret

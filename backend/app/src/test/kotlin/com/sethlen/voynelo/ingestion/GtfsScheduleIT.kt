@@ -681,6 +681,35 @@ class GtfsScheduleIT {
     }
 
     @Test
+    fun `coverage publishes aurora feed info`() {
+        mockMvc
+            .get("/v1/coverage") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].feedId") {
+                    value(hasItem("schedules"))
+                }
+                jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].publisherName") {
+                    value(hasItem("Aurora SYNTHETIC DEMO pack (not NTA)"))
+                }
+                jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].publisherUrl") {
+                    value(hasItem("https://example.invalid/aurora-transit"))
+                }
+                jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].feedVersion") {
+                    value(hasItem("aurora-gtfs-2026.1-synthetic"))
+                }
+                jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].feedStartDate") {
+                    value(hasItem("2026-01-01"))
+                }
+                jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].feedEndDate") {
+                    value(hasItem("2026-12-31"))
+                }
+                content { string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("aurora-pack@example.invalid"))) }
+            }
+    }
+
+    @Test
     fun `otp trip ids map to a unique published canonical trip`() {
         assertThat(scheduleQueryService.canonicalTripIdForOtpTrip("aurora:aurora:bus1:sa:out"))
             .isEqualTo("xx-aurora.transit/schedules/aurora:bus1:sa:out")

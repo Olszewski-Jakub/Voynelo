@@ -6,6 +6,19 @@ import kotlinx.serialization.Serializable
 data class CoverageSnapshot(
     val regions: List<CoverageRegion> = emptyList(),
     val notes: List<String> = emptyList(),
+    val publishedSchedules: List<PublishedScheduleFeed> = emptyList(),
+)
+
+@Serializable
+data class PublishedScheduleFeed(
+    val providerId: String,
+    val feedId: String,
+    val publisherName: String,
+    val publisherUrl: String? = null,
+    val feedVersion: String? = null,
+    val feedLang: String? = null,
+    val feedStartDate: String? = null,
+    val feedEndDate: String? = null,
 )
 
 @Serializable

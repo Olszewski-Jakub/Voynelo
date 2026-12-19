@@ -8,6 +8,7 @@ import com.sethlen.voynelo.shared.domain.CapabilitiesSnapshot // pragma: allowli
 import com.sethlen.voynelo.shared.domain.CoverageProvider // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.CoverageRegion // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.CoverageSnapshot // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.PublishedScheduleFeed // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCapabilitiesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ProviderLicenseStatus // pragma: allowlist secret
@@ -71,6 +72,16 @@ class SettingsViewModelTest {
                         ),
                     ),
                 notes = listOf("Synthetic regions are not production coverage."),
+                publishedSchedules =
+                    listOf(
+                        PublishedScheduleFeed(
+                            providerId = "xx-aurora.transit",
+                            feedId = "schedules",
+                            publisherName = "Aurora SYNTHETIC DEMO pack (not NTA)",
+                            publisherUrl = "https://example.invalid/aurora-transit",
+                            feedVersion = "aurora-gtfs-2026.1-synthetic",
+                        ),
+                    ),
             )
         val capabilities =
             CapabilitiesSnapshot(
@@ -105,6 +116,7 @@ class SettingsViewModelTest {
                 .licenseStatus,
         )
         assertEquals("xx-aurora", state.capabilityLoads.single().regionId)
+        assertEquals("Aurora SYNTHETIC DEMO pack (not NTA)", state.publishedSchedules.single().publisherName)
         assertTrue(
             state.capabilityLoads
                 .single()

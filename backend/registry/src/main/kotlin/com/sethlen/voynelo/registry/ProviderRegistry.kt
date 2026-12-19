@@ -55,6 +55,22 @@ data class CoverageSnapshot(
             "Live provider feeds remain unverified until an explicit opt-in live validation run succeeds.",
             "Synthetic regions are demo-only and must not be treated as production coverage.",
         ),
+    /** Published GTFS feed_info from imported schedule snapshots. Empty when none is published. */
+    val publishedSchedules: List<PublishedScheduleFeed> = emptyList(),
+)
+
+data class PublishedScheduleFeed(
+    val providerId: String,
+    val feedId: String,
+    val publisherName: String,
+    /** Published feed_publisher_url when it is http or https. Blank, missing, and other schemes stay null. */
+    val publisherUrl: String? = null,
+    val feedVersion: String? = null,
+    val feedLang: String? = null,
+    /** ISO date from published feed_start_date. Invalid or missing stays null. */
+    val feedStartDate: String? = null,
+    /** ISO date from published feed_end_date. Invalid or missing stays null. */
+    val feedEndDate: String? = null,
 )
 
 data class CoverageRegion(

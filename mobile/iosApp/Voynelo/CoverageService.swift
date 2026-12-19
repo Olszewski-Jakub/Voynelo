@@ -55,6 +55,57 @@ struct CoverageServiceBackend {
         }
     }
 
+    struct PublishedScheduleRow: Identifiable, Sendable, Hashable {
+        let id: String
+        let publisherName: String
+        let providerId: String
+        let feedId: String
+        let publisherUrl: String?
+        let feedVersion: String?
+        let feedStartDate: String?
+        let feedEndDate: String?
+    }
+
+    /// Published GTFS feed_info from coverage. Missing publisher rows stay absent.
+    func loadPublishedSchedules() async throws -> [PublishedScheduleRow] {
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        let useCase = SharedSdkHost.coverageUseCase()
+        return try await withCheckedThrowingContinuation { continuation in
+            CoverageIosFacade().fetchPublishedSchedules(useCase: useCase) { feeds, error in
+                if let error {
+                    continuation.resume(
+                        throwing: NSError(
+                            domain: "VoyneloShared", // pragma: allowlist secret
+                            code: 1,
+                            userInfo: [NSLocalizedDescriptionKey: String(describing: error)]
+                        )
+                    )
+                    return
+                }
+                let rows = (feeds ?? []).compactMap { feed -> PublishedScheduleRow? in
+                    let name = feed.publisherName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty else { return nil }
+                    return PublishedScheduleRow(
+                        id: "\(feed.providerId)/\(feed.feedId)",
+                        publisherName: name,
+                        providerId: feed.providerId,
+                        feedId: feed.feedId,
+                        publisherUrl: publishedAgencyUrl(feed.publisherUrl),
+                        feedVersion: Self.blankToNil(feed.feedVersion),
+                        feedStartDate: Self.blankToNil(feed.feedStartDate),
+                        feedEndDate: Self.blankToNil(feed.feedEndDate)
+                    )
+                }
+                continuation.resume(returning: rows)
+            }
+        }
+        #else
+        throw NSError(domain: "Voynelo", code: 1, userInfo: [ // pragma: allowlist secret
+            NSLocalizedDescriptionKey: "VoyneloShared framework is not linked in this build configuration" // pragma: allowlist secret
+        ])
+        #endif
+    }
+
     /// Provider attribution + licenceStatus from coverage API (config metadata, not live proof).
     func loadAttributions() async throws -> [AttributionRow] {
         let regions = try await fetchRegions()
@@ -72,6 +123,11 @@ struct CoverageServiceBackend {
                 )
             }
         }
+    }
+
+    private static func blankToNil(_ raw: String?) -> String? {
+        let value = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return value.isEmpty ? nil : value
     }
 
     private func fetchRegions() async throws -> [RegionBridge] {
