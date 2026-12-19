@@ -55,6 +55,10 @@ class JourneyLegObservationService(
             fromDepartureTime = publishedClock(fromStop?.departureTime),
             toArrivalTime = publishedClock(toStop?.arrivalTime),
             toDepartureTime = publishedClock(toStop?.departureTime),
+            fromPlannedArrivalAt = fromStop?.plannedArrivalAt,
+            fromPlannedDepartureAt = fromStop?.plannedDepartureAt,
+            toPlannedArrivalAt = toStop?.plannedArrivalAt,
+            toPlannedDepartureAt = toStop?.plannedDepartureAt,
             fromTranslatedStopName = publishedIrishStopName(fromStop),
             toTranslatedStopName = publishedIrishStopName(toStop),
             headsign = detail.headsign?.trim()?.takeIf { it.isNotEmpty() },
@@ -153,6 +157,14 @@ data class JourneyLegObservation(
     val toArrivalTime: String? = null,
     /** Published alighting departure clock. Blank or missing stays null. */
     val toDepartureTime: String? = null,
+    /** Published boarding planned arrival instant. Missing stays null. */
+    val fromPlannedArrivalAt: Instant? = null,
+    /** Published boarding planned departure instant. Missing stays null. */
+    val fromPlannedDepartureAt: Instant? = null,
+    /** Published alighting planned arrival instant. Missing stays null. */
+    val toPlannedArrivalAt: Instant? = null,
+    /** Published alighting planned departure instant. Missing stays null. */
+    val toPlannedDepartureAt: Instant? = null,
     /** Published trip headsign. Blank or missing stays null. */
     val headsign: String? = null,
     /** Published route long name from the matched trip. Blank or missing stays null. */

@@ -258,6 +258,14 @@ func publishedDistinctArrival(_ arrivalTime: String?, _ departureTime: String?) 
     return arrival
 }
 
+func publishedDistinctPlanned(_ plannedAt: String?, _ itineraryTime: String?) -> String? {
+    let planned = plannedAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let itinerary = itineraryTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !planned.isEmpty else { return nil }
+    if !itinerary.isEmpty, planned == itinerary { return nil }
+    return planned
+}
+
 func publishedServiceDayNames(_ days: [String]?) -> String? {
     let labels = [
         ("monday", "Monday"),
@@ -1083,6 +1091,10 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var fromDepartureTime: String? = nil
     var toArrivalTime: String? = nil
     var toDepartureTime: String? = nil
+    var fromPlannedArrivalAt: String? = nil
+    var fromPlannedDepartureAt: String? = nil
+    var toPlannedArrivalAt: String? = nil
+    var toPlannedDepartureAt: String? = nil
     var fromTranslatedStopName: String? = nil
     var toTranslatedStopName: String? = nil
     var headsign: String? = nil

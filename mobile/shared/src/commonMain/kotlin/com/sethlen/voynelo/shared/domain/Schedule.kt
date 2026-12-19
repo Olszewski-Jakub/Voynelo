@@ -289,6 +289,17 @@ fun publishedDistinctArrival(
     return arrival
 }
 
+/** Schedule planned instant only when it is published and differs from the itinerary time. */
+fun publishedDistinctPlanned(
+    plannedAt: String?,
+    itineraryTime: String?,
+): String? {
+    val planned = plannedAt?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val itinerary = itineraryTime?.trim().orEmpty()
+    if (itinerary.isNotEmpty() && planned == itinerary) return null
+    return planned
+}
+
 /** Published calendar weekday names. Unknown tokens stay unmarked. */
 fun publishedServiceDayNames(days: List<String>?): String? {
     val known =

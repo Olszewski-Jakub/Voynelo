@@ -52,6 +52,7 @@ import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
@@ -860,6 +861,20 @@ private fun ItineraryCard(
             publishedDistinctArrival(leg.toArrivalTime, leg.toDepartureTime)?.let { arrival ->
                 Text(
                     stringResource(R.string.plan_alight_arrives, arrival),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedDistinctPlanned(leg.fromPlannedDepartureAt, leg.startTime)?.let { planned ->
+                Text(
+                    stringResource(R.string.plan_board_planned, planned),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedDistinctPlanned(leg.toPlannedArrivalAt, leg.endTime)?.let { planned ->
+                Text(
+                    stringResource(R.string.plan_alight_planned, planned),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

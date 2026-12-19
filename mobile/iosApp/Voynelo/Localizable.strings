@@ -298,6 +298,8 @@
 "plan_alight_stop_headsign" = "Alighting stop headsign: %@";
 "plan_board_arrives" = "Boarding arrives %@";
 "plan_alight_arrives" = "Alighting arrives %@";
+"plan_board_planned" = "Boarding planned %@";
+"plan_alight_planned" = "Alighting planned %@";
 "pickup_none" = "No pickup";
 "pickup_phone" = "Pickup by phone";
 "pickup_coordinate" = "Coordinate pickup with driver";

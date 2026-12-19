@@ -34,8 +34,8 @@ class JourneyLegObservationServiceTest {
                 removedServiceDates = listOf("2026-03-28"),
                 stops =
                     listOf(
-                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)", arrivalTime = "09:00:00", departureTime = "09:00:00"),
-                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:12:00", departureTime = "09:14:00"),
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)", arrivalTime = "09:00:00", departureTime = "09:00:00", plannedArrivalAt = Instant.parse("2026-12-19T09:00:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:00:00Z")),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:12:00", departureTime = "09:14:00", plannedArrivalAt = Instant.parse("2026-12-19T09:12:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:14:00Z")),
                     ),
             )
 
@@ -63,6 +63,10 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.fromDepartureTime).isEqualTo("09:00:00")
         assertThat(observation?.toArrivalTime).isEqualTo("09:12:00")
         assertThat(observation?.toDepartureTime).isEqualTo("09:14:00")
+        assertThat(observation?.fromPlannedArrivalAt).isEqualTo(Instant.parse("2026-12-19T09:00:00Z"))
+        assertThat(observation?.fromPlannedDepartureAt).isEqualTo(Instant.parse("2026-12-19T09:00:00Z"))
+        assertThat(observation?.toPlannedArrivalAt).isEqualTo(Instant.parse("2026-12-19T09:12:00Z"))
+        assertThat(observation?.toPlannedDepartureAt).isEqualTo(Instant.parse("2026-12-19T09:14:00Z"))
         assertThat(observation?.fromTranslatedStopName).isEqualTo("Coláiste Aurora (SYNTHETIC)")
         assertThat(observation?.toTranslatedStopName).isEqualTo("Críochfort Cuain Aurora (SYNTHETIC)")
         assertThat(observation?.headsign).isEqualTo("Harbour")
@@ -150,6 +154,10 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.fromDepartureTime).isNull()
         assertThat(observation?.toArrivalTime).isNull()
         assertThat(observation?.toDepartureTime).isNull()
+        assertThat(observation?.fromPlannedArrivalAt).isNull()
+        assertThat(observation?.fromPlannedDepartureAt).isNull()
+        assertThat(observation?.toPlannedArrivalAt).isNull()
+        assertThat(observation?.toPlannedDepartureAt).isNull()
         assertThat(observation?.fromPickupType).isNull()
         assertThat(observation?.fromDropOffType).isNull()
         assertThat(observation?.toPickupType).isNull()
@@ -346,6 +354,8 @@ class JourneyLegObservationServiceTest {
         stopHeadsign: String? = null,
         arrivalTime: String? = null,
         departureTime: String? = null,
+        plannedArrivalAt: Instant? = null,
+        plannedDepartureAt: Instant? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
@@ -357,6 +367,8 @@ class JourneyLegObservationServiceTest {
         arrivalTimeSeconds = null,
         departureTime = departureTime,
         departureTimeSeconds = null,
+        plannedArrivalAt = plannedArrivalAt,
+        plannedDepartureAt = plannedDepartureAt,
         delaySeconds = delay,
         estimatedArrivalAt = estimatedArrival,
         estimatedDepartureAt = estimatedDeparture,

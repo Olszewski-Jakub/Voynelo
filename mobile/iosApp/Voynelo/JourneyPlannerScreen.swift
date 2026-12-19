@@ -625,6 +625,16 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let planned = publishedDistinctPlanned(leg.fromPlannedDepartureAt, leg.startTime) {
+                                        Text(L10n.format("plan_board_planned", planned))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let planned = publishedDistinctPlanned(leg.toPlannedArrivalAt, leg.endTime) {
+                                        Text(L10n.format("plan_alight_planned", planned))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let translated = publishedTranslatedStopNameLabel(leg.fromName, leg.fromTranslatedStopName) {
                                         Text(translated)
                                             .font(.caption)

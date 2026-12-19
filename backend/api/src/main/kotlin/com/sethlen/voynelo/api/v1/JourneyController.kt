@@ -46,7 +46,7 @@ class JourneyController(
                 "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "A matched published trip also carries its published GTFS trip short name. Missing name stays null. " +
                 "A matched published trip also carries its published direction when the trip has one. " +
-                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. Boarding and alighting stop headsigns come from the matched published stop times. Blank or missing stays null. The API does not invent a stop headsign from the trip headsign. Boarding and alighting arrival and departure clocks come from the matched published stop times. Blank or missing stays null. The API does not invent an arrival from the departure. GTFS hours beyond 24:00 stay on the service date. " +
+                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. Boarding and alighting stop headsigns come from the matched published stop times. Blank or missing stays null. The API does not invent a stop headsign from the trip headsign. Boarding and alighting arrival and departure clocks come from the matched published stop times. Blank or missing stays null. The API does not invent an arrival from the departure. GTFS hours beyond 24:00 stay on the service date. Boarding and alighting planned arrival and departure instants come from the matched published stop times as ISO timestamps. A missing instant stays null. The API does not copy the routing-engine leg time into these fields. " +
                 "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
                 "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. A matched published trip also carries published calendar weekdays and start and end dates when the snapshot has a calendar row. A missing calendar row stays null. A matched published trip also carries stored calendar_dates type 1 dates as addedServiceDates and type 2 dates as removedServiceDates. A missing list stays null. The API publishes at most 40 stored exception dates and sets serviceExceptionsTruncated when more exist. Walk legs leave these fields absent. The API does not invent weekdays or exception dates from the weekday calendar. " +
@@ -157,6 +157,10 @@ class JourneyController(
             fromDepartureTime = observation?.fromDepartureTime,
             toArrivalTime = observation?.toArrivalTime,
             toDepartureTime = observation?.toDepartureTime,
+            fromPlannedArrivalAt = observation?.fromPlannedArrivalAt?.toString(),
+            fromPlannedDepartureAt = observation?.fromPlannedDepartureAt?.toString(),
+            toPlannedArrivalAt = observation?.toPlannedArrivalAt?.toString(),
+            toPlannedDepartureAt = observation?.toPlannedDepartureAt?.toString(),
             fromTranslatedStopName = observation?.fromTranslatedStopName,
             toTranslatedStopName = observation?.toTranslatedStopName,
             headsign = observation?.headsign,
@@ -267,6 +271,14 @@ data class JourneyLegHttp(
     val toArrivalTime: String? = null,
     /** Published alighting departure clock. Blank or missing stays null. */
     val toDepartureTime: String? = null,
+    /** Published boarding planned arrival instant. Missing stays null. */
+    val fromPlannedArrivalAt: String? = null,
+    /** Published boarding planned departure instant. Missing stays null. */
+    val fromPlannedDepartureAt: String? = null,
+    /** Published alighting planned arrival instant. Missing stays null. */
+    val toPlannedArrivalAt: String? = null,
+    /** Published alighting planned departure instant. Missing stays null. */
+    val toPlannedDepartureAt: String? = null,
     /** Published Irish boarding stop name. Missing or identical to the published name stays null. */
     val fromTranslatedStopName: String? = null,
     /** Published Irish alighting stop name. Missing or identical to the published name stays null. */
