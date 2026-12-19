@@ -630,6 +630,13 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            leg.routeLongName?.trim()?.takeIf { it.isNotEmpty() }?.let { longName ->
+                Text(
+                    longName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedProvenanceLabel(leg.provenance, scheduleCopy())?.let { provenance ->
                 Text(
                     provenance,

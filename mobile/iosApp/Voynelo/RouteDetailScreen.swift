@@ -189,6 +189,11 @@ struct RouteDetailScreen: View {
                                 )
                             )
                             .font(.body)
+                            if let longName = publishedRouteLongName(row.routeLongName) {
+                                Text(longName)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             FreshnessBadge(freshness: freshness)
                             if let caption = departureInstantCaption(plannedDepartureAt: row.plannedDepartureAt, estimatedDepartureAt: row.estimatedDepartureAt) {
                                 Text(caption)

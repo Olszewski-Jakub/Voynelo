@@ -461,6 +461,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let longName = publishedRouteLongName(leg.routeLongName) {
+                                        Text(longName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let provenance = publishedProvenanceLabel(leg.provenance) {
                                         Text(provenance)
                                             .font(.caption)

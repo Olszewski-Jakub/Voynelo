@@ -181,6 +181,11 @@ struct StopDeparturesScreen: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(accessibilitySize ? nil : 2)
+                if let longName = publishedRouteLongName(row.routeLongName), longName != (row.headsign ?? "") {
+                    Text(longName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if !accessibilitySize {
                     Spacer()
                 }

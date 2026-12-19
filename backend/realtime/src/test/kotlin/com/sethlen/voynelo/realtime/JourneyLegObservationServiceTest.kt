@@ -52,6 +52,7 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.fromPlatformCode).isEqualTo("CG1")
         assertThat(observation?.toPlatformCode).isNull()
         assertThat(observation?.headsign).isEqualTo("Harbour")
+        assertThat(observation?.routeLongName).isEqualTo("Harbour")
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
         assertThat(observation?.timeZone).isEqualTo("Europe/Dublin")
         assertThat(observation?.color).isEqualTo("1F6FEB")

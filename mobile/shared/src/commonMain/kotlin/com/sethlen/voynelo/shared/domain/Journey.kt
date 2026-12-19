@@ -65,6 +65,7 @@ data class JourneyLeg(
     val fromPlatformCode: String? = null,
     val toPlatformCode: String? = null,
     val headsign: String? = null,
+    val routeLongName: String? = null,
     val provenance: String? = null,
     val timeZone: String? = null,
     val color: String? = null,
