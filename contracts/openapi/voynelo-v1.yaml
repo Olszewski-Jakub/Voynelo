@@ -272,8 +272,9 @@ paths:
           description: >
             ITINERARIES or NO_ROUTE. Itineraries include OTP start/end times,
             transfer count, and leg route short names when OTP returns them.
-            Legs also include OTP graph route and stop gtfsIds when OTP returns them.
-            Those ids are not rewritten into canonical namespace ids. Missing ids stay null.
+            Legs also include OTP graph route, trip, and stop gtfsIds when OTP returns them.
+            Those OTP ids are not rewritten. When exactly one published trip matches the OTP trip id,
+            the leg also includes canonicalTripId. Missing or ambiguous matches stay null.
             Each leg includes geometry as lat/lon points decoded from the OTP encoded polyline.
             Missing or unusable geometry stays an empty list. Geometry is never inferred from endpoints.
             Responses are bounded at 2000 geometry points per leg.

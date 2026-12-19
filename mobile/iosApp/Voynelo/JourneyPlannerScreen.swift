@@ -335,6 +335,16 @@ struct JourneyPlannerScreen: View {
                                         legDetail(leg)
                                     )
                                 )
+                                if let canonicalTripId = leg.canonicalTripId, !canonicalTripId.isEmpty {
+                                    NavigationLink {
+                                        TripDetailScreen(
+                                            tripId: canonicalTripId,
+                                            serviceDate: planServiceDate()
+                                        )
+                                    } label: {
+                                        Text(L10n.t("plan_open_trip"))
+                                    }
+                                }
                             }
                         }
                     }
@@ -372,6 +382,15 @@ struct JourneyPlannerScreen: View {
             return "\(leg.mode) \(route)"
         }
         return leg.mode
+    }
+
+    private func planServiceDate() -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Europe/Dublin") ?? .gmt
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: when)
     }
 
     private func legDetail(_ leg: JourneyLeg) -> String {

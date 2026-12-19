@@ -511,6 +511,7 @@
     <string name="map_route_shape_a11y">Published route shape and stop sequence</string>
     <string name="plan_leg_a11y">%1$s from %2$s to %3$s, %4$s</string>
     <string name="plan_leg_line">%1$s%2$s: %3$s → %4$s · %5$s%6$s</string>
+    <string name="plan_open_trip">Open trip</string>
     <string name="settings_verified">verified</string>
     <string name="settings_provider_a11y">%1$s, licence %2$s, live feeds %3$s. %4$s</string>
 

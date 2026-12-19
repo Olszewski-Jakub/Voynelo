@@ -336,6 +336,16 @@ class GtfsScheduleIT {
     }
 
     @Test
+    fun `otp trip ids map to a unique published canonical trip`() {
+        assertThat(scheduleQueryService.canonicalTripIdForOtpTrip("aurora:aurora:bus1:sa:out"))
+            .isEqualTo("xx-aurora.transit/schedules/aurora:bus1:sa:out")
+        assertThat(scheduleQueryService.canonicalTripIdForOtpTrip("aurora:bus1:sa:out"))
+            .isEqualTo("xx-aurora.transit/schedules/aurora:bus1:sa:out")
+        assertThat(scheduleQueryService.canonicalTripIdForOtpTrip("aurora:aurora:missing")).isNull()
+        assertThat(scheduleQueryService.canonicalTripIdForOtpTrip(null)).isNull()
+    }
+
+    @Test
     fun `capabilities include schedule surfaces`() {
         mockMvc
             .get("/v1/capabilities") {

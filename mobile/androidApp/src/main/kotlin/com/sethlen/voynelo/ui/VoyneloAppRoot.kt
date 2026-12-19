@@ -130,7 +130,11 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                 )
             }
             composable(TopDest.Journey.route) {
-                JourneyPlannerScreen()
+                JourneyPlannerScreen(
+                    onOpenTrip = { tripId, serviceDate ->
+                        navController.navigate(tripDetailRoute(tripId, serviceDate))
+                    },
+                )
             }
             composable(TopDest.Live.route) {
                 LiveHubScreen(

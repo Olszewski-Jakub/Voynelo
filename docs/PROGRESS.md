@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — vehicle markers match the service date <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — planner legs include the OTP trip <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Planner leg trip ids:** `POST /v1/journeys/plan` now asks OTP for each leg trip gtfsId and returns it as `tripId`. Walk legs stay null. When exactly one published trip matches that OTP id, the leg also returns `canonicalTripId`. Saturday 2026-12-19 College Green to Harbour returns `aurora:aurora:bus1:sa:out` and canonical `xx-aurora.transit/schedules/aurora:bus1:sa:out`. Friday 2026-12-18 returns the weekday trip. Missing or ambiguous matches stay null. Android and iOS Plan screens open trip detail from a matched canonical trip id for the planner service date.
 - **Vehicle markers match the service date:** GPS vehicle markers are omitted when `start_date` does not match the agency service date, and when the published trip does not operate that day. Missing GPS still means no marker. Aurora demo vehicle trips omit `start_date`, so the labelled GPS marker can appear on dates `aurora:bus1:wd:out` runs. On Saturday 2026-12-19 that weekday trip does not operate, and both `GET /v1/vehicles?bbox=` and the feed vehicle endpoint return no marker with an honest omission note. Android and iOS map those omission notes onto English catalog strings. Unit tests without a schedule calendar keep the previous GPS behaviour.
 - **Route pattern service date:** `GET /v1/routes/{id}` accepts optional `serviceDate` and defaults to the agency local date. Each published pattern prefers a trip whose calendar runs that day. A pattern with no operating trip stays visible, keeps its published stops and shape, and sets `operatesOnServiceDate` to not true. Friday 2026-12-18 Harbour via Trinity now uses `aurora:bus1:wd:out`. Saturday 2026-12-19 uses `aurora:bus1:sa:out`. The weekday inbound pattern stays listed on Saturday and is marked as not operating. Android and iOS route screens show the service date, say when a pattern does not operate, and open trip detail for that same date.
 - **Trip detail service calendar:** `GET /v1/trips/{id}` now returns `operatesOnServiceDate` from the published GTFS calendar and `calendar_dates` exceptions. A fresh trip update is applied only when that trip runs on the requested service date. A weekday trip queried on Saturday, a Saturday trip queried on Friday, and the weekday Christmas exception stay `SCHEDULED` with published times and no delay or cancellation. Friday weekday delay and Saturday cancellation still merge. Android departure boards pass the board service date into trip detail. Android and iOS trip screens say the trip does not operate on that date and do not apply a live update.
@@ -78,6 +79,16 @@ Updated: 19 December 2026 (Europe/Dublin) — vehicle markers match the service 
 
 | Gate | Result |
 | --- | --- |
+| `OtpGtfsGraphQlTest` (planner trip id) | PASS — 5 tests; plan query requests `trip { gtfsId }`; bus leg trip id is `aurora:aurora:bus1:sa:out`; walk leg trip id stays null |
+| `GtfsScheduleIT` (planner trip id) | PASS — 8 tests; OTP trip id `aurora:aurora:bus1:sa:out` maps to `xx-aurora.transit/schedules/aurora:bus1:sa:out`; unknown OTP trip stays null |
+| Compose planner trip id | PASS — Saturday 09:00 College Green to Harbour bus leg returns Saturday trip and canonical id; Friday 07:55 returns weekday trip; opening the Saturday canonical trip returns 200 and operates; walk legs stay null; OTP UP; live polling off |
+| `scripts/check-string-catalogs.sh` (planner trip id) | PASS — 624 Android keys and 624 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (planner trip id) | PASS — shared 59 / Android 54, 0 failures |
+| APK resource dump (planner trip id) | PASS — debug APK contains `plan_open_trip` |
+| `scripts/check-ios-pbxproj.sh` (planner trip id) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (planner trip id) | PASS — no leaks |
+| iOS `xcodebuild` (planner trip id) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (planner trip id) | NOT RUN — no system image / emulator binary on this agent |
 | `VehicleTripDateFilterTest` + `GtfsRtFeedParserTest` + `RealtimeAliasQueryTest` (vehicle service date) | PASS — 3 + 4 + 5 tests; operating Friday keeps `aurora:vehicle:1001`; non-operating date and mismatched `start_date` omit the marker; parser sees vehicle `startDate` absent |
 | `GtfsRtDeparturesIT` + `GtfsScheduleIT` (vehicle service date) | PASS — 5 + 7 tests; Saturday vehicle counts are date-aware and the non-operating note is present |
 | Compose vehicles (vehicle service date) | PASS — Saturday 2026-12-19 bbox and feed endpoints return 0 GPS vehicles; notes say the trip does not operate; weekday trip `operatesOnServiceDate` is not true; Saturday trip still operates; OTP UP; live polling off |

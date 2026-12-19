@@ -31,6 +31,7 @@ class OtpGtfsGraphQlTest {
         assertThat(query).contains("date: \"2026-03-16\"")
         assertThat(query).contains("time: \"07:50:00\"")
         assertThat(query).contains("stop { gtfsId }")
+        assertThat(query).contains("trip { gtfsId }")
         assertThat(query).contains("legGeometry { points }")
         assertThat(query).contains("arriveBy: false") // pragma: allowlist secret
         assertThat(query).doesNotContain("fabricate")
@@ -66,7 +67,8 @@ class OtpGtfsGraphQlTest {
                           "duration": 780,
                           "from": {"name": "Aurora College Green", "stop": {"gtfsId": "aurora:aurora:college-green"}},
                           "to": {"name": "Aurora Harbour Terminal", "stop": {"gtfsId": "aurora:aurora:harbour"}},
-                          "route": {"gtfsId": "aurora:aurora:bus1", "shortName": "B1"}
+                          "route": {"gtfsId": "aurora:aurora:bus1", "shortName": "B1"},
+                          "trip": {"gtfsId": "aurora:aurora:bus1:sa:out"}
                         }
                       ]
                     }
@@ -90,6 +92,8 @@ class OtpGtfsGraphQlTest {
         assertThat(itineraries[0].numberOfTransfers).isEqualTo(0)
         assertThat(itineraries[0].legs[1].routeShortName).isEqualTo("B1")
         assertThat(itineraries[0].legs[1].routeId).isEqualTo("aurora:aurora:bus1")
+        assertThat(itineraries[0].legs[1].tripId).isEqualTo("aurora:aurora:bus1:sa:out")
+        assertThat(itineraries[0].legs[0].tripId).isNull()
         assertThat(itineraries[0].legs[1].fromStopId).isEqualTo("aurora:aurora:college-green")
         assertThat(itineraries[0].legs[1].toStopId).isEqualTo("aurora:aurora:harbour")
         assertThat(itineraries[0].legs[0].fromStopId).isNull()

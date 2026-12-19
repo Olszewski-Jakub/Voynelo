@@ -1,5 +1,6 @@
 package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
 
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import com.sethlen.voynelo.routing.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.routing.JourneyLeg // pragma: allowlist secret
 import com.sethlen.voynelo.routing.JourneyPlanRequest // pragma: allowlist secret
@@ -26,6 +27,7 @@ import java.time.Instant
 class JourneyController(
     private val routingEngine: RoutingEngine,
     private val journeyPlanMetrics: JourneyPlanMetrics,
+    private val scheduleQueryService: ScheduleQueryService,
 ) {
     @PostMapping("/journeys/plan")
     @Operation(
@@ -33,6 +35,7 @@ class JourneyController(
         description =
             "Returns real OTP itinerary legs when the routing engine is enabled and reachable. " +
                 "Never fabricates itineraries: empty OTP results become NO_ROUTE; disabled/down OTP becomes UNAVAILABLE. " +
+                "Legs include OTP trip gtfsIds when OTP returns them. A published schedule match adds canonicalTripId. " +
                 "Legs include OTP walking and transit geometry when OTP returns an encoded polyline. Missing geometry stays empty.",
     )
     fun plan(
@@ -99,6 +102,8 @@ class JourneyController(
             startTime = startTime,
             endTime = endTime,
             routeId = routeId,
+            tripId = tripId,
+            canonicalTripId = scheduleQueryService.canonicalTripIdForOtpTrip(tripId),
             fromStopId = fromStopId,
             toStopId = toStopId,
             geometry = geometry.map { JourneyGeometryPointHttp(it.lat, it.lon) },
@@ -150,6 +155,8 @@ data class JourneyLegHttp(
     val startTime: String? = null,
     val endTime: String? = null,
     val routeId: String? = null,
+    val tripId: String? = null,
+    val canonicalTripId: String? = null,
     val fromStopId: String? = null,
     val toStopId: String? = null,
     val geometry: List<JourneyGeometryPointHttp> = emptyList(),

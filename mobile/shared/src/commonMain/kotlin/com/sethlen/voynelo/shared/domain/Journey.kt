@@ -45,6 +45,8 @@ data class JourneyLeg(
     val startTime: String? = null,
     val endTime: String? = null,
     val routeId: String? = null,
+    val tripId: String? = null,
+    val canonicalTripId: String? = null,
     val fromStopId: String? = null,
     val toStopId: String? = null,
     val geometry: List<JourneyGeometryPoint> = emptyList(),

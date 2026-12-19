@@ -256,6 +256,34 @@ class ScheduleQueryService(
         )
     }
 
+    /**
+     * Maps an OTP trip gtfsId onto a published canonical trip id when exactly one
+     * in-scope trip matches. Missing or ambiguous matches stay null.
+     */
+    fun canonicalTripIdForOtpTrip(otpTripId: String?): String? {
+        val otp = otpTripId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val (providerClause, providerArgs) = publishedScheduleScope.sqlAndArgs()
+        val args = mutableListOf<Any>(otp, otp)
+        args.addAll(providerArgs)
+        val matches =
+            jdbcTemplate.query(
+                """
+                SELECT t.canonical_id
+                FROM gtfs_trips t
+                JOIN gtfs_snapshots snap ON snap.id = t.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND (
+                    t.trip_id = ?
+                    OR right(?, char_length(t.trip_id) + 1) = (':' || t.trip_id)
+                  )
+                  $providerClause
+                """.trimIndent(),
+                { rs, _ -> rs.getString("canonical_id") },
+                *args.toTypedArray(),
+            ).distinct()
+        return matches.singleOrNull()
+    }
+
     fun tripById(
         id: String,
         serviceDate: LocalDate? = null,

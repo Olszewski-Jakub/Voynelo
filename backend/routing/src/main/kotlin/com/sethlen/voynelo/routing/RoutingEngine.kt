@@ -47,6 +47,8 @@ data class JourneyLeg(
     val endTime: String? = null,
     /** OTP graph gtfsId when OTP returns a route. Not rewritten into a canonical id. */
     val routeId: String? = null,
+    /** OTP graph trip gtfsId when OTP returns a trip. Not rewritten into a canonical id. */
+    val tripId: String? = null,
     val fromStopId: String? = null,
     val toStopId: String? = null,
     /** OTP leg geometry decoded to lat/lon. Empty when OTP omitted or the encoding was unusable. */

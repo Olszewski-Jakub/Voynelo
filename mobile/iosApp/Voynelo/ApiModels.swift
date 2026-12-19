@@ -360,6 +360,8 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     let startTime: String?
     let endTime: String?
     let routeId: String?
+    let tripId: String?
+    let canonicalTripId: String?
     let fromStopId: String?
     let toStopId: String?
     let geometry: [JourneyGeometryPoint]?

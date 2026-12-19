@@ -176,6 +176,7 @@ object OtpGtfsGraphQl {
                     from { name stop { gtfsId } }
                     to { name stop { gtfsId } }
                     route { gtfsId shortName }
+                    trip { gtfsId }
                     legGeometry { points }
                   }
                 }
@@ -255,6 +256,7 @@ object OtpGtfsGraphQl {
             startTime = timeOrNull(leg, "startTime"),
             endTime = timeOrNull(leg, "endTime"),
             routeId = textOrNull(leg.path("route"), "gtfsId"),
+            tripId = textOrNull(leg.path("trip"), "gtfsId"),
             fromStopId = textOrNull(leg.path("from").path("stop"), "gtfsId"),
             toStopId = textOrNull(leg.path("to").path("stop"), "gtfsId"),
             geometry = geometry.points,

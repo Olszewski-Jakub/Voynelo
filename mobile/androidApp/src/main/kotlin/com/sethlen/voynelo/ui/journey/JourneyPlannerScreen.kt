@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
@@ -57,6 +58,7 @@ import org.koin.androidx.compose.koinViewModel
 fun JourneyPlannerScreen(
     modifier: Modifier = Modifier,
     viewModel: JourneyPlannerViewModel = koinViewModel(),
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsState()
     val form by viewModel.form.collectAsState()
@@ -209,6 +211,7 @@ fun JourneyPlannerScreen(
                     JourneyResult(
                         ui,
                         disruptions = disruptions,
+                        onOpenTrip = onOpenTrip,
                         modifier = Modifier.padding(top = 16.dp),
                     )
             }
@@ -289,6 +292,7 @@ private enum class EndpointTarget { FROM, TO }
 private fun JourneyResult(
     ui: JourneyUiState.Result,
     disruptions: PlannerDisruptionState,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (ui.response.status) {
@@ -319,7 +323,7 @@ private fun JourneyResult(
                 ) {
                     DisruptionBlock(disruptions)
                     ui.response.itineraries.forEachIndexed { index, itinerary ->
-                        ItineraryCard(index + 1, itinerary)
+                        ItineraryCard(index + 1, itinerary, onOpenTrip)
                     }
                 }
             }
@@ -376,7 +380,9 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
 private fun ItineraryCard(
     index: Int,
     itinerary: JourneyItinerary,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
 ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
     Column(
         modifier =
             Modifier
@@ -453,6 +459,17 @@ private fun ItineraryCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
+        }
+    }
+        val serviceDate = LocalDate.now(ZoneId.of("Europe/Dublin")).toString()
+        itinerary.legs.forEach { leg ->
+            val canonicalTripId = leg.canonicalTripId?.takeIf { it.isNotBlank() } ?: return@forEach
+            OutlinedButton(
+                onClick = { onOpenTrip(canonicalTripId, serviceDate) },
+                modifier = Modifier.padding(top = 4.dp),
+            ) {
+                Text(stringResource(R.string.plan_open_trip))
+            }
         }
     }
 }
