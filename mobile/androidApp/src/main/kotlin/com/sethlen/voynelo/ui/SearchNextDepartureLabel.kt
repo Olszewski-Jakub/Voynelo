@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
@@ -111,7 +112,9 @@ fun searchRouteNextDepartureLine(state: SearchStopNext?): String? {
                     scheduleCopy(),
                 )
             val time = if (countdown == null) clock else "$countdown · $clock"
-            stringResource(R.string.search_route_next_departure, from, time, next.freshness)
+            val line = stringResource(R.string.search_route_next_departure, from, time, next.freshness)
+            val platform = publishedPlatformLabel(next.platformCode, scheduleCopy())
+            if (platform == null) line else "$line · $platform"
         }
     }
 }

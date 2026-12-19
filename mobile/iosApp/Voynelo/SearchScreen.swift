@@ -515,7 +515,9 @@ func searchRouteNextDepartureLine(_ state: SearchStopNext?) -> String? {
         let headsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
         let fromParts = [stopLabel, ((headsign?.isEmpty ?? true) ? nil : headsign)].compactMap { $0 }
         let from = fromParts.isEmpty ? next.routeId : fromParts.joined(separator: " · ")
-        return L10n.format("search_route_next_departure", from, favouriteDepartureTimeLabel(next), next.freshness)
+        let line = L10n.format("search_route_next_departure", from, favouriteDepartureTimeLabel(next), next.freshness)
+        guard let platform = publishedPlatformLabel(next.platformCode) else { return line }
+        return "\(line) · \(platform)"
     }
 }
 
