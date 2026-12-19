@@ -95,6 +95,7 @@ class RouteAgencyTimezoneIT {
         assertThat(westBoard.timeZone).isEqualTo("Europe/Dublin")
         assertThat(westBoard.departures.single().timeZone).isEqualTo("Europe/Dublin")
         assertThat(westBoard.departures.single().agencyUrl).isEqualTo("https://example.invalid/west")
+        assertThat(westBoard.departures.single().agencyLang).isNull()
         assertThat(sharedBoard.departures.single { it.timeZone == "Europe/Dublin" }.agencyUrl).isEqualTo("https://example.invalid/west")
         assertThat(sharedBoard.departures.single { it.timeZone == "Europe/London" }.agencyUrl).isNull()
         assertThat(sharedBoard.timeZone).isNull()

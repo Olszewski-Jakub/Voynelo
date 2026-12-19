@@ -467,6 +467,11 @@ private struct VehicleRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let agencyLang = publishedAgencyLang(vehicle.agencyLang) {
+                    Text(L10n.format("agency_lang_value", agencyLang))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let timeZone = vehicle.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
                     Text(L10n.format("timezone_value", timeZone))
                         .font(.caption)
@@ -530,6 +535,9 @@ private struct VehicleRow: View {
         }
         if let agencyUrl = publishedAgencyUrl(vehicle.agencyUrl) {
             parts.append(L10n.format("agency_url_value", agencyUrl))
+        }
+        if let agencyLang = publishedAgencyLang(vehicle.agencyLang) {
+            parts.append(L10n.format("agency_lang_value", agencyLang))
         }
         if let routeId = vehicle.routeId { parts.append("route \(routeId)") }
         if let status = vehicle.currentStatus { parts.append(status) }

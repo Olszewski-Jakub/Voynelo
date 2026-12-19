@@ -407,6 +407,13 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedAgencyLang(departure.agencyLang)?.let { agencyLang ->
+            Text(
+                stringResource(R.string.agency_lang_value, agencyLang),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedTripShortName(departure.tripShortName)?.let { tripName ->
             Text(
                 tripName,

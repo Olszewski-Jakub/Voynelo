@@ -221,6 +221,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let agencyLang = publishedAgencyLang(row.agencyLang) {
+                                Text(L10n.format("agency_lang_value", agencyLang))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let tripName = publishedTripShortName(row.tripShortName) {
                                 Text(tripName)
                                     .font(.caption)

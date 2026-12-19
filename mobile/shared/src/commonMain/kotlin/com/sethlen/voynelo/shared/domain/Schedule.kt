@@ -52,6 +52,7 @@ data class NearbyNextDeparture(
     val textColor: String? = null,
     val agencyName: String? = null,
     val agencyUrl: String? = null,
+    val agencyLang: String? = null,
     val tripShortName: String? = null,
     val pickupType: Int? = null,
     val dropOffType: Int? = null,
@@ -174,6 +175,9 @@ fun nearbyAgencyNameLabel(stop: NearbyStop): String? =
 
 fun nearbyAgencyUrlLabel(stop: NearbyStop): String? =
     publishedAgencyUrl(stop.nextDeparture?.agencyUrl)
+
+fun nearbyAgencyLangLabel(stop: NearbyStop): String? =
+    publishedAgencyLang(stop.nextDeparture?.agencyLang)
 
 /** Published stop code label. Blank or missing code stays absent. */
 fun publishedStopCodeLabel(
@@ -710,6 +714,7 @@ data class ScheduledDeparture(
     val textColor: String? = null,
     val agencyName: String? = null,
     val agencyUrl: String? = null,
+    val agencyLang: String? = null,
     val tripShortName: String? = null,
     val pickupType: Int? = null,
     val dropOffType: Int? = null,

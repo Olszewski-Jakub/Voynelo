@@ -230,6 +230,13 @@ private struct AlertRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                ForEach(informedRoutes.compactMap { route -> String? in
+                    publishedAgencyLang(route.agencyLang)
+                }, id: \.self) { agencyLang in
+                    Text(L10n.format("agency_lang_value", agencyLang))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             } else if !alert.routeDisplayLabels.isEmpty {
                 Text(L10n.format("routes_list", alert.routeDisplayLabels.joined(separator: ", ")))
                     .font(.caption)

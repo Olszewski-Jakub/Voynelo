@@ -239,6 +239,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].translatedStopName") { value("Coláiste Aurora (SYNTHETIC)") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].agencyUrl") { value("https://example.invalid/aurora") }
+                jsonPath("$.departures[0].agencyLang") { value("en") }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-SA-OUT") }
                 jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.departures[0].timepoint") { value(0) }
@@ -370,6 +371,7 @@ class GtfsRtDeparturesIT {
         assertThat(nearbyDelayed.platformCode).isEqualTo("CG1")
         assertThat(nearbyDelayed.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
         assertThat(nearbyDelayed.agencyUrl).isEqualTo("https://example.invalid/aurora")
+        assertThat(nearbyDelayed.agencyLang).isEqualTo("en")
 
         val nearbyAfterEstimate =
             nearbyEnricher.enrich(
@@ -444,6 +446,7 @@ class GtfsRtDeparturesIT {
                     jsonPath("$.vehicles[0].headsign") { value("Harbour via Trinity") }
                     jsonPath("$.vehicles[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                     jsonPath("$.vehicles[0].agencyUrl") { value("https://example.invalid/aurora") }
+                    jsonPath("$.vehicles[0].agencyLang") { value("en") }
                     jsonPath("$.vehicles[0].provenance") { value("gtfs-rt-vehicle-position") }
                 } else {
                     jsonPath("$.notes") { value(hasItem(containsString("does not operate on the service date"))) }
@@ -480,6 +483,7 @@ class GtfsRtDeparturesIT {
                     jsonPath("$.vehicles[0].headsign") { value("Harbour via Trinity") }
                     jsonPath("$.vehicles[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                     jsonPath("$.vehicles[0].agencyUrl") { value("https://example.invalid/aurora") }
+                    jsonPath("$.vehicles[0].agencyLang") { value("en") }
                     jsonPath("$.vehicles[0].provenance") { value("gtfs-rt-vehicle-position") }
                 } else {
                     jsonPath("$.notes") { value(hasItem(containsString("does not operate on the service date"))) }
@@ -527,6 +531,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].informedRoutes[0].textColor") { value("FFFFFF") }
                 jsonPath("$.alerts[0].informedRoutes[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.alerts[0].informedRoutes[0].agencyUrl") { value("https://example.invalid/aurora") }
+                jsonPath("$.alerts[0].informedRoutes[0].agencyLang") { value("en") }
                 jsonPath("$.alerts[0].informedStops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.alerts[0].informedStops[0].stopCode") { value("SYN-HARBOUR") }
                 jsonPath("$.alerts[0].informedStops[0].translatedStopName") { value("Críochfort Cuain Aurora (SYNTHETIC)") }

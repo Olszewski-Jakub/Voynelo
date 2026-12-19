@@ -54,6 +54,7 @@ class NearbyDeparturesEnricherTest {
                             textColor = "FFFFFF",
                             agencyName = "Aurora Transit (SYNTHETIC DEMO)",
                             agencyUrl = "https://example.invalid/aurora",
+                            agencyLang = "en",
                             tripShortName = "SYN-OWL",
                             dropOffType = 0,
                             directionId = 0,
@@ -80,6 +81,7 @@ class NearbyDeparturesEnricherTest {
         assertThat(next.textColor).isEqualTo("FFFFFF")
         assertThat(next.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
         assertThat(next.agencyUrl).isEqualTo("https://example.invalid/aurora")
+        assertThat(next.agencyLang).isEqualTo("en")
         assertThat(next.tripShortName).isEqualTo("SYN-OWL")
         assertThat(next.wheelchairAccessible).isEqualTo(1)
         assertThat(next.bikesAllowed).isEqualTo(1)

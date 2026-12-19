@@ -503,6 +503,13 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        alert.informedRoutes.mapNotNull { publishedAgencyLang(it.agencyLang) }.distinct().forEach { agencyLang ->
+                            Text(
+                                stringResource(R.string.agency_lang_value, agencyLang),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (stopLabels.isNotEmpty()) {
                             Text(
                                 stringResource(R.string.stops_list, stopLabels.joinToString()),

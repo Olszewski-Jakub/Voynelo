@@ -85,6 +85,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var textColor: String? = nil
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
     var tripShortName: String? = nil
     var pickupType: Int? = nil
     var dropOffType: Int? = nil
@@ -189,6 +190,10 @@ func nearbyAgencyNameLabel(_ stop: NearbyStop) -> String? {
 
 func nearbyAgencyUrlLabel(_ stop: NearbyStop) -> String? {
     publishedAgencyUrl(stop.nextDeparture?.agencyUrl)
+}
+
+func nearbyAgencyLangLabel(_ stop: NearbyStop) -> String? {
+    publishedAgencyLang(stop.nextDeparture?.agencyLang)
 }
 
 func nearbyTripShortNameLabel(_ stop: NearbyStop) -> String? {
@@ -565,6 +570,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var textColor: String? = nil
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
     var tripShortName: String? = nil
     var pickupType: Int? = nil
     var dropOffType: Int? = nil
@@ -1128,6 +1134,7 @@ struct VehiclePosition: Decodable, Identifiable, Sendable {
     var tripShortName: String? = nil
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
 
     var id: String { entityId }
 
@@ -1203,6 +1210,7 @@ struct AlertInformedRoute: Decodable, Sendable {
     let textColor: String?
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
 }
 
 struct AlertInformedStop: Decodable, Sendable {
@@ -1269,6 +1277,7 @@ struct BboxVehiclePosition: Decodable, Sendable {
     var tripShortName: String? = nil
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
 
     var asVehiclePosition: VehiclePosition {
         VehiclePosition(
@@ -1295,7 +1304,8 @@ struct BboxVehiclePosition: Decodable, Sendable {
             textColor: textColor,
             tripShortName: tripShortName,
             agencyName: agencyName,
-            agencyUrl: agencyUrl
+            agencyUrl: agencyUrl,
+            agencyLang: agencyLang
         )
     }
 }

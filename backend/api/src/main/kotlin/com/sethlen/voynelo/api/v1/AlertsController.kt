@@ -23,7 +23,7 @@ class AlertsController(
                 "An alert whose active period does not include the current time is omitted. " +
                 "Each returned alert carries provenance gtfs-rt-service-alert. " +
                 "Informed routes and stops copy a published short name, mode, colour, or stop name only when the schedule match exists. An informed stop also copies a published Irish stop_name translation when it differs from the published name. " +
-                "An informed route includes the agency URL when it is http or https. Blank, missing, and other schemes stay null. " +
+                "An informed route includes the agency URL when it is http or https. Blank, missing, and other schemes stay null. An informed route includes published GTFS agency_lang when the stored value is nonblank and has no whitespace. Missing stays null. " +
                 "Live NTA polling is disabled; coverage is not claimed.",
     )
     fun alerts(

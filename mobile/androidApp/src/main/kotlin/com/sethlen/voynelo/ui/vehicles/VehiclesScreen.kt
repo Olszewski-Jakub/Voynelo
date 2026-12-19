@@ -46,6 +46,7 @@ import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: al
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -381,6 +382,8 @@ private fun VehicleRow(vehicle: VehiclePosition) {
             publishedAgencyName(vehicle.agencyName)?.let { append(", $it") }
             publishedAgencyUrl(vehicle.agencyUrl)?.let { append(", ")
                 append(stringResource(R.string.agency_url_value, it)) }
+            publishedAgencyLang(vehicle.agencyLang)?.let { append(", ")
+                append(stringResource(R.string.agency_lang_value, it)) }
             vehicle.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", ")
                 append(stringResource(R.string.timezone_value, it)) }
             vehicle.routeId?.let { append(", ")
@@ -449,6 +452,13 @@ private fun VehicleRow(vehicle: VehiclePosition) {
         publishedAgencyUrl(vehicle.agencyUrl)?.let { agencyUrl ->
             Text(
                 stringResource(R.string.agency_url_value, agencyUrl),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedAgencyLang(vehicle.agencyLang)?.let { agencyLang ->
+            Text(
+                stringResource(R.string.agency_lang_value, agencyLang),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

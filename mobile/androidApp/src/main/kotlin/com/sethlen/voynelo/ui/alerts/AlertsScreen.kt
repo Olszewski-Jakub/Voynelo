@@ -35,6 +35,7 @@ import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secre
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -276,6 +277,13 @@ private fun AlertRow(alert: ServiceAlert) {
             informedRoutes.mapNotNull { publishedAgencyUrl(it.agencyUrl) }.distinct().forEach { agencyUrl ->
                 Text(
                     stringResource(R.string.agency_url_value, agencyUrl),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            informedRoutes.mapNotNull { publishedAgencyLang(it.agencyLang) }.distinct().forEach { agencyLang ->
+                Text(
+                    stringResource(R.string.agency_lang_value, agencyLang),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

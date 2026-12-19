@@ -41,6 +41,7 @@ import com.sethlen.voynelo.shared.domain.FavouriteStopBoard // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
@@ -377,6 +378,13 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    publishedAgencyLang(board.next?.agencyLang)?.let { agencyLang ->
+        Text(
+            stringResource(R.string.agency_lang_value, agencyLang),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedTripShortName(board.next?.tripShortName)?.let { tripName ->
         Text(
             tripName,
@@ -548,6 +556,13 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
     publishedAgencyUrl(board.next?.agencyUrl)?.let { agencyUrl ->
         Text(
             stringResource(R.string.agency_url_value, agencyUrl),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedAgencyLang(board.next?.agencyLang)?.let { agencyLang ->
+        Text(
+            stringResource(R.string.agency_lang_value, agencyLang),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -70,6 +70,7 @@ class VehicleScheduleEnrichmentTest {
         every { trip.tripShortName } returns "SYN-WD-OUT"
         every { trip.agencyName } returns "Aurora Transit (SYNTHETIC DEMO)"
         every { trip.agencyUrl } returns "https://example.invalid/aurora"
+        every { trip.agencyLang } returns "en"
         every {
             schedule.tripById("xx-aurora.transit/schedules/aurora:bus1:wd:out", serviceDate)
         } returns trip
@@ -92,6 +93,7 @@ class VehicleScheduleEnrichmentTest {
         assertThat(vehicle.tripShortName).isEqualTo("SYN-WD-OUT")
         assertThat(vehicle.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
         assertThat(vehicle.agencyUrl).isEqualTo("https://example.invalid/aurora")
+        assertThat(vehicle.agencyLang).isEqualTo("en")
         assertThat(vehicle.provenance).isEqualTo("gtfs-rt-vehicle-position")
     }
 
@@ -119,6 +121,7 @@ class VehicleScheduleEnrichmentTest {
         assertThat(vehicle.tripShortName).isNull()
         assertThat(vehicle.agencyName).isNull()
         assertThat(vehicle.agencyUrl).isNull()
+        assertThat(vehicle.agencyLang).isNull()
         assertThat(vehicle.provenance).isEqualTo("gtfs-rt-vehicle-position")
         assertThat(vehicle.lat).isNotNull()
     }

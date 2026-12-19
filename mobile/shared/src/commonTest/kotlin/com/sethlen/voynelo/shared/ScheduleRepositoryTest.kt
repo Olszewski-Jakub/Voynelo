@@ -35,6 +35,7 @@ import com.sethlen.voynelo.shared.domain.nearbyBikesLabel // pragma: allowlist s
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyUrlLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyAgencyLangLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedShapeDistanceText // pragma: allowlist secret
@@ -136,6 +137,7 @@ class ScheduleRepositoryTest {
                         platformCode = "CG1",
                         agencyName = "Aurora Transit (SYNTHETIC DEMO)",
                         agencyUrl = "https://example.invalid/aurora",
+                        agencyLang = "en",
                         tripShortName = "SYN-OWL",
                         wheelchairAccessible = 1,
                         bikesAllowed = 1,
@@ -146,6 +148,7 @@ class ScheduleRepositoryTest {
         assertEquals("CG1", withNext.nextDeparture?.platformCode)
         assertEquals("Aurora Transit (SYNTHETIC DEMO)", nearbyAgencyNameLabel(withNext))
         assertEquals("https://example.invalid/aurora", nearbyAgencyUrlLabel(withNext))
+        assertEquals("en", nearbyAgencyLangLabel(withNext))
         assertEquals("SYN-OWL", nearbyTripShortNameLabel(withNext))
         assertEquals(
             "Platform CG1",
@@ -743,6 +746,8 @@ class ScheduleRepositoryTest {
             assertEquals("SCHEDULED", fetch.data.freshness)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
             assertEquals("https://example.invalid/aurora", fetch.data.departures.first().agencyUrl)
+            assertEquals("en", fetch.data.departures.first().agencyLang)
+            assertEquals("en", publishedAgencyLang(fetch.data.departures.first().agencyLang))
             assertEquals("SYN-OWL", fetch.data.departures.first().tripShortName)
             assertEquals("SYN-BLOCK-B1", fetch.data.departures.first().blockId)
             assertEquals(1, fetch.data.departures.first().timepoint)
@@ -1554,6 +1559,7 @@ class ScheduleRepositoryTest {
                   "freshness": "SCHEDULED",
                   "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
                   "agencyUrl": "https://example.invalid/aurora",
+                  "agencyLang": "en",
                   "tripShortName": "SYN-OWL",
                   "blockId": "SYN-BLOCK-B1",
                   "timepoint": 1,

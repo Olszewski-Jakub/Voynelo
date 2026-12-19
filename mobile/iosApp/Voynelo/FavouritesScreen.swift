@@ -347,6 +347,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let agencyLang = publishedAgencyLang(next.agencyLang) {
+                Text(L10n.format("agency_lang_value", agencyLang))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let tripName = publishedTripShortName(next.tripShortName) {
                 Text(tripName)
                     .font(.caption)
@@ -496,6 +501,11 @@ struct FavouritesScreen: View {
             }
             if let agencyUrl = publishedAgencyUrl(next.agencyUrl) {
                 Text(L10n.format("agency_url_value", agencyUrl))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let agencyLang = publishedAgencyLang(next.agencyLang) {
+                Text(L10n.format("agency_lang_value", agencyLang))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
