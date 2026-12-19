@@ -24,25 +24,8 @@ class NearbyDeparturesEnricherTest {
         every {
             merge.stopDepartures(
                 stopId = "xx-aurora.transit/schedules/aurora:college-green",
-                serviceDate = LocalDate.of(2026, 12, 18),
-                afterSeconds = 86_400 + 16 * 3600,
                 limit = 5,
-            )
-        } returns
-            StopDeparturesResponse(
-                stopId = "xx-aurora.transit/schedules/aurora:college-green",
-                stopName = "Aurora College Green",
-                serviceDate = LocalDate.of(2026, 12, 18),
-                timeZone = "UTC",
-                freshness = "SCHEDULED",
-                departures = emptyList(),
-            )
-        every {
-            merge.stopDepartures(
-                stopId = "xx-aurora.transit/schedules/aurora:college-green",
-                serviceDate = LocalDate.of(2026, 12, 19),
-                afterSeconds = 16 * 3600,
-                limit = 5,
+                clock = clock,
             )
         } returns
             StopDeparturesResponse(
@@ -83,7 +66,7 @@ class NearbyDeparturesEnricherTest {
     @Test
     fun `cancelled soonest departure stays visible on nearby`() {
         val merge = mockk<DeparturesMergeService>()
-        every { merge.stopDepartures(any(), any(), any(), any()) } returns
+        every { merge.stopDepartures(any(), any(), any(), any(), any()) } returns
             StopDeparturesResponse(
                 stopId = "xx-aurora.transit/schedules/aurora:college-green",
                 stopName = "Aurora College Green",
@@ -132,7 +115,7 @@ class NearbyDeparturesEnricherTest {
     @Test
     fun `missing stop board leaves next departure null`() {
         val merge = mockk<DeparturesMergeService>()
-        every { merge.stopDepartures(any(), any(), any(), any()) } throws
+        every { merge.stopDepartures(any(), any(), any(), any(), any()) } throws
             ScheduleNotFoundException("missing")
 
         val enriched = NearbyDeparturesEnricher(merge).enrich(nearby(), clock)
@@ -146,29 +129,12 @@ class NearbyDeparturesEnricherTest {
         every {
             merge.stopDepartures(
                 stopId = "xx-aurora.transit/schedules/aurora:harbour",
-                serviceDate = LocalDate.of(2026, 12, 20),
-                afterSeconds = 30 * 60,
                 limit = 5,
-            )
-        } returns
-            StopDeparturesResponse(
-                stopId = "xx-aurora.transit/schedules/aurora:harbour",
-                stopName = "Aurora Harbour Terminal",
-                serviceDate = LocalDate.of(2026, 12, 20),
-                timeZone = "UTC",
-                freshness = "SCHEDULED",
-                departures = emptyList(),
-            )
-        every {
-            merge.stopDepartures(
-                stopId = "xx-aurora.transit/schedules/aurora:harbour",
-                serviceDate = LocalDate.of(2026, 12, 19),
-                afterSeconds = 86_400 + 30 * 60,
-                limit = 5,
+                clock = afterMidnight,
             )
         } returns
             harbourOwlBoard().copy(
-                serviceDate = LocalDate.of(2026, 12, 19),
+                serviceDate = LocalDate.of(2026, 12, 20),
                 departures =
                     harbourOwlBoard().departures.map {
                         it.copy(serviceDate = LocalDate.of(2026, 12, 19))
@@ -209,7 +175,7 @@ class NearbyDeparturesEnricherTest {
     @Test
     fun `overnight GTFS seconds stay on the service date`() {
         val merge = mockk<DeparturesMergeService>()
-        every { merge.stopDepartures(any(), any(), any(), any()) } returns
+        every { merge.stopDepartures(any(), any(), any(), any(), any()) } returns
             harbourOwlBoard()
 
         val next =

@@ -3,8 +3,11 @@ package com.sethlen.voynelo.realtime // pragma: allowlist secret
 import com.sethlen.voynelo.TestSupport // pragma: allowlist secret
 import com.sethlen.voynelo.TestSupport.registerDatasource // pragma: allowlist secret
 import com.sethlen.voynelo.TestSupport.registerRegionConfig // pragma: allowlist secret
+import com.sethlen.voynelo.api.v1.NearbyDeparturesEnricher // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.GtfsImportRequest // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.GtfsSnapshotImporter // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.NearbyStop // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.NearbyStopsResponse // pragma: allowlist secret
 import org.assertj.core.api.Assertions.assertThat
 import org.hamcrest.Matchers.containsString
 import org.hamcrest.Matchers.hasItem
@@ -45,6 +48,9 @@ class GtfsRtDeparturesIT {
 
     @Autowired
     lateinit var mergeService: DeparturesMergeService
+
+    @Autowired
+    lateinit var nearbyEnricher: NearbyDeparturesEnricher
 
     @Autowired
     lateinit var scheduleQueryService: com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
@@ -238,7 +244,48 @@ class GtfsRtDeparturesIT {
                 clock = Clock.fixed(Instant.parse("2026-12-18T08:04:00Z"), ZoneOffset.UTC),
             )
         assertThat(afterEstimate.departures.none { it.tripId.endsWith("aurora:bus1:wd:out") }).isTrue()
+
+        val nearbyJustAfterSchedule =
+            nearbyEnricher.enrich(
+                collegeGreenNearby(),
+                Clock.fixed(Instant.parse("2026-12-18T08:01:00Z"), ZoneOffset.UTC),
+            )
+        val nearbyDelayed = nearbyJustAfterSchedule.stops.single().nextDeparture
+        assertThat(nearbyDelayed).isNotNull
+        assertThat(nearbyDelayed!!.tripId).endsWith("aurora:bus1:wd:out")
+        assertThat(nearbyDelayed.departureTime).isEqualTo("08:03:00")
+        assertThat(nearbyDelayed.freshness).isEqualTo("LIVE_OPERATOR")
+        assertThat(nearbyDelayed.delaySeconds).isEqualTo(180)
+
+        val nearbyAfterEstimate =
+            nearbyEnricher.enrich(
+                collegeGreenNearby(),
+                Clock.fixed(Instant.parse("2026-12-18T08:04:00Z"), ZoneOffset.UTC),
+            )
+        assertThat(nearbyAfterEstimate.stops.single().nextDeparture!!.tripId)
+            .doesNotEndWith("aurora:bus1:wd:out")
     }
+
+    private fun collegeGreenNearby() =
+        NearbyStopsResponse(
+            lat = 53.3444,
+            lon = -6.2597,
+            radiusM = 2000,
+            stops =
+                listOf(
+                    NearbyStop(
+                        id = "xx-aurora.transit/schedules/aurora:college-green",
+                        externalId = "aurora:college-green",
+                        name = "Aurora College Green",
+                        lat = 53.3444,
+                        lon = -6.2597,
+                        distanceM = 0.0,
+                        providerId = "xx-aurora.transit",
+                        feedId = "schedules",
+                        timeZone = "Europe/Dublin",
+                    ),
+                ),
+        )
 
     @Test
     fun `stale trip updates are rejected`() {

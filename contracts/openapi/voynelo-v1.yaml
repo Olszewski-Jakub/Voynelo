@@ -76,8 +76,10 @@ paths:
             Distance-sorted stops from published schedule snapshots. Each stop
             includes timeZone and the next remaining departure for the current
             agency service date when one exists, including a previous-day overnight
-            trip whose GTFS time is still remaining after midnight. Missing departures stay null.
-            platformCode is included when the snapshot publishes platform_code.
+            trip whose GTFS time is still remaining after midnight. A delayed
+            trip stays the next departure until its predicted time. Missing
+            departures stay null. platformCode is included when the snapshot
+            publishes platform_code.
         "400":
           description: Invalid coordinates or radius
   /v1/search:

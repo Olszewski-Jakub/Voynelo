@@ -13,7 +13,8 @@ import java.time.ZoneOffset
 
 /**
  * Adds the next remaining departure to each nearby stop.
- * Uses the same agency service date as the departures board. Missing boards stay null.
+ * Uses the current remaining board, including previous-day overnight rows and
+ * a delayed trip until its predicted departure. Missing boards stay null.
  * The wall clock is used here; the realtime evaluation clock is only for feed freshness.
  */
 @Component
@@ -34,44 +35,23 @@ class NearbyDeparturesEnricher(
         val zone =
             runCatching { ZoneId.of(stop.timeZone ?: "UTC") }
                 .getOrDefault(ZoneOffset.UTC)
-        val now = clock.instant().atZone(zone)
-        val serviceDate = now.toLocalDate()
-        val afterSeconds = now.toLocalTime().toSecondOfDay()
+        // Use the current remaining board so a delayed trip stays the next
+        // departure until its predicted time. Schedule afterSeconds would drop it.
         val board =
             try {
                 departuresMergeService.stopDepartures(
                     stopId = stop.id,
-                    serviceDate = serviceDate,
-                    afterSeconds = afterSeconds,
                     limit = 5,
+                    clock = clock,
                 )
             } catch (_: ScheduleNotFoundException) {
                 return stop.copy(timeZone = stop.timeZone ?: zone.id, nextDeparture = null)
             } catch (_: IllegalArgumentException) {
                 return stop.copy(timeZone = stop.timeZone ?: zone.id, nextDeparture = null)
             }
-        val yesterday = serviceDate.minusDays(1)
-        val overnightAfter = 86_400 + afterSeconds
-        val overnight =
-            try {
-                departuresMergeService.stopDepartures(
-                    stopId = stop.id,
-                    serviceDate = yesterday,
-                    afterSeconds = overnightAfter,
-                    limit = 5,
-                ).departures
-                .filter { it.departureTimeSeconds >= overnightAfter }
-                .map { it.copy(serviceDate = it.serviceDate ?: yesterday) }
-            } catch (_: ScheduleNotFoundException) {
-                emptyList()
-            } catch (_: IllegalArgumentException) {
-                emptyList()
-            }
         val next =
-            (overnight + board.departures).minByOrNull { departure ->
-                val rowDate = departure.serviceDate ?: board.serviceDate
-                rowDate.atStartOfDay(zone).plusSeconds(departure.departureTimeSeconds.toLong()).toInstant()
-            } ?: return stop.copy(timeZone = board.timeZone, nextDeparture = null)
+            board.departures.firstOrNull()
+                ?: return stop.copy(timeZone = board.timeZone, nextDeparture = null)
         val rowDate = next.serviceDate ?: board.serviceDate
         val departAt =
             rowDate
