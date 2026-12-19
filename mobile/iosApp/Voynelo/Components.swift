@@ -129,6 +129,55 @@ func localizedKnownCopy(_ raw: String) -> String {
        let count = Int(trimmed.dropFirst("Alert list truncated at ".count).dropLast()) {
         return L10n.format("alerts_list_truncated", count)
     }
+    if trimmed == "Attribution and licenceStatus are declarative config metadata, not verification proof." {
+        return L10n.t("coverage_note_licence_metadata")
+    }
+    if trimmed == "Live provider feeds remain unverified until an explicit opt-in live validation run succeeds." {
+        return L10n.t("coverage_note_live_unverified")
+    }
+    if trimmed == "Synthetic regions are demo-only and must not be treated as production coverage." {
+        return L10n.t("coverage_note_synthetic_demo")
+    }
+    if trimmed == "Nearby, search and routes use published GTFS schedule snapshots." {
+        return L10n.t("capabilities_note_schedule")
+    }
+    if trimmed == "Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule." {
+        return L10n.t("capabilities_note_departures")
+    }
+    if trimmed == "Journey planning is available via OTP when the routing engine is enabled; otherwise UNAVAILABLE." {
+        return L10n.t("capabilities_note_planning")
+    }
+    if trimmed == "Vehicle positions and service alerts use local GTFS-RT only; missing GPS omits markers (never invent GPS or ETAs)." {
+        return L10n.t("capabilities_note_vehicles")
+    }
+    if trimmed == "Live provider polling is disabled; live feeds remain unverified." {
+        return L10n.t("capabilities_note_polling_off")
+    }
+    if trimmed == "Licence/attribution strings are config metadata; synthetic packs are demo-only." {
+        return L10n.t("capabilities_note_licence_metadata")
+    }
+    if trimmed == "Favourites are local-only on mobile clients; no server-side account store." {
+        return L10n.t("capabilities_note_favourites_local")
+    }
+    if trimmed == "Live NTA polling is disabled; synthetic local packs only." {
+        return L10n.t("rt_polling_disabled_synthetic")
+    }
+    if trimmed == "Missing GPS means no vehicle marker." {
+        return L10n.t("vehicles_missing_gps_no_marker")
+    }
+    if trimmed == "Disruptions are unavailable, not all-clear." {
+        return L10n.t("alerts_unavailable_not_all_clear")
+    }
+    if trimmed == "No regions returned from coverage. Attribution is unavailable." {
+        return L10n.t("settings_no_regions")
+    }
+    if trimmed == "Could not load favourites" { return L10n.t("could_not_load_favourites") }
+    if trimmed == "Could not remove stop" { return L10n.t("favourites_remove_stop_failed") }
+    if trimmed == "Could not remove route" { return L10n.t("favourites_remove_route_failed") }
+    if trimmed == "Could not reorder stops" { return L10n.t("favourites_reorder_stops_failed") }
+    if trimmed == "Could not remove destination" { return L10n.t("favourites_remove_destination_failed") }
+    if trimmed == "Could not reorder destinations" { return L10n.t("favourites_reorder_destinations_failed") }
+    if trimmed == "Could not reorder routes" { return L10n.t("favourites_reorder_routes_failed") }
     return raw
 }
 

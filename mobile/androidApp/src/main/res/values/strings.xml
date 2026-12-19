@@ -32,7 +32,7 @@
     <string name="settings_error_title">Could not load attribution</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_preferences">Preferences</string>
-    <string name="settings_preferences_body">Distances and walking use metric units (metres). Navigation, settings, nearby, search, favourites, live, plan, stop, route, trip, departure, vehicle, and alert screens use English string catalogs, including departure phrases, known feed notes, and API honesty notes. Additional languages can be added to those catalogs. TalkBack labels, large text, and system dark mode are supported.</string>
+    <string name="settings_preferences_body">Distances and walking use metric units (metres). Navigation, settings, nearby, search, favourites, live, plan, stop, route, trip, departure, vehicle, and alert screens use English string catalogs, including departure phrases, known feed notes, API honesty notes, and coverage and capability notes. Additional languages can be added to those catalogs. TalkBack labels, large text, and system dark mode are supported.</string>
     <string name="settings_about_title">About this build</string>
     <string name="settings_about_body">Attribution and licence status come from coverage and capabilities APIs. Live NTA polling is not enabled in this client.</string>
     <string name="settings_coverage_notes">Coverage notes</string>
@@ -579,4 +579,24 @@
     <string name="alerts_feed_stale_withheld">Feed marked STALE against proposedMaxAgeSeconds; alerts withheld.</string>
     <string name="alerts_stale_feeds_withheld">%1$d alerts feed(s) marked STALE; those alerts were withheld.</string>
     <string name="alerts_list_truncated">Alert list truncated at %1$d.</string>
+    <string name="coverage_note_licence_metadata">Attribution and licenceStatus are declarative config metadata, not verification proof.</string>
+    <string name="coverage_note_live_unverified">Live provider feeds remain unverified until an explicit opt-in live validation run succeeds.</string>
+    <string name="coverage_note_synthetic_demo">Synthetic regions are demo-only and must not be treated as production coverage.</string>
+    <string name="capabilities_note_schedule">Nearby, search and routes use published GTFS schedule snapshots.</string>
+    <string name="capabilities_note_departures">Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule.</string>
+    <string name="capabilities_note_planning">Journey planning is available via OTP when the routing engine is enabled; otherwise UNAVAILABLE.</string>
+    <string name="capabilities_note_vehicles">Vehicle positions and service alerts use local GTFS-RT only; missing GPS omits markers (never invent GPS or ETAs).</string>
+    <string name="capabilities_note_polling_off">Live provider polling is disabled; live feeds remain unverified.</string>
+    <string name="capabilities_note_licence_metadata">Licence/attribution strings are config metadata; synthetic packs are demo-only.</string>
+    <string name="capabilities_note_favourites_local">Favourites are local-only on mobile clients; no server-side account store.</string>
+    <string name="rt_polling_disabled_synthetic">Live NTA polling is disabled; synthetic local packs only.</string>
+    <string name="vehicles_missing_gps_no_marker">Missing GPS means no vehicle marker.</string>
+    <string name="alerts_unavailable_not_all_clear">Disruptions are unavailable, not all-clear.</string>
+    <string name="settings_no_regions">No regions returned from coverage. Attribution is unavailable.</string>
+    <string name="favourites_remove_stop_failed">Could not remove stop</string>
+    <string name="favourites_remove_route_failed">Could not remove route</string>
+    <string name="favourites_reorder_stops_failed">Could not reorder stops</string>
+    <string name="favourites_remove_destination_failed">Could not remove destination</string>
+    <string name="favourites_reorder_destinations_failed">Could not reorder destinations</string>
+    <string name="favourites_reorder_routes_failed">Could not reorder routes</string>
 </resources>

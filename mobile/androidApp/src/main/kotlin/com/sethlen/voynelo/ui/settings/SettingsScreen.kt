@@ -29,6 +29,7 @@ import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
 
@@ -73,7 +74,7 @@ fun SettingsScreen(
                     PrivacySection(ui.privacyNote)
                     EmptyView(
                         title = stringResource(R.string.settings_empty_title),
-                        body = ui.message,
+                        body = localizedKnownCopy(ui.message),
                     )
                 }
             is SettingsUiState.Error ->
@@ -133,9 +134,10 @@ private fun SettingsContent(
             item {
                 SectionHeading(title = stringResource(R.string.settings_coverage_notes), body = null)
                 ui.coverageNotes.forEach { note ->
-                    val coverageNoteA11y = stringResource(R.string.settings_coverage_note, note)
+                    val localizedNote = localizedKnownCopy(note)
+                    val coverageNoteA11y = stringResource(R.string.settings_coverage_note, localizedNote)
                     Text(
-                        "• $note",
+                        "• $localizedNote",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier =
                             Modifier
@@ -331,8 +333,9 @@ private fun CapabilitiesCard(caps: SettingsCapabilitiesSection) {
             )
         }
         caps.notes.forEach { note ->
+            val localizedNote = localizedKnownCopy(note)
             Text(
-                "• $note",
+                "• $localizedNote",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 2.dp),
             )

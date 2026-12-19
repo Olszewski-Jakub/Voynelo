@@ -157,6 +157,48 @@ fun localizedKnownCopy(raw: String): String {
             val count = trimmed.removePrefix("Alert list truncated at ").removeSuffix(".").toIntOrNull()
             if (count != null) stringResource(R.string.alerts_list_truncated, count) else raw
         }
+        trimmed == "Attribution and licenceStatus are declarative config metadata, not verification proof." ->
+            stringResource(R.string.coverage_note_licence_metadata)
+        trimmed == "Live provider feeds remain unverified until an explicit opt-in live validation run succeeds." ->
+            stringResource(R.string.coverage_note_live_unverified)
+        trimmed == "Synthetic regions are demo-only and must not be treated as production coverage." ->
+            stringResource(R.string.coverage_note_synthetic_demo)
+        trimmed == "Nearby, search and routes use published GTFS schedule snapshots." ->
+            stringResource(R.string.capabilities_note_schedule)
+        trimmed == "Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule." ->
+            stringResource(R.string.capabilities_note_departures)
+        trimmed == "Journey planning is available via OTP when the routing engine is enabled; otherwise UNAVAILABLE." ->
+            stringResource(R.string.capabilities_note_planning)
+        trimmed == "Vehicle positions and service alerts use local GTFS-RT only; missing GPS omits markers (never invent GPS or ETAs)." ->
+            stringResource(R.string.capabilities_note_vehicles)
+        trimmed == "Live provider polling is disabled; live feeds remain unverified." ->
+            stringResource(R.string.capabilities_note_polling_off)
+        trimmed == "Licence/attribution strings are config metadata; synthetic packs are demo-only." ->
+            stringResource(R.string.capabilities_note_licence_metadata)
+        trimmed == "Favourites are local-only on mobile clients; no server-side account store." ->
+            stringResource(R.string.capabilities_note_favourites_local)
+        trimmed == "Live NTA polling is disabled; synthetic local packs only." ->
+            stringResource(R.string.rt_polling_disabled_synthetic)
+        trimmed == "Missing GPS means no vehicle marker." ->
+            stringResource(R.string.vehicles_missing_gps_no_marker)
+        trimmed == "Disruptions are unavailable, not all-clear." ->
+            stringResource(R.string.alerts_unavailable_not_all_clear)
+        trimmed == "No regions returned from coverage. Attribution is unavailable." ->
+            stringResource(R.string.settings_no_regions)
+        trimmed == "Could not load favourites" ->
+            stringResource(R.string.could_not_load_favourites)
+        trimmed == "Could not remove stop" ->
+            stringResource(R.string.favourites_remove_stop_failed)
+        trimmed == "Could not remove route" ->
+            stringResource(R.string.favourites_remove_route_failed)
+        trimmed == "Could not reorder stops" ->
+            stringResource(R.string.favourites_reorder_stops_failed)
+        trimmed == "Could not remove destination" ->
+            stringResource(R.string.favourites_remove_destination_failed)
+        trimmed == "Could not reorder destinations" ->
+            stringResource(R.string.favourites_reorder_destinations_failed)
+        trimmed == "Could not reorder routes" ->
+            stringResource(R.string.favourites_reorder_routes_failed)
         else -> raw
     }
 }

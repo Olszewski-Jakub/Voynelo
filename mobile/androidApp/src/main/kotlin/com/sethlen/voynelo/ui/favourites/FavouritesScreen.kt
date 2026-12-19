@@ -37,6 +37,7 @@ import com.sethlen.voynelo.shared.domain.FavouriteDestination // pragma: allowli
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -72,7 +73,7 @@ fun FavouritesScreen(
             is FavouritesUiState.Error ->
                 ErrorView(
                     title = stringResource(R.string.could_not_load_favourites),
-                    message = ui.message,
+                    message = localizedKnownCopy(ui.message),
                     onRetry = null,
                     modifier = Modifier.padding(padding),
                 )

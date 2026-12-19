@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — catalogued local GTFS-RT honesty notes <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — catalogued coverage and capability notes <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Coverage, capability, and fallback notes:** Android Settings now maps the live coverage and Ireland capability notes onto English catalog strings, and maps the empty-coverage message. Favourites load errors use the same mapping. Android and iOS also map the unloaded GTFS-RT polling, missing-GPS, and disruptions-unavailable notes. ViewModel tests still assert the English source strings. Provider attribution and licence-status tokens stay as published config metadata.
 - **Local GTFS-RT honesty notes:** Android and iOS vehicle and alert screens now map the API notes for trusted local protobuf, bbox order, omitted GPS, stale withheld feeds, out-of-bbox vehicles, and truncated lists onto English catalog strings. The API still returns the original English notes, and ViewModel tests still assert those source strings. Freshness tokens stay as published.
 - **Night Owl shape and stale OTP graph rebuild:** Trip `aurora:bus1:owl:out` now publishes shape `aurora:shape:bus1:owl`, which visits Temple Quay before Trinity and Harbour. The daytime outbound shape stays on the trips that skip Temple Quay. `scripts/validate-aurora-gtfs.py` fails when a called stop is more than 150 m from its trip shape. `make stack` rebuilds the Aurora OTP graph when the packed GTFS zip or OSM PBF differs from the graph directory, then recreates OTP so the new graph is loaded. Overnight College Green to Harbour plans still return the OTP walk itinerary: OTP routes the Night Owl, then its default filters drop transit itineraries that cost more than walking on this tiny demo canvas. The API does not invent a slower transit itinerary.
 - **Departure phrases and known feed notes:** Shared schedule formatters now take English-default `ScheduleCopy`, and Android/iOS screens supply catalog phrases for nearby countdowns, delays, platforms, planned/estimated instants, and cached departure timestamps. Known demo pin labels, location notes, schedule-source captions, and labelled realtime feed notes are mapped to catalog strings at display time. ViewModel tests still assert the English source strings. Freshness tokens such as `SCHEDULED` and `LIVE_OPERATOR` stay as published. Unmapped API notes and raw error details stay in the language the API or device returned.
@@ -70,6 +71,15 @@ Updated: 19 December 2026 (Europe/Dublin) — catalogued local GTFS-RT honesty n
 
 | Gate | Result |
 | --- | --- |
+| `scripts/check-string-catalogs.sh` (coverage notes) | PASS — 597 Android keys and 597 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (coverage notes) | PASS — shared 59 / Android 53, 0 failures |
+| APK resource dump (coverage notes) | PASS — debug APK contains `coverage_note_licence_metadata`, `capabilities_note_polling_off`, `settings_no_regions`, and `favourites_reorder_routes_failed` |
+| `scripts/check-ios-pbxproj.sh` (coverage notes) | PASS — 32 Swift sources |
+| Live coverage and capability notes | PASS — `/v1/coverage` returned 3 notes and `/v1/capabilities?region=ie` returned 7 notes; those sentences match the new catalog mappings |
+| `gitleaks detect --no-git` (coverage notes) | PASS — no leaks |
+| iOS `xcodebuild` (coverage notes) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (coverage notes) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `scripts/check-string-catalogs.sh` (honesty notes) | PASS — 577 Android keys and 577 iOS keys; identical key sets |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (honesty notes) | PASS — shared 59 / Android 53, 0 failures |
 | APK resource dump (honesty notes) | PASS — debug APK contains `vehicles_local_protobuf_note`, `alerts_local_protobuf_note`, `vehicles_bbox_order`, `vehicles_omitted_no_gps`, and `alerts_list_truncated` |
@@ -360,6 +370,6 @@ Updated: 19 December 2026 (Europe/Dublin) — catalogued local GTFS-RT honesty n
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Catalog any remaining unmapped ViewModel messages or raw error details that screens still show verbatim; freshness tokens stay as published
+2. Catalog any remaining raw device or network error details that screens still show verbatim. Published provider attribution, licence-status tokens, and freshness tokens stay as published
 3. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph. Overnight Aurora plans can stay walk-only when OTP filters a slower Night Owl ride.
 4. Hold merge to main / deploy until human approval
