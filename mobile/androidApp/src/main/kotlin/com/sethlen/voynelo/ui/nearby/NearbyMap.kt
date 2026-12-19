@@ -49,11 +49,13 @@ fun NearbyMap(
     vehicles: List<VehicleMarker>,
     colors: NearbyMapColors,
     onStopClick: (String) -> Unit,
+    onVehicleClick: (String) -> Unit = {},
     onMapLoadFailed: (String) -> Unit,
     onVisibleBounds: ((minLat: Double, minLon: Double, maxLat: Double, maxLon: Double) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val currentOnStopClick by rememberUpdatedState(onStopClick)
+    val currentOnVehicleClick by rememberUpdatedState(onVehicleClick)
     val currentOnFailure by rememberUpdatedState(onMapLoadFailed)
     val currentOnVisibleBounds by rememberUpdatedState(onVisibleBounds)
     val dark = isSystemInDarkTheme()
@@ -144,6 +146,10 @@ fun NearbyMap(
                 state = MarkerState(position = LatLng(vehicle.lat, vehicle.lon)),
                 title = vehicle.label,
                 snippet = stringResource(R.string.map_live_vehicle),
+                onClick = {
+                    currentOnVehicleClick(vehicle.entityId)
+                    true
+                },
             )
         }
     }

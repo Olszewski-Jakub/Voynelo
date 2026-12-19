@@ -19,6 +19,7 @@ struct VehiclesScreen: View {
 
     @State private var phase: LoadPhase<VehiclePositionsResponse> = .loading
     @State private var selectedRouteId: String?
+    @State private var selectedVehicleId: String?
     @State private var mode: DisplayMode = .list
     @State private var lastVehicleBbox: String?
     @State private var viewportNote: String?
@@ -160,15 +161,24 @@ struct VehiclesScreen: View {
             if !routeIds.isEmpty {
                 routeFilterRow(routeIds, gpsVehicles: gpsVehicles)
             }
-            VehiclesLiveMapView(
-                vehicles: visibleVehicles,
-                origin: ApiEnvironment.demoOrigin,
-                onVisibleRegion: { region in
-                    Task { await loadVehiclesForVisibleRegion(region) }
+            ZStack(alignment: .bottom) {
+                VehiclesLiveMapView(
+                    vehicles: visibleVehicles,
+                    origin: ApiEnvironment.demoOrigin,
+                    selectedVehicleId: $selectedVehicleId,
+                    onVisibleRegion: { region in
+                        Task { await loadVehiclesForVisibleRegion(region) }
+                    }
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityLabel(L10n.format("vehicle_map_a11y_ios", visibleVehicles.count))
+                if let selected = visibleVehicles.first(where: { $0.entityId == selectedVehicleId }) {
+                    selectedVehicleCard(selected) {
+                        selectedVehicleId = nil
+                    }
+                    .padding()
                 }
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityLabel(L10n.format("vehicle_map_a11y_ios", visibleVehicles.count))
+            }
             MapAttributionBar()
         }
     }
@@ -376,12 +386,13 @@ struct VehiclesScreen: View {
 private struct VehiclesLiveMapView: View {
     let vehicles: [VehiclePosition]
     let origin: DemoCoordinate
+    @Binding var selectedVehicleId: String?
     var onVisibleRegion: ((MKCoordinateRegion) -> Void)? = nil
 
     @State private var position: MapCameraPosition = .automatic
 
     var body: some View {
-        Map(position: $position) {
+        Map(position: $position, selection: $selectedVehicleId) {
             ForEach(vehicles.filter(\.hasGps)) { vehicle in
                 Annotation(
                     vehicle.vehicleLabel ?? vehicle.vehicleId ?? vehicle.entityId,
@@ -395,6 +406,7 @@ private struct VehiclesLiveMapView: View {
                         .background(VoyneloColors.accent, in: Circle()) // pragma: allowlist secret
                         .accessibilityHidden(true)
                 }
+                .tag(vehicle.entityId)
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll, showsTraffic: false)) // pragma: allowlist secret
@@ -415,6 +427,27 @@ private struct VehiclesLiveMapView: View {
         )
         position = .region(region)
     }
+}
+
+private func selectedVehicleCard(_ vehicle: VehiclePosition, onClose: @escaping () -> Void) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+        Text(vehicle.vehicleLabel ?? vehicle.vehicleId ?? vehicle.entityId)
+            .font(.headline)
+        if let shortName = vehicle.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
+            Text(shortName)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let source = vehicle.sourceTimestamp, !source.isEmpty {
+            Text(L10n.format("observed_at", source))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        vehicleLinks(vehicle)
+        Button(L10n.t("action_close"), action: onClose)
+    }
+    .padding()
+    .frame(maxWidth: .infinity, alignment: .leading)
 }
 
 @ViewBuilder

@@ -19,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -263,6 +264,8 @@ private fun VehiclesContent(
                 feedIsStale = ui.freshness == FreshnessKind.STALE,
                 selectedRouteId = selectedRouteId,
                 onVisibleBounds = onVisibleBounds,
+                onOpenTrip = onOpenTrip,
+                onOpenRoute = onOpenRoute,
                 modifier = Modifier.weight(1f),
             )
         } else {
@@ -317,9 +320,13 @@ private fun VehiclesMapPanel(
     feedIsStale: Boolean,
     selectedRouteId: String?,
     onVisibleBounds: (Double, Double, Double, Double) -> Unit,
+    onOpenTrip: (tripId: String) -> Unit = {},
+    onOpenRoute: (routeId: String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val markers = filterVehicleMarkers(liveVehicleMarkers(vehicles, feedIsStale), selectedRouteId)
+    var selectedVehicleId by remember { mutableStateOf<String?>(null) }
+    val selectedVehicle = markers.firstOrNull { it.entityId == selectedVehicleId }
     val mapA11y = stringResource(R.string.vehicles_map_a11y, markers.size)
     val mapAttributionDescription = mapConfig?.attribution?.let { stringResource(R.string.map_attribution, it) }
     Column(modifier = modifier.fillMaxWidth()) {
@@ -348,11 +355,45 @@ private fun VehiclesMapPanel(
                         originLon = DemoPins.CollegeGreen.lon,
                         vehicles = markers,
                         onVisibleBounds = onVisibleBounds,
+                        onVehicleClick = { selectedVehicleId = it },
                         modifier =
                             Modifier
                                 .fillMaxSize()
                                 .semantics { contentDescription = mapA11y },
                     )
+                    if (selectedVehicle != null) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            tonalElevation = 4.dp,
+                            shadowElevation = 4.dp,
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Text(selectedVehicle.label, style = MaterialTheme.typography.titleMedium)
+                                selectedVehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
+                                    Text(
+                                        shortName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                selectedVehicle.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+                                    TextButton(onClick = { onOpenTrip(tripId) }) {
+                                        Text(stringResource(R.string.plan_open_trip))
+                                    }
+                                }
+                                selectedVehicle.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+                                    val routeLabel = selectedVehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId
+                                    TextButton(onClick = { onOpenRoute(routeId) }) {
+                                        Text(stringResource(R.string.trip_open_route_named, routeLabel))
+                                    }
+                                }
+                                TextButton(onClick = { selectedVehicleId = null }) {
+                                    Text(stringResource(R.string.action_close))
+                                }
+                            }
+                        }
+                    }
                 }
         }
         mapConfig?.attribution?.let { attribution ->

@@ -94,6 +94,7 @@ class NearbyMapModelTest {
                 feedFreshness = "LIVE_OPERATOR",
                 VehiclePosition(
                     entityId = "b1",
+                    tripId = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
                     routeId = "xx-aurora.transit/schedules/aurora:bus1",
                     lat = 53.3450,
                     lon = -6.2580,
@@ -112,6 +113,7 @@ class NearbyMapModelTest {
                 as NearbyVehiclesState.Shown
         val filtered = filterVehicleMarkers(shown.markers, "aurora:bus1")
         assertEquals(listOf("b1"), filtered.map { it.entityId })
+        assertEquals("xx-aurora.transit/schedules/aurora:bus1:wd:out", filtered.single().tripId)
         assertEquals(2, filterVehicleMarkers(shown.markers, null).size)
         val unrouted =
             shown.markers +

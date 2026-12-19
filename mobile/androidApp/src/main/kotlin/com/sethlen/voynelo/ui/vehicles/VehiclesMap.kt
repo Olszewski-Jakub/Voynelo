@@ -43,9 +43,11 @@ fun VehiclesMap(
     originLon: Double,
     vehicles: List<VehicleMarker>,
     onVisibleBounds: (minLat: Double, minLon: Double, maxLat: Double, maxLon: Double) -> Unit,
+    onVehicleClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val currentOnVisibleBounds by rememberUpdatedState(onVisibleBounds)
+    val currentOnVehicleClick by rememberUpdatedState(onVehicleClick)
     val dark = isSystemInDarkTheme()
     val cameraPositionState =
         rememberCameraPositionState {
@@ -100,6 +102,10 @@ fun VehiclesMap(
                 state = MarkerState(position = LatLng(vehicle.lat, vehicle.lon)),
                 title = vehicle.label,
                 snippet = stringResource(R.string.map_live_vehicle),
+                onClick = {
+                    currentOnVehicleClick(vehicle.entityId)
+                    true
+                },
             )
         }
     }
@@ -123,6 +129,7 @@ fun liveVehicleMarkers(
                 lon = vehicle.lon,
                 routeId = vehicle.routeId,
                 routeShortName = vehicle.routeShortName,
+                tripId = vehicle.tripId,
             )
         }
     }

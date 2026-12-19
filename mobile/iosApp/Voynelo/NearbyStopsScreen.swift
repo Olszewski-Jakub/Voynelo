@@ -25,6 +25,7 @@ struct NearbyStopsScreen: View {
     @State private var phase: LoadPhase<NearbyScheduleBoard> = .loading
     @State private var mode: DisplayMode = .map
     @State private var selectedStopId: String?
+    @State private var selectedVehicleId: String?
     @State private var vehiclesPhase: NearbyVehiclesPhase = .notRequested
     @State private var selectedRouteId: String?
     @State private var lastVehicleBbox: String?
@@ -252,6 +253,7 @@ struct NearbyStopsScreen: View {
         let plotted = stops.filter { $0.mapCoordinate != nil }
         let unplotted = stops.count - plotted.count
         let selected = plotted.first { $0.id == selectedStopId }
+        let selectedVehicle = shownMarkers.first { $0.id == selectedVehicleId }
         let shownMarkers: [NearbyVehicleMarker]
         if case .shown(let markers, _, _) = vehiclesPhase {
             shownMarkers = NearbyVehicleHonesty.filter(markers, routeId: selectedRouteId)
@@ -282,6 +284,7 @@ struct NearbyStopsScreen: View {
                     origin: origin,
                     originIsDevice: location.deviceOrigin != nil,
                     selectedStopId: $selectedStopId,
+                    selectedVehicleId: $selectedVehicleId,
                     onVisibleRegion: { region in
                         Task { await loadVehiclesForVisibleRegion(region) }
                     }
@@ -289,6 +292,10 @@ struct NearbyStopsScreen: View {
                 .accessibilityLabel(L10n.format("nearby_ios_map_a11y", plotted.count, shownMarkers.count))
                 if let selected {
                     selectedStopCard(selected)
+                        .padding()
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let selectedVehicle {
+                    selectedVehicleCard(selectedVehicle)
                         .padding()
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
@@ -557,6 +564,47 @@ struct NearbyStopsScreen: View {
             interactive: true
         )
         .accessibilityElement(children: .contain)
+    }
+
+    private func selectedVehicleCard(_ vehicle: NearbyVehicleMarker) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(vehicle.label)
+                .font(.headline)
+            if let shortName = vehicle.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
+                Text(shortName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Text(L10n.t("map_live_vehicle"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            let tripId = vehicle.tripId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !tripId.isEmpty {
+                NavigationLink {
+                    TripDetailScreen(tripId: tripId)
+                } label: {
+                    Text(L10n.t("plan_open_trip"))
+                }
+            }
+            let routeId = vehicle.routeId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !routeId.isEmpty {
+                let shortName = vehicle.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                NavigationLink {
+                    RouteDetailScreen(routeId: routeId, titleHint: vehicle.routeShortName)
+                } label: {
+                    Text(L10n.format("trip_open_route_named", shortName.isEmpty ? routeId : shortName))
+                }
+            }
+            Button(L10n.t("action_close")) {
+                selectedVehicleId = nil
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .voyneloGlass( // pragma: allowlist secret
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous),
+            interactive: true
+        )
     }
 
     private func stopList(_ stops: [NearbyStop]) -> some View {

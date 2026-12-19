@@ -24,6 +24,7 @@ struct NearbyVehicleMarker: Identifiable, Equatable, Sendable {
     let lon: Double
     let routeId: String?
     var routeShortName: String? = nil
+    var tripId: String? = nil
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: lat, longitude: lon)
@@ -85,7 +86,8 @@ enum NearbyVehicleHonesty {
                 lat: vehicle.lat,
                 lon: vehicle.lon,
                 routeId: vehicle.routeId,
-                routeShortName: vehicle.routeShortName
+                routeShortName: vehicle.routeShortName,
+                tripId: vehicle.tripId
             )
         }
         if markers.isEmpty {
@@ -162,6 +164,7 @@ struct NearbyStopsMapView: View {
     let origin: DemoCoordinate
     let originIsDevice: Bool
     @Binding var selectedStopId: String?
+    @Binding var selectedVehicleId: String?
     var onVisibleRegion: ((MKCoordinateRegion) -> Void)? = nil
 
     @State private var position: MapCameraPosition = .automatic
@@ -170,8 +173,28 @@ struct NearbyStopsMapView: View {
         CLLocationCoordinate2D(latitude: origin.lat, longitude: origin.lon)
     }
 
+    private var mapSelection: Binding<String?> {
+        Binding(
+            get: {
+                if let vehicleId = selectedVehicleId {
+                    return "vehicle:\(vehicleId)"
+                }
+                return selectedStopId
+            },
+            set: { value in
+                if let value, value.hasPrefix("vehicle:") {
+                    selectedVehicleId = String(value.dropFirst("vehicle:".count))
+                    selectedStopId = nil
+                } else {
+                    selectedStopId = value
+                    selectedVehicleId = nil
+                }
+            }
+        )
+    }
+
     var body: some View {
-        Map(position: $position, selection: $selectedStopId) {
+        Map(position: $position, selection: mapSelection) {
             Annotation(
                 originIsDevice ? L10n.t("map_your_location") : L10n.t("map_query_origin"),
                 coordinate: originCoordinate,
@@ -193,6 +216,7 @@ struct NearbyStopsMapView: View {
                 Annotation(vehicle.label, coordinate: vehicle.coordinate, anchor: .center) {
                     VehicleMapMarker()
                 }
+                .tag("vehicle:\(vehicle.id)")
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll, showsTraffic: false)) // pragma: allowlist secret

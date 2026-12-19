@@ -433,8 +433,10 @@ private fun NearbyMapPanel(
     val visibleVehicles = filterVehicleMarkers(vehicleMarkers, selectedRouteId)
     val unmappedCount = ui.stops.size - stopMarkers.size
     var selectedStopId by remember { mutableStateOf<String?>(null) }
+    var selectedVehicleId by remember { mutableStateOf<String?>(null) }
     var mapLoadFailed by remember { mutableStateOf(false) } // pragma: allowlist secret
     val selectedStop = ui.stops.firstOrNull { it.id == selectedStopId }
+    val selectedVehicle = visibleVehicles.firstOrNull { it.entityId == selectedVehicleId }
     val mapA11y = stringResource(R.string.nearby_map_a11y, stopMarkers.size, localizedKnownCopy(ui.pinLabel), visibleVehicles.size)
     val mapAttributionDescription = stringResource(R.string.map_attribution, mapConfig.attribution)
 
@@ -474,7 +476,14 @@ private fun NearbyMapPanel(
                 stops = stopMarkers,
                 vehicles = visibleVehicles,
                 colors = colors,
-                onStopClick = { id -> selectedStopId = id },
+                onStopClick = { id ->
+                    selectedStopId = id
+                    selectedVehicleId = null
+                },
+                onVehicleClick = { id ->
+                    selectedVehicleId = id
+                    selectedStopId = null
+                },
                 onMapLoadFailed = { mapLoadFailed = true },
                 onVisibleBounds = onVisibleBounds,
                 modifier =
@@ -512,6 +521,14 @@ stringResource(R.string.nearby_map_load_failed),
                     onDismiss = { selectedStopId = null },
                     onOpenTrip = onOpenTrip,
                     onOpenRoute = onOpenRoute,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
+                )
+            } else if (selectedVehicle != null) {
+                SelectedVehicleCard(
+                    vehicle = selectedVehicle,
+                    onOpenTrip = onOpenTrip,
+                    onOpenRoute = onOpenRoute,
+                    onDismiss = { selectedVehicleId = null },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
                 )
             }
@@ -1203,6 +1220,52 @@ private fun NearbyStopRow(
                 contentDescription = if (isFavourite) stringResource(R.string.favourited) else stringResource(R.string.add_favourite),
                 tint = MaterialTheme.colorScheme.primary,
             )
+        }
+    }
+}
+
+@Composable
+private fun SelectedVehicleCard(
+    vehicle: VehicleMarker,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        tonalElevation = 4.dp,
+        shadowElevation = 4.dp,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(vehicle.label, style = MaterialTheme.typography.titleMedium)
+            vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
+                Text(
+                    shortName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                stringResource(R.string.map_live_vehicle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            vehicle.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+                TextButton(onClick = { onOpenTrip(tripId, null) }) {
+                    Text(stringResource(R.string.plan_open_trip))
+                }
+            }
+            vehicle.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+                val routeLabel = vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId
+                TextButton(onClick = { onOpenRoute(routeId, null) }) {
+                    Text(stringResource(R.string.trip_open_route_named, routeLabel))
+                }
+            }
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_close))
+            }
         }
     }
 }
