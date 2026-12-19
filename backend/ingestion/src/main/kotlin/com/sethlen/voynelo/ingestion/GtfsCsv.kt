@@ -8,12 +8,21 @@ import java.nio.charset.StandardCharsets
 /** Minimal RFC4180-ish CSV reader for GTFS text tables. */
 object GtfsCsv {
     fun readRows(input: InputStream): List<Map<String, String>> {
+        val rows = mutableListOf<Map<String, String>>()
+        forEachRow(input) { rows += it }
+        return rows
+    }
+
+    fun forEachRow(
+        input: InputStream,
+        consumer: (Map<String, String>) -> Unit,
+    ): Int {
         BufferedReader(InputStreamReader(input, StandardCharsets.UTF_8)).use { reader ->
-            val headerLine = reader.readLine() ?: return emptyList()
+            val headerLine = reader.readLine() ?: return 0
             val headers = parseLine(headerLine).map { it.trim() }
             require(headers.isNotEmpty()) { "CSV header is empty" }
             require(headers.all { it.isNotBlank() }) { "CSV header contains blank column names" }
-            val rows = mutableListOf<Map<String, String>>()
+            var count = 0
             var line = reader.readLine()
             while (line != null) {
                 if (line.isNotBlank()) {
@@ -22,11 +31,12 @@ object GtfsCsv {
                     headers.forEachIndexed { index, name ->
                         row[name] = values.getOrElse(index) { "" }.trim()
                     }
-                    rows += row
+                    consumer(row)
+                    count++
                 }
                 line = reader.readLine()
             }
-            return rows
+            return count
         }
     }
 

@@ -26,6 +26,10 @@ and `NTA_API_KEY` as documented in `docs/ENVIRONMENT.md` / `compose.yaml`. <!-- 
 
 On API startup, `LiveScheduleOneShotRunner` downloads allowlisted HTTPS GTFS Schedule <!-- pragma: allowlist secret -->
 ZIPs from `config/regions/ie.yaml` into gitignored `data/live-cache/` and imports them. <!-- pragma: allowlist secret -->
+Compressed fetch/import is bounded at 192 MiB; uncompressed tables at 768 MiB per file and <!-- pragma: allowlist secret -->
+1280 MiB total. Those bounds cover the TFI `GTFS_All.zip` / `GTFS_Realtime.zip` sizes measured <!-- pragma: allowlist secret -->
+on 19 December 2026. The importer streams CSV rows and batch-inserts; it does not materialise <!-- pragma: allowlist secret -->
+every stop-time row in memory. Compose `api` sets `JAVA_TOOL_OPTIONS=-Xmx4G` for that load. <!-- pragma: allowlist secret -->
 `LiveRtOneShotRunner` then fetches allowlisted HTTPS GTFS-RT feeds once into the <!-- pragma: allowlist secret -->
 in-memory realtime store. Continuous polling is **not** started. <!-- pragma: allowlist secret -->
 

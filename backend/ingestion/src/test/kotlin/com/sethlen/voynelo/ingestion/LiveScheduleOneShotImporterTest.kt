@@ -101,7 +101,7 @@ class LiveScheduleOneShotImporterTest {
         assertThat(written).exists()
         assertThat(imported.single().sourceUriOrPath).isEqualTo(written.toAbsolutePath().normalize().toString())
         val tables = GtfsFeedSource(listOf(cache)).open(written.toString())
-        assertThat(tables.tables).containsKey("agency.txt")
+        assertThat(tables.tableNames).contains("agency.txt")
     }
 
     @Test

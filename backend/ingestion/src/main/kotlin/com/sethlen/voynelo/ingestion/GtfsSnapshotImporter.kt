@@ -8,7 +8,6 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.PlatformTransactionManager
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
-import java.io.ByteArrayInputStream
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -78,10 +77,10 @@ class GtfsSnapshotImporter(
         ensureFeedExists(providerId, request.feedId)
 
         val tableSet = feedSourceFactory.create().open(request.sourceUriOrPath)
-        require(tableSet.tables.containsKey("stops.txt")) { "GTFS feed missing required stops.txt" }
-        require(tableSet.tables.containsKey("routes.txt")) { "GTFS feed missing required routes.txt" }
-        require(tableSet.tables.containsKey("trips.txt")) { "GTFS feed missing required trips.txt" }
-        require(tableSet.tables.containsKey("stop_times.txt")) { "GTFS feed missing required stop_times.txt" }
+        require(tableSet.containsTable("stops.txt")) { "GTFS feed missing required stops.txt" }
+        require(tableSet.containsTable("routes.txt")) { "GTFS feed missing required routes.txt" }
+        require(tableSet.containsTable("trips.txt")) { "GTFS feed missing required trips.txt" }
+        require(tableSet.containsTable("stop_times.txt")) { "GTFS feed missing required stop_times.txt" }
 
         val versionLabel = request.versionLabel ?: "sha256:${tableSet.contentHash.take(12)}"
         val snapshotId = UUID.randomUUID()
@@ -171,14 +170,16 @@ class GtfsSnapshotImporter(
     private fun insertAgencies(
         snapshotId: UUID,
         tableSet: GtfsTableSet,
-    ): Int {
-        val rows = readTable(tableSet, "agency.txt")
-        rows.forEach { row ->
-            jdbcTemplate.update(
-                """
-                INSERT INTO gtfs_agencies (snapshot_id, agency_id, agency_name, agency_url, agency_timezone)
-                VALUES (?, ?, ?, ?, ?)
-                """.trimIndent(),
+    ): Int =
+        insertBatched(
+            tableSet,
+            "agency.txt",
+            """
+            INSERT INTO gtfs_agencies (snapshot_id, agency_id, agency_name, agency_url, agency_timezone)
+            VALUES (?, ?, ?, ?, ?)
+            """.trimIndent(),
+        ) { row ->
+            arrayOf(
                 snapshotId,
                 required(row, "agency_id"),
                 required(row, "agency_name"),
@@ -186,8 +187,6 @@ class GtfsSnapshotImporter(
                 required(row, "agency_timezone"),
             )
         }
-        return rows.size
-    }
 
     private fun insertStops(
         snapshotId: UUID,
@@ -195,28 +194,29 @@ class GtfsSnapshotImporter(
         feedId: String,
         tableSet: GtfsTableSet,
     ): Int {
-        val rows = readTable(tableSet, "stops.txt")
-        rows.forEach { row ->
+        return insertBatched(
+            tableSet,
+            "stops.txt",
+            """
+            INSERT INTO gtfs_stops (
+                snapshot_id, stop_id, canonical_id, stop_code, stop_name, stop_desc,
+                stop_lat, stop_lon, location, location_type, parent_station
+            ) VALUES (
+                ?, ?, ?, ?, ?, ?,
+                ?, ?,
+                CASE WHEN ? IS NULL OR ? IS NULL THEN NULL
+                     ELSE ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography END,
+                ?, ?
+            )
+            """.trimIndent(),
+        ) { row ->
             val stopId = required(row, "stop_id")
             val lat = optional(row, "stop_lat")?.toDoubleOrNull()
             val lon = optional(row, "stop_lon")?.toDoubleOrNull()
-            val canonical = CanonicalId.of(providerId, feedId, stopId).value
-            jdbcTemplate.update(
-                """
-                INSERT INTO gtfs_stops (
-                    snapshot_id, stop_id, canonical_id, stop_code, stop_name, stop_desc,
-                    stop_lat, stop_lon, location, location_type, parent_station
-                ) VALUES (
-                    ?, ?, ?, ?, ?, ?,
-                    ?, ?,
-                    CASE WHEN ? IS NULL OR ? IS NULL THEN NULL
-                         ELSE ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography END,
-                    ?, ?
-                )
-                """.trimIndent(),
+            arrayOf(
                 snapshotId,
                 stopId,
-                canonical,
+                CanonicalId.of(providerId, feedId, stopId).value,
                 optional(row, "stop_code"),
                 required(row, "stop_name"),
                 optional(row, "stop_desc"),
@@ -230,7 +230,6 @@ class GtfsSnapshotImporter(
                 optional(row, "parent_station"),
             )
         }
-        return rows.size
     }
 
     private fun insertRoutes(
@@ -239,16 +238,18 @@ class GtfsSnapshotImporter(
         feedId: String,
         tableSet: GtfsTableSet,
     ): Int {
-        val rows = readTable(tableSet, "routes.txt")
-        rows.forEach { row ->
+        return insertBatched(
+            tableSet,
+            "routes.txt",
+            """
+            INSERT INTO gtfs_routes (
+                snapshot_id, route_id, canonical_id, agency_id, route_short_name, route_long_name,
+                route_desc, route_type, route_url, route_color, route_text_color
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """.trimIndent(),
+        ) { row ->
             val routeId = required(row, "route_id")
-            jdbcTemplate.update(
-                """
-                INSERT INTO gtfs_routes (
-                    snapshot_id, route_id, canonical_id, agency_id, route_short_name, route_long_name,
-                    route_desc, route_type, route_url, route_color, route_text_color
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """.trimIndent(),
+            arrayOf(
                 snapshotId,
                 routeId,
                 CanonicalId.of(providerId, feedId, routeId).value,
@@ -262,22 +263,23 @@ class GtfsSnapshotImporter(
                 optional(row, "route_text_color"),
             )
         }
-        return rows.size
     }
 
     private fun insertCalendar(
         snapshotId: UUID,
         tableSet: GtfsTableSet,
     ): Int {
-        val rows = readTable(tableSet, "calendar.txt")
-        rows.forEach { row ->
-            jdbcTemplate.update(
-                """
-                INSERT INTO gtfs_calendar (
-                    snapshot_id, service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday,
-                    start_date, end_date
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """.trimIndent(),
+        return insertBatched(
+            tableSet,
+            "calendar.txt",
+            """
+            INSERT INTO gtfs_calendar (
+                snapshot_id, service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday,
+                start_date, end_date
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """.trimIndent(),
+        ) { row ->
+            arrayOf(
                 snapshotId,
                 required(row, "service_id"),
                 bool(row, "monday"),
@@ -291,44 +293,46 @@ class GtfsSnapshotImporter(
                 parseGtfsDate(required(row, "end_date")),
             )
         }
-        return rows.size
     }
 
     private fun insertCalendarDates(
         snapshotId: UUID,
         tableSet: GtfsTableSet,
     ): Int {
-        val rows = readTable(tableSet, "calendar_dates.txt")
-        rows.forEach { row ->
-            jdbcTemplate.update(
-                """
-                INSERT INTO gtfs_calendar_dates (snapshot_id, service_id, date, exception_type)
-                VALUES (?, ?, ?, ?)
-                """.trimIndent(),
+        return insertBatched(
+            tableSet,
+            "calendar_dates.txt",
+            """
+            INSERT INTO gtfs_calendar_dates (snapshot_id, service_id, date, exception_type)
+            VALUES (?, ?, ?, ?)
+            """.trimIndent(),
+        ) { row ->
+            arrayOf(
                 snapshotId,
                 required(row, "service_id"),
                 parseGtfsDate(required(row, "date")),
                 required(row, "exception_type").toInt(),
             )
         }
-        return rows.size
     }
 
     private fun insertShapes(
         snapshotId: UUID,
         tableSet: GtfsTableSet,
     ): Int {
-        val rows = readTable(tableSet, "shapes.txt")
-        rows.forEach { row ->
+        return insertBatched(
+            tableSet,
+            "shapes.txt",
+            """
+            INSERT INTO gtfs_shapes (
+                snapshot_id, shape_id, shape_pt_sequence, shape_pt_lat, shape_pt_lon,
+                shape_dist_traveled, location
+            ) VALUES (?, ?, ?, ?, ?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography)
+            """.trimIndent(),
+        ) { row ->
             val lat = required(row, "shape_pt_lat").toDouble()
             val lon = required(row, "shape_pt_lon").toDouble()
-            jdbcTemplate.update(
-                """
-                INSERT INTO gtfs_shapes (
-                    snapshot_id, shape_id, shape_pt_sequence, shape_pt_lat, shape_pt_lon,
-                    shape_dist_traveled, location
-                ) VALUES (?, ?, ?, ?, ?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography)
-                """.trimIndent(),
+            arrayOf(
                 snapshotId,
                 required(row, "shape_id"),
                 required(row, "shape_pt_sequence").toInt(),
@@ -339,7 +343,6 @@ class GtfsSnapshotImporter(
                 lat,
             )
         }
-        return rows.size
     }
 
     private fun insertTrips(
@@ -348,16 +351,18 @@ class GtfsSnapshotImporter(
         feedId: String,
         tableSet: GtfsTableSet,
     ): Int {
-        val rows = readTable(tableSet, "trips.txt")
-        rows.forEach { row ->
+        return insertBatched(
+            tableSet,
+            "trips.txt",
+            """
+            INSERT INTO gtfs_trips (
+                snapshot_id, trip_id, canonical_id, route_id, service_id, trip_headsign,
+                trip_short_name, direction_id, block_id, shape_id, wheelchair_accessible, bikes_allowed
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """.trimIndent(),
+        ) { row ->
             val tripId = required(row, "trip_id")
-            jdbcTemplate.update(
-                """
-                INSERT INTO gtfs_trips (
-                    snapshot_id, trip_id, canonical_id, route_id, service_id, trip_headsign,
-                    trip_short_name, direction_id, block_id, shape_id, wheelchair_accessible, bikes_allowed
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """.trimIndent(),
+            arrayOf(
                 snapshotId,
                 tripId,
                 CanonicalId.of(providerId, feedId, tripId).value,
@@ -372,25 +377,26 @@ class GtfsSnapshotImporter(
                 optional(row, "bikes_allowed")?.toIntOrNull(),
             )
         }
-        return rows.size
     }
 
     private fun insertStopTimes(
         snapshotId: UUID,
         tableSet: GtfsTableSet,
     ): Int {
-        val rows = readTable(tableSet, "stop_times.txt")
-        rows.forEach { row ->
+        return insertBatched(
+            tableSet,
+            "stop_times.txt",
+            """
+            INSERT INTO gtfs_stop_times (
+                snapshot_id, trip_id, stop_sequence, stop_id, arrival_time, departure_time,
+                arrival_time_seconds, departure_time_seconds, stop_headsign, pickup_type,
+                drop_off_type, shape_dist_traveled, timepoint
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """.trimIndent(),
+        ) { row ->
             val arrival = optional(row, "arrival_time")
             val departure = optional(row, "departure_time")
-            jdbcTemplate.update(
-                """
-                INSERT INTO gtfs_stop_times (
-                    snapshot_id, trip_id, stop_sequence, stop_id, arrival_time, departure_time,
-                    arrival_time_seconds, departure_time_seconds, stop_headsign, pickup_type,
-                    drop_off_type, shape_dist_traveled, timepoint
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """.trimIndent(),
+            arrayOf(
                 snapshotId,
                 required(row, "trip_id"),
                 required(row, "stop_sequence").toInt(),
@@ -406,7 +412,6 @@ class GtfsSnapshotImporter(
                 optional(row, "timepoint")?.toIntOrNull(),
             )
         }
-        return rows.size
     }
 
     private fun recordImportRun(
@@ -476,12 +481,33 @@ class GtfsSnapshotImporter(
         }
     }
 
-    private fun readTable(
+    private fun insertBatched(
         tableSet: GtfsTableSet,
         name: String,
-    ): List<Map<String, String>> {
-        val bytes = tableSet.tables[name.lowercase()] ?: return emptyList()
-        return GtfsCsv.readRows(ByteArrayInputStream(bytes))
+        sql: String,
+        bind: (Map<String, String>) -> Array<Any?>,
+    ): Int {
+        val input = tableSet.openTable(name) ?: return 0
+        val batch = ArrayList<Array<Any?>>(INSERT_BATCH_SIZE)
+        var count = 0
+        input.use { stream ->
+            GtfsCsv.forEachRow(stream) { row ->
+                batch += bind(row)
+                count++
+                if (batch.size >= INSERT_BATCH_SIZE) {
+                    jdbcTemplate.batchUpdate(sql, batch)
+                    batch.clear()
+                }
+            }
+        }
+        if (batch.isNotEmpty()) {
+            jdbcTemplate.batchUpdate(sql, batch)
+        }
+        return count
+    }
+
+    companion object {
+        private const val INSERT_BATCH_SIZE = 500
     }
 
     private fun required(

@@ -65,7 +65,7 @@ class GtfsFeedSourceTest {
         val source = GtfsFeedSource(listOf(root), maxZipBytes = 64 * 1024)
 
         val tables = source.open(gtfs.toString())
-        assertThat(tables.tables).containsKeys("agency.txt", "stops.txt")
+        assertThat(tables.tableNames).contains("agency.txt", "stops.txt")
         assertThat(tables.contentHash).isNotBlank()
     }
 
@@ -92,11 +92,25 @@ class GtfsFeedSourceTest {
             zipPath,
             mapOf("agency.txt" to "a".repeat(8 * 1024)),
         )
-        val source = GtfsFeedSource(listOf(root), maxZipBytes = 1024)
+        val source =
+            GtfsFeedSource(
+                listOf(root),
+                maxZipBytes = 1024,
+                maxUncompressedEntryBytes = 1024,
+                maxUncompressedTotalBytes = 1024,
+            )
 
         assertThatThrownBy { source.open(zipPath.toString()) }
             .isInstanceOf(IllegalArgumentException::class.java)
             .hasMessageContaining("exceeds size bound")
+    }
+
+    @Test
+    fun `default bounds cover measured Ireland GTFS pack sizes`() {
+        assertThat(GtfsFeedSource.DEFAULT_MAX_ZIP_BYTES).isGreaterThan(161_406_568L)
+        assertThat(GtfsFeedSource.DEFAULT_MAX_UNCOMPRESSED_ENTRY_BYTES).isGreaterThan(589_214_583L)
+        assertThat(GtfsFeedSource.DEFAULT_MAX_UNCOMPRESSED_TOTAL_BYTES).isGreaterThan(922_517_678L)
+        assertThat(LiveScheduleHttpFetcher.DEFAULT_MAX_BYTES).isGreaterThan(161_406_568L)
     }
 
     @Test
@@ -108,7 +122,7 @@ class GtfsFeedSourceTest {
         val source = GtfsFeedSource(listOf(root), maxZipBytes = 64 * 1024)
 
         val tables = source.open(zipPath.toString())
-        assertThat(tables.tables).containsKey("agency.txt")
+        assertThat(tables.tableNames).contains("agency.txt")
     }
 
 

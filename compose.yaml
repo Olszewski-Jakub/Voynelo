@@ -54,6 +54,8 @@ services:
       VOYNELO_REGION_CONFIG_DIR: /app/config/regions # pragma: allowlist secret
       VOYNELO_REALTIME_EVALUATION_INSTANT: ${VOYNELO_REALTIME_EVALUATION_INSTANT:-2024-12-16T16:00:30Z} # pragma: allowlist secret
       OTP_BASE_URL: ${OTP_BASE_URL:-http://127.0.0.1:8081} # pragma: allowlist secret
+      # Ireland GTFS one-shot loads large uncompressed tables; keep heap explicit.
+      JAVA_TOOL_OPTIONS: ${API_JAVA_OPTS:--Xmx4G} # pragma: allowlist secret
     volumes:
       # Hot-reload synthetic packs without rebuilding the image.
       - ./fixtures:/app/fixtures:ro # pragma: allowlist secret

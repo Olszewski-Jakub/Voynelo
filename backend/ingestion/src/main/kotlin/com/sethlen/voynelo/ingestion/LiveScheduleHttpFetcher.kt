@@ -21,7 +21,7 @@ class LiveScheduleHttpFetcher(
     private val permitHttpHosts: Set<String> = emptySet(),
     private val maxBytes: Long = DEFAULT_MAX_BYTES,
     private val connectTimeout: Duration = Duration.ofSeconds(10),
-    private val requestTimeout: Duration = Duration.ofSeconds(60),
+    private val requestTimeout: Duration = Duration.ofSeconds(180),
     private val client: HttpClient =
         HttpClient
             .newBuilder()
@@ -71,6 +71,12 @@ class LiveScheduleHttpFetcher(
         }
 
         val response = client.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray())
+        val declaredLength = response.headers().firstValue("content-length").orElse(null)?.toLongOrNull()
+        if (declaredLength != null) {
+            require(declaredLength <= maxBytes) {
+                "Live fetch payload exceeds size bound ($maxBytes bytes)"
+            }
+        }
         val body = response.body() ?: ByteArray(0)
         require(body.size.toLong() <= maxBytes) {
             "Live fetch payload exceeds size bound ($maxBytes bytes)"
@@ -84,7 +90,8 @@ class LiveScheduleHttpFetcher(
     }
 
     companion object {
-        const val DEFAULT_MAX_BYTES: Long = 64L * 1024L * 1024L
+        // Matches GtfsFeedSource compressed ZIP bound; TFI GTFS_All.zip exceeded 64 MiB on 19 Dec 2026.
+        const val DEFAULT_MAX_BYTES: Long = 192L * 1024L * 1024L
         val DEFAULT_ALLOWED_HOSTS: Set<String> =
             setOf(
                 "api.nationaltransport.ie",

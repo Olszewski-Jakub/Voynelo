@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — iOS device framework search paths + macOS device CI; loopback API bind + credential-gated live schedule one-shot <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — Ireland GTFS packs exceed old 64 MiB import caps; streaming/batch import + raised bounds <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Ireland GTFS import bounds:** TFI `GTFS_All.zip` measured 161406568 bytes compressed / 922517678 uncompressed; `stop_times.txt` 589214583 bytes. Fetch/import caps raised to 192/768/1280 MiB. Tables stream from ZIP; CSV rows batch-insert. Opt-in `IrelandGtfsImportIT` imported TFI `GTFS_Realtime.zip` into PostGIS (default CI skips). Live NTA auth still unverified without `NTA_API_KEY`.
 - **Loopback bind:** Compose `api` + local profile set `SERVER_ADDRESS=127.0.0.1` so host networking no longer exposes `:8080` on LAN interfaces // pragma: allowlist secret
 - **Live schedule one-shot:** `LiveScheduleHttpFetcher` + `LiveScheduleOneShotImporter` download allowlisted HTTPS GTFS ZIPs into `data/live-cache/` when live polling + one-shot + `NTA_API_KEY` are set; fixture import stays on as fallback; continuous polling still off // pragma: allowlist secret
 - **iOS device staging:** Stage VoyneloShared links `iosArm64` for `iphoneos` SDKs; Xcode search paths include `iphoneos` + `iosArm64/debugFramework`; macOS CI unsigned device xcodebuild PASS // pragma: allowlist secret
@@ -67,6 +68,9 @@ Updated: 19 December 2026 (Europe/Dublin) — iOS device framework search paths 
 | tip `make test` @ 0b8c53c lineage | PASS (backend + shared + androidApp unit) | <!-- pragma: allowlist secret -->
 | `LiveRtOneShotHttpIT` | PASS (loopback NTA-style auth + Aurora GTFS-RT → store) |
 | Android Google Maps unit/assemble | PASS (`:androidApp:testDebugUnitTest` + `assembleDebug`) |
+| TFI GTFS_All.zip open probe | PASS — streamed under new bounds (`IrelandGtfsPackProbeTest`, 3.7s) |
+| TFI GTFS_Realtime.zip PostGIS import | PASS — `IrelandGtfsImportIT` published ie.nta/schedules in 8m27s; default CI skips without `VOYNELO_PROBE_GTFS_ZIP` | <!-- pragma: allowlist secret -->
+| PR #4 CI @ a2850eb | **PASS** backend + mobile + security + **ios** simulator and unsigned device xcodebuild |
 
 ## Human blockers
 

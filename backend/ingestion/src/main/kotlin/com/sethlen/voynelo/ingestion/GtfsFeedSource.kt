@@ -1,21 +1,31 @@
 package com.sethlen.voynelo.ingestion // pragma: allowlist secret
 
-import java.io.ByteArrayOutputStream
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
+import java.security.MessageDigest
 import java.util.zip.ZipFile
 import kotlin.io.path.extension
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 
-data class GtfsTableSet(
-    val tables: Map<String, ByteArray>,
+/**
+ * Stream-backed GTFS tables. Callers must close streams from [openTable].
+ * Tables are not retained as in-memory byte arrays so national packs can be imported.
+ */
+class GtfsTableSet(
+    val tableNames: Set<String>,
     val sourceUri: String,
     val contentHash: String,
-)
+    private val opener: (String) -> InputStream?,
+) {
+    fun containsTable(name: String): Boolean = tableNames.contains(name.lowercase())
+
+    fun openTable(name: String): InputStream? = opener(name.lowercase())
+}
 
 /**
  * Resolves local GTFS directories or ZIP archives. HTTP(S) downloads are intentionally not
@@ -30,6 +40,8 @@ data class GtfsTableSet(
 class GtfsFeedSource(
     private val trustedRoots: List<Path>,
     private val maxZipBytes: Long = DEFAULT_MAX_ZIP_BYTES,
+    private val maxUncompressedEntryBytes: Long = DEFAULT_MAX_UNCOMPRESSED_ENTRY_BYTES,
+    private val maxUncompressedTotalBytes: Long = DEFAULT_MAX_UNCOMPRESSED_TOTAL_BYTES,
 ) {
     fun open(uriOrPath: String): GtfsTableSet {
         val path = resolveLocalPath(uriOrPath)
@@ -96,7 +108,7 @@ class GtfsFeedSource(
         }
 
     private fun openDirectory(directory: Path): GtfsTableSet {
-        val tables = mutableMapOf<String, ByteArray>()
+        val files = linkedMapOf<String, Path>()
         var totalBytes = 0L
         Files.list(directory).use { stream ->
             stream
@@ -107,29 +119,38 @@ class GtfsFeedSource(
                     }
                     val trusted = assertTrustedPath(file)
                     val size = Files.size(trusted)
-                    require(size <= maxZipBytes) {
-                        "GTFS table ${trusted.fileName} exceeds size bound ($maxZipBytes bytes)"
+                    require(size <= maxUncompressedEntryBytes) {
+                        "GTFS table ${trusted.fileName} exceeds size bound ($maxUncompressedEntryBytes bytes)"
                     }
                     totalBytes += size
-                    require(totalBytes <= maxZipBytes) {
-                        "GTFS directory total size exceeds bound ($maxZipBytes bytes)"
+                    require(totalBytes <= maxUncompressedTotalBytes) {
+                        "GTFS directory total size exceeds bound ($maxUncompressedTotalBytes bytes)"
                     }
-                    tables[trusted.fileName.toString().lowercase()] = Files.readAllBytes(trusted)
+                    files[trusted.fileName.toString().lowercase()] = trusted
                 }
         }
-        require(tables.isNotEmpty()) { "No GTFS .txt tables found in $directory" }
+        require(files.isNotEmpty()) { "No GTFS .txt tables found in $directory" }
+        val digest = MessageDigest.getInstance("SHA-256")
+        files.toSortedMap().forEach { (name, file) ->
+            digest.update(name.toByteArray())
+            Files.newInputStream(file).use { input ->
+                consumeBounded(input, maxUncompressedEntryBytes, name, digest)
+            }
+        }
         return GtfsTableSet(
-            tables = tables,
+            tableNames = files.keys.toSet(),
             sourceUri = directory.toUri().toString(),
-            contentHash = sha256(tables),
+            contentHash = digest.digest().joinToString("") { "%02x".format(it) },
+            opener = { name -> files[name]?.let { Files.newInputStream(it) } },
         )
     }
 
     private fun openZip(zipPath: Path): GtfsTableSet {
         val size = Files.size(zipPath)
         require(size <= maxZipBytes) { "GTFS zip exceeds size bound ($maxZipBytes bytes): $zipPath" }
-        val tables = mutableMapOf<String, ByteArray>()
+        val entriesByLeaf = linkedMapOf<String, String>()
         var totalUncompressed = 0L
+        val digest = MessageDigest.getInstance("SHA-256")
         ZipFile(zipPath.toFile()).use { zip ->
             val entries = zip.entries()
             while (entries.hasMoreElements()) {
@@ -140,36 +161,51 @@ class GtfsFeedSource(
                 if (!name.endsWith(".txt")) continue
                 // Declared size may be -1 (unknown) or spoofed; still enforce after read.
                 if (entry.size >= 0) {
-                    require(entry.size <= maxZipBytes) {
-                        "GTFS zip entry $name exceeds size bound ($maxZipBytes bytes)"
+                    require(entry.size <= maxUncompressedEntryBytes) {
+                        "GTFS zip entry $name exceeds size bound ($maxUncompressedEntryBytes bytes)"
                     }
                 }
-                val bytes =
+                entriesByLeaf[name] = entry.name
+            }
+            require(entriesByLeaf.isNotEmpty()) { "No GTFS .txt tables found in zip $zipPath" }
+            entriesByLeaf.toSortedMap().forEach { (name, entryName) ->
+                digest.update(name.toByteArray())
+                val entry = zip.getEntry(entryName) ?: error("GTFS zip entry disappeared: $entryName")
+                val read =
                     zip.getInputStream(entry).use { input ->
-                        readBounded(input, maxZipBytes, name)
+                        consumeBounded(input, maxUncompressedEntryBytes, name, digest)
                     }
-                totalUncompressed += bytes.size.toLong()
-                require(totalUncompressed <= maxZipBytes) {
-                    "GTFS zip total uncompressed size exceeds bound ($maxZipBytes bytes)"
+                totalUncompressed += read
+                require(totalUncompressed <= maxUncompressedTotalBytes) {
+                    "GTFS zip total uncompressed size exceeds bound ($maxUncompressedTotalBytes bytes)"
                 }
-                tables[name] = bytes
             }
         }
-        require(tables.isNotEmpty()) { "No GTFS .txt tables found in zip $zipPath" }
         return GtfsTableSet(
-            tables = tables,
+            tableNames = entriesByLeaf.keys.toSet(),
             sourceUri = zipPath.toUri().toString(),
-            contentHash = sha256(tables),
+            contentHash = digest.digest().joinToString("") { "%02x".format(it) },
+            opener = { name ->
+                val entryName = entriesByLeaf[name] ?: return@GtfsTableSet null
+                val zip = ZipFile(zipPath.toFile())
+                val entry = zip.getEntry(entryName)
+                if (entry == null) {
+                    zip.close()
+                    null
+                } else {
+                    ZipClosingStream(zip, zip.getInputStream(entry))
+                }
+            },
         )
     }
 
-    private fun readBounded(
+    private fun consumeBounded(
         input: InputStream,
         maxBytes: Long,
         entryName: String,
-    ): ByteArray {
+        digest: MessageDigest,
+    ): Long {
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        val out = ByteArrayOutputStream()
         var total = 0L
         while (true) {
             val read = input.read(buffer)
@@ -178,22 +214,31 @@ class GtfsFeedSource(
             require(total <= maxBytes) {
                 "GTFS zip entry $entryName exceeds size bound ($maxBytes bytes)"
             }
-            out.write(buffer, 0, read)
+            digest.update(buffer, 0, read)
         }
-        return out.toByteArray()
+        return total
     }
 
-    private fun sha256(tables: Map<String, ByteArray>): String {
-        val digest = java.security.MessageDigest.getInstance("SHA-256")
-        tables.toSortedMap().forEach { (name, bytes) ->
-            digest.update(name.toByteArray())
-            digest.update(bytes)
+    private class ZipClosingStream(
+        private val zip: ZipFile,
+        input: InputStream,
+    ) : FilterInputStream(input) {
+        override fun close() {
+            try {
+                super.close()
+            } finally {
+                zip.close()
+            }
         }
-        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     companion object {
-        const val DEFAULT_MAX_ZIP_BYTES: Long = 64L * 1024L * 1024L
+        // Compressed ZIP bound. Measured 19 Dec 2026: TFI GTFS_All.zip was 161406568 bytes.
+        const val DEFAULT_MAX_ZIP_BYTES: Long = 192L * 1024L * 1024L
+        // Uncompressed per-table bound. Same measurement: stop_times.txt was 589214583 bytes.
+        const val DEFAULT_MAX_UNCOMPRESSED_ENTRY_BYTES: Long = 768L * 1024L * 1024L
+        // Uncompressed total bound. Same measurement: GTFS_All .txt tables totalled 922517678 bytes.
+        const val DEFAULT_MAX_UNCOMPRESSED_TOTAL_BYTES: Long = 1280L * 1024L * 1024L
 
         fun defaultTrustedRoots(repoRoot: Path): List<Path> =
             listOf(
