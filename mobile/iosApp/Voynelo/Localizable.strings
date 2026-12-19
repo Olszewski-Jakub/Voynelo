@@ -513,6 +513,9 @@
 "search_idle" = "Search published schedule stops and routes.";
 "search_failed" = "Search failed";
 "search_stops_truncated" = "More matching stops exist than this list shows. Try a more specific name.";
+"search_map_note" = "Search map markers use published stop coordinates.";
+"search_map_a11y" = "Map of %d matching stops with published coordinates";
+"search_maps_key" = "%d matching stops have published coordinates. A Google Maps key is required to draw them; the list below still shows those stops.";
 "search_routes_truncated" = "More matching routes exist than this list shows. Try a more specific name.";
 "search_load_more" = "Show more matches";
 "live_section_realtime" = "Realtime";

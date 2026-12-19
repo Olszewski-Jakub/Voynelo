@@ -8,6 +8,7 @@ struct SearchScreen: View {
     @State private var searchSource: ScheduleProvenance = .network
     @State private var searchFetchedAtEpochMs: Int64 = 0
     @State private var searchTimeZone: String?
+    @State private var selectedSearchStopId: String?
 
     var body: some View {
         NavigationStack {
@@ -122,6 +123,25 @@ struct SearchScreen: View {
                 }
                 if !response.stops.isEmpty {
                     Section(L10n.t("section_stops")) {
+                        let markers = searchStopMarkers(response.stops)
+                        if !markers.isEmpty {
+                            SearchStopsMap(markers: markers, selectedStopId: $selectedSearchStopId)
+                            Text(L10n.t("search_map_note"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            if let selected = markers.first(where: { $0.id == selectedSearchStopId }) {
+                                Text(selected.name)
+                                    .font(.headline)
+                                NavigationLink {
+                                    StopDetailScreen(stopId: selected.id, stopName: selected.name)
+                                } label: {
+                                    Text(L10n.t("map_open_stop"))
+                                }
+                                Button(L10n.t("action_close")) {
+                                    selectedSearchStopId = nil
+                                }
+                            }
+                        }
                         ForEach(response.stops) { stop in
                             NavigationLink(value: stop) {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -153,7 +173,7 @@ struct SearchScreen: View {
                                 }
                             }
                             .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))
-                            .accessibilityHint(L10n.t("opens_departures"))
+                            .accessibilityHint(L10n.t("open_stop_details"))
                         }
                     }
                 }

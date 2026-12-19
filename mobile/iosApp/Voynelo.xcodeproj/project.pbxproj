@@ -41,6 +41,7 @@
 		C10000000000000000000021 /* JourneyItineraryMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* JourneyItineraryMap.swift */; };
 		C10000000000000000000022 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000022 /* Localizable.strings */; };
 		C10000000000000000000023 /* StopLocationMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000023 /* StopLocationMap.swift */; };
+		C10000000000000000000024 /* SearchStopsMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000024 /* SearchStopsMap.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -80,6 +81,7 @@
 		B10000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B10000000000000000000022 /* Localizable.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = Localizable.strings; sourceTree = "<group>"; };
 		B10000000000000000000023 /* StopLocationMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopLocationMap.swift; sourceTree = "<group>"; };
+		B10000000000000000000024 /* SearchStopsMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchStopsMap.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -111,6 +113,7 @@
 				B1000000000000000000001A /* LocationPermissionModel.swift */,
 				B1000000000000000000000B /* StopDeparturesScreen.swift */,
 				B1000000000000000000000C /* SearchScreen.swift */,
+				B10000000000000000000024 /* SearchStopsMap.swift */,
 				B1000000000000000000000D /* RouteDetailScreen.swift */,
 				B1000000000000000000001D /* RouteShapeMap.swift */,
 				B1000000000000000000001E /* TripDetailScreen.swift */,
@@ -250,6 +253,7 @@
 				C1000000000000000000001A /* LocationPermissionModel.swift in Sources */,
 				C1000000000000000000000B /* StopDeparturesScreen.swift in Sources */,
 				C1000000000000000000000C /* SearchScreen.swift in Sources */,
+				C10000000000000000000024 /* SearchStopsMap.swift in Sources */,
 				C1000000000000000000000D /* RouteDetailScreen.swift in Sources */,
 				C1000000000000000000001D /* RouteShapeMap.swift in Sources */,
 				C1000000000000000000001E /* TripDetailScreen.swift in Sources */,

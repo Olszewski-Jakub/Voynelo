@@ -165,6 +165,9 @@
     <string name="search_empty_body">Nothing matched “%1$s” in the published schedule snapshot.</string>
     <string name="search_failed">Search failed</string>
     <string name="search_stops_truncated">More matching stops exist than this list shows. Try a more specific name.</string>
+    <string name="search_map_note">Search map markers use published stop coordinates.</string>
+    <string name="search_map_a11y">Map of %1$d matching stops with published coordinates</string>
+    <string name="search_maps_key">%1$d matching stops have published coordinates. A Google Maps key is required to draw them; the list below still shows those stops.</string>
     <string name="search_routes_truncated">More matching routes exist than this list shows. Try a more specific name.</string>
     <string name="search_load_more">Show more matches</string>
     <string name="search_stop_a11y">Stop %1$s</string>

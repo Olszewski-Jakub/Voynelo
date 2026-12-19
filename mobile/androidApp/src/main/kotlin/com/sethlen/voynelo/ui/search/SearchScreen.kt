@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,6 +22,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -168,6 +172,41 @@ fun SearchScreen(
                         if (ui.result.stops.isNotEmpty()) {
                             item {
                                 Text(stringResource(R.string.section_stops), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                            }
+                            val searchMarkers = searchStopMarkers(ui.result.stops)
+                            if (searchMarkers.isNotEmpty()) {
+                                item {
+                                    val mapsReady = com.sethlen.voynelo.data.map.MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true // pragma: allowlist secret
+                                    if (mapsReady) {
+                                        var selectedStopId by remember(ui.result.stops) { mutableStateOf<String?>(null) }
+                                        val selectedStop = searchMarkers.firstOrNull { it.id == selectedStopId }
+                                        SearchStopsMap(
+                                            markers = searchMarkers,
+                                            modifier = Modifier.fillMaxWidth().height(220.dp),
+                                            onStopClick = { selectedStopId = it },
+                                        )
+                                        Text(
+                                            stringResource(R.string.search_map_note),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        if (selectedStop != null) {
+                                            Text(selectedStop.name, style = MaterialTheme.typography.titleSmall)
+                                            TextButton(onClick = { onOpenStop(selectedStop.id, selectedStop.name) }) {
+                                                Text(stringResource(R.string.map_open_stop))
+                                            }
+                                            TextButton(onClick = { selectedStopId = null }) {
+                                                Text(stringResource(R.string.action_close))
+                                            }
+                                        }
+                                    } else {
+                                        Text(
+                                            stringResource(R.string.search_maps_key, searchMarkers.size),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
                             }
                             items(ui.result.stops, key = { "s-${it.id}" }) { stop ->
                                 val stopDescription = stringResource(R.string.search_stop_a11y, stop.name)
