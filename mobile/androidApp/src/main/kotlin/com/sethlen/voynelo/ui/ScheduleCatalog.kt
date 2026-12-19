@@ -125,6 +125,38 @@ fun localizedKnownCopy(raw: String): String {
         }
         trimmed == "Unknown location authorisation state." -> stringResource(R.string.location_unknown_auth)
         trimmed == "The device returned no valid location fix." -> stringResource(R.string.location_invalid_fix)
+        trimmed == "Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed." ->
+            stringResource(R.string.vehicles_local_protobuf_note)
+        trimmed == "Alerts come from trusted local GTFS-RT protobuf only; live coverage is not claimed." ->
+            stringResource(R.string.alerts_local_protobuf_note)
+        trimmed == "bbox uses lat/lon order: minLat,minLon,maxLat,maxLon." ->
+            stringResource(R.string.vehicles_bbox_order)
+        trimmed == "Feed marked STALE against proposedMaxAgeSeconds; alerts withheld." ->
+            stringResource(R.string.alerts_feed_stale_withheld)
+        trimmed.endsWith(" vehicle entit(y/ies) omitted because GPS position was absent.") -> {
+            val count = trimmed.substringBefore(' ').toIntOrNull()
+            if (count != null) stringResource(R.string.vehicles_omitted_no_gps, count) else raw
+        }
+        trimmed.endsWith(" vehicle feed(s) marked STALE; those markers were withheld.") -> {
+            val count = trimmed.substringBefore(' ').toIntOrNull()
+            if (count != null) stringResource(R.string.vehicles_stale_feeds_withheld, count) else raw
+        }
+        trimmed.endsWith(" GPS vehicle(s) omitted because they were outside the bbox.") -> {
+            val count = trimmed.substringBefore(' ').toIntOrNull()
+            if (count != null) stringResource(R.string.vehicles_omitted_outside_bbox, count) else raw
+        }
+        trimmed.startsWith("Vehicle list truncated at ") && trimmed.endsWith(" markers.") -> {
+            val count = trimmed.removePrefix("Vehicle list truncated at ").removeSuffix(" markers.").toIntOrNull()
+            if (count != null) stringResource(R.string.vehicles_list_truncated, count) else raw
+        }
+        trimmed.endsWith(" alerts feed(s) marked STALE; those alerts were withheld.") -> {
+            val count = trimmed.substringBefore(' ').toIntOrNull()
+            if (count != null) stringResource(R.string.alerts_stale_feeds_withheld, count) else raw
+        }
+        trimmed.startsWith("Alert list truncated at ") && trimmed.endsWith(".") -> {
+            val count = trimmed.removePrefix("Alert list truncated at ").removeSuffix(".").toIntOrNull()
+            if (count != null) stringResource(R.string.alerts_list_truncated, count) else raw
+        }
         else -> raw
     }
 }

@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — Night Owl shape follows Temple Quay <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — catalogued local GTFS-RT honesty notes <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Local GTFS-RT honesty notes:** Android and iOS vehicle and alert screens now map the API notes for trusted local protobuf, bbox order, omitted GPS, stale withheld feeds, out-of-bbox vehicles, and truncated lists onto English catalog strings. The API still returns the original English notes, and ViewModel tests still assert those source strings. Freshness tokens stay as published.
 - **Night Owl shape and stale OTP graph rebuild:** Trip `aurora:bus1:owl:out` now publishes shape `aurora:shape:bus1:owl`, which visits Temple Quay before Trinity and Harbour. The daytime outbound shape stays on the trips that skip Temple Quay. `scripts/validate-aurora-gtfs.py` fails when a called stop is more than 150 m from its trip shape. `make stack` rebuilds the Aurora OTP graph when the packed GTFS zip or OSM PBF differs from the graph directory, then recreates OTP so the new graph is loaded. Overnight College Green to Harbour plans still return the OTP walk itinerary: OTP routes the Night Owl, then its default filters drop transit itineraries that cost more than walking on this tiny demo canvas. The API does not invent a slower transit itinerary.
 - **Departure phrases and known feed notes:** Shared schedule formatters now take English-default `ScheduleCopy`, and Android/iOS screens supply catalog phrases for nearby countdowns, delays, platforms, planned/estimated instants, and cached departure timestamps. Known demo pin labels, location notes, schedule-source captions, and labelled realtime feed notes are mapped to catalog strings at display time. ViewModel tests still assert the English source strings. Freshness tokens such as `SCHEDULED` and `LIVE_OPERATOR` stay as published. Unmapped API notes and raw error details stay in the language the API or device returned.
 - **Journey screen English catalogs:** Android `strings.xml` and iOS `Localizable.strings` now share 506 English keys. Search, nearby, favourites, live, plan, stop, route, trip, departure, vehicle, alert, coverage, and settings screens read those catalogs. Freshness labels shown on boards and rows use the same catalog keys as the badges. Duration units, planner windows, and map accessibility labels are catalogued. Additional languages can be added without renaming keys. `scripts/check-string-catalogs.sh` requires identical key sets and that every Android/iOS catalog lookup exists. Remaining English is mainly ViewModel messages, shared KMP formatters, map marker snippets, and a few technical captions.
@@ -69,6 +70,14 @@ Updated: 19 December 2026 (Europe/Dublin) — Night Owl shape follows Temple Qua
 
 | Gate | Result |
 | --- | --- |
+| `scripts/check-string-catalogs.sh` (honesty notes) | PASS — 577 Android keys and 577 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (honesty notes) | PASS — shared 59 / Android 53, 0 failures |
+| APK resource dump (honesty notes) | PASS — debug APK contains `vehicles_local_protobuf_note`, `alerts_local_protobuf_note`, `vehicles_bbox_order`, `vehicles_omitted_no_gps`, and `alerts_list_truncated` |
+| `scripts/check-ios-pbxproj.sh` (honesty notes) | PASS — 32 Swift sources |
+| Live vehicle and disruption notes | PASS — bbox vehicles returned the local protobuf note, bbox order, and 1 omitted GPS entity; disruptions returned the local alerts protobuf note. Those strings match the new catalog mappings. |
+| iOS `xcodebuild` (honesty notes) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (honesty notes) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `make pack-aurora-gtfs` + `scripts/validate-aurora-gtfs.py` (owl shape) | PASS — 7 trips, 29 shape points; Temple Quay is on `aurora:shape:bus1:owl`. The previous daytime shape was 315 m from Temple Quay. |
 | `GtfsScheduleIT` (owl shape) | PASS — 7 tests; owl trip `shapeId` `aurora:shape:bus1:owl` and shape point Temple Quay `53.34560,-6.26400`; Harbour `25:15:00` still rolls to `2026-12-20T01:15:00Z` |
 | `make stack` rebuild (owl shape) | PASS — stale graph rebuilt; OTP pattern geometry has 9 points including Temple Quay; `ShapeGeometryTooFar` absent; `HopSpeedSlow` remains for the published 24:05–25:15 hop. API readiness UP; live polling off; realtime note remains trusted local GTFS-RT, not live NTA. |
@@ -351,6 +360,6 @@ Updated: 19 December 2026 (Europe/Dublin) — Night Owl shape follows Temple Qua
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Catalog any remaining unmapped ViewModel or API notes that screens still show verbatim; freshness tokens stay as published
+2. Catalog any remaining unmapped ViewModel messages or raw error details that screens still show verbatim; freshness tokens stay as published
 3. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph. Overnight Aurora plans can stay walk-only when OTP filters a slower Night Owl ride.
 4. Hold merge to main / deploy until human approval

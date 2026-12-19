@@ -93,6 +93,42 @@ func localizedKnownCopy(_ raw: String) -> String {
     }
     if trimmed == "Unknown location authorisation state." { return L10n.t("location_unknown_auth") }
     if trimmed == "The device returned no valid location fix." { return L10n.t("location_invalid_fix") }
+    if trimmed == "Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed." {
+        return L10n.t("vehicles_local_protobuf_note")
+    }
+    if trimmed == "Alerts come from trusted local GTFS-RT protobuf only; live coverage is not claimed." {
+        return L10n.t("alerts_local_protobuf_note")
+    }
+    if trimmed == "bbox uses lat/lon order: minLat,minLon,maxLat,maxLon." {
+        return L10n.t("vehicles_bbox_order")
+    }
+    if trimmed == "Feed marked STALE against proposedMaxAgeSeconds; alerts withheld." {
+        return L10n.t("alerts_feed_stale_withheld")
+    }
+    if trimmed.hasSuffix(" vehicle entit(y/ies) omitted because GPS position was absent."),
+       let count = Int(trimmed.prefix { $0.isNumber }) {
+        return L10n.format("vehicles_omitted_no_gps", count)
+    }
+    if trimmed.hasSuffix(" vehicle feed(s) marked STALE; those markers were withheld."),
+       let count = Int(trimmed.prefix { $0.isNumber }) {
+        return L10n.format("vehicles_stale_feeds_withheld", count)
+    }
+    if trimmed.hasSuffix(" GPS vehicle(s) omitted because they were outside the bbox."),
+       let count = Int(trimmed.prefix { $0.isNumber }) {
+        return L10n.format("vehicles_omitted_outside_bbox", count)
+    }
+    if trimmed.hasPrefix("Vehicle list truncated at "), trimmed.hasSuffix(" markers."),
+       let count = Int(trimmed.dropFirst("Vehicle list truncated at ".count).dropLast(" markers.".count)) {
+        return L10n.format("vehicles_list_truncated", count)
+    }
+    if trimmed.hasSuffix(" alerts feed(s) marked STALE; those alerts were withheld."),
+       let count = Int(trimmed.prefix { $0.isNumber }) {
+        return L10n.format("alerts_stale_feeds_withheld", count)
+    }
+    if trimmed.hasPrefix("Alert list truncated at "), trimmed.hasSuffix("."),
+       let count = Int(trimmed.dropFirst("Alert list truncated at ".count).dropLast()) {
+        return L10n.format("alerts_list_truncated", count)
+    }
     return raw
 }
 

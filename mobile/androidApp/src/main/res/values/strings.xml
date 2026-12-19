@@ -32,7 +32,7 @@
     <string name="settings_error_title">Could not load attribution</string>
     <string name="settings_privacy">Privacy</string>
     <string name="settings_preferences">Preferences</string>
-    <string name="settings_preferences_body">Distances and walking use metric units (metres). Navigation, settings, nearby, search, favourites, live, plan, stop, route, trip, departure, vehicle, and alert screens use English string catalogs, including departure phrases and known feed notes. Additional languages can be added to those catalogs. TalkBack labels, large text, and system dark mode are supported.</string>
+    <string name="settings_preferences_body">Distances and walking use metric units (metres). Navigation, settings, nearby, search, favourites, live, plan, stop, route, trip, departure, vehicle, and alert screens use English string catalogs, including departure phrases, known feed notes, and API honesty notes. Additional languages can be added to those catalogs. TalkBack labels, large text, and system dark mode are supported.</string>
     <string name="settings_about_title">About this build</string>
     <string name="settings_about_body">Attribution and licence status come from coverage and capabilities APIs. Live NTA polling is not enabled in this client.</string>
     <string name="settings_coverage_notes">Coverage notes</string>
@@ -569,4 +569,14 @@
     <string name="disruptions_load_failed">Could not load disruptions</string>
     <string name="unknown_failure">Unknown failure</string>
     <string name="published_stop_coords">Published stop coordinates.</string>
+    <string name="vehicles_local_protobuf_note">Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed.</string>
+    <string name="alerts_local_protobuf_note">Alerts come from trusted local GTFS-RT protobuf only; live coverage is not claimed.</string>
+    <string name="vehicles_bbox_order">bbox uses lat/lon order: minLat,minLon,maxLat,maxLon.</string>
+    <string name="vehicles_omitted_no_gps">%1$d vehicle entit(y/ies) omitted because GPS position was absent.</string>
+    <string name="vehicles_stale_feeds_withheld">%1$d vehicle feed(s) marked STALE; those markers were withheld.</string>
+    <string name="vehicles_omitted_outside_bbox">%1$d GPS vehicle(s) omitted because they were outside the bbox.</string>
+    <string name="vehicles_list_truncated">Vehicle list truncated at %1$d markers.</string>
+    <string name="alerts_feed_stale_withheld">Feed marked STALE against proposedMaxAgeSeconds; alerts withheld.</string>
+    <string name="alerts_stale_feeds_withheld">%1$d alerts feed(s) marked STALE; those alerts were withheld.</string>
+    <string name="alerts_list_truncated">Alert list truncated at %1$d.</string>
 </resources>

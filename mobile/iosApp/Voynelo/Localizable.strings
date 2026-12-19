@@ -411,7 +411,7 @@
 "nearby_map_a11y" = "Map of %d published stops around %@, %d vehicle markers from reported GPS. Tap a stop marker for details; List view offers the same stops.";
 "nearby_open_departures" = "Open departures for %@";
 "settings_title" = "Settings";
-"settings_preferences_body" = "Distances and walking use metric units. Navigation, settings, nearby, search, favourites, live, plan, stop, route, trip, and departure screens use English string catalogs. Additional languages can be added to those catalogs. VoiceOver and Dynamic Type are supported.";
+"settings_preferences_body" = "Distances and walking use metric units. Navigation, settings, nearby, search, favourites, live, plan, stop, route, trip, departure, vehicle, and alert screens use English string catalogs, including departure phrases, known feed notes, and API honesty notes. Additional languages can be added to those catalogs. VoiceOver and Dynamic Type are supported.";
 "settings_pane_title" = "Settings and attribution";
 "settings_back" = "Back to coverage";
 "settings_loading" = "Loading attribution…";
@@ -568,3 +568,13 @@
 "disruptions_load_failed" = "Could not load disruptions";
 "unknown_failure" = "Unknown failure";
 "published_stop_coords" = "Published stop coordinates.";
+"vehicles_local_protobuf_note" = "Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed.";
+"alerts_local_protobuf_note" = "Alerts come from trusted local GTFS-RT protobuf only; live coverage is not claimed.";
+"vehicles_bbox_order" = "bbox uses lat/lon order: minLat,minLon,maxLat,maxLon.";
+"vehicles_omitted_no_gps" = "%d vehicle entit(y/ies) omitted because GPS position was absent.";
+"vehicles_stale_feeds_withheld" = "%d vehicle feed(s) marked STALE; those markers were withheld.";
+"vehicles_omitted_outside_bbox" = "%d GPS vehicle(s) omitted because they were outside the bbox.";
+"vehicles_list_truncated" = "Vehicle list truncated at %d markers.";
+"alerts_feed_stale_withheld" = "Feed marked STALE against proposedMaxAgeSeconds; alerts withheld.";
+"alerts_stale_feeds_withheld" = "%d alerts feed(s) marked STALE; those alerts were withheld.";
+"alerts_list_truncated" = "Alert list truncated at %d.";
