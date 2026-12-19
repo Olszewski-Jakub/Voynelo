@@ -648,6 +648,7 @@ class ScheduleQueryService(
         val shapeLoad = loadShape(trip.snapshotId, trip.shapeId, shapeOffset)
         val operates = trip.serviceId in activeServiceIds(trip.snapshotId, date)
         val calendar = publishedCalendar(trip.snapshotId, trip.serviceId)
+        val exceptionDates = publishedServiceExceptionDates(trip.snapshotId, trip.serviceId)
         return trip.copy(
             serviceDate = date,
             operatesOnServiceDate = operates,
@@ -655,6 +656,9 @@ class ScheduleQueryService(
             serviceDays = calendar?.days,
             serviceStartDate = calendar?.startDate,
             serviceEndDate = calendar?.endDate,
+            addedServiceDates = exceptionDates.added,
+            removedServiceDates = exceptionDates.removed,
+            serviceExceptionsTruncated = exceptionDates.truncated,
             stopTimes = stopLoad.stopTimes,
             stopTimesTruncated = stopLoad.truncated,
             shape = shapeLoad.points,
@@ -1111,11 +1115,13 @@ class ScheduleQueryService(
         val remaining = patterns.drop(directionOffset)
         val truncated = remaining.size > MAX_ROUTE_DIRECTIONS
         val calendars = mutableMapOf<String, PublishedServiceCalendar?>()
+        val exceptionDates = mutableMapOf<String, PublishedServiceExceptionDates>()
         val directions =
             remaining.take(MAX_ROUTE_DIRECTIONS).map { (trip, operates) ->
                 val shapeLoad = loadShape(route.snapshotId, trip.shapeId, shapeOffset)
                 val stopLoad = loadTripStops(route, trip.tripId, serviceDate, stopOffset)
                 val calendar = calendars.getOrPut(trip.serviceId) { publishedCalendar(route.snapshotId, trip.serviceId) }
+                val dates = exceptionDates.getOrPut(trip.serviceId) { publishedServiceExceptionDates(route.snapshotId, trip.serviceId) }
                 RouteDirection(
                     directionId = trip.directionId,
                     headsign = trip.headsign,
@@ -1127,6 +1133,9 @@ class ScheduleQueryService(
                     serviceDays = calendar?.days,
                     serviceStartDate = calendar?.startDate,
                     serviceEndDate = calendar?.endDate,
+                    addedServiceDates = dates.added,
+                    removedServiceDates = dates.removed,
+                    serviceExceptionsTruncated = dates.truncated,
                     stops = stopLoad.stops,
                     stopsTruncated = stopLoad.truncated,
                     shape = shapeLoad.points,
@@ -1474,6 +1483,40 @@ class ScheduleQueryService(
         val endDate: String?,
     )
 
+    private fun publishedServiceExceptionDates(
+        snapshotId: UUID,
+        serviceId: String,
+    ): PublishedServiceExceptionDates {
+        val rows =
+            jdbcTemplate.query(
+                """
+                SELECT date, exception_type
+                FROM gtfs_calendar_dates
+                WHERE snapshot_id = ? AND service_id = ?
+                ORDER BY date
+                """.trimIndent(),
+                { rs, _ ->
+                    rs.getDate("date")?.toLocalDate()?.toString() to publishedServiceException(rs.getObject("exception_type"))
+                },
+                snapshotId,
+                serviceId,
+            )
+        val published = rows.mapNotNull { (date, type) -> if (date != null && type != null) date to type else null }
+        val truncated = published.size > MAX_SERVICE_EXCEPTION_DATES
+        val kept = published.take(MAX_SERVICE_EXCEPTION_DATES)
+        return PublishedServiceExceptionDates(
+            added = kept.filter { it.second == 1 }.map { it.first }.takeIf { it.isNotEmpty() },
+            removed = kept.filter { it.second == 2 }.map { it.first }.takeIf { it.isNotEmpty() },
+            truncated = truncated,
+        )
+    }
+
+    private data class PublishedServiceExceptionDates(
+        val added: List<String>?,
+        val removed: List<String>?,
+        val truncated: Boolean,
+    )
+
     private fun serviceExceptions(
         snapshotId: UUID,
         date: LocalDate,
@@ -1548,6 +1591,7 @@ class ScheduleQueryService(
 
     companion object {
         const val MAX_ROUTE_DIRECTIONS = 12
+        const val MAX_SERVICE_EXCEPTION_DATES = 40
         const val MAX_SHAPE_POINTS = 4000
         const val MAX_TRIP_STOPS = 400
         const val MAX_STOP_ROUTES = 40

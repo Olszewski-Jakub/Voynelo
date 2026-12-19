@@ -247,6 +247,8 @@ class GtfsScheduleIT {
                 jsonPath("$.directions[0].serviceDays.length()") { value(1) }
                 jsonPath("$.directions[0].serviceStartDate") { value("2026-01-01") }
                 jsonPath("$.directions[0].serviceEndDate") { value("2026-12-31") }
+                jsonPath("$.directions[0].removedServiceDates[0]") { value("2026-03-28") }
+                jsonPath("$.directions[0].addedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.directions[0].stops[0].timepoint") { value(0) }
                 jsonPath("$.directions[0].stops[1].timepoint") { value(1) }
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
@@ -461,6 +463,8 @@ class GtfsScheduleIT {
                 jsonPath("$.serviceDays.length()") { value(6) }
                 jsonPath("$.serviceStartDate") { value("2026-01-01") }
                 jsonPath("$.serviceEndDate") { value("2026-12-31") }
+                jsonPath("$.addedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.removedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.mode") { value("BUS") }
                 jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.freshness") { value("SCHEDULED") }
@@ -529,6 +533,8 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.operatesOnServiceDate") { value(false) } // pragma: allowlist secret
                 jsonPath("$.serviceException") { value(2) }
+                jsonPath("$.removedServiceDates[0]") { value("2026-12-25") }
+                jsonPath("$.addedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
             }
 
         mockMvc
@@ -542,6 +548,8 @@ class GtfsScheduleIT {
                 jsonPath("$.serviceDays") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.serviceStartDate") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.serviceEndDate") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.addedServiceDates[0]") { value("2026-03-28") }
+                jsonPath("$.removedServiceDates") { value(org.hamcrest.Matchers.nullValue()) }
             }
 
         mockMvc
@@ -551,6 +559,7 @@ class GtfsScheduleIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.serviceException") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.removedServiceDates[0]") { value("2026-03-28") }
             }
 
         mockMvc

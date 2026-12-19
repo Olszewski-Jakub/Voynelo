@@ -273,6 +273,11 @@ func publishedServiceDaysLabel(_ days: [String]?) -> String? {
     return L10n.format("service_days", names)
 }
 
+func publishedServiceDateList(_ dates: [String]?) -> String? {
+    let values = (dates ?? []).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+    return values.isEmpty ? nil : values.joined(separator: ", ")
+}
+
 func nearbyWheelchairLabel(_ stop: NearbyStop) -> String? {
     publishedWheelchairLabel(stop.nextDeparture?.wheelchairAccessible)
 }
@@ -689,6 +694,9 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     var serviceDays: [String]? = nil
     var serviceStartDate: String? = nil
     var serviceEndDate: String? = nil
+    var addedServiceDates: [String]? = nil
+    var removedServiceDates: [String]? = nil
+    var serviceExceptionsTruncated: Bool? = nil
 
     var id: String { tripId }
 
@@ -717,7 +725,10 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             serviceException: serviceException,
             serviceDays: serviceDays,
             serviceStartDate: serviceStartDate,
-            serviceEndDate: serviceEndDate
+            serviceEndDate: serviceEndDate,
+            addedServiceDates: addedServiceDates,
+            removedServiceDates: removedServiceDates,
+            serviceExceptionsTruncated: serviceExceptionsTruncated
         )
     }
 
@@ -746,7 +757,10 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             serviceException: serviceException,
             serviceDays: serviceDays,
             serviceStartDate: serviceStartDate,
-            serviceEndDate: serviceEndDate
+            serviceEndDate: serviceEndDate,
+            addedServiceDates: addedServiceDates,
+            removedServiceDates: removedServiceDates,
+            serviceExceptionsTruncated: serviceExceptionsTruncated
         )
     }
 }
@@ -788,6 +802,9 @@ struct TripDetailResponse: Decodable, Sendable {
     var serviceDays: [String]? = nil
     var serviceStartDate: String? = nil
     var serviceEndDate: String? = nil
+    var addedServiceDates: [String]? = nil
+    var removedServiceDates: [String]? = nil
+    var serviceExceptionsTruncated: Bool? = nil
     let stopTimes: [TripStopTime]?
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
@@ -831,6 +848,9 @@ struct TripDetailResponse: Decodable, Sendable {
             serviceDays: serviceDays,
             serviceStartDate: serviceStartDate,
             serviceEndDate: serviceEndDate,
+            addedServiceDates: addedServiceDates,
+            removedServiceDates: removedServiceDates,
+            serviceExceptionsTruncated: serviceExceptionsTruncated,
             stopTimes: stopTimes,
             stopTimesTruncated: truncated,
             shape: shape,
@@ -876,6 +896,9 @@ struct TripDetailResponse: Decodable, Sendable {
             serviceDays: serviceDays,
             serviceStartDate: serviceStartDate,
             serviceEndDate: serviceEndDate,
+            addedServiceDates: addedServiceDates,
+            removedServiceDates: removedServiceDates,
+            serviceExceptionsTruncated: serviceExceptionsTruncated,
             stopTimes: stopTimes,
             stopTimesTruncated: stopTimesTruncated,
             shape: shape,

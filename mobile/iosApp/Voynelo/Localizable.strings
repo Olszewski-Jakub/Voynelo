@@ -712,3 +712,6 @@
 "service_days" = "Runs %@";
 "service_dates" = "Service dates %@ to %@";
 "arrival_differs" = "Arrives %@";
+"service_added_dates" = "Added dates: %@";
+"service_removed_dates" = "Removed dates: %@";
+"service_exceptions_truncated" = "Calendar exception list truncated";

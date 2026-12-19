@@ -289,6 +289,12 @@ fun publishedServiceDayNames(days: List<String>?): String? {
     return names.takeIf { it.isNotEmpty() }?.joinToString(", ")
 }
 
+/** Published exception dates, blank values dropped. Missing stays unmarked. */
+fun publishedServiceDateList(dates: List<String>?): String? {
+    val values = dates.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }
+    return values.takeIf { it.isNotEmpty() }?.joinToString(", ")
+}
+
 /** Service dates only when both published dates are present. */
 fun publishedServiceDates(
     start: String?,
@@ -509,6 +515,9 @@ data class RouteDirection(
     val serviceDays: List<String>? = null,
     val serviceStartDate: String? = null,
     val serviceEndDate: String? = null,
+    val addedServiceDates: List<String>? = null,
+    val removedServiceDates: List<String>? = null,
+    val serviceExceptionsTruncated: Boolean? = null,
 )
 
 @Serializable
@@ -549,6 +558,9 @@ data class TripDetail(
     val serviceDays: List<String>? = null,
     val serviceStartDate: String? = null,
     val serviceEndDate: String? = null,
+    val addedServiceDates: List<String>? = null,
+    val removedServiceDates: List<String>? = null,
+    val serviceExceptionsTruncated: Boolean? = null,
     val stopTimes: List<TripStopTime> = emptyList(),
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),

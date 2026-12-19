@@ -376,6 +376,21 @@ struct RouteDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let dates = publishedServiceDateList(direction.addedServiceDates) {
+                        Text(L10n.format("service_added_dates", dates))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let dates = publishedServiceDateList(direction.removedServiceDates) {
+                        Text(L10n.format("service_removed_dates", dates))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if direction.serviceExceptionsTruncated == true { // pragma: allowlist secret
+                        Text(L10n.t("service_exceptions_truncated"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if direction.operatesOnServiceDate == false { // pragma: allowlist secret
                         Text(L10n.t("route_pattern_not_operating"))
                             .font(.caption)

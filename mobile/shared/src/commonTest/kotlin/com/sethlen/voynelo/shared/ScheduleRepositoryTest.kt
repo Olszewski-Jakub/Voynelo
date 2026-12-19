@@ -27,6 +27,7 @@ import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDateList // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyBikesLabel // pragma: allowlist secret
@@ -438,6 +439,9 @@ class ScheduleRepositoryTest {
             assertEquals(listOf("monday", "tuesday", "wednesday", "thursday", "friday", "funday"), route.directions.first().serviceDays)
             assertEquals("Monday, Tuesday, Wednesday, Thursday, Friday", publishedServiceDayNames(route.directions.first().serviceDays))
             assertEquals("2026-01-01" to "2026-12-31", publishedServiceDates(route.directions.first().serviceStartDate, route.directions.first().serviceEndDate))
+            assertEquals("2026-12-25", publishedServiceDateList(route.directions.first().removedServiceDates))
+            assertEquals("2026-12-25", publishedServiceDateList(listOf("2026-12-25", "  ")))
+            assertEquals(null, publishedServiceDateList(listOf("  ")))
             assertEquals(null, publishedServiceDayNames(listOf("funday")))
             assertEquals(null, publishedServiceDates("2026-01-01", " "))
             assertEquals("Added by calendar exception", publishedServiceExceptionLabel(1))
@@ -613,6 +617,8 @@ class ScheduleRepositoryTest {
             assertEquals(1, trip.serviceException)
             assertEquals("Monday, Tuesday, Wednesday, Thursday, Friday, Saturday", publishedServiceDayNames(trip.serviceDays))
             assertEquals("2026-01-01" to "2026-12-31", publishedServiceDates(trip.serviceStartDate, trip.serviceEndDate))
+            assertEquals("2026-03-28", publishedServiceDateList(trip.addedServiceDates))
+            assertEquals(null, publishedServiceDateList(trip.removedServiceDates))
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
             assertEquals(null, publishedDistinctArrival(trip.stopTimes.first().arrivalTime, trip.stopTimes.first().departureTime))
             assertEquals("06:39:30", publishedDistinctArrival("06:39:30", "06:42:30"))
@@ -1299,6 +1305,7 @@ class ScheduleRepositoryTest {
                   "serviceDays": ["monday", "tuesday", "wednesday", "thursday", "friday", "funday"],
                   "serviceStartDate": "2026-01-01",
                   "serviceEndDate": "2026-12-31",
+                  "removedServiceDates": ["2026-12-25", "  "],
                   "tripId": "aurora:bus1:wd:out",
                   "shapeId": "aurora:shape:bus1:out",
                   "operatesOnServiceDate": true,
@@ -1378,6 +1385,7 @@ class ScheduleRepositoryTest {
               "serviceDays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
               "serviceStartDate": "2026-01-01",
               "serviceEndDate": "2026-12-31",
+              "addedServiceDates": ["2026-03-28"],
               "directionId": 0,
               "serviceId": "aurora:overnight",
               "shapeId": "aurora:shape:bus1:out",

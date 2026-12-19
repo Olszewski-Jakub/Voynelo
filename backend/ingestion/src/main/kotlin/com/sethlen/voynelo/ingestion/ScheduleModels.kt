@@ -248,6 +248,12 @@ data class RouteDirection(
     val serviceStartDate: String? = null,
     /** Published calendar end date. Missing calendar row stays null. */
     val serviceEndDate: String? = null,
+    /** Published calendar_dates type 1 dates. Missing stays null. */
+    val addedServiceDates: List<String>? = null,
+    /** Published calendar_dates type 2 dates. Missing stays null. */
+    val removedServiceDates: List<String>? = null,
+    /** True when more stored exception dates exist past the published cap. */
+    val serviceExceptionsTruncated: Boolean = false, // pragma: allowlist secret
 )
 
 data class TripDetailResponse(
@@ -305,6 +311,12 @@ data class TripDetailResponse(
     val serviceStartDate: String? = null,
     /** Published calendar end date. Missing calendar row stays null. */
     val serviceEndDate: String? = null,
+    /** Published calendar_dates type 1 dates. Missing stays null. */
+    val addedServiceDates: List<String>? = null,
+    /** Published calendar_dates type 2 dates. Missing stays null. */
+    val removedServiceDates: List<String>? = null,
+    /** True when more stored exception dates exist past the published cap. */
+    val serviceExceptionsTruncated: Boolean = false, // pragma: allowlist secret
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
