@@ -167,7 +167,7 @@ struct StopDetailScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
-                                    Text(route.mode ?? L10n.t("mode_unknown"))
+                                    Text(publishedModeLabel(route.mode) ?? L10n.t("mode_unknown"))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                     if let agencyName = publishedAgencyName(route.agencyName) {
@@ -195,7 +195,7 @@ struct StopDetailScreen: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .accessibilityLabel(L10n.format("search_route_mode_a11y", routeTitle(route), route.mode ?? L10n.t("mode_unknown_lower")))
+                            .accessibilityLabel(L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")))
                         }
                     }
                     if stop.routesTruncated == true {

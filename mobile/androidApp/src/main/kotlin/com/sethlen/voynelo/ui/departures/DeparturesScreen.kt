@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
@@ -390,7 +391,7 @@ private fun DepartureRow(
     onOpenTrip: (String, String?) -> Unit,
 ) {
     val title =
-        listOfNotNull(departure.routeShortName, departure.mode, departure.headsign?.takeIf { it.isNotBlank() } ?: departure.stopHeadsign)
+        listOfNotNull(departure.routeShortName, publishedModeLabel(departure.mode, scheduleCopy()), departure.headsign?.takeIf { it.isNotBlank() } ?: departure.stopHeadsign)
             .joinToString(" · ")
             .ifBlank { departure.routeLongName ?: departure.routeId }
     val freshness = parseFreshness(departure.freshness)

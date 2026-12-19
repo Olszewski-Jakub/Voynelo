@@ -115,7 +115,7 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
         shortName.isEmpty
             ? (next.routeId.split(separator: "/").last.map(String.init) ?? next.routeId)
             : shortName
-    let publishedMode = next.mode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let publishedMode = publishedModeLabel(next.mode) ?? ""
     let mode = publishedMode.isEmpty ? "" : " · \(publishedMode)"
     let publishedHead = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let publishedStopHead = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -246,6 +246,27 @@ func plannerLegCountdownLabel(_ leg: JourneyLeg, now: Date = Date()) -> String? 
     if minutes == 0 { return L10n.t("nearby_due") }
     if minutes == 1 { return L10n.t("nearby_in_one_min") }
     return L10n.format("nearby_in_minutes", minutes)
+}
+
+/** Catalog mode label. A missing mode stays absent. An unrecognized published token stays as published. */
+func publishedModeLabel(_ raw: String?) -> String? {
+    let token = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if token.isEmpty { return nil }
+    switch token.uppercased() {
+    case "TRAM": return L10n.t("mode_tram")
+    case "SUBWAY": return L10n.t("mode_subway")
+    case "RAIL": return L10n.t("mode_rail")
+    case "BUS": return L10n.t("mode_bus")
+    case "FERRY": return L10n.t("mode_ferry")
+    case "CABLE_TRAM": return L10n.t("mode_cable_tram")
+    case "AERIAL_LIFT": return L10n.t("mode_aerial_lift")
+    case "FUNICULAR": return L10n.t("mode_funicular")
+    case "TROLLEYBUS": return L10n.t("mode_trolleybus")
+    case "MONORAIL": return L10n.t("mode_monorail")
+    case "COACH": return L10n.t("mode_coach")
+    case "WALK": return L10n.t("mode_walk")
+    default: return token
+    }
 }
 
 func departureCountdownMinutes(_ row: ScheduledDeparture, now: Date = Date()) -> Int? {

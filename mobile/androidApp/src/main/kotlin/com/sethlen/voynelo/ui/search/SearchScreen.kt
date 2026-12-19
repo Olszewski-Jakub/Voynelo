@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
@@ -355,7 +356,7 @@ fun SearchScreen(
                                         }
                                     }
                                     Text(
-                                        "${route.mode ?: stringResource(R.string.mode_unknown_lower)} · ${route.id}",
+                                        "${publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown_lower)} · ${route.id}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

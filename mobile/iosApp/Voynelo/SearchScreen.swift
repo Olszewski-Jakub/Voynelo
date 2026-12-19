@@ -235,7 +235,7 @@ struct SearchScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
-                                    Text(route.mode ?? L10n.t("mode_unknown"))
+                                    Text(publishedModeLabel(route.mode) ?? L10n.t("mode_unknown"))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                     if let agencyName = publishedAgencyName(route.agencyName) {
@@ -261,7 +261,7 @@ struct SearchScreen: View {
                                 }
                             }
                             .accessibilityLabel(
-                                [L10n.format("search_route_mode_a11y", routeTitle(route), route.mode ?? L10n.t("mode_unknown_lower")), searchRouteNextDepartureLine(searchRouteNext[route.id])]
+                                [L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")), searchRouteNextDepartureLine(searchRouteNext[route.id])]
                                     .compactMap { $0 }
                                     .joined(separator: ". ")
                             )

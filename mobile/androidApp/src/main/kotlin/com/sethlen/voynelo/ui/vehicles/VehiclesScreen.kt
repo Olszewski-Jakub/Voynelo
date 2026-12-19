@@ -42,6 +42,7 @@ import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
@@ -425,7 +426,7 @@ private fun VehicleRow(
         buildString {
             append(stringResource(R.string.vehicle_row_a11y, title, vehicle.lat.toString(), vehicle.lon.toString()))
             vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", $it") }
-            vehicle.mode?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", ")
+            publishedModeLabel(vehicle.mode, scheduleCopy())?.let { append(", ")
                 append(stringResource(R.string.mode_named, it)) }
             vehicle.headsign?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", $it") }
             vehicle.routeLongName?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", $it") }
@@ -463,7 +464,7 @@ private fun VehicleRow(
         val publishedRoute =
             listOfNotNull(
                 vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() },
-                vehicle.mode?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.mode_named, it) },
+                publishedModeLabel(vehicle.mode, scheduleCopy())?.let { stringResource(R.string.mode_named, it) },
                 vehicle.headsign?.trim()?.takeIf { it.isNotEmpty() },
             ).joinToString(" · ")
         vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->

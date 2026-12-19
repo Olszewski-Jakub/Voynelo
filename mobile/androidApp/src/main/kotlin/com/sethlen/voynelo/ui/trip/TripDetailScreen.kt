@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
@@ -344,7 +345,7 @@ private fun TripDetailContent(
         )
         Text(stringResource(R.string.service_named, trip.serviceId, trip.timeZone), modifier = Modifier.padding(top = 12.dp))
         Text(
-            trip.mode?.let { stringResource(R.string.mode_named, it) } ?: stringResource(R.string.mode_unknown),
+            publishedModeLabel(trip.mode, scheduleCopy())?.let { stringResource(R.string.mode_named, it) } ?: stringResource(R.string.mode_unknown),
             style = MaterialTheme.typography.bodyMedium,
         )
         trip.serviceDate?.let {

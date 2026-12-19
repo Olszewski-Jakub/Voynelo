@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDirection // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
@@ -174,7 +175,7 @@ fun RouteDetailScreen(
                         Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
                     }
                     Text(
-                        route.mode?.let { stringResource(R.string.route_mode_with_type, it, route.routeType) }
+                        publishedModeLabel(route.mode, scheduleCopy())?.let { stringResource(R.string.route_mode_with_type, it, route.routeType) }
                             ?: stringResource(R.string.route_mode_unknown_type, route.routeType),
                         modifier = Modifier.padding(top = 12.dp),
                     )

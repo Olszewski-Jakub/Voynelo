@@ -81,7 +81,7 @@ fun nearbyNextDepartureLabel(
 ): String {
     val next = stop.nextDeparture ?: return copy.noRemainingDeparture
     val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
-    val mode = next.mode?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+    val mode = publishedModeLabel(next.mode, copy)?.let { " · $it" }.orEmpty()
     val headsign =
         (next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() })
             ?.let { " · $it" }
@@ -93,6 +93,30 @@ fun nearbyNextDepartureLabel(
     val delay = departureDelayLabel(next.delaySeconds, copy)?.let { " · $it" }.orEmpty()
     val countdownPart = countdown?.let { " · $it" }.orEmpty()
     return "$route$mode$headsign$countdownPart · ${next.departureTime}$delay · ${publishedFreshnessLabel(next.freshness, copy)}"
+}
+
+/** Catalog mode label. A missing mode stays absent. An unrecognized published token stays as published. */
+fun publishedModeLabel(
+    raw: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? {
+    val token = raw?.trim().orEmpty()
+    if (token.isEmpty()) return null
+    return when (token.uppercase()) {
+        "TRAM" -> copy.modeTram
+        "SUBWAY" -> copy.modeSubway
+        "RAIL" -> copy.modeRail
+        "BUS" -> copy.modeBus
+        "FERRY" -> copy.modeFerry
+        "CABLE_TRAM" -> copy.modeCableTram
+        "AERIAL_LIFT" -> copy.modeAerialLift
+        "FUNICULAR" -> copy.modeFunicular
+        "TROLLEYBUS" -> copy.modeTrolleybus
+        "MONORAIL" -> copy.modeMonorail
+        "COACH" -> copy.modeCoach
+        "WALK" -> copy.modeWalk
+        else -> token
+    }
 }
 
 /** Catalog freshness label. An unrecognized published token stays as published. */

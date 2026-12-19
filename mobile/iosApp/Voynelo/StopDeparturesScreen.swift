@@ -206,7 +206,7 @@ struct StopDeparturesScreen: View {
             lineLayout {
                 RouteBadge(label: row.routeShortName ?? "—", color: row.color, textColor: row.textColor)
                     .accessibilityLabel(L10n.format("route_named", row.routeShortName ?? L10n.t("unknown")))
-                if let mode = row.mode, !mode.isEmpty {
+                if let mode = publishedModeLabel(row.mode) {
                     Text(mode)
                         .font(.subheadline.weight(.semibold))
                         .accessibilityLabel(L10n.format("mode_named", mode))

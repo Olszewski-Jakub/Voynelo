@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopRouteHit // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
@@ -310,7 +311,7 @@ private fun RouteRow(
         listOfNotNull(route.shortName, route.longName)
             .joinToString(" — ")
             .ifBlank { route.id }
-    val routeA11y = stringResource(R.string.search_route_mode_a11y, title, route.mode ?: stringResource(R.string.mode_unknown_lower))
+    val routeA11y = stringResource(R.string.search_route_mode_a11y, title, publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown_lower))
     val spoken =
         listOfNotNull(routeA11y, nextLine, overnightPlanned?.let { stringResource(R.string.planned_named, it) })
             .joinToString(". ")
@@ -343,7 +344,7 @@ private fun RouteRow(
             )
         }
         Text(
-            route.mode ?: stringResource(R.string.mode_unknown),
+            publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

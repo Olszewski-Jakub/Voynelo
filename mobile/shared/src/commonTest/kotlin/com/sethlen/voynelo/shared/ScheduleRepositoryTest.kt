@@ -16,6 +16,7 @@ import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedFreshnessLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerIntermediateCountdownMinutes // pragma: allowlist secret
@@ -166,13 +167,17 @@ class ScheduleRepositoryTest {
             com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel(withNext), // pragma: allowlist secret
         )
         assertEquals(
-            "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · Scheduled",
+            "B1 · Bus · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · Scheduled",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(withNext), // pragma: allowlist secret
         )
 
         assertEquals("Scheduled", publishedFreshnessLabel("SCHEDULED"))
         assertEquals("Live (operator)", publishedFreshnessLabel("LIVE_OPERATOR"))
         assertEquals("CUSTOM", publishedFreshnessLabel("CUSTOM"))
+        assertEquals("Bus", publishedModeLabel("BUS"))
+        assertEquals("Walk", publishedModeLabel("walk"))
+        assertEquals("CUSTOM", publishedModeLabel("CUSTOM"))
+        assertEquals(null, publishedModeLabel(" "))
 
         val timed =
             withNext.copy(
@@ -183,15 +188,15 @@ class ScheduleRepositoryTest {
                     ),
             )
         assertEquals(
-            "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · Scheduled",
+            "B1 · Bus · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · Scheduled",
             nearbyNextDepartureLabel(timed, nowEpochMs = 1797723900000L - 12 * 60_000L),
         )
         assertEquals(
-            "B1 · BUS · Harbour Night Owl (>24:00) · 23:45:00 · Scheduled",
+            "B1 · Bus · Harbour Night Owl (>24:00) · 23:45:00 · Scheduled",
             nearbyNextDepartureLabel(timed, nowEpochMs = 1797723900000L - 120 * 60_000L),
         )
         assertEquals(
-            "B1 · BUS · Harbour Night Owl (>24:00) · 23:45:00 · Scheduled",
+            "B1 · Bus · Harbour Night Owl (>24:00) · 23:45:00 · Scheduled",
             nearbyNextDepartureLabel(withNext.copy(nextDeparture = withNext.nextDeparture?.copy(minutesUntil = 120))),
         )
         val delayed =
@@ -204,7 +209,7 @@ class ScheduleRepositoryTest {
                     ),
             )
         assertEquals(
-            "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:48:00 · +3 min · Live (operator)",
+            "B1 · Bus · Harbour Night Owl (>24:00) · in 12 min · 23:48:00 · +3 min · Live (operator)",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(delayed), // pragma: allowlist secret
         )
         assertEquals(
@@ -340,7 +345,7 @@ class ScheduleRepositoryTest {
                     ),
             )
         assertEquals(
-            "B1 · BUS · Harbour Night Owl (>24:00) · cancelled · 09:00:00 · Cancelled",
+            "B1 · Bus · Harbour Night Owl (>24:00) · cancelled · 09:00:00 · Cancelled",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(cancelled), // pragma: allowlist secret
         )
         assertEquals(

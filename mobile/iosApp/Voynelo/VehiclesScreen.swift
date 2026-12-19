@@ -563,7 +563,7 @@ private struct VehicleRow: View {
     }
 
     private var publishedRoute: String {
-        [vehicle.routeShortName, vehicle.mode, vehicle.headsign]
+        [vehicle.routeShortName, publishedModeLabel(vehicle.mode), vehicle.headsign]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
@@ -582,7 +582,7 @@ private struct VehicleRow: View {
     private var accessibilitySummary: String {
         var parts = [title, String(format: "latitude %.5f longitude %.5f", vehicle.lat, vehicle.lon)]
         if let route = vehicle.routeShortName, !route.isEmpty { parts.append(route) }
-        if let mode = vehicle.mode, !mode.isEmpty { parts.append(mode) }
+        if let mode = publishedModeLabel(vehicle.mode) { parts.append(mode) }
         if let headsign = vehicle.headsign, !headsign.isEmpty { parts.append(headsign) }
         if let longName = publishedRouteLongName(vehicle.routeLongName) { parts.append(longName) }
         if let tripName = publishedTripShortName(vehicle.tripShortName) { parts.append(tripName) }

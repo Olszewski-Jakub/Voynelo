@@ -903,10 +903,11 @@ struct JourneyPlannerScreen: View {
     }
 
     private func legTitle(_ leg: JourneyLeg) -> String {
+        let mode = publishedModeLabel(leg.mode) ?? leg.mode
         if let route = leg.routeShortName, !route.isEmpty {
-            return "\(leg.mode) \(route)"
+            return "\(mode) \(route)"
         }
-        return leg.mode
+        return mode
     }
 
     private func planServiceDate(itineraryStart: String?, timeZone: String? = nil) -> String {

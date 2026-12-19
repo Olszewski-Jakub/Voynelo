@@ -50,6 +50,7 @@ import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerIntermediateCountdownMinutes // pragma: allowlist secret
@@ -820,7 +821,7 @@ private fun ItineraryCard(
             Text(
                 stringResource(
                     R.string.plan_leg_line,
-                    leg.mode,
+                    publishedModeLabel(leg.mode, scheduleCopy()) ?: leg.mode,
                     route,
                     leg.fromName ?: stringResource(R.string.plan_leg_origin),
                     leg.toName ?: stringResource(R.string.plan_leg_destination),

@@ -93,14 +93,14 @@ struct RouteDetailScreen: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(route.longName ?? route.externalId)
                                 .font(.title3.weight(.semibold))
-                            Text(publishedModeLabel(route.mode, routeType: route.routeType))
+                            Text(routeModeCaption(route.mode, routeType: route.routeType))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(
-                        L10n.format("route_detail_a11y", route.shortName ?? route.externalId, route.longName ?? "", publishedModeLabel(route.mode, routeType: route.routeType))
+                        L10n.format("route_detail_a11y", route.shortName ?? route.externalId, route.longName ?? "", routeModeCaption(route.mode, routeType: route.routeType))
                     )
 
                     if let description = route.description, !description.isEmpty {
@@ -583,9 +583,9 @@ struct RouteDetailScreen: View {
         .accessibilityLabel(L10n.format("labelled_value_a11y", title, value))
     }
 
-    private func publishedModeLabel(_ mode: String?, routeType: Int) -> String {
-        if let mode, !mode.isEmpty {
-            return mode
+    private func routeModeCaption(_ mode: String?, routeType: Int) -> String {
+        if let label = publishedModeLabel(mode) {
+            return L10n.format("route_mode_with_type", label, routeType)
         }
         return L10n.format("route_mode_unknown_type", routeType)
     }

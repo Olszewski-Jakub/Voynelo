@@ -163,7 +163,7 @@ struct TripDetailScreen: View {
                     RouteBadge(label: trip.routeShortName ?? trip.routeId, color: trip.color, textColor: trip.textColor)
                     labeled(L10n.t("label_route"), trip.routeShortName ?? trip.routeId)
                     labeled(L10n.t("label_service"), "\(trip.serviceId) · \(trip.timeZone)")
-                    labeled(L10n.t("label_mode"), trip.mode ?? L10n.t("mode_unknown"))
+                    labeled(L10n.t("label_mode"), publishedModeLabel(trip.mode) ?? L10n.t("mode_unknown"))
                     if let serviceDate = trip.serviceDate, !serviceDate.isEmpty {
                         labeled(L10n.t("label_service_date"), serviceDate)
                     }
