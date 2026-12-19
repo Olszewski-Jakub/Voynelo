@@ -227,8 +227,8 @@ class GtfsSnapshotImporter(
             tableSet,
             "agency.txt",
             """
-            INSERT INTO gtfs_agencies (snapshot_id, agency_id, agency_name, agency_url, agency_timezone)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO gtfs_agencies (snapshot_id, agency_id, agency_name, agency_url, agency_timezone, agency_lang)
+            VALUES (?, ?, ?, ?, ?, ?)
             """.trimIndent(),
         ) { row ->
             arrayOf(
@@ -237,6 +237,7 @@ class GtfsSnapshotImporter(
                 required(row, "agency_name"),
                 optional(row, "agency_url"),
                 required(row, "agency_timezone"),
+                optional(row, "agency_lang"),
             )
         }
 

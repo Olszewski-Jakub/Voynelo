@@ -18,6 +18,7 @@ import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowl
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
@@ -385,6 +386,10 @@ class ScheduleRepositoryTest {
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", route.agencyName)
             assertEquals("https://example.invalid/aurora", route.agencyUrl)
             assertEquals("https://example.invalid/aurora", publishedAgencyUrl(route.agencyUrl))
+            assertEquals("en", route.agencyLang)
+            assertEquals("en", publishedAgencyLang(route.agencyLang))
+            assertEquals(null, publishedAgencyLang("  "))
+            assertEquals(null, publishedAgencyLang("en IE"))
             assertEquals(null, publishedAgencyName("  "))
             assertEquals(null, publishedAgencyUrl("  "))
             assertEquals(null, publishedAgencyUrl("javascript:alert(1)"))
@@ -612,6 +617,7 @@ class ScheduleRepositoryTest {
             assertEquals("aurora", trip.agencyId)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", trip.agencyName)
             assertEquals("https://example.invalid/aurora", trip.agencyUrl)
+            assertEquals("en", trip.agencyLang)
             assertEquals("2026-12-19", trip.serviceDate)
             assertEquals(true, trip.operatesOnServiceDate)
             assertEquals(1, trip.serviceException)
@@ -1268,6 +1274,7 @@ class ScheduleRepositoryTest {
               "agencyId": "aurora",
               "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
               "agencyUrl": "https://example.invalid/aurora",
+              "agencyLang": "en",
               "providerId": "xx-aurora",
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111"
@@ -1403,6 +1410,7 @@ class ScheduleRepositoryTest {
               "agencyId": "aurora",
               "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
               "agencyUrl": "https://example.invalid/aurora",
+              "agencyLang": "en",
               "stopTimes": [
                 {
                   "id": "xx-aurora/transit/aurora:college-green",

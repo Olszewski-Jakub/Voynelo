@@ -347,6 +347,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_url FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_url,
+                       (SELECT a.agency_lang FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_lang,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
@@ -583,6 +586,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_url FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_url,
+                       (SELECT a.agency_lang FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_lang,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
@@ -631,6 +637,7 @@ class ScheduleQueryService(
                         agencyId = rs.getString("agency_id"),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
+                        agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
                         stopTimes = emptyList(),
                         shape = emptyList(),
                     )
@@ -1371,6 +1378,7 @@ class ScheduleQueryService(
                 agencyId = rs.getString("agency_id"),
                 agencyName = publishedPlatform(rs.getString("agency_name")),
                 agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
+                agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
                 providerId = rs.getString("provider_id"),
                 feedId = rs.getString("feed_id"),
                 snapshotId = rs.getObject("snapshot_id", UUID::class.java),
@@ -1418,6 +1426,13 @@ class ScheduleQueryService(
                 else -> raw.toString().toDoubleOrNull() ?: return null
             }
         if (!value.isFinite() || value < 0.0) return null
+        return value
+    }
+
+    /** Publish GTFS agency_lang only when the stored value is nonblank and has no whitespace. */
+    private fun publishedAgencyLang(raw: String?): String? {
+        val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (value.any { it.isWhitespace() }) return null
         return value
     }
 

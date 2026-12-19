@@ -115,6 +115,11 @@ struct RouteDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let agencyLang = publishedAgencyLang(route.agencyLang) {
+                        Text(L10n.format("agency_lang_value", agencyLang))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     labeled(L10n.t("label_snapshot"), route.snapshotId)
                     if let serviceDate = route.serviceDate, !serviceDate.isEmpty {
                         labeled(L10n.t("label_service_date"), serviceDate)

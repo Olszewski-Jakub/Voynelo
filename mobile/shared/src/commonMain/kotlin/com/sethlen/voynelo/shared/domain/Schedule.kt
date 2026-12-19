@@ -203,6 +203,13 @@ fun publishedAgencyUrl(raw: String?): String? {
     return value
 }
 
+/** Published GTFS agency_lang. Blank or a value with whitespace stays absent. */
+fun publishedAgencyLang(raw: String?): String? {
+    val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (value.any { it.isWhitespace() }) return null
+    return value
+}
+
 /** Published GTFS trip short name. Blank or missing stays absent. */
 fun publishedTripShortName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -479,6 +486,7 @@ data class RouteDetail(
     val agencyId: String? = null,
     val agencyName: String? = null,
     val agencyUrl: String? = null,
+    val agencyLang: String? = null,
     val providerId: String,
     val feedId: String,
     /** UUID string from the published snapshot. */
@@ -551,6 +559,7 @@ data class TripDetail(
     val agencyId: String? = null,
     val agencyName: String? = null,
     val agencyUrl: String? = null,
+    val agencyLang: String? = null,
     val blockId: String? = null,
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,

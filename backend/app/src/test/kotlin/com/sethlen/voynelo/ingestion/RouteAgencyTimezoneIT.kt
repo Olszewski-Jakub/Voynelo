@@ -58,6 +58,8 @@ class RouteAgencyTimezoneIT {
         assertThat(east.timeZone).isEqualTo("Europe/London")
         assertThat(west.agencyUrl).isEqualTo("https://example.invalid/west")
         assertThat(east.agencyUrl).isNull()
+        assertThat(west.agencyLang).isNull()
+        assertThat(east.agencyLang).isNull()
         assertThat(west.directions.single().stops).allMatch { it.timeZone == "Europe/Dublin" }
         assertThat(east.directions.single().stops).allMatch { it.timeZone == "Europe/London" }
 

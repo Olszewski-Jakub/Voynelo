@@ -303,6 +303,14 @@ func publishedAgencyName(_ raw: String?) -> String? {
     return name.isEmpty ? nil : name
 }
 
+func publishedAgencyLang(_ raw: String?) -> String? {
+    let value = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if value.isEmpty || value.contains(where: { $0.isWhitespace }) {
+        return nil
+    }
+    return value
+}
+
 func publishedAgencyUrl(_ raw: String?) -> String? {
     let value = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     if value.isEmpty || value.contains(where: { $0.isWhitespace }) {
@@ -636,6 +644,7 @@ struct RouteDetailResponse: Decodable, Sendable {
     let agencyId: String?
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
     let providerId: String
     let feedId: String
     let snapshotId: String
@@ -658,6 +667,7 @@ struct RouteDetailResponse: Decodable, Sendable {
             agencyId: agencyId,
             agencyName: agencyName,
             agencyUrl: agencyUrl,
+            agencyLang: agencyLang,
             providerId: providerId,
             feedId: feedId,
             snapshotId: snapshotId,
@@ -795,6 +805,7 @@ struct TripDetailResponse: Decodable, Sendable {
     var agencyId: String? = nil
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
     var blockId: String? = nil
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
@@ -841,6 +852,7 @@ struct TripDetailResponse: Decodable, Sendable {
             agencyId: agencyId,
             agencyName: agencyName,
             agencyUrl: agencyUrl,
+            agencyLang: agencyLang,
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,
@@ -889,6 +901,7 @@ struct TripDetailResponse: Decodable, Sendable {
             agencyId: agencyId,
             agencyName: agencyName,
             agencyUrl: agencyUrl,
+            agencyLang: agencyLang,
             blockId: blockId,
             wheelchairAccessible: wheelchairAccessible,
             bikesAllowed: bikesAllowed,

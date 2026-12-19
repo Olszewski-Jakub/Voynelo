@@ -201,6 +201,8 @@ data class RouteDetailResponse(
     val agencyName: String? = null,
     /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
     val agencyUrl: String? = null,
+    /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
+    val agencyLang: String? = null,
     val providerId: String,
     val feedId: String,
     val snapshotId: UUID,
@@ -296,6 +298,8 @@ data class TripDetailResponse(
     val agencyName: String? = null,
     /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
     val agencyUrl: String? = null,
+    /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
+    val agencyLang: String? = null,
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     /** Published GTFS block_id. Blank or missing stays null. */
     val blockId: String? = null,
