@@ -390,6 +390,28 @@ enum SearchStopNext {
     case unavailable
 }
 
+func stopDepartureLine(_ state: SearchStopNext?, serviceDate: String?) -> String? {
+    let dated = serviceDate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !dated.isEmpty, isAgencyServiceDate(dated) else {
+        return searchNextDepartureLine(state)
+    }
+    switch state {
+    case nil:
+        return nil
+    case .loading:
+        return L10n.format("stop_dated_loading", dated)
+    case .unavailable:
+        return L10n.format("stop_dated_unavailable", dated)
+    case .ready(let next, _, _, _):
+        guard let next else { return L10n.format("stop_dated_none", dated) }
+        let route = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let routeLabelBase = ((route?.isEmpty ?? true) ? nil : route) ?? next.routeId.split(separator: "/").last.map(String.init) ?? next.routeId
+        let headsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let routeLabel = (!(headsign?.isEmpty ?? true)) ? "\(routeLabelBase) · \(headsign!)" : routeLabelBase
+        return L10n.format("stop_dated_departure", dated, routeLabel, favouriteDepartureTimeLabel(next), next.freshness)
+    }
+}
+
 func searchNextDepartureLine(_ state: SearchStopNext?) -> String? {
     switch state {
     case nil:

@@ -112,7 +112,7 @@ struct StopDetailScreen: View {
                                 : L10n.format("save_destination_named", stop.name)
                         )
                     }
-                    if let nextLine = searchNextDepartureLine(nextDeparture) {
+                    if let nextLine = stopDepartureLine(nextDeparture, serviceDate: serviceDate) {
                         Text(nextLine)
                             .font(.subheadline)
                     }
@@ -255,7 +255,8 @@ struct StopDetailScreen: View {
     @MainActor
     private func loadNextDeparture() async {
         do {
-            let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId)
+            let dated = serviceDate.flatMap { isAgencyServiceDate($0) ? $0 : nil }
+            let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId, serviceDate: dated)
             nextDeparture = .ready(
                 fetch.data.departures.first,
                 fromCache: fetch.source == .cache || fetch.source == .stale,

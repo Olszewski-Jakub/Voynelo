@@ -79,11 +79,54 @@ class StopDetailViewModelTest {
             val state = vm.state.value as StopDetailUiState.Content
             assertTrue(state.nextDeparture is SearchStopNext.Unavailable)
         }
+
+    @Test
+    fun stopDetailUsesTheOpenedServiceDate() =
+        runTest {
+            val repo = FakeStopDetailSchedule()
+            val vm =
+                StopDetailViewModel(
+                    getStopDetail = GetStopDetailFetchUseCase(repo),
+                    favouritesRepository = InMemoryFavouritesRepository(),
+                    stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
+                    getStopDepartures = GetStopDeparturesUseCase(repo),
+                    initialServiceDate = "2026-12-18",
+                )
+            runCurrent()
+            val state = vm.state.value as StopDetailUiState.Content
+            val next = state.nextDeparture as SearchStopNext.Ready
+            assertEquals("2026-12-18", repo.lastServiceDate)
+            assertEquals("2026-12-18", state.departureServiceDate)
+            assertEquals("08:03:00", next.next?.departureTime)
+            assertEquals("LIVE_OPERATOR", next.next?.freshness)
+        }
+
+    @Test
+    fun invalidOpenedServiceDateKeepsTheCurrentBoard() =
+        runTest {
+            val repo = FakeStopDetailSchedule()
+            val vm =
+                StopDetailViewModel(
+                    getStopDetail = GetStopDetailFetchUseCase(repo),
+                    favouritesRepository = InMemoryFavouritesRepository(),
+                    stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
+                    getStopDepartures = GetStopDeparturesUseCase(repo),
+                    initialServiceDate = "not-a-date",
+                )
+            runCurrent()
+            val state = vm.state.value as StopDetailUiState.Content
+            val next = state.nextDeparture as SearchStopNext.Ready
+            assertEquals(null, repo.lastServiceDate)
+            assertEquals(null, state.departureServiceDate)
+            assertEquals("23:45:00", next.next?.departureTime)
+        }
 }
 
 private class FakeStopDetailSchedule(
     private val failDepartures: Boolean = false, // pragma: allowlist secret
 ) : ScheduleRepository {
+    var lastServiceDate: String? = null
+
     override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
         Result.failure(UnsupportedOperationException())
 
@@ -121,6 +164,7 @@ private class FakeStopDetailSchedule(
     ): Result<TripDetail> = Result.failure(UnsupportedOperationException())
 
     override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> {
+        lastServiceDate = query.serviceDate
         if (failDepartures) return Result.failure(UnsupportedOperationException())
         return Result.success(
             ScheduleFetch(
@@ -128,24 +172,42 @@ private class FakeStopDetailSchedule(
                     StopDeparturesResponse(
                         stopId = "xx-aurora.transit/schedules/aurora:college-green",
                         stopName = "Aurora College Green",
-                        serviceDate = "2026-12-19",
+                        serviceDate = query.serviceDate ?: "2026-12-19",
                         timeZone = "Europe/Dublin",
                         freshness = "SCHEDULED",
                         departures =
-                            listOf(
-                                ScheduledDeparture(
-                                    tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
-                                    routeId = "xx-aurora.transit/schedules/aurora:bus1",
-                                    routeShortName = "B1",
-                                    headsign = "Harbour",
-                                    departureTime = "23:45:00",
-                                    departureTimeSeconds = 23 * 3600 + 45 * 60,
-                                    stopSequence = 1,
-                                    serviceId = "aurora:overnight",
-                                    freshness = "SCHEDULED",
-                                    plannedDepartureAt = "2026-12-19T23:45:00Z",
-                                ),
-                            ),
+                            if (query.serviceDate == "2026-12-18") {
+                                listOf(
+                                    ScheduledDeparture(
+                                        tripId = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
+                                        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                                        routeShortName = "B1",
+                                        headsign = "Harbour",
+                                        departureTime = "08:03:00",
+                                        departureTimeSeconds = 8 * 3600 + 3 * 60,
+                                        stopSequence = 1,
+                                        serviceId = "aurora:weekday",
+                                        freshness = "LIVE_OPERATOR",
+                                        plannedDepartureAt = "2026-12-18T08:00:00Z",
+                                        estimatedDepartureAt = "2026-12-18T08:03:00Z",
+                                    ),
+                                )
+                            } else {
+                                listOf(
+                                    ScheduledDeparture(
+                                        tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                                        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                                        routeShortName = "B1",
+                                        headsign = "Harbour",
+                                        departureTime = "23:45:00",
+                                        departureTimeSeconds = 23 * 3600 + 45 * 60,
+                                        stopSequence = 1,
+                                        serviceId = "aurora:overnight",
+                                        freshness = "SCHEDULED",
+                                        plannedDepartureAt = "2026-12-19T23:45:00Z",
+                                    ),
+                                )
+                            },
                     ),
                 source = ScheduleDataSource.NETWORK,
                 fetchedAtEpochMs = 0L,

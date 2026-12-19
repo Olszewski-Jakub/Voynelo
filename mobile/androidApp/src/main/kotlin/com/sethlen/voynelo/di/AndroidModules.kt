@@ -41,6 +41,7 @@ val androidModule =
                 favouritesRepository = get(),
                 stopIdRaw = params.get(),
                 getStopDepartures = get(),
+                initialServiceDate = params.getOrNull(),
             )
         }
         viewModel { params ->

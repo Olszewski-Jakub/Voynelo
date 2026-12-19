@@ -179,6 +179,10 @@
     <string name="search_next_unavailable">Next departure unavailable</string>
     <string name="search_next_departures_capped">Next departures are shown for the first 20 matching stops.</string>
     <string name="search_next_cached">Cached departure fetched at %1$s</string>
+    <string name="stop_dated_departure">First departure on %1$s: %2$s · %3$s · %4$s</string>
+    <string name="stop_dated_none">No departure reported on %1$s</string>
+    <string name="stop_dated_loading">Checking departures on %1$s…</string>
+    <string name="stop_dated_unavailable">Departures on %1$s unavailable</string>
     <string name="search_route_a11y">Route %1$s</string>
     <string name="favourites_title">Favourites</string>
     <string name="loading_favourites">Loading favourites…</string>

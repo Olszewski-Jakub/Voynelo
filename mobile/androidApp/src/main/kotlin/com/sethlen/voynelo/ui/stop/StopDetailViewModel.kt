@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.sethlen.voynelo.ui.departures.publishedInitialServiceDate // pragma: allowlist secret
 
 sealed interface StopDetailUiState {
     data object Loading : StopDetailUiState
@@ -36,6 +37,7 @@ sealed interface StopDetailUiState {
         val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
         val fetchedAtEpochMs: Long = 0L,
         val nextDeparture: SearchStopNext = SearchStopNext.Loading,
+        val departureServiceDate: String? = null,
     ) : StopDetailUiState
 }
 
@@ -44,7 +46,9 @@ class StopDetailViewModel(
     private val favouritesRepository: FavouritesRepository,
     private val stopIdRaw: String,
     private val getStopDepartures: GetStopDeparturesUseCase,
+    initialServiceDate: String? = null,
 ) : ViewModel() {
+    private val boardServiceDate = publishedInitialServiceDate(initialServiceDate)
     private val stopId = CanonicalId.parse(stopIdRaw)
 
     private val _state = MutableStateFlow<StopDetailUiState>(StopDetailUiState.Loading)
@@ -75,6 +79,7 @@ class StopDetailViewModel(
                             scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
                             fetchedAtEpochMs = fetch.fetchedAtEpochMs,
                             nextDeparture = SearchStopNext.Loading,
+                            departureServiceDate = boardServiceDate,
                         )
                     loadNextDeparture()
                 },
@@ -129,6 +134,7 @@ class StopDetailViewModel(
                         providerId = id.providerId,
                         feedId = id.feedId,
                         externalId = id.externalId,
+                        serviceDate = boardServiceDate,
                     ),
                 ).fold(
                     onSuccess = { fetch ->

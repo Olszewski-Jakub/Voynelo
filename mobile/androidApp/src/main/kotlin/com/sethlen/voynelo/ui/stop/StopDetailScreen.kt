@@ -1,6 +1,6 @@
 package com.sethlen.voynelo.ui.stop // pragma: allowlist secret
 
-import com.sethlen.voynelo.ui.searchNextDepartureLine // pragma: allowlist secret
+import com.sethlen.voynelo.ui.stopDepartureLine // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -49,11 +49,12 @@ import org.koin.core.parameter.parametersOf
 fun StopDetailScreen(
     stopId: String,
     stopName: String?,
+    serviceDate: String? = null,
     onBack: () -> Unit,
     onOpenDepartures: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: StopDetailViewModel = koinViewModel(parameters = { parametersOf(stopId) }),
+    viewModel: StopDetailViewModel = koinViewModel(parameters = { parametersOf(stopId, serviceDate) }),
 ) {
     val state by viewModel.state.collectAsState()
     val backDescription = stringResource(R.string.action_back)
@@ -104,6 +105,7 @@ fun StopDetailScreen(
                     scheduleCacheStale = ui.scheduleCacheStale,
                     fetchedAtEpochMs = ui.fetchedAtEpochMs,
                     nextDeparture = ui.nextDeparture,
+                    serviceDate = ui.departureServiceDate,
                     onOpenDepartures = onOpenDepartures,
                     onOpenRoute = onOpenRoute,
                     onToggleDestination = viewModel::toggleDestination,
@@ -123,6 +125,7 @@ private fun StopDetailContent(
     scheduleCacheStale: Boolean,
     fetchedAtEpochMs: Long,
     nextDeparture: SearchStopNext,
+    serviceDate: String?,
     onOpenDepartures: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     onToggleDestination: () -> Unit,
@@ -210,7 +213,7 @@ private fun StopDetailContent(
                 Text(if (destinationFavourite) stringResource(R.string.stop_remove_destination) else stringResource(R.string.stop_save_destination))
             }
         }
-        searchNextDepartureLine(nextDeparture)?.let { nextLine ->
+        stopDepartureLine(nextDeparture, serviceDate)?.let { nextLine ->
             Text(
                 nextLine,
                 style = MaterialTheme.typography.bodyMedium,
