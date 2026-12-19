@@ -177,6 +177,7 @@ data class StopRouteHit(
     val longName: String? = null,
     val routeType: Int,
     val mode: String? = null,
+    val timeZone: String? = null,
 )
 
 @Serializable

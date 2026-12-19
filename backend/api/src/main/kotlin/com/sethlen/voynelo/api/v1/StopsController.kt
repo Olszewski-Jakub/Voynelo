@@ -51,7 +51,8 @@ class StopsController(
                 "and routes that call at the stop. Missing coordinates stay null. platformCode is " +
                 "returned when the snapshot publishes platform_code. Missing platform stays null. " +
                 "Serving routes are ordered by short name and capped at 40. routeOffset skips earlier routes. " +
-                "routesTruncated is true when more serving routes exist past this page.",
+                "routesTruncated is true when more serving routes exist past this page. " +
+                "Each serving route includes the published agency timezone.",
     )
     fun stop(
         @PathVariable providerId: String,

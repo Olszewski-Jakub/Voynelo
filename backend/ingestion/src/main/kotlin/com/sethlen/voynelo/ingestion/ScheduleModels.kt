@@ -87,6 +87,8 @@ data class StopRouteHit(
     val routeType: Int,
     /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
     val mode: String? = null,
+    /** Agency timezone from the published snapshot. */
+    val timeZone: String? = null,
 )
 
 data class SearchResponse(

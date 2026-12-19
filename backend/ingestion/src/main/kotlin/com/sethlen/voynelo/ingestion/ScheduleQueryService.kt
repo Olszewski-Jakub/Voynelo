@@ -579,6 +579,7 @@ class ScheduleQueryService(
                         longName = rs.getString("route_long_name"),
                         routeType = rs.getInt("route_type"),
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
+                        timeZone = stop.timeZone,
                     )
                 },
                 snapshotId,

@@ -521,6 +521,7 @@ class ScheduleRepositoryTest {
             assertEquals(53.34440, stop.lat)
             assertEquals("B1", stop.routes.first().shortName)
             assertEquals("BUS", stop.routes.first().mode)
+            assertEquals("Europe/Dublin", stop.routes.first().timeZone)
             assertEquals(false, stop.routesTruncated) // pragma: allowlist secret
         }
 
@@ -1160,7 +1161,8 @@ class ScheduleRepositoryTest {
                   "shortName": "B1",
                   "longName": "Harbour Loop",
                   "routeType": 3,
-                  "mode": "BUS"
+                  "mode": "BUS",
+                  "timeZone": "Europe/Dublin"
                 }
               ]
             }

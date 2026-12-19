@@ -50,6 +50,7 @@ struct StopRouteHit: Decodable, Identifiable, Sendable {
     let longName: String?
     let routeType: Int
     let mode: String?
+    var timeZone: String? = nil
 }
 
 struct NearbyNextDeparture: Decodable, Sendable, Hashable {
