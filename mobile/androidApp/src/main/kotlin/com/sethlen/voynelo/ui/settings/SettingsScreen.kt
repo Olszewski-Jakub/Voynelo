@@ -375,9 +375,22 @@ private fun CapabilitiesCard(caps: SettingsCapabilitiesSection) {
             )
         }
         caps.licenseStatuses.forEach { row ->
-            val licenceA11y = stringResource(R.string.settings_licence_a11y, row.providerId, row.licenseStatus)
+            val liveVerified =
+                if (row.liveFeedsVerified) {
+                    stringResource(R.string.value_yes)
+                } else {
+                    stringResource(R.string.value_no)
+                }
+            val licenceA11y =
+                stringResource(
+                    R.string.settings_licence_a11y,
+                    row.providerId,
+                    row.licenseStatus,
+                    liveVerified,
+                )
             Text(
-                "• ${row.providerId}: ${row.licenseStatus} (liveFeedsVerified=${row.liveFeedsVerified})",
+                stringResource(R.string.settings_licence_line, row.providerId, row.licenseStatus) +
+                    stringResource(R.string.settings_provider_live_line, liveVerified),
                 style = MaterialTheme.typography.bodySmall,
                 modifier =
                     Modifier

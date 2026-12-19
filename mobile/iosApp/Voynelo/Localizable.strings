@@ -475,7 +475,8 @@
 "settings_capabilities_a11y" = "Capabilities for region %@";
 "settings_implemented" = "Implemented: %@";
 "settings_planned" = "Planned (not claimed live): %@";
-"settings_licence_a11y" = "Licence status for %@: %@";
+"settings_licence_line" = "• %@: %@";
+"settings_licence_a11y" = "Licence status for %@: %@. Live verified: %@";
 "settings_privacy" = "Privacy";
 "warning_prefix" = "Warning: %@";
 "live_intro" = "Local GTFS-RT only. A loaded operator vehicle feed is preferred; otherwise the labelled Aurora demo is used. Live NTA polling stays off.";

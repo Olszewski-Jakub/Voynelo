@@ -77,6 +77,7 @@ import com.sethlen.voynelo.shared.domain.publishedServiceDateList // pragma: all
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedFreshnessLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.routeDisplayLabels // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.stopDisplayLabels // pragma: allowlist secret
@@ -556,7 +557,7 @@ private fun DisruptionBlock(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.plan_disruptions), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(R.string.plan_feed_freshness, localizedKnownCopy(disruptions.feedNote), disruptions.freshness),
+                    stringResource(R.string.plan_feed_freshness, localizedKnownCopy(disruptions.feedNote), publishedFreshnessLabel(disruptions.freshness, scheduleCopy())),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (disruptions.matched.isEmpty()) {

@@ -447,7 +447,8 @@
     <string name="settings_capabilities_a11y">Capabilities for region %1$s</string>
     <string name="settings_implemented">Implemented: %1$s</string>
     <string name="settings_planned">Planned (not claimed live): %1$s</string>
-    <string name="settings_licence_a11y">Licence status for %1$s: %2$s</string>
+    <string name="settings_licence_line">• %1$s: %2$s</string>
+    <string name="settings_licence_a11y">Licence status for %1$s: %2$s. Live verified: %3$s</string>
     <string name="warning_prefix">Warning: %1$s</string>
     <string name="distance_a11y">Distance %1$s</string>
     <string name="route_detail_a11y">Route %1$s, %2$s, %3$s</string>
