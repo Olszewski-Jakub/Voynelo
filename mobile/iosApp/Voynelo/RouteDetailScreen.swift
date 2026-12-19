@@ -6,10 +6,13 @@ struct RouteDetailScreen: View {
     var titleHint: String? = nil
 
     @State private var phase: LoadPhase<RouteDetailResponse> = .loading
+    @State private var routeDate = ""
+    @State private var dateError: String?
 
     var body: some View {
         VStack(spacing: 0) {
             DemoBannerView()
+            routeDateControls
             content
         }
         .navigationTitle(titleHint ?? L10n.t("label_route"))
@@ -25,6 +28,30 @@ struct RouteDetailScreen: View {
             }
         }
         .task { await refresh() }
+    }
+
+    private var routeDateControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField(L10n.t("route_date_label"), text: $routeDate)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.numbersAndPunctuation)
+            Text(dateError ?? L10n.t("route_date_help"))
+                .font(.caption)
+                .foregroundStyle(dateError == nil ? Color.secondary : Color.red)
+            HStack {
+                Button(L10n.t("route_show_date")) {
+                    Task { await showRouteDate() }
+                }
+                Button(L10n.t("route_current_date")) {
+                    routeDate = ""
+                    dateError = nil
+                    Task { await refresh() }
+                }
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
@@ -197,10 +224,47 @@ struct RouteDetailScreen: View {
     }
 
     @MainActor
+    private func showRouteDate() async {
+        let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
+        if requested.isEmpty {
+            dateError = nil
+            await refresh()
+            return
+        }
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.isLenient = false // pragma: allowlist secret
+        guard let parsed = formatter.date(from: requested), formatter.string(from: parsed) == requested else {
+            dateError = L10n.t("plan_date_invalid")
+            return
+        }
+        routeDate = requested
+        dateError = nil
+        await refresh()
+    }
+
+    @MainActor
     private func refresh() async {
+        let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !requested.isEmpty {
+            let formatter = DateFormatter()
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd"
+            formatter.isLenient = false // pragma: allowlist secret
+            if formatter.date(from: requested) == nil {
+                dateError = L10n.t("plan_date_invalid")
+                return
+            }
+        }
         phase = .loading
         do {
-            let detail = try await VoyneloApiClient.shared.routeDetail(routeId: routeId) // pragma: allowlist secret
+            let detail = try await VoyneloApiClient.shared.routeDetail( // pragma: allowlist secret
+                routeId: routeId,
+                serviceDate: requested.isEmpty ? nil : requested
+            )
             phase = .content(detail)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)

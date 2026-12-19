@@ -232,6 +232,10 @@
 "trip_open_route" = "Open route";
 "route_title" = "Route";
 "route_refresh" = "Refresh route detail";
+"route_date_label" = "Service date";
+"route_date_help" = "Leave blank for today. YYYY-MM-DD shows that day patterns.";
+"route_show_date" = "Show date";
+"route_current_date" = "Current date";
 "loading_route" = "Loading route…";
 "route_schedule_only" = "Schedule metadata only. Live vehicles are not shown without valid GPS observations.";
 "route_no_sequence" = "No published trip stop sequence is available for this route.";

@@ -83,7 +83,7 @@ actor VoyneloApiClient { // pragma: allowlist secret
         return try await get(apiURL(path))
     }
 
-    func routeDetail(routeId: String) async throws -> RouteDetailResponse {
+    func routeDetail(routeId: String, serviceDate: String? = nil) async throws -> RouteDetailResponse {
         guard let parts = CanonicalTransitId.parts(of: routeId) else {
             throw ApiClientError.invalidCanonicalId(routeId)
         }
@@ -94,7 +94,11 @@ actor VoyneloApiClient { // pragma: allowlist secret
             encodePathSegment(parts.feedId),
             encodePathSegment(parts.externalId),
         ].joined(separator: "/")
-        return try await get(apiURL(path))
+        var components = URLComponents(url: apiURL(path), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        if let serviceDate, !serviceDate.isEmpty {
+            components.queryItems = [URLQueryItem(name: "serviceDate", value: serviceDate)]
+        }
+        return try await get(components.url!)
     }
 
     func tripDetail(tripId: String, serviceDate: String? = nil) async throws -> TripDetailResponse {

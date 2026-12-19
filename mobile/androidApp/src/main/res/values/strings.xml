@@ -481,6 +481,10 @@
     <string name="trip_refresh">Refresh trip detail</string>
     <string name="trip_open_route">Open route</string>
     <string name="route_refresh">Refresh route detail</string>
+    <string name="route_date_label">Service date</string>
+    <string name="route_date_help">Leave blank for today. YYYY-MM-DD shows that day patterns.</string>
+    <string name="route_show_date">Show date</string>
+    <string name="route_current_date">Current date</string>
     <string name="route_schedule_only">Schedule metadata only. Live vehicles are not shown without valid GPS observations.</string>
     <string name="stop_refresh">Refresh stop detail</string>
     <string name="banner_cancelled">Board marked CANCELLED by the feed. Do not treat times as live.</string>

@@ -33,6 +33,7 @@ interface ScheduleRepository {
         providerId: String,
         feedId: String,
         externalId: String,
+        serviceDate: String? = null,
     ): Result<RouteDetail>
 
     suspend fun tripDetail(
@@ -114,9 +115,13 @@ class KtorScheduleRepository(
         providerId: String,
         feedId: String,
         externalId: String,
+        serviceDate: String?,
     ): Result<RouteDetail> =
         try {
-            val response = client.get("v1/routes/$providerId/$feedId/$externalId")
+            val response =
+                client.get("v1/routes/$providerId/$feedId/$externalId") {
+                    serviceDate?.takeIf { it.isNotBlank() }?.let { parameter("serviceDate", it) }
+                }
             when {
                 response.status.value == 404 ->
                     Result.failure(

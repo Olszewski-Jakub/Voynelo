@@ -298,6 +298,7 @@ private class FakeSchedule(
         providerId: String,
         feedId: String,
         externalId: String,
+        serviceDate: String?,
     ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
 
     override suspend fun tripDetail(

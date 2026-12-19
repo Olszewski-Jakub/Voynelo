@@ -1,7 +1,9 @@
 package com.sethlen.voynelo.ui.route // pragma: allowlist secret
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -30,6 +33,7 @@ import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -45,6 +49,8 @@ fun RouteDetailScreen(
     viewModel: RouteDetailViewModel = koinViewModel(parameters = { parametersOf(routeId) }),
 ) {
     val state by viewModel.state.collectAsState()
+    val routeDate by viewModel.routeDate.collectAsState()
+    val dateError by viewModel.dateError.collectAsState()
     val backDescription = stringResource(R.string.action_back)
 
     Scaffold(
@@ -70,14 +76,22 @@ fun RouteDetailScreen(
             )
         },
     ) { padding ->
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            RouteDateControls(
+                routeDate = routeDate,
+                dateError = dateError,
+                onDateChange = viewModel::setRouteDate,
+                onShowDate = viewModel::showRouteDate,
+                onShowCurrent = viewModel::showCurrentDate,
+            )
         when (val ui = state) {
             RouteDetailUiState.Loading ->
                 LoadingView(
                     message = stringResource(R.string.loading_route),
-                    modifier = Modifier.padding(padding),
+                    modifier = Modifier.fillMaxSize(),
                 )
             is RouteDetailUiState.Error ->
-                Column(modifier = Modifier.padding(padding)) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     if (ui.offline) OfflineBanner()
                     ErrorView(
                         title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_route),
@@ -90,7 +104,6 @@ fun RouteDetailScreen(
                 Column(
                     modifier =
                         Modifier
-                            .padding(padding)
                             .padding(16.dp)
                             .verticalScroll(rememberScrollState()),
                 ) {
@@ -127,6 +140,38 @@ fun RouteDetailScreen(
                         modifier = Modifier.padding(top = 16.dp),
                     )
                 }
+            }
+        }
+        }
+    }
+}
+
+@Composable
+private fun RouteDateControls(
+    routeDate: String,
+    dateError: String?,
+    onDateChange: (String) -> Unit,
+    onShowDate: () -> Unit,
+    onShowCurrent: () -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        OutlinedTextField(
+            value = routeDate,
+            onValueChange = onDateChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.route_date_label)) },
+            supportingText = {
+                Text(dateError?.let { localizedKnownCopy(it) } ?: stringResource(R.string.route_date_help))
+            },
+            isError = dateError != null,
+            singleLine = true,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onShowDate) {
+                Text(stringResource(R.string.route_show_date))
+            }
+            TextButton(onClick = onShowCurrent) {
+                Text(stringResource(R.string.route_current_date))
             }
         }
     }

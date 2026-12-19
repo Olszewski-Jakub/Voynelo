@@ -35,7 +35,40 @@ class RouteDetailViewModel(
     private val _state = MutableStateFlow<RouteDetailUiState>(RouteDetailUiState.Loading)
     val state: StateFlow<RouteDetailUiState> = _state.asStateFlow()
 
+    private val _routeDate = MutableStateFlow("")
+    val routeDate: StateFlow<String> = _routeDate.asStateFlow()
+
+    private val _dateError = MutableStateFlow<String?>(null)
+    val dateError: StateFlow<String?> = _dateError.asStateFlow()
+
     init {
+        refresh()
+    }
+
+    fun setRouteDate(date: String) {
+        _routeDate.value = date
+        _dateError.value = null
+    }
+
+    fun showCurrentDate() {
+        _routeDate.value = ""
+        _dateError.value = null
+        refresh()
+    }
+
+    fun showRouteDate() {
+        val raw = _routeDate.value.trim()
+        if (raw.isEmpty()) {
+            showCurrentDate()
+            return
+        }
+        val parsed = runCatching { java.time.LocalDate.parse(raw) }.getOrNull()
+        if (parsed == null) {
+            _dateError.value = "Enter a date as YYYY-MM-DD."
+            return
+        }
+        _routeDate.value = parsed.toString()
+        _dateError.value = null
         refresh()
     }
 
@@ -49,8 +82,13 @@ class RouteDetailViewModel(
                     )
                 return@launch
             }
+            val requestedDate = _routeDate.value.trim().ifEmpty { null }
+            if (requestedDate != null && runCatching { java.time.LocalDate.parse(requestedDate) }.isFailure) {
+                _dateError.value = "Enter a date as YYYY-MM-DD."
+                return@launch
+            }
             _state.value = RouteDetailUiState.Loading
-            getRouteDetail(routeId.providerId, routeId.feedId, routeId.externalId).fold(
+            getRouteDetail(routeId.providerId, routeId.feedId, routeId.externalId, requestedDate).fold(
                 onSuccess = { _state.value = RouteDetailUiState.Content(it) },
                 onFailure = { throwable ->
                     val error = throwable.toAppError()
