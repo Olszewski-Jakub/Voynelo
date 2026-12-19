@@ -165,7 +165,8 @@ fun localizedKnownCopy(raw: String): String {
             stringResource(R.string.coverage_note_synthetic_demo)
         trimmed == "Nearby, search and routes use published GTFS schedule snapshots." ->
             stringResource(R.string.capabilities_note_schedule)
-        trimmed == "Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule." ->
+        trimmed == "Departures and trip detail merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule." ||
+            trimmed == "Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule." ->
             stringResource(R.string.capabilities_note_departures)
         trimmed == "Journey planning is available via OTP when the routing engine is enabled; otherwise UNAVAILABLE." ->
             stringResource(R.string.capabilities_note_planning)

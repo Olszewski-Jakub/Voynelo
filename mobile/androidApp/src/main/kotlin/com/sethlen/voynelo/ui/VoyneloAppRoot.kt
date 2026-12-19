@@ -215,8 +215,8 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     onOpenRoute = { routeId ->
                         navController.navigate(routeDetailRoute(routeId))
                     },
-                    onOpenTrip = { tripId ->
-                        navController.navigate(tripDetailRoute(tripId))
+                    onOpenTrip = { tripId, serviceDate ->
+                        navController.navigate(tripDetailRoute(tripId, serviceDate))
                     },
                 )
             }
@@ -237,12 +237,22 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                 )
             }
             composable(
-                route = "trip/{tripId}",
-                arguments = listOf(navArgument("tripId") { type = NavType.StringType }),
+                route = "trip/{tripId}?serviceDate={serviceDate}",
+                arguments =
+                    listOf(
+                        navArgument("tripId") { type = NavType.StringType },
+                        navArgument("serviceDate") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
             ) { entry ->
                 val tripId = entry.arguments?.getString("tripId")?.decode() ?: return@composable
+                val serviceDate = entry.arguments?.getString("serviceDate")?.decode()
                 TripDetailScreen(
                     tripId = tripId,
+                    serviceDate = serviceDate,
                     onBack = { navController.popBackStack() },
                     onOpenStop = { stopId, stopName ->
                         navController.navigate(stopDetailRoute(stopId, stopName))
@@ -268,7 +278,15 @@ private fun departuresRoute(
 
 private fun routeDetailRoute(routeId: String): String = "route/${routeId.encode()}"
 
-private fun tripDetailRoute(tripId: String): String = "trip/${tripId.encode()}"
+private fun tripDetailRoute(
+    tripId: String,
+    serviceDate: String? = null,
+): String =
+    if (serviceDate.isNullOrBlank()) {
+        "trip/${tripId.encode()}"
+    } else {
+        "trip/${tripId.encode()}?serviceDate=${serviceDate.encode()}"
+    }
 
 private fun String.encode(): String = URLEncoder.encode(this, StandardCharsets.UTF_8)
 

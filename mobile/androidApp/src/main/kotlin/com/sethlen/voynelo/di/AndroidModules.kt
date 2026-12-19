@@ -51,6 +51,7 @@ val androidModule =
             TripDetailViewModel(
                 getTripDetail = get(),
                 tripIdRaw = params.get(),
+                serviceDateRaw = params.getOrNull(),
             )
         }
     }

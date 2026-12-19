@@ -23,9 +23,10 @@ class TripsController(
     @Operation(
         summary = "Trip detail from the published schedule snapshot",
         description =
-            "Canonical trip id is providerId/feedId/externalId. Returns published stop times " +
+                "Canonical trip id is providerId/feedId/externalId. Returns published stop times " +
                 "and GTFS shape points. Missing shapes stay empty. A fresh matching trip update " +
-                "adds official delay, estimated ISO times, or cancellation. Published times stay unchanged. " +
+                "adds official delay, estimated ISO times, or cancellation when the trip operates " +
+                "on the requested service date. Published times stay unchanged. " +
                 "Stale trip updates are rejected. serviceDate defaults to the agency local date.",
     )
     fun trip(

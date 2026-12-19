@@ -266,6 +266,7 @@ struct TripDetailResponse: Decodable, Sendable {
     let snapshotId: String
     let timeZone: String
     let serviceDate: String?
+    let operatesOnServiceDate: Bool?
     let routeType: Int?
     let mode: String?
     let freshness: String

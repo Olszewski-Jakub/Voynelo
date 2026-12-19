@@ -188,6 +188,26 @@ class GtfsScheduleIT {
                 jsonPath("$.shape.length()") { value(greaterThan(1)) }
                 jsonPath("$.shape[2].lat") { value(53.34560) }
                 jsonPath("$.shape[2].lon") { value(-6.26400) }
+                jsonPath("$.operatesOnServiceDate") { value(true) }
+            }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:wd:out") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-19")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.operatesOnServiceDate") { value(false) } // pragma: allowlist secret
+                jsonPath("$.freshness") { value("SCHEDULED") }
+            }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:wd:out") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-25")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.operatesOnServiceDate") { value(false) } // pragma: allowlist secret
             }
 
         mockMvc

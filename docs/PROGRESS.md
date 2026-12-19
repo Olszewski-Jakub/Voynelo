@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — trip detail merges fresh official trip updates <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — trip detail respects the published service calendar <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Trip detail service calendar:** `GET /v1/trips/{id}` now returns `operatesOnServiceDate` from the published GTFS calendar and `calendar_dates` exceptions. A fresh trip update is applied only when that trip runs on the requested service date. A weekday trip queried on Saturday, a Saturday trip queried on Friday, and the weekday Christmas exception stay `SCHEDULED` with published times and no delay or cancellation. Friday weekday delay and Saturday cancellation still merge. Android departure boards pass the board service date into trip detail. Android and iOS trip screens say the trip does not operate on that date and do not apply a live update.
 - **Trip detail trip-update merge:** `GET /v1/trips/{id}` now merges a fresh matching GTFS-RT trip update. Published stop times stay unchanged. A delay adds `delaySeconds` and estimated ISO arrival and departure times. A cancellation marks the trip and its stops `CANCELLED` and leaves estimated times null. A stale feed is rejected and the timetable stays schedule-only with freshness `STALE`. Trips with no matching update stay `SCHEDULED`. Uncertainty stays absent. Android and iOS trip screens show the estimated time, delay, cancellation, and an honest freshness note.
 - **Network, HTTP, and parse error details:** Android and iOS now show catalog copy for known client fallbacks such as network failure, unknown error, and unreadable payloads. HTTP error bodies that publish a `message` field show that message instead of the raw JSON. Long or unreadable bodies become a catalog sentence. Platform network messages that are not a known fallback stay visible. ViewModel tests still assert the English source errors.
 - **Labelled demo delay and cancellation on current boards:** Aurora trip-update packs omit `start_date`, so the labelled +180s delay on `aurora:bus1:wd:out` and the cancellation of `aurora:bus1:sa:out` apply on the service dates those trips run. Vehicle-position `start_date` values stay unchanged. A current Friday Trinity board now shows the weekday trip as `LIVE_OPERATOR` with delay 180 and an estimated departure. A current Saturday Trinity board shows the Saturday trip as `CANCELLED` and keeps the later Night Owl `SCHEDULED`. Nearby next departure after the morning Saturday trip has passed remains the Night Owl. March 2026 boards still merge the same labelled states. Live NTA polling stays off.
@@ -75,6 +76,16 @@ Updated: 19 December 2026 (Europe/Dublin) — trip detail merges fresh official 
 
 | Gate | Result |
 | --- | --- |
+| `TripDetailMergeServiceTest` (trip calendar) | PASS — Saturday weekday trip and Friday Saturday trip stay `SCHEDULED` with no delay; Friday delay and Saturday cancellation still merge |
+| `GtfsRtDeparturesIT` + `GtfsScheduleIT` (trip calendar) | PASS — 5 + 7 tests; Saturday weekday trip `operatesOnServiceDate` is not true and stays `SCHEDULED`; Christmas weekday exception does not operate; owl Saturday still operates |
+| Compose trip detail (trip calendar) | PASS — Saturday 2026-12-19 weekday trip stays `SCHEDULED` with Trinity `08:06:00` and no estimate; Friday weekday remains `LIVE_OPERATOR` delay 180 estimated `2026-12-18T08:09:00Z`; Friday Saturday trip stays `SCHEDULED`; Saturday trip remains `CANCELLED`; Christmas weekday does not operate; Night Owl still operates; OTP UP; live polling off |
+| `scripts/check-string-catalogs.sh` (trip calendar) | PASS — 620 Android keys and 620 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (trip calendar) | PASS — shared 59 / Android 54, 0 failures |
+| APK resource dump (trip calendar) | PASS — debug APK contains `trip_not_operating` and `capabilities_note_departures` |
+| `scripts/check-ios-pbxproj.sh` (trip calendar) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (trip calendar) | PASS — no leaks |
+| iOS `xcodebuild` (trip calendar) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (trip calendar) | NOT RUN — no system image / emulator binary on this agent |
 | `TripDetailMergeServiceTest` (trip update merge) | PASS — weekday delay 180 keeps published `08:06:00` and estimates `2026-12-18T08:09:00Z`; Saturday trip `CANCELLED`; stale pack rejected |
 | `GtfsRtDeparturesIT` + `GtfsScheduleIT` (trip update merge) | PASS — live trip detail merges delay and cancellation; schedule-only owl trip stays `SCHEDULED` with Harbour `25:15:00` |
 | Compose trip detail (trip update merge) | PASS — Friday 2026-12-18 `aurora:bus1:wd:out` `LIVE_OPERATOR` Trinity estimated `2026-12-18T08:09:00Z`; Saturday 2026-12-19 `aurora:bus1:sa:out` `CANCELLED`; Night Owl remains `SCHEDULED`; OTP UP; live polling off |

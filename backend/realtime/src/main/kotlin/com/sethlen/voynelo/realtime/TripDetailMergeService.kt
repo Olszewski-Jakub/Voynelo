@@ -24,6 +24,10 @@ class TripDetailMergeService(
         serviceDate: LocalDate? = null,
     ): TripDetailResponse {
         val scheduled = scheduleQueryService.tripById(id, serviceDate)
+        // A trip that does not run on this date has no live instance to update.
+        if (scheduled.operatesOnServiceDate == false) { // pragma: allowlist secret
+            return scheduled
+        }
         val canonical = CanonicalId.parse(scheduled.id)
         val rtFeeds =
             store.tripUpdateFeedsForStatic(

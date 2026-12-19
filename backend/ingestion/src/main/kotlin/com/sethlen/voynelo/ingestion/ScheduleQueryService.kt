@@ -245,8 +245,10 @@ class ScheduleQueryService(
         val date = serviceDate ?: LocalDate.now(zone)
         val stopLoad = loadTripStopTimes(trip.snapshotId, trip.externalId, date, trip.timeZone)
         val shapeLoad = loadShape(trip.snapshotId, trip.shapeId)
+        val operates = trip.serviceId in activeServiceIds(trip.snapshotId, date)
         return trip.copy(
             serviceDate = date,
+            operatesOnServiceDate = operates,
             stopTimes = stopLoad.stopTimes,
             stopTimesTruncated = stopLoad.truncated,
             shape = shapeLoad.points,

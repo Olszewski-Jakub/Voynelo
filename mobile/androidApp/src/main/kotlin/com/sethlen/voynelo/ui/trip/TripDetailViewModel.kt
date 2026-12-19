@@ -29,6 +29,7 @@ sealed interface TripDetailUiState {
 class TripDetailViewModel(
     private val getTripDetail: GetTripDetailUseCase,
     private val tripIdRaw: String,
+    private val serviceDateRaw: String? = null,
 ) : ViewModel() {
     private val tripId = CanonicalId.parse(tripIdRaw)
 
@@ -50,7 +51,12 @@ class TripDetailViewModel(
                 return@launch
             }
             _state.value = TripDetailUiState.Loading
-            getTripDetail(tripId.providerId, tripId.feedId, tripId.externalId).fold(
+            getTripDetail(
+                tripId.providerId,
+                tripId.feedId,
+                tripId.externalId,
+                serviceDateRaw?.takeIf { it.isNotBlank() },
+            ).fold(
                 onSuccess = { _state.value = TripDetailUiState.Content(it) },
                 onFailure = { throwable ->
                     val error = throwable.toAppError()

@@ -208,6 +208,7 @@ class ScheduleRepositoryTest {
             assertEquals("Harbour Night Owl (>24:00)", trip.headsign)
             assertEquals("BUS", trip.mode)
             assertEquals("2026-12-19", trip.serviceDate)
+            assertEquals(true, trip.operatesOnServiceDate)
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
             assertEquals("2026-12-20T01:15:00Z", trip.stopTimes.last().plannedDepartureAt)
             assertEquals(2, trip.shape.size)
@@ -611,6 +612,7 @@ class ScheduleRepositoryTest {
               "snapshotId": "11111111-1111-1111-1111-111111111111",
               "timeZone": "Europe/Dublin",
               "serviceDate": "2026-12-19",
+              "operatesOnServiceDate": true,
               "routeType": 3,
               "mode": "BUS",
               "freshness": "SCHEDULED",

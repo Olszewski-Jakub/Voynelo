@@ -106,6 +106,7 @@
 "trip_updates_cancelled" = "This trip is cancelled by a fresh official trip update.";
 "trip_updates_stale" = "Trip update feed is stale. Showing the published schedule only.";
 "trip_updates_scheduled" = "No fresh matching trip update. Showing the published schedule.";
+"trip_not_operating" = "This trip does not operate on this service date. Live trip updates are not applied.";
 "trip_stop_cancelled" = "Cancelled";
 "trip_stop_delay" = "Delay %d s";
 "schedule_only_not_live_eta" = "Schedule only — not a live ETA";
@@ -588,7 +589,7 @@
 "coverage_note_live_unverified" = "Live provider feeds remain unverified until an explicit opt-in live validation run succeeds.";
 "coverage_note_synthetic_demo" = "Synthetic regions are demo-only and must not be treated as production coverage.";
 "capabilities_note_schedule" = "Nearby, search and routes use published GTFS schedule snapshots.";
-"capabilities_note_departures" = "Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule.";
+"capabilities_note_departures" = "Departures and trip detail merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule.";
 "capabilities_note_planning" = "Journey planning is available via OTP when the routing engine is enabled; otherwise UNAVAILABLE.";
 "capabilities_note_vehicles" = "Vehicle positions and service alerts use local GTFS-RT only; missing GPS omits markers (never invent GPS or ETAs).";
 "capabilities_note_polling_off" = "Live provider polling is disabled; live feeds remain unverified.";

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct TripDetailScreen: View {
     let tripId: String
+    var serviceDate: String? = nil
 
     @State private var phase: LoadPhase<TripDetailResponse> = .loading
 
@@ -120,7 +121,7 @@ struct TripDetailScreen: View {
                             }
                         }
                     }
-                    Text(tripUpdateNote(trip.freshness))
+                    Text(tripUpdateNote(trip))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -131,8 +132,11 @@ struct TripDetailScreen: View {
         }
     }
 
-    private func tripUpdateNote(_ freshness: String) -> String {
-        switch freshness {
+    private func tripUpdateNote(_ trip: TripDetailResponse) -> String {
+        if trip.operatesOnServiceDate == false { // pragma: allowlist secret
+            return L10n.t("trip_not_operating")
+        }
+        switch trip.freshness {
         case "LIVE_OPERATOR":
             return L10n.t("trip_updates_live")
         case "CANCELLED":
@@ -161,7 +165,7 @@ struct TripDetailScreen: View {
     private func refresh() async {
         phase = .loading
         do {
-            let detail = try await VoyneloApiClient.shared.tripDetail(tripId: tripId) // pragma: allowlist secret
+            let detail = try await VoyneloApiClient.shared.tripDetail(tripId: tripId, serviceDate: serviceDate) // pragma: allowlist secret
             phase = .content(detail)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)

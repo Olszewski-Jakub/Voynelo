@@ -237,6 +237,7 @@ data class TripDetail(
     val snapshotId: String,
     val timeZone: String,
     val serviceDate: String? = null,
+    val operatesOnServiceDate: Boolean? = null,
     val routeType: Int? = null,
     val mode: String? = null,
     val freshness: String = "SCHEDULED",

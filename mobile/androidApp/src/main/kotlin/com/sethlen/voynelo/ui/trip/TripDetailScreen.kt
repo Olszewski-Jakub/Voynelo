@@ -42,7 +42,8 @@ fun TripDetailScreen(
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TripDetailViewModel = koinViewModel(parameters = { parametersOf(tripId) }),
+    serviceDate: String? = null,
+    viewModel: TripDetailViewModel = koinViewModel(parameters = { parametersOf(tripId, serviceDate) }),
 ) {
     val state by viewModel.state.collectAsState()
     val backDescription = stringResource(R.string.action_back)
@@ -213,10 +214,11 @@ private fun TripDetailContent(
         }
         Text(
             stringResource(
-                when (trip.freshness) {
-                    "LIVE_OPERATOR" -> R.string.trip_updates_live
-                    "CANCELLED" -> R.string.trip_updates_cancelled
-                    "STALE" -> R.string.trip_updates_stale
+                when {
+                    trip.operatesOnServiceDate == false -> R.string.trip_not_operating // pragma: allowlist secret
+                    trip.freshness == "LIVE_OPERATOR" -> R.string.trip_updates_live
+                    trip.freshness == "CANCELLED" -> R.string.trip_updates_cancelled
+                    trip.freshness == "STALE" -> R.string.trip_updates_stale
                     else -> R.string.trip_updates_scheduled
                 },
             ),

@@ -140,6 +140,7 @@ class GtfsRtDeparturesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }
+                jsonPath("$.operatesOnServiceDate") { value(true) }
                 jsonPath("$.stopTimes[1].departureTime") { value("08:06:00") }
                 jsonPath("$.stopTimes[1].delaySeconds") { value(180) }
                 jsonPath("$.stopTimes[1].estimatedDepartureAt") { value("2026-12-18T08:09:00Z") }
@@ -152,7 +153,20 @@ class GtfsRtDeparturesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.freshness") { value("CANCELLED") }
+                jsonPath("$.operatesOnServiceDate") { value(true) }
                 jsonPath("$.stopTimes[0].estimatedDepartureAt") { doesNotExist() }
+            }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:wd:out") {
+                param("serviceDate", "2026-12-19")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.operatesOnServiceDate") { value(false) } // pragma: allowlist secret
+                jsonPath("$.freshness") { value("SCHEDULED") }
+                jsonPath("$.stopTimes[1].departureTime") { value("08:06:00") }
+                jsonPath("$.stopTimes[1].estimatedDepartureAt") { doesNotExist() }
             }
     }
 

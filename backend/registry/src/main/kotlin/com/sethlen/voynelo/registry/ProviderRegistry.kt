@@ -265,7 +265,7 @@ object ImplementedCapabilities {
             "notes" to
                 listOf(
                     "Nearby, search and routes use published GTFS schedule snapshots.",
-                    "Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule.",
+                    "Departures and trip detail merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule.",
                     "Journey planning is available via OTP when the routing engine is enabled; otherwise UNAVAILABLE.",
                     "Vehicle positions and service alerts use local GTFS-RT only; missing GPS omits markers (never invent GPS or ETAs).",
                     "Live provider polling is disabled; live feeds remain unverified.",

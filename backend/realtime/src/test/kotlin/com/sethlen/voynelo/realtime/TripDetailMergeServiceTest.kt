@@ -65,6 +65,7 @@ class TripDetailMergeServiceTest {
                 snapshotId = UUID.fromString("11111111-1111-1111-1111-111111111111"),
                 timeZone = "Europe/Dublin",
                 serviceDate = date,
+                operatesOnServiceDate = tripOperates(external, date),
                 mode = "BUS",
                 stopTimes =
                     listOf(
@@ -142,5 +143,38 @@ class TripDetailMergeServiceTest {
         assertThat(rejected.freshness).isEqualTo("STALE")
         assertThat(rejected.stopTimes.single { it.externalId == "aurora:trinity" }.estimatedDepartureAt).isNull()
         assertThat(rejected.stopTimes.single { it.externalId == "aurora:trinity" }.departureTime).isEqualTo("08:06:00")
+
+        store.clear()
+        store.put(load("trip_updates.pb"))
+        val saturdayWeekday =
+            merge.tripById(
+                "xx-aurora.transit/schedules/aurora:bus1:wd:out",
+                LocalDate.of(2026, 12, 19),
+            )
+        assertThat(saturdayWeekday.operatesOnServiceDate).isFalse() // pragma: allowlist secret
+        assertThat(saturdayWeekday.freshness).isEqualTo("SCHEDULED")
+        assertThat(saturdayWeekday.stopTimes.single { it.externalId == "aurora:trinity" }.delaySeconds).isNull()
+        assertThat(saturdayWeekday.stopTimes.single { it.externalId == "aurora:trinity" }.estimatedDepartureAt).isNull()
+
+        val fridaySaturday =
+            merge.tripById(
+                "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                LocalDate.of(2026, 12, 18),
+            )
+        assertThat(fridaySaturday.operatesOnServiceDate).isFalse() // pragma: allowlist secret
+        assertThat(fridaySaturday.freshness).isEqualTo("SCHEDULED")
+        assertThat(fridaySaturday.stopTimes).allMatch { it.freshness == "SCHEDULED" }
     }
+
+    private fun tripOperates(
+        externalId: String,
+        date: LocalDate,
+    ): Boolean =
+        when {
+            externalId.endsWith("sa:out") -> date.dayOfWeek == java.time.DayOfWeek.SATURDAY
+            externalId.endsWith("wd:out") ->
+                date.dayOfWeek != java.time.DayOfWeek.SATURDAY &&
+                    date.dayOfWeek != java.time.DayOfWeek.SUNDAY
+            else -> true
+        }
 }

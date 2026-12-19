@@ -141,7 +141,8 @@ func localizedKnownCopy(_ raw: String) -> String {
     if trimmed == "Nearby, search and routes use published GTFS schedule snapshots." {
         return L10n.t("capabilities_note_schedule")
     }
-    if trimmed == "Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule." {
+    if trimmed == "Departures and trip detail merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule."
+        || trimmed == "Departures merge schedule with trusted local GTFS-RT trip updates when fresh; STALE falls back to schedule." {
         return L10n.t("capabilities_note_departures")
     }
     if trimmed == "Journey planning is available via OTP when the routing engine is enabled; otherwise UNAVAILABLE." {

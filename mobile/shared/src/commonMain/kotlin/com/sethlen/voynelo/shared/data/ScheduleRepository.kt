@@ -39,6 +39,7 @@ interface ScheduleRepository {
         providerId: String,
         feedId: String,
         externalId: String,
+        serviceDate: String? = null,
     ): Result<TripDetail>
 
     suspend fun stopDetail(
@@ -138,9 +139,13 @@ class KtorScheduleRepository(
         providerId: String,
         feedId: String,
         externalId: String,
+        serviceDate: String?,
     ): Result<TripDetail> =
         try {
-            val response = client.get("v1/trips/$providerId/$feedId/$externalId")
+            val response =
+                client.get("v1/trips/$providerId/$feedId/$externalId") {
+                    serviceDate?.let { parameter("serviceDate", it) }
+                }
             when {
                 response.status.value == 404 ->
                     Result.failure(

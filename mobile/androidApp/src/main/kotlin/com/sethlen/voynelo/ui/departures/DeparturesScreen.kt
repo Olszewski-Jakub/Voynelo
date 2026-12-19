@@ -59,7 +59,7 @@ fun DeparturesScreen(
     stopName: String?,
     onBack: () -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
-    onOpenTrip: (tripId: String) -> Unit,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DeparturesViewModel =
         koinViewModel(parameters = { parametersOf(stopId, stopName) }),
@@ -194,7 +194,11 @@ stringResource(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(ui.departures, key = { "${it.tripId}:${it.stopSequence}" }) { dep ->
-                            DepartureRow(dep, onOpenRoute = onOpenRoute, onOpenTrip = onOpenTrip)
+                            DepartureRow(
+                                dep,
+                                onOpenRoute = onOpenRoute,
+                                onOpenTrip = { tripId -> onOpenTrip(tripId, ui.serviceDate) },
+                            )
                         }
                     }
                 }

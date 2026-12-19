@@ -159,6 +159,8 @@ data class TripDetailResponse(
     val timeZone: String,
     /** Service date used to interpret stop-time ISO instants. */
     val serviceDate: LocalDate? = null,
+    /** True when the published calendar runs this trip on [serviceDate]. */
+    val operatesOnServiceDate: Boolean? = null,
     val routeType: Int? = null,
     /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
     val mode: String? = null,
