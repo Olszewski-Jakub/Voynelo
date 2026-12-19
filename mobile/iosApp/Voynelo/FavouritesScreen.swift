@@ -309,6 +309,11 @@ struct FavouritesScreen: View {
             }
             Text(L10n.format("favourite_next_departure", headsign, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
+            if let longName = publishedRouteLongName(next.routeLongName) {
+                Text(longName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)
                     .font(.caption)
@@ -379,6 +384,11 @@ struct FavouritesScreen: View {
             }
             Text(L10n.format("favourite_next_departure", routeLabel, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
+            if let longName = publishedRouteLongName(next.routeLongName) {
+                Text(longName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)
                     .font(.caption)

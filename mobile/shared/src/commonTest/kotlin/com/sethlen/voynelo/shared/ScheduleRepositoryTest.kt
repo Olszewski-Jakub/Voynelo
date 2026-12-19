@@ -68,6 +68,8 @@ class ScheduleRepositoryTest {
         assertEquals("No remaining departure reported", com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(stop)) // pragma: allowlist secret
         assertEquals(null, com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(stop)) // pragma: allowlist secret
         assertEquals(null, com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel(stop)) // pragma: allowlist secret
+        assertEquals(null, com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel(stop)) // pragma: allowlist secret
+        assertEquals(null, com.sethlen.voynelo.shared.domain.publishedRouteLongName("  ")) // pragma: allowlist secret
         assertEquals(
             "Europe/Dublin",
             com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel(stop.copy(timeZone = "Europe/Dublin")), // pragma: allowlist secret
@@ -88,6 +90,7 @@ class ScheduleRepositoryTest {
                         tripId = "trip",
                         routeId = "xx-aurora/transit/aurora:bus1",
                         routeShortName = "B1",
+                        routeLongName = "College Green City Loop (SYNTHETIC)",
                         headsign = "Harbour Night Owl (>24:00)",
                         departureTime = "23:45:00",
                         departureTimeSeconds = 85500,
@@ -103,6 +106,10 @@ class ScheduleRepositoryTest {
         assertEquals(
             "Platform CG1",
             com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(withNext), // pragma: allowlist secret
+        )
+        assertEquals(
+            "College Green City Loop (SYNTHETIC)",
+            com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel(withNext), // pragma: allowlist secret
         )
         assertEquals(
             "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · SCHEDULED",

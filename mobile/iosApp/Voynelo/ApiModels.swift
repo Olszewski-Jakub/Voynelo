@@ -152,6 +152,15 @@ func nearbyTimeZoneLabel(_ stop: NearbyStop) -> String? {
     return zone.isEmpty ? nil : L10n.format("timezone_value", zone)
 }
 
+func publishedRouteLongName(_ name: String?) -> String? {
+    let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return trimmed.isEmpty ? nil : trimmed
+}
+
+func nearbyRouteLongNameLabel(_ stop: NearbyStop) -> String? {
+    publishedRouteLongName(stop.nextDeparture?.routeLongName)
+}
+
 func favouriteTimeZoneLabel(_ timeZone: String?) -> String? {
     let zone = timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return zone.isEmpty ? nil : L10n.format("timezone_value", zone)

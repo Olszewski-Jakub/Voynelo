@@ -141,6 +141,14 @@ fun nearbyPlatformLabel(
 fun nearbyTimeZoneLabel(stop: NearbyStop): String? =
     (stop.timeZone ?: stop.nextDeparture?.timeZone)?.trim()?.takeIf { it.isNotEmpty() }
 
+/** Published route long name. Blank or missing name stays absent. */
+fun publishedRouteLongName(name: String?): String? =
+    name?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Published nearby next-departure route long name. Blank or missing stays absent. */
+fun nearbyRouteLongNameLabel(stop: NearbyStop): String? =
+    publishedRouteLongName(stop.nextDeparture?.routeLongName)
+
 /** Published platform label. Blank or missing platform stays absent. */
 fun publishedPlatformLabel(
     platformCode: String?,

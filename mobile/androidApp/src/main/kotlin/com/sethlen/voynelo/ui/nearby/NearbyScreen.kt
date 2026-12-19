@@ -64,6 +64,7 @@ import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: all
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -636,6 +637,13 @@ private fun SelectedStopCard(
                     textColor = stop.nextDeparture?.textColor,
                 )
             }
+            nearbyRouteLongNameLabel(stop)?.let { longName ->
+                Text(
+                    longName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             val nextDepartureLabel = nearbyNextDepartureLabel(stop, scheduleCopy())
             Text(
                 nextDepartureLabel,
@@ -766,6 +774,7 @@ private fun NearbyStopRow(
             metresAway,
             nearbyTimeZone?.let { stringResource(R.string.timezone_value, it) },
             nearbyPlatformLabel(stop, scheduleCopy()),
+            nearbyRouteLongNameLabel(stop),
             publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
             nearbyNextDepartureLabel(stop, scheduleCopy()),
         ).joinToString(", ")
@@ -790,6 +799,13 @@ private fun NearbyStopRow(
                     label = shortName,
                     color = stop.nextDeparture?.color,
                     textColor = stop.nextDeparture?.textColor,
+                )
+            }
+            nearbyRouteLongNameLabel(stop)?.let { longName ->
+                Text(
+                    longName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
