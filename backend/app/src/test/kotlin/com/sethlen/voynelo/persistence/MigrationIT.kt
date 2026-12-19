@@ -35,6 +35,16 @@ class MigrationIT {
         val healthCount = jdbcTemplate.queryForObject("SELECT count(*) FROM feed_health", Long::class.java)!!
         assertThat(healthCount).isEqualTo(feedCount)
 
+        val platformColumn =
+            jdbcTemplate.queryForObject(
+                """
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_name = 'gtfs_stops' AND column_name = 'platform_code'
+                """.trimIndent(),
+                Long::class.java,
+            )!!
+        assertThat(platformColumn).isEqualTo(1)
+
         // Live polling is off in tests, so unused feeds stay DISABLED. Schedule import
         // may mark the Aurora schedule feed SUCCESS on startup when enabled.
         val statuses =

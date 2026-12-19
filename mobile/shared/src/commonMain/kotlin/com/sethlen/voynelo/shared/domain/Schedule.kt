@@ -20,6 +20,7 @@ data class NearbyStop(
     val distanceM: Double,
     val providerId: String,
     val feedId: String,
+    val platformCode: String? = null,
     val timeZone: String? = null,
     val nextDeparture: NearbyNextDeparture? = null,
 )
@@ -55,12 +56,17 @@ fun nearbyNextDepartureLabel(stop: NearbyStop): String {
     return "$route$headsign · $countdown · ${next.departureTime} · ${next.freshness}"
 }
 
+/** Published platform label. Blank or missing platform stays absent. */
+fun nearbyPlatformLabel(stop: NearbyStop): String? =
+    stop.platformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { "Platform $it" }
+
 @Serializable
 data class StopDetail(
     val id: String,
     val externalId: String,
     val name: String,
     val stopCode: String? = null,
+    val platformCode: String? = null,
     val description: String? = null,
     val lat: Double? = null,
     val lon: Double? = null,

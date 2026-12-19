@@ -76,6 +76,7 @@ paths:
             Distance-sorted stops from published schedule snapshots. Each stop
             includes timeZone and the next remaining departure for the current
             agency service date when one exists. Missing departures stay null.
+            platformCode is included when the snapshot publishes platform_code.
         "400":
           description: Invalid coordinates or radius
   /v1/search:
@@ -154,7 +155,8 @@ paths:
       description: >
         Canonical stop id is providerId/feedId/externalId. Returns published stop
         fields and routes that call at the stop. Missing coordinates stay null.
-        Platform is omitted when the snapshot does not publish platform_code.
+        platformCode is returned when the published snapshot includes
+        platform_code. Missing platform stays null and is never invented.
       parameters:
         - name: providerId
           in: path

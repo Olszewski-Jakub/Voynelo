@@ -131,7 +131,12 @@ private fun StopDetailContent(
             Text("Coordinates unpublished for this stop.")
         }
         Text("Timezone: ${stop.timeZone}")
-        Text("Platform is not published by this schedule snapshot.")
+        val platform = stop.platformCode?.trim().orEmpty()
+        if (platform.isNotEmpty()) {
+            Text("Platform: $platform")
+        } else {
+            Text("Platform is not published by this schedule snapshot.")
+        }
         if (stop.lat != null && stop.lon != null) {
             TextButton(
                 onClick = onToggleDestination,

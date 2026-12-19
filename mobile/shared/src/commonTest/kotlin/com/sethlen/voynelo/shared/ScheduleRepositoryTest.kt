@@ -60,6 +60,11 @@ class ScheduleRepositoryTest {
                 feedId = "transit",
             )
         assertEquals("No remaining departure reported", com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(stop)) // pragma: allowlist secret
+        assertEquals(null, com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(stop)) // pragma: allowlist secret
+        assertEquals(
+            "Platform CG1",
+            com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(stop.copy(platformCode = "CG1")), // pragma: allowlist secret
+        )
         val withNext =
             stop.copy(
                 nextDeparture =

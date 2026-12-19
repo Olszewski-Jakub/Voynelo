@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -569,6 +570,13 @@ private fun SelectedStopCard(
                         contentDescription = nearbyNextDepartureLabel(stop)
                     },
             )
+            nearbyPlatformLabel(stop)?.let { platform ->
+                Text(
+                    platform,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = 8.dp),
@@ -647,7 +655,12 @@ private fun NearbyStopRow(
                 .padding(vertical = 8.dp)
                 .semantics {
                     contentDescription =
-                        "${stop.name}, ${stop.distanceM.toInt()} metres away, ${nearbyNextDepartureLabel(stop)}"
+                        listOfNotNull(
+                            stop.name,
+                            "${stop.distanceM.toInt()} metres away",
+                            nearbyPlatformLabel(stop),
+                            nearbyNextDepartureLabel(stop),
+                        ).joinToString(", ")
                 },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -663,6 +676,13 @@ private fun NearbyStopRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            nearbyPlatformLabel(stop)?.let { platform ->
+                Text(
+                    platform,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         IconButton(
             onClick = onToggleFavourite,

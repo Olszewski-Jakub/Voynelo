@@ -38,7 +38,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       snap.provider_id, snap.feed_id,
+                       s.platform_code, snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
                           WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
@@ -68,6 +68,7 @@ class ScheduleQueryService(
                         distanceM = rs.getDouble("distance_m"),
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
+                        platformCode = rs.getString("platform_code"),
                         timeZone = rs.getString("time_zone"),
                     )
                 },
@@ -246,7 +247,7 @@ class ScheduleQueryService(
         val stops =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_code, s.stop_desc,
+                SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_code, s.platform_code, s.stop_desc,
                        s.stop_lat, s.stop_lon, s.location_type, s.parent_station,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
@@ -266,6 +267,7 @@ class ScheduleQueryService(
                         externalId = rs.getString("stop_id"),
                         name = rs.getString("stop_name"),
                         stopCode = rs.getString("stop_code"),
+                        platformCode = rs.getString("platform_code"),
                         description = rs.getString("stop_desc"),
                         lat = rs.getObject("stop_lat") as Double?,
                         lon = rs.getObject("stop_lon") as Double?,

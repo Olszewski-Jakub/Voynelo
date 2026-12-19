@@ -21,6 +21,7 @@ struct NearbyStop: Decodable, Identifiable, Sendable, Hashable {
     let distanceM: Double
     let providerId: String
     let feedId: String
+    let platformCode: String?
     let timeZone: String?
     let nextDeparture: NearbyNextDeparture?
 }
@@ -30,6 +31,7 @@ struct StopDetailResponse: Decodable, Sendable {
     let externalId: String
     let name: String
     let stopCode: String?
+    let platformCode: String?
     let description: String?
     let lat: Double?
     let lon: Double?
@@ -85,6 +87,11 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
         countdown = "in \(next.minutesUntil) min"
     }
     return "\(route)\(headsign) · \(countdown) · \(next.departureTime) · \(next.freshness)"
+}
+
+func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
+    let platform = stop.platformCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return platform.isEmpty ? nil : "Platform \(platform)"
 }
 
 // MARK: - Departures

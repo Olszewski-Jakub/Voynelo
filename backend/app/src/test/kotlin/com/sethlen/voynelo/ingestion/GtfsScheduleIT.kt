@@ -73,6 +73,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].name") { value("Aurora College Green") }
                 jsonPath("$.stops[0].distanceM") { value(0.0) }
                 jsonPath("$.stops[0].timeZone") { value("Europe/Dublin") }
+                jsonPath("$.stops[0].platformCode") { value("CG1") }
             }
 
         val nearbyBody =
@@ -141,8 +142,18 @@ class GtfsScheduleIT {
                 jsonPath("$.timeZone") { value("Europe/Dublin") }
                 jsonPath("$.lat") { value(53.34440) }
                 jsonPath("$.lon") { value(-6.25970) }
+                jsonPath("$.platformCode") { value("CG1") }
                 jsonPath("$.routes.length()") { value(greaterThan(0)) }
                 jsonPath("$.routes[0].id") { value(org.hamcrest.Matchers.containsString("aurora:")) }
+            }
+
+        mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:harbour") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.name") { value("Aurora Harbour Terminal") }
+                jsonPath("$.platformCode") { value(org.hamcrest.Matchers.nullValue()) }
             }
 
         mockMvc

@@ -205,13 +205,13 @@ class GtfsSnapshotImporter(
             """
             INSERT INTO gtfs_stops (
                 snapshot_id, stop_id, canonical_id, stop_code, stop_name, stop_desc,
-                stop_lat, stop_lon, location, location_type, parent_station
+                stop_lat, stop_lon, location, location_type, parent_station, platform_code
             ) VALUES (
                 ?, ?, ?, ?, ?, ?,
                 ?, ?,
                 CASE WHEN ? IS NULL OR ? IS NULL THEN NULL
                      ELSE ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography END,
-                ?, ?
+                ?, ?, ?
             )
             """.trimIndent(),
         ) { row ->
@@ -233,6 +233,7 @@ class GtfsSnapshotImporter(
                 lat,
                 optional(row, "location_type")?.toIntOrNull() ?: 0,
                 optional(row, "parent_station"),
+                optional(row, "platform_code"),
             )
         }
     }

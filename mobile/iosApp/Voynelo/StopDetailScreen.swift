@@ -68,9 +68,13 @@ struct StopDetailScreen: View {
                             .foregroundStyle(.secondary)
                     }
                     labeled("Timezone", stop.timeZone)
-                    Text("Platform is not published by this schedule snapshot.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    if let platform = stop.platformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
+                        labeled("Platform", platform)
+                    } else {
+                        Text("Platform is not published by this schedule snapshot.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let lat = stop.lat, let lon = stop.lon {
                         Button(favourites.containsDestination(stop.id) ? "Remove destination favourite" : "Save destination") {
                             favourites.toggleDestination(

@@ -46,8 +46,8 @@ class StopsController(
         summary = "Published stop detail",
         description =
             "Canonical stop id is providerId/feedId/externalId. Returns published stop fields " +
-                "and routes that call at the stop. Missing coordinates stay null. Platform is omitted " +
-                "when the snapshot does not publish platform_code.",
+                "and routes that call at the stop. Missing coordinates stay null. platformCode is " +
+                "returned when the snapshot publishes platform_code. Missing platform stays null.",
     )
     fun stop(
         @PathVariable providerId: String,

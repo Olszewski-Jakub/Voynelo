@@ -1,6 +1,6 @@
-stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station
-aurora:college-green,Aurora College Green,53.34440,-6.25970,0,
-aurora:trinity,Aurora Trinity Gate,53.34390,-6.25460,0,
-aurora:temple-bar,Aurora Temple Quay,53.34560,-6.26400,0,
-aurora:harbour,Aurora Harbour Terminal,53.34750,-6.25000,0,
-aurora:museum,Aurora Museum Stop,53.34000,-6.25800,0,
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station,platform_code
+aurora:college-green,Aurora College Green,53.34440,-6.25970,0,,CG1
+aurora:trinity,Aurora Trinity Gate,53.34390,-6.25460,0,,
+aurora:temple-bar,Aurora Temple Quay,53.34560,-6.26400,0,,
+aurora:harbour,Aurora Harbour Terminal,53.34750,-6.25000,0,,
+aurora:museum,Aurora Museum Stop,53.34000,-6.25800,0,,

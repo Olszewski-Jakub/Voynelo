@@ -20,6 +20,8 @@ data class NearbyStop(
     val distanceM: Double,
     val providerId: String,
     val feedId: String,
+    /** Published GTFS platform_code. Null when the snapshot omits it. */
+    val platformCode: String? = null,
     /** Agency timezone used to interpret the next departure. */
     val timeZone: String? = null,
     /**
@@ -53,6 +55,7 @@ data class StopDetailResponse(
     val externalId: String,
     val name: String,
     val stopCode: String?,
+    val platformCode: String?,
     val description: String?,
     val lat: Double?,
     val lon: Double?,
