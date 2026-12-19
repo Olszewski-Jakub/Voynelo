@@ -109,7 +109,7 @@ actor VoyneloApiClient { // pragma: allowlist secret
         return try await get(components.url!)
     }
 
-    func stopDetail(stopId: String) async throws -> StopDetailResponse {
+    func stopDetail(stopId: String, routeOffset: Int = 0) async throws -> StopDetailResponse {
         guard let parts = CanonicalTransitId.parts(of: stopId) else {
             throw ApiClientError.invalidCanonicalId(stopId)
         }
@@ -120,7 +120,11 @@ actor VoyneloApiClient { // pragma: allowlist secret
             encodePathSegment(parts.feedId),
             encodePathSegment(parts.externalId),
         ].joined(separator: "/")
-        return try await get(apiURL(path))
+        var components = URLComponents(url: apiURL(path), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        if routeOffset > 0 {
+            components.queryItems = [URLQueryItem(name: "routeOffset", value: String(routeOffset))]
+        }
+        return try await get(components.url!)
     }
 
 

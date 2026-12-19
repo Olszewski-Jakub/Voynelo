@@ -463,7 +463,11 @@ class ScheduleQueryService(
         )
     }
 
-    fun stopById(stopId: String): StopDetailResponse {
+    fun stopById(
+        stopId: String,
+        routeOffset: Int = 0,
+    ): StopDetailResponse {
+        require(routeOffset in 0..MAX_SEARCH_OFFSET) { "routeOffset must be between 0 and $MAX_SEARCH_OFFSET" }
         val canonical = CanonicalId.parse(stopId)
         val stops =
             jdbcTemplate.query(
@@ -517,6 +521,7 @@ class ScheduleQueryService(
                   AND st.stop_id = ?
                 ORDER BY r.route_short_name ASC NULLS LAST, r.canonical_id ASC
                 LIMIT ?
+                OFFSET ?
                 """.trimIndent(),
                 { rs, _ ->
                     StopRouteHit(
@@ -530,6 +535,7 @@ class ScheduleQueryService(
                 snapshotId,
                 canonical.externalId,
                 MAX_STOP_ROUTES + 1,
+                routeOffset,
             )
         val truncated = routes.size > MAX_STOP_ROUTES
         return stop.copy(

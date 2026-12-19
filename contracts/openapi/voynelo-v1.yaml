@@ -232,6 +232,9 @@ paths:
         platformCode is returned when the published snapshot includes
         platform_code. Missing platform stays null and is never invented.
         Serving routes include mode derived from the published GTFS route_type.
+        Serving routes are ordered by short name and returned 40 at a time.
+        routeOffset skips earlier serving routes. routesTruncated is true when
+        more serving routes exist past this page.
       parameters:
         - name: providerId
           in: path
@@ -245,9 +248,16 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - name: routeOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many serving routes. Values outside 0 to 10000 return 400.
       responses:
         "200":
           description: Stop from the published snapshot with serving routes
+        "400":
+          description: routeOffset outside 0 to 10000
         "404":
           description: Unknown stop
   /v1/stops/{providerId}/{feedId}/{externalId}/departures:

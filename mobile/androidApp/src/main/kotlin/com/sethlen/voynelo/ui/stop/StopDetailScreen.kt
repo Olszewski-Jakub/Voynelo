@@ -87,9 +87,11 @@ fun StopDetailScreen(
                 StopDetailContent(
                     stop = ui.stop,
                     destinationFavourite = ui.destinationFavourite,
+                    loadingMoreRoutes = ui.loadingMoreRoutes,
                     onOpenDepartures = onOpenDepartures,
                     onOpenRoute = onOpenRoute,
                     onToggleDestination = viewModel::toggleDestination,
+                    onLoadMoreRoutes = viewModel::loadMoreRoutes,
                     modifier = Modifier.padding(padding),
                 )
         }
@@ -100,9 +102,11 @@ fun StopDetailScreen(
 private fun StopDetailContent(
     stop: StopDetail,
     destinationFavourite: Boolean,
+    loadingMoreRoutes: Boolean,
     onOpenDepartures: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     onToggleDestination: () -> Unit,
+    onLoadMoreRoutes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -190,6 +194,12 @@ private fun StopDetailContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
+            TextButton(
+                onClick = onLoadMoreRoutes,
+                enabled = !loadingMoreRoutes,
+            ) {
+                Text(stringResource(R.string.stop_routes_load_more))
+            }
         }
         Text(
             stringResource(R.string.schedule_snapshot_no_tracking),

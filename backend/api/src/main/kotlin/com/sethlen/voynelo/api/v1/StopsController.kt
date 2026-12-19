@@ -48,15 +48,18 @@ class StopsController(
         description =
             "Canonical stop id is providerId/feedId/externalId. Returns published stop fields " +
                 "and routes that call at the stop. Missing coordinates stay null. platformCode is " +
-                "returned when the snapshot publishes platform_code. Missing platform stays null.",
+                "returned when the snapshot publishes platform_code. Missing platform stays null. " +
+                "Serving routes are ordered by short name and capped at 40. routeOffset skips earlier routes. " +
+                "routesTruncated is true when more serving routes exist past this page.",
     )
     fun stop(
         @PathVariable providerId: String,
         @PathVariable feedId: String,
         @PathVariable externalId: String,
+        @RequestParam(defaultValue = "0") routeOffset: Int,
     ): StopDetailResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
-        return scheduleQueryService.stopById(id)
+        return scheduleQueryService.stopById(id, routeOffset)
     }
 
     @GetMapping("/stops/{providerId}/{feedId}/{externalId}/departures")

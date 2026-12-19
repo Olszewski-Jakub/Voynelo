@@ -25,6 +25,7 @@ sealed interface StopDetailUiState {
     data class Content(
         val stop: StopDetail,
         val destinationFavourite: Boolean,
+        val loadingMoreRoutes: Boolean = false, // pragma: allowlist secret
     ) : StopDetailUiState
 }
 
@@ -68,6 +69,36 @@ class StopDetailViewModel(
                             error = error,
                             offline = error.isOffline(),
                         )
+                },
+            )
+        }
+    }
+
+    fun loadMoreRoutes() {
+        val content = _state.value as? StopDetailUiState.Content ?: return
+        val id = stopId ?: return
+        if (!content.stop.routesTruncated || content.loadingMoreRoutes) return
+        if (content.stop.routes.size >= 10_000) return
+        _state.value = content.copy(loadingMoreRoutes = true)
+        viewModelScope.launch {
+            getStopDetail(id.providerId, id.feedId, id.externalId, content.stop.routes.size).fold(
+                onSuccess = { page ->
+                    val latest = _state.value as? StopDetailUiState.Content ?: return@fold
+                    val seen = latest.stop.routes.map { it.id }.toSet()
+                    val merged = latest.stop.routes + page.routes.filter { it.id !in seen }
+                    _state.value =
+                        latest.copy(
+                            stop =
+                                latest.stop.copy(
+                                    routes = merged,
+                                    routesTruncated = page.routesTruncated && merged.size < 10_000,
+                                ),
+                            loadingMoreRoutes = false, // pragma: allowlist secret
+                        )
+                },
+                onFailure = {
+                    val latest = _state.value as? StopDetailUiState.Content ?: return@fold
+                    _state.value = latest.copy(loadingMoreRoutes = false) // pragma: allowlist secret
                 },
             )
         }

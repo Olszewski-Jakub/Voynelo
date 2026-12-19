@@ -224,7 +224,28 @@ class GtfsScheduleIT {
                 jsonPath("$.platformCode") { value("CG1") }
                 jsonPath("$.routes.length()") { value(greaterThan(0)) }
                 jsonPath("$.routes[0].id") { value(org.hamcrest.Matchers.containsString("aurora:")) }
+                jsonPath("$.routes[0].shortName") { value("B1") }
                 jsonPath("$.routes[0].mode") { value("BUS") }
+                jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
+            }
+
+        mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:college-green") {
+                accept = MediaType.APPLICATION_JSON
+                param("routeOffset", "1")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.routes.length()") { value(1) }
+                jsonPath("$.routes[0].shortName") { value("T1") }
+                jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
+            }
+
+        mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:college-green") {
+                accept = MediaType.APPLICATION_JSON
+                param("routeOffset", "10001")
+            }.andExpect {
+                status { isBadRequest() }
             }
 
         mockMvc

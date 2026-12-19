@@ -10,8 +10,9 @@ class GetStopDetailUseCase(
         providerId: String,
         feedId: String,
         externalId: String,
+        routeOffset: Int = 0,
     ): Result<StopDetail> =
-        repository.stopDetail(providerId, feedId, externalId).fold(
+        repository.stopDetail(providerId, feedId, externalId, routeOffset).fold(
             onSuccess = { Result.success(it) },
             onFailure = { throwable ->
                 val error =

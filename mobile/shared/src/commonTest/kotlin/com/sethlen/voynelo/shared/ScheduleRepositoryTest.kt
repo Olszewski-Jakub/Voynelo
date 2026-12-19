@@ -362,6 +362,37 @@ class ScheduleRepositoryTest {
             assertEquals(false, stop.routesTruncated) // pragma: allowlist secret
         }
 
+
+    @Test
+    fun `stop detail sends the requested route offset`() =
+        runTest {
+            var seen: String? = "unset"
+            val engine =
+                MockEngine { request ->
+                    seen = request.url.parameters["routeOffset"]
+                    respond(
+                        content = STOP_JSON,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            val client =
+                HttpClient(engine) {
+                    install(ContentNegotiation) {
+                        json(Json { ignoreUnknownKeys = true })
+                    }
+                }
+            GetStopDetailUseCase(
+                KtorScheduleRepository(client, InMemoryScheduleCache(), clock),
+            )(
+                "xx-aurora",
+                "transit",
+                "aurora:college-green",
+                1,
+            ).getOrThrow()
+            assertEquals("1", seen)
+        }
+
     @Test
     fun `stop detail maps 404 to NotFound`() =
         runTest {

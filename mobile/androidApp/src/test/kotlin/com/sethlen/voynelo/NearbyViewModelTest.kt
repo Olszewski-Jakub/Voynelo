@@ -324,6 +324,7 @@ private class FakeSchedule(
         providerId: String,
         feedId: String,
         externalId: String,
+        routeOffset: Int,
     ): Result<com.sethlen.voynelo.shared.domain.StopDetail> = // pragma: allowlist secret
         Result.failure(UnsupportedOperationException())
 

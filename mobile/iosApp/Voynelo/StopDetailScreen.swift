@@ -6,6 +6,7 @@ struct StopDetailScreen: View {
 
     @State private var phase: LoadPhase<StopDetailResponse> = .loading
     @State private var favourites = DeviceFavouritesStore.shared
+    @State private var loadingMoreRoutes = false // pragma: allowlist secret
 
     var body: some View {
         VStack(spacing: 0) {
@@ -132,6 +133,10 @@ struct StopDetailScreen: View {
                         Text(L10n.t("routes_truncated"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        Button(L10n.t("stop_routes_load_more")) {
+                            Task { await loadMoreRoutes(current: stop) }
+                        }
+                        .disabled(loadingMoreRoutes)
                     }
                     Text(L10n.t("schedule_snapshot_no_tracking"))
                         .font(.footnote)
@@ -180,11 +185,48 @@ struct StopDetailScreen: View {
         phase = .loading
         do {
             let detail = try await VoyneloApiClient.shared.stopDetail(stopId: stopId) // pragma: allowlist secret
+            loadingMoreRoutes = false // pragma: allowlist secret
             phase = .content(detail)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
             phase = .error(error.localizedDescription)
+        }
+    }
+
+    @MainActor
+    private func loadMoreRoutes(current: StopDetailResponse) async {
+        guard current.routesTruncated == true, !loadingMoreRoutes, current.routes.count < 10_000 else { return }
+        loadingMoreRoutes = true
+        defer { loadingMoreRoutes = false } // pragma: allowlist secret
+        do {
+            let page = try await VoyneloApiClient.shared.stopDetail(stopId: stopId, routeOffset: current.routes.count) // pragma: allowlist secret
+            var seen = Set(current.routes.map(\.id))
+            var merged = current.routes
+            for route in page.routes where seen.insert(route.id).inserted {
+                merged.append(route)
+            }
+            phase = .content(
+                StopDetailResponse(
+                    id: current.id,
+                    externalId: current.externalId,
+                    name: current.name,
+                    stopCode: current.stopCode,
+                    platformCode: current.platformCode,
+                    description: current.description,
+                    lat: current.lat,
+                    lon: current.lon,
+                    locationType: current.locationType,
+                    parentStation: current.parentStation,
+                    providerId: current.providerId,
+                    feedId: current.feedId,
+                    timeZone: current.timeZone,
+                    routes: merged,
+                    routesTruncated: page.routesTruncated == true && merged.count < 10_000
+                )
+            )
+        } catch {
+            // Keep the routes already shown. The truncated note stays so the next page can be retried.
         }
     }
 }

@@ -89,6 +89,7 @@
     <string name="routes_serving_stop">Routes serving this stop</string>
     <string name="no_routes_at_stop">No published routes call at this stop.</string>
     <string name="routes_truncated">Serving routes were truncated at the API bound.</string>
+    <string name="stop_routes_load_more">Show more routes</string>
     <string name="departure_board">Departure board</string>
     <string name="open_departure_board">Open departure board for %1$s</string>
     <string name="departures_title">Departures</string>

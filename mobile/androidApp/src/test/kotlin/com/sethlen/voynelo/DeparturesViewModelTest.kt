@@ -255,6 +255,7 @@ private class FakeDeparturesSchedule(
         providerId: String,
         feedId: String,
         externalId: String,
+        routeOffset: Int,
     ): Result<StopDetail> = Result.failure(UnsupportedOperationException())
 
     override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> {
