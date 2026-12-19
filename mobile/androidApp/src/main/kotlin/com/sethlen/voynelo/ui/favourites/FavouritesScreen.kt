@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,6 +37,10 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.FavouriteDestination // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.FavouriteStopBoard // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -53,6 +58,9 @@ fun FavouritesScreen(
     viewModel: FavouritesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    LaunchedEffect(Unit) {
+        viewModel.refreshDepartures()
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -134,6 +142,7 @@ private fun FavouritesContent(
             itemsIndexed(ui.stops, key = { _, stop -> "s-${stop.stopId}" }) { index, stop ->
                 FavouriteStopRow(
                     stop = stop,
+                    board = ui.stopBoards[stop.stopId],
                     canMoveUp = index > 0,
                     canMoveDown = index < ui.stops.lastIndex,
                     onOpen = { onOpenStop(stop.stopId, stop.name) },
@@ -194,6 +203,7 @@ private fun FavouritesContent(
 @Composable
 private fun FavouriteStopRow(
     stop: FavouriteStop,
+    board: FavouriteStopBoard?,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onOpen: () -> Unit,
@@ -229,6 +239,7 @@ private fun FavouriteStopRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                FavouriteStopDepartureCaption(board)
             }
             if (canMoveUp) {
                 IconButton(
@@ -266,6 +277,56 @@ private fun FavouriteStopRow(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
+    if (board == null || board.loading) {
+        Text(
+            stringResource(R.string.loading_departures),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    if (board.unavailable) {
+        Text(
+            stringResource(R.string.favourite_departure_unavailable),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    val next = board.next
+    val line =
+        if (next == null) {
+            stringResource(R.string.nearby_no_remaining)
+        } else {
+            val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
+            val time =
+                departureBoardTimeLabel(
+                    departureTime = next.departureTime,
+                    scheduledDepartureTime = next.scheduledDepartureTime,
+                    delaySeconds = next.delaySeconds,
+                    freshness = next.freshness,
+                    copy = scheduleCopy(),
+                )
+            stringResource(R.string.favourite_next_departure, route, time, next.freshness)
+        }
+    Text(
+        line,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    if (board.fromCache || board.scheduleCacheStale) {
+        val timestamp = cachedScheduleTimestampLabel(board.fetchedAtEpochMs, board.timeZone, scheduleCopy())
+        Text(
+            timestamp,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.semantics { contentDescription = timestamp },
+        )
     }
 }
 

@@ -1,7 +1,18 @@
 import SwiftUI
 
+private struct FavouriteStopBoard {
+    var loading: Bool = true
+    var unavailable: Bool = false // pragma: allowlist secret
+    var next: ScheduledDeparture?
+    var fromCache: Bool = false // pragma: allowlist secret
+    var scheduleCacheStale: Bool = false // pragma: allowlist secret
+    var fetchedAtEpochMs: Int64 = 0
+    var timeZone: String?
+}
+
 struct FavouritesScreen: View {
     @State private var store = DeviceFavouritesStore.shared
+    @State private var stopBoards: [String: FavouriteStopBoard] = [:]
 
     var body: some View {
         NavigationStack {
@@ -46,6 +57,41 @@ struct FavouritesScreen: View {
                 }
             }
             .navigationTitle(L10n.t("tab_favourites"))
+            .task(id: store.stops.map(\.id).joined(separator: "|")) {
+                await loadStopBoards()
+            }
+        }
+    }
+
+    private func loadStopBoards() async {
+        let stops = store.stops
+        var next: [String: FavouriteStopBoard] = [:]
+        for stop in stops {
+            next[stop.id] = FavouriteStopBoard(loading: true)
+        }
+        stopBoards = next
+        for stop in stops {
+            stopBoards[stop.id] = await loadBoard(stopId: stop.id)
+        }
+    }
+
+    private func loadBoard(stopId: String) async -> FavouriteStopBoard {
+        guard CanonicalTransitId.parts(of: stopId) != nil else {
+            return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
+        }
+        do {
+            let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId)
+            let remaining = remainingDeparturesBoard(fetch.data)
+            return FavouriteStopBoard(
+                loading: false, // pragma: allowlist secret
+                next: remaining.departures.first,
+                fromCache: fetch.source == .cache,
+                scheduleCacheStale: fetch.source == .stale,
+                fetchedAtEpochMs: fetch.fetchedAtEpochMs,
+                timeZone: remaining.timeZone
+            )
+        } catch {
+            return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
         }
     }
 
@@ -61,6 +107,7 @@ struct FavouritesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                    favouriteDepartureCaption(board: stopBoards[stop.id])
                 }
             }
             .accessibilityLabel(L10n.format("favourite_stop_a11y", stop.name))
@@ -173,6 +220,40 @@ struct FavouritesScreen: View {
                 store.removeDestination(id: destination.id)
             } label: {
                 Label(L10n.t("action_remove"), systemImage: "trash")
+            }
+        }
+    }
+
+
+    @ViewBuilder
+    private func favouriteDepartureCaption(board: FavouriteStopBoard?) -> some View {
+        if board == nil || board?.loading == true {
+            Text(L10n.t("loading_departures"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if board?.unavailable == true {
+            Text(L10n.t("favourite_departure_unavailable"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if let next = board?.next {
+            let route = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : $0 }
+                ?? next.routeId.split(separator: "/").last.map(String.init)
+                ?? next.routeId
+            Text(L10n.format("favourite_next_departure", route, departureBoardTimeLabel(next), next.freshness))
+                .font(.caption)
+            if board?.fromCache == true || board?.scheduleCacheStale == true {
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            Text(L10n.t("nearby_no_remaining"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if board?.fromCache == true || board?.scheduleCacheStale == true {
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
         }
     }

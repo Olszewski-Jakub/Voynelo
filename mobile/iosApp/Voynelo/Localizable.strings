@@ -349,6 +349,8 @@
 "favourites_empty_ios" = "Star a stop, route, or destination. Favourites are stored on this device only and survive app restarts.";
 "favourites_local_only" = "Saved on this device only — never synced to a server.";
 "favourites_local_a11y" = "Favourites are local only and never synced to a server";
+"favourite_next_departure" = "%@ · %@ · %@";
+"favourite_departure_unavailable" = "Departure board unavailable";
 "favourite_stop_hint" = "Opens stop details. Swipe actions include Remove.";
 "favourite_route_hint" = "Opens route detail. Swipe actions include Remove.";
 "action_remove" = "Remove";

@@ -154,6 +154,8 @@
     <string name="could_not_load_favourites">Could not load favourites</string>
     <string name="favourites_local_only">Saved on this device only — never synced to a server.</string>
     <string name="favourites_local_a11y">Favourites are local only and never synced to a server</string>
+    <string name="favourite_next_departure">%1$s · %2$s · %3$s</string>
+    <string name="favourite_departure_unavailable">Departure board unavailable</string>
     <string name="favourite_stop_a11y">Favourite stop %1$s</string>
     <string name="favourite_route_a11y">Favourite route %1$s</string>
     <string name="favourite_destination_a11y">Favourite destination %1$s</string>

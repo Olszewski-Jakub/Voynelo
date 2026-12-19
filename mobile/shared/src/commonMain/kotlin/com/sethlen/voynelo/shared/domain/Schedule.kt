@@ -487,3 +487,38 @@ fun remainingBoardFreshness(
     if (remaining.any { it.freshness.equals("LIVE_OPERATOR", ignoreCase = true) }) return "LIVE_OPERATOR"
     return "SCHEDULED"
 }
+
+/**
+ * Next remaining departure for a saved stop.
+ * Current boards keep the remaining-departure filter. A missing fetch is never invented.
+ */
+data class FavouriteStopBoard(
+    val loading: Boolean = false, // pragma: allowlist secret
+    val unavailable: Boolean = false, // pragma: allowlist secret
+    val next: ScheduledDeparture? = null,
+    val fromCache: Boolean = false, // pragma: allowlist secret
+    val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
+    val fetchedAtEpochMs: Long = 0L,
+    val timeZone: String? = null,
+)
+
+fun favouriteStopBoard(
+    fetch: ScheduleFetch<StopDeparturesResponse>,
+    currentServiceDate: String,
+    afterSeconds: Int,
+): FavouriteStopBoard {
+    val remaining =
+        remainingDepartures(
+            departures = fetch.data.departures,
+            boardServiceDate = fetch.data.serviceDate,
+            currentServiceDate = currentServiceDate,
+            afterSeconds = afterSeconds,
+        )
+    return FavouriteStopBoard(
+        next = remaining.firstOrNull(),
+        fromCache = fetch.source == ScheduleDataSource.CACHE,
+        scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+        fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+        timeZone = fetch.data.timeZone,
+    )
+}
