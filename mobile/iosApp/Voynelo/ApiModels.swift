@@ -89,6 +89,35 @@ struct RouteDetailResponse: Decodable, Sendable {
     let providerId: String
     let feedId: String
     let snapshotId: String
+    let directions: [RouteDirection]?
+    let directionsTruncated: Bool?
+}
+
+struct RouteDirection: Decodable, Identifiable, Sendable {
+    let directionId: Int?
+    let headsign: String?
+    let tripId: String
+    let shapeId: String?
+    let stops: [RouteStopCall]?
+    let shape: [RouteShapePoint]?
+    let shapeTruncated: Bool?
+
+    var id: String { tripId }
+}
+
+struct RouteStopCall: Decodable, Identifiable, Sendable {
+    let id: String
+    let externalId: String
+    let name: String
+    let lat: Double?
+    let lon: Double?
+    let stopSequence: Int
+}
+
+struct RouteShapePoint: Decodable, Sendable {
+    let lat: Double
+    let lon: Double
+    let sequence: Int
 }
 
 // MARK: - Journey plan

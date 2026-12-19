@@ -64,6 +64,36 @@ data class RouteDetail(
     val feedId: String,
     /** UUID string from the published snapshot. */
     val snapshotId: String,
+    val directions: List<RouteDirection> = emptyList(),
+    val directionsTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class RouteDirection(
+    val directionId: Int? = null,
+    val headsign: String? = null,
+    val tripId: String,
+    val shapeId: String? = null,
+    val stops: List<RouteStopCall> = emptyList(),
+    val shape: List<RouteShapePoint> = emptyList(),
+    val shapeTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class RouteStopCall(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val stopSequence: Int,
+)
+
+@Serializable
+data class RouteShapePoint(
+    val lat: Double,
+    val lon: Double,
+    val sequence: Int,
 )
 
 @Serializable

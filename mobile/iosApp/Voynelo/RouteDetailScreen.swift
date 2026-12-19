@@ -1,3 +1,4 @@
+import MapKit
 import SwiftUI
 
 struct RouteDetailScreen: View {
@@ -79,6 +80,8 @@ struct RouteDetailScreen: View {
                     }
                     labeled("Snapshot", route.snapshotId)
 
+                    routePatterns(route)
+
                     Text("Schedule metadata only. Live vehicles are not shown without valid GPS observations.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -87,6 +90,50 @@ struct RouteDetailScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .voyneloScreenBackground() // pragma: allowlist secret
+        }
+    }
+
+    @ViewBuilder
+    private func routePatterns(_ route: RouteDetailResponse) -> some View {
+        let directions = route.directions ?? []
+        if directions.isEmpty {
+            Text("No published trip stop sequence is available for this route.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } else {
+            if route.directionsTruncated == true {
+                Text("Showing a bounded set of published trip patterns for this route.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(directions) { direction in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(direction.headsign ?? "Direction \(direction.directionId.map(String.init) ?? "—")")
+                        .font(.headline)
+                    Text("Published stop sequence for trip \(direction.tripId).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    let shape = direction.shape ?? []
+                    if shape.count >= 2 {
+                        RouteShapeMap(shape: shape, stops: direction.stops ?? [])
+                            .frame(height: 220)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        if direction.shapeTruncated == true {
+                            Text("Shape points were truncated at the API bound.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Text("No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(Array((direction.stops ?? []).enumerated()), id: \.offset) { _, stop in
+                        Text("\(stop.stopSequence). \(stop.name)")
+                            .font(.body)
+                    }
+                }
+            }
         }
     }
 

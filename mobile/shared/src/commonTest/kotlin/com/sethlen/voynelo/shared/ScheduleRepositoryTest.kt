@@ -82,6 +82,23 @@ class ScheduleRepositoryTest {
                 ).getOrThrow()
             assertEquals("aurora:bus1", route.externalId)
             assertEquals("11111111-1111-1111-1111-111111111111", route.snapshotId)
+            assertEquals(0, route.directions.size)
+        }
+
+    @Test
+    fun `route detail maps published stop sequence and shape`() =
+        runTest {
+            val route =
+                GetRouteDetailUseCase(repository(HttpStatusCode.OK, ROUTE_DIRECTIONS_JSON))(
+                    "xx-aurora",
+                    "transit",
+                    "aurora:bus1",
+                ).getOrThrow()
+            assertEquals(1, route.directions.size)
+            assertEquals("Harbour via Trinity", route.directions.first().headsign)
+            assertEquals("Aurora College Green", route.directions.first().stops.first().name)
+            assertEquals(2, route.directions.first().shape.size)
+            assertEquals(53.34440, route.directions.first().shape.first().lat)
         }
 
     @Test
@@ -298,6 +315,46 @@ class ScheduleRepositoryTest {
               "providerId": "xx-aurora",
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111"
+            }
+            """.trimIndent()
+
+        private val ROUTE_DIRECTIONS_JSON =
+            """
+            {
+              "id": "xx-aurora/transit/aurora:bus1",
+              "externalId": "aurora:bus1",
+              "shortName": "B1",
+              "longName": "Harbour Loop",
+              "description": null,
+              "routeType": 3,
+              "color": "0B6E4F",
+              "textColor": "FFFFFF",
+              "agencyId": "aurora",
+              "providerId": "xx-aurora",
+              "feedId": "transit",
+              "snapshotId": "11111111-1111-1111-1111-111111111111",
+              "directions": [
+                {
+                  "directionId": 0,
+                  "headsign": "Harbour via Trinity",
+                  "tripId": "aurora:bus1:wd:out",
+                  "shapeId": "aurora:shape:bus1:out",
+                  "stops": [
+                    {
+                      "id": "xx-aurora/transit/aurora:college-green",
+                      "externalId": "aurora:college-green",
+                      "name": "Aurora College Green",
+                      "lat": 53.34440,
+                      "lon": -6.25970,
+                      "stopSequence": 1
+                    }
+                  ],
+                  "shape": [
+                    { "lat": 53.34440, "lon": -6.25970, "sequence": 1 },
+                    { "lat": 53.34750, "lon": -6.25000, "sequence": 5 }
+                  ]
+                }
+              ]
             }
             """.trimIndent()
 

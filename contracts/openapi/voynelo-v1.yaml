@@ -112,7 +112,10 @@ paths:
           schema: { type: string }
       responses:
         "200":
-          description: Route from published snapshot
+          description: >
+            Route from the published snapshot, including representative trip
+            stop sequences and published GTFS shape points. Missing shapes stay
+            empty; the API does not invent geometry from stop coordinates.
         "404":
           description: Unknown route
   /v1/stops/{providerId}/{feedId}/{externalId}/departures:

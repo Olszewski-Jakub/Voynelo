@@ -95,7 +95,17 @@ class GtfsScheduleIT {
                 jsonPath("$.shortName") { value("B1") }
                 jsonPath("$.longName") { value("College Green City Loop (SYNTHETIC)") }
                 jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1") }
+                jsonPath("$.directions.length()") { value(greaterThan(0)) }
+                jsonPath("$.directions[0].stops.length()") { value(greaterThan(0)) }
+                jsonPath("$.directions[0].shape.length()") { value(greaterThan(1)) }
+                jsonPath("$.directionsTruncated") { value(false) } // pragma: allowlist secret
             }
+
+        val detail = scheduleQueryService.routeById("xx-aurora.transit/schedules/aurora:bus1")
+        val stopNames = detail.directions.flatMap { direction -> direction.stops.map { it.name } }
+        assertThat(stopNames).contains("Aurora College Green", "Aurora Trinity Gate", "Aurora Harbour Terminal")
+        assertThat(detail.directions.any { it.shape.size >= 2 }).isTrue()
+        assertThat(detail.directions.all { direction -> direction.shape.all { it.lat.isFinite() && it.lon.isFinite() } }).isTrue()
     }
 
     @Test

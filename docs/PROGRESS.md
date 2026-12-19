@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — planner shows matching service alerts on itineraries <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — route detail shows published stop sequences and GTFS shapes <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Route stop sequence and geometry:** `GET /v1/routes/{id}` now returns representative published trip patterns with ordered stop calls and GTFS shape points. Missing shapes stay empty; geometry is not inferred from stop coordinates. Responses are bounded at 12 directions and 4000 shape points. Android and iOS route screens list the published stops and draw the published shape on Google Maps / Apple Maps when a map surface is available. Aurora B1 currently returns four patterns, including the overnight owl sequence.
 - **Planner disruptions:** Plan results load the relevant service-alerts feed and show alerts whose route or stop local GTFS ids match the itinerary or the selected stops. Journey legs now include OTP graph `routeId` / `fromStopId` / `toStopId` when OTP returns them. An unloaded Ireland alerts feed is shown as unavailable, not as all-clear. Default plans still use labelled Aurora demo alerts.
 - **Planner endpoints:** Android and iOS Plan screens keep the labelled demo pins, can search published stops for origin and destination, and can use a one-shot device location as origin. Stops without coordinates cannot be selected. Permission is requested only after the user taps location; denial keeps the selected stop or demo pin. The fix is not stored as travel history. Default search still returns Aurora stops on this stack. A stop outside the loaded Aurora graph returns `NO_ROUTE`.
 - **Planner time controls:** Android and iOS Plan screens offer leave now, depart at, arrive by, and swap. The API returns OTP start/end times, transfer counts, and leg route short names when OTP provides them. Missing times stay null. Demo pins stay labelled, not GPS. This remains Aurora demo routing.
@@ -120,6 +121,15 @@ Updated: 19 December 2026 (Europe/Dublin) — planner shows matching service ale
 | `scripts/check-ios-pbxproj.sh` (planner disruptions) | PASS — 28 Swift sources |
 | iOS `xcodebuild` (planner disruptions) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (planner disruptions) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `GtfsScheduleIT` route directions | PASS — B1 returns published stops and shape points; missing routes stay 404 |
+| `ScheduleRepositoryTest` route directions | PASS — old metadata-only JSON still decodes; new payload maps stops and shape |
+| `make verify` | PASS — backend `check` 107 tests / 2 skipped / 0 failures; `:androidApp:assembleDebug`; environment check after OTP was stopped for the startup invariant |
+| Compose B1/T1 route detail | PASS — B1 weekday College Green → Trinity → Harbour with 5 published shape points; inbound via Museum; Night Owl includes Temple Quay; T1 both directions have 5 shape points |
+| `scripts/check-ios-pbxproj.sh` (route geometry) | PASS — 29 Swift sources including `RouteShapeMap.swift` |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| iOS `xcodebuild` (route geometry) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (route geometry) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers

@@ -59,6 +59,35 @@ data class RouteDetailResponse(
     val providerId: String,
     val feedId: String,
     val snapshotId: UUID,
+    /** Representative published trip patterns for this route. Empty when the snapshot has no trips. */
+    val directions: List<RouteDirection> = emptyList(),
+    val directionsTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+data class RouteDirection(
+    val directionId: Int?,
+    val headsign: String?,
+    val tripId: String,
+    val shapeId: String?,
+    val stops: List<RouteStopCall>,
+    /** Published GTFS shape points only. Empty when the trip has no shape. */
+    val shape: List<RouteShapePoint>,
+    val shapeTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+data class RouteStopCall(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val lat: Double?,
+    val lon: Double?,
+    val stopSequence: Int,
+)
+
+data class RouteShapePoint(
+    val lat: Double,
+    val lon: Double,
+    val sequence: Int,
 )
 
 data class StopDeparturesResponse(

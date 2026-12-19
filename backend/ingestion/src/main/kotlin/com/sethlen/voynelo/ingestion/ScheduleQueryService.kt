@@ -169,8 +169,14 @@ class ScheduleQueryService(
                 routeDetailMapper(),
                 canonical.value,
             )
-        return routes.firstOrNull()
-            ?: throw ScheduleNotFoundException("Route '${canonical.value}' not found")
+        val route =
+            routes.firstOrNull()
+                ?: throw ScheduleNotFoundException("Route '${canonical.value}' not found")
+        val loaded = loadRouteDirections(route)
+        return route.copy(
+            directions = loaded.directions,
+            directionsTruncated = loaded.truncated,
+        )
     }
 
     fun stopDepartures(
@@ -350,6 +356,112 @@ class ScheduleQueryService(
         return active.sorted()
     }
 
+    private fun loadRouteDirections(route: RouteDetailResponse): DirectionsLoad {
+        val trips =
+            jdbcTemplate.query(
+                """
+                SELECT DISTINCT ON (
+                    COALESCE(direction_id, -1),
+                    COALESCE(shape_id, ''),
+                    COALESCE(trip_headsign, '')
+                )
+                    trip_id, direction_id, trip_headsign, shape_id
+                FROM gtfs_trips
+                WHERE snapshot_id = ? AND route_id = ?
+                ORDER BY
+                    COALESCE(direction_id, -1),
+                    COALESCE(shape_id, ''),
+                    COALESCE(trip_headsign, ''),
+                    trip_id
+                LIMIT ?
+                """.trimIndent(),
+                { rs, _ ->
+                    RouteTripPattern(
+                        tripId = rs.getString("trip_id"),
+                        directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
+                        headsign = rs.getString("trip_headsign"),
+                        shapeId = rs.getString("shape_id"),
+                    )
+                },
+                route.snapshotId,
+                route.externalId,
+                MAX_ROUTE_DIRECTIONS + 1,
+            )
+        val truncated = trips.size > MAX_ROUTE_DIRECTIONS
+        val directions =
+            trips.take(MAX_ROUTE_DIRECTIONS).map { trip ->
+                val shapeLoad = loadShape(route.snapshotId, trip.shapeId)
+                RouteDirection(
+                    directionId = trip.directionId,
+                    headsign = trip.headsign,
+                    tripId = trip.tripId,
+                    shapeId = trip.shapeId,
+                    stops = loadTripStops(route, trip.tripId),
+                    shape = shapeLoad.points,
+                    shapeTruncated = shapeLoad.truncated,
+                )
+            }
+        return DirectionsLoad(directions, truncated)
+    }
+
+    private fun loadTripStops(
+        route: RouteDetailResponse,
+        tripId: String,
+    ): List<RouteStopCall> =
+        jdbcTemplate.query(
+            """
+            SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon
+            FROM gtfs_stop_times st
+            JOIN gtfs_stops s
+              ON s.snapshot_id = st.snapshot_id AND s.stop_id = st.stop_id
+            WHERE st.snapshot_id = ? AND st.trip_id = ?
+            ORDER BY st.stop_sequence
+            """.trimIndent(),
+            { rs, _ ->
+                RouteStopCall(
+                    id = rs.getString("canonical_id"),
+                    externalId = rs.getString("stop_id"),
+                    name = rs.getString("stop_name"),
+                    lat = rs.getObject("stop_lat")?.let { (it as Number).toDouble() },
+                    lon = rs.getObject("stop_lon")?.let { (it as Number).toDouble() },
+                    stopSequence = rs.getInt("stop_sequence"),
+                )
+            },
+            route.snapshotId,
+            tripId,
+        )
+
+    private fun loadShape(
+        snapshotId: UUID,
+        shapeId: String?,
+    ): ShapeLoad {
+        if (shapeId.isNullOrBlank()) {
+            return ShapeLoad(emptyList(), truncated = false) // pragma: allowlist secret
+        }
+        val points =
+            jdbcTemplate.query(
+                """
+                SELECT shape_pt_sequence, shape_pt_lat, shape_pt_lon
+                FROM gtfs_shapes
+                WHERE snapshot_id = ? AND shape_id = ?
+                ORDER BY shape_pt_sequence
+                LIMIT ?
+                """.trimIndent(),
+                { rs, _ ->
+                    RouteShapePoint(
+                        lat = rs.getDouble("shape_pt_lat"),
+                        lon = rs.getDouble("shape_pt_lon"),
+                        sequence = rs.getInt("shape_pt_sequence"),
+                    )
+                },
+                snapshotId,
+                shapeId,
+                MAX_SHAPE_POINTS + 1,
+            )
+        val truncated = points.size > MAX_SHAPE_POINTS
+        return ShapeLoad(points.take(MAX_SHAPE_POINTS), truncated)
+    }
+
     private fun routeDetailMapper(): RowMapper<RouteDetailResponse> =
         RowMapper { rs: ResultSet, _: Int ->
             RouteDetailResponse(
@@ -373,4 +485,26 @@ class ScheduleQueryService(
         val snapshotId: UUID,
         val timeZone: String,
     )
+
+    private data class RouteTripPattern(
+        val tripId: String,
+        val directionId: Int?,
+        val headsign: String?,
+        val shapeId: String?,
+    )
+
+    private data class ShapeLoad(
+        val points: List<RouteShapePoint>,
+        val truncated: Boolean,
+    )
+
+    private data class DirectionsLoad(
+        val directions: List<RouteDirection>,
+        val truncated: Boolean,
+    )
+
+    companion object {
+        const val MAX_ROUTE_DIRECTIONS = 12
+        const val MAX_SHAPE_POINTS = 4000
+    }
 }

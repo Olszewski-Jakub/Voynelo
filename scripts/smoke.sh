@@ -116,6 +116,9 @@ import json
 route=json.load(open("/tmp/voynelo-smoke-route.json")) # pragma: allowlist secret
 deps=json.load(open("/tmp/voynelo-smoke-departures.json")) # pragma: allowlist secret
 assert route.get("shortName")=="B1", route
+assert route.get("directions"), route
+assert any(len(d.get("stops") or []) > 0 for d in route.get("directions") or []), route
+assert any(len(d.get("shape") or []) > 1 for d in route.get("directions") or []), route
 assert any(d.get("arrivalTime")=="25:15:00" or d.get("departureTime")=="25:15:00" for d in deps.get("departures",[])), deps
 print("route+departures ok; overnight preserved")
 PY
