@@ -25,6 +25,10 @@ fun scheduleCopy(): ScheduleCopy {
     val stopCode = stringResource(R.string.stop_code_value)
     val stopHeadsign = stringResource(R.string.stop_headsign_value)
     val blockId = stringResource(R.string.block_id_value)
+    val wheelchairAccessible = stringResource(R.string.wheelchair_accessible)
+    val wheelchairNotAccessible = stringResource(R.string.wheelchair_not_accessible)
+    val bikesAllowed = stringResource(R.string.bikes_allowed)
+    val bikesNotAllowed = stringResource(R.string.bikes_not_allowed)
     val provenance = stringResource(R.string.provenance_named)
     val cacheFetched = stringResource(R.string.cache_fetched_at)
     return ScheduleCopy(
@@ -47,6 +51,10 @@ fun scheduleCopy(): ScheduleCopy {
         stopHeadsign = { value -> String.format(Locale.US, stopHeadsign, value) },
         blockId = { value -> String.format(Locale.US, blockId, value) },
         timepointApproximate = stringResource(R.string.timepoint_approximate),
+        wheelchairAccessible = wheelchairAccessible,
+        wheelchairNotAccessible = wheelchairNotAccessible,
+        bikesAllowed = bikesAllowed,
+        bikesNotAllowed = bikesNotAllowed,
         pickupNone = stringResource(R.string.pickup_none),
         pickupPhone = stringResource(R.string.pickup_phone),
         pickupCoordinate = stringResource(R.string.pickup_coordinate),

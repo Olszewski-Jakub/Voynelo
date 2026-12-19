@@ -65,6 +65,8 @@ class JourneyLegObservationService(
             blockId = detail.blockId?.trim()?.takeIf { it.isNotEmpty() },
             fromTimepoint = publishedTimepoint(fromStop?.timepoint),
             toTimepoint = publishedTimepoint(toStop?.timepoint),
+            wheelchairAccessible = detail.wheelchairAccessible?.takeIf { it == 1 || it == 2 },
+            bikesAllowed = detail.bikesAllowed?.takeIf { it == 1 || it == 2 },
         )
     }
 
@@ -154,6 +156,10 @@ data class JourneyLegObservation(
     val fromTimepoint: Int? = null,
     /** Published alighting timepoint 0 or 1. Missing or unknown stays null. */
     val toTimepoint: Int? = null,
+    /** Published GTFS wheelchair_accessible 1 or 2. Blank, 0, and unknown stay null. */
+    val wheelchairAccessible: Int? = null,
+    /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
+    val bikesAllowed: Int? = null,
 )
 
 /** GTFS timepoint is 0 approximate or 1 exact. Blank, missing, and other values stay unpublished. */

@@ -82,6 +82,8 @@ data class JourneyLeg(
     val blockId: String? = null,
     val fromTimepoint: Int? = null,
     val toTimepoint: Int? = null,
+    val wheelchairAccessible: Int? = null,
+    val bikesAllowed: Int? = null,
 )
 
 /** Published planner timezone. Blank or missing stays absent. */

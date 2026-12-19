@@ -81,6 +81,10 @@ data class NearbyNextDeparture(
     val blockId: String? = null,
     /** Published GTFS timepoint 0 or 1 for the boarded stop. Missing or unknown stays null. */
     val timepoint: Int? = null,
+    /** Published GTFS wheelchair_accessible 1 or 2. Blank, 0, and unknown stay null. */
+    val wheelchairAccessible: Int? = null,
+    /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
+    val bikesAllowed: Int? = null,
 )
 
 data class StopDetailResponse(
@@ -213,6 +217,10 @@ data class RouteDirection(
     val tripShortName: String? = null,
     /** Published GTFS block_id of the representative trip. Blank or missing stays null. */
     val blockId: String? = null,
+    /** Published GTFS wheelchair_accessible 1 or 2. Blank, 0, and unknown stay null. */
+    val wheelchairAccessible: Int? = null,
+    /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
+    val bikesAllowed: Int? = null,
 )
 
 data class TripDetailResponse(
@@ -256,6 +264,10 @@ data class TripDetailResponse(
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     /** Published GTFS block_id. Blank or missing stays null. */
     val blockId: String? = null,
+    /** Published GTFS wheelchair_accessible 1 or 2. Blank, 0, and unknown stay null. */
+    val wheelchairAccessible: Int? = null,
+    /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
+    val bikesAllowed: Int? = null,
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
@@ -442,6 +454,10 @@ data class ScheduledDeparture(
     val blockId: String? = null,
     /** Published GTFS timepoint 0 or 1 for the boarded stop. Missing or unknown stays null. */
     val timepoint: Int? = null,
+    /** Published GTFS wheelchair_accessible 1 or 2. Blank, 0, and unknown stay null. */
+    val wheelchairAccessible: Int? = null,
+    /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
+    val bikesAllowed: Int? = null,
 )
 
 data class RouteDeparturesResponse(

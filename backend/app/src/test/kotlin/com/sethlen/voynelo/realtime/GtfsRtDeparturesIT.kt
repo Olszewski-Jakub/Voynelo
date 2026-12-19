@@ -240,6 +240,8 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].tripShortName") { value("SYN-SA-OUT") }
                 jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.departures[0].timepoint") { value(0) }
+                jsonPath("$.departures[0].wheelchairAccessible") { value(1) }
+                jsonPath("$.departures[0].bikesAllowed") { value(1) }
                 jsonPath("$.departures[0].directionId") { value(0) }
                 jsonPath("$.departures[0].dropOffType") { value(1) }
                 jsonPath("$.departures[0].headsign") { value("Harbour via Trinity") }

@@ -329,6 +329,16 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let label = publishedWheelchairLabel(next.wheelchairAccessible) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let label = publishedBikesLabel(next.bikesAllowed) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)
                     .font(.caption)
@@ -423,6 +433,16 @@ struct FavouritesScreen: View {
             }
             if let tripName = publishedTripShortName(next.tripShortName) {
                 Text(tripName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let label = publishedWheelchairLabel(next.wheelchairAccessible) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let label = publishedBikesLabel(next.bikesAllowed) {
+                Text(label)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

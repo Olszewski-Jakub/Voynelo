@@ -69,6 +69,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.blockId).isEqualTo("SYN-BLOCK-B1")
         assertThat(observation?.fromTimepoint).isEqualTo(0)
         assertThat(observation?.toTimepoint).isEqualTo(1)
+        assertThat(observation?.wheelchairAccessible).isEqualTo(1)
+        assertThat(observation?.bikesAllowed).isEqualTo(1)
     }
 
     @Test
@@ -80,6 +82,8 @@ class JourneyLegObservationServiceTest {
                 serviceDate = LocalDate.parse("2026-12-18"),
                 freshness = "LIVE_OPERATOR",
                 operates = true,
+                wheelchairAccessible = 0,
+                bikesAllowed = 0,
                 sourceTimestamp = Instant.parse("2024-12-16T16:00:00Z"),
                 receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
                 provenance = "gtfs-rt-trip-update",
@@ -125,6 +129,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.blockId).isEqualTo("SYN-BLOCK-B1")
         assertThat(observation?.fromTimepoint).isNull()
         assertThat(observation?.toTimepoint).isNull()
+        assertThat(observation?.wheelchairAccessible).isNull()
+        assertThat(observation?.bikesAllowed).isNull()
     }
 
     @Test
@@ -161,6 +167,8 @@ class JourneyLegObservationServiceTest {
         sourceTimestamp: Instant? = null,
         receivedAt: Instant? = null,
         provenance: String = "gtfs-schedule",
+        wheelchairAccessible: Int? = 1,
+        bikesAllowed: Int? = 1,
     ) = TripDetailResponse(
         id = "xx-aurora.transit/schedules/aurora:bus1",
         externalId = "aurora:bus1",
@@ -186,6 +194,8 @@ class JourneyLegObservationServiceTest {
         textColor = "FFFFFF",
         agencyName = "Aurora Transit (SYNTHETIC DEMO)",
         blockId = "SYN-BLOCK-B1",
+        wheelchairAccessible = wheelchairAccessible,
+        bikesAllowed = bikesAllowed,
         stopTimes = stops,
         shape = emptyList(),
     )

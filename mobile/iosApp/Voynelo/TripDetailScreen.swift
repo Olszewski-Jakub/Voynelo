@@ -104,6 +104,16 @@ struct TripDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let label = publishedWheelchairLabel(trip.wheelchairAccessible) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let label = publishedBikesLabel(trip.bikesAllowed) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let agencyName = publishedAgencyName(trip.agencyName) {
                         Text(agencyName)
                             .font(.caption)

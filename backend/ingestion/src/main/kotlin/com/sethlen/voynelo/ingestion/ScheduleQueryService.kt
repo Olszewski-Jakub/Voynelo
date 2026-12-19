@@ -421,6 +421,8 @@ class ScheduleQueryService(
                        t.trip_headsign AS headsign,
                        t.trip_short_name,
                        t.block_id,
+                       t.wheelchair_accessible,
+                       t.bikes_allowed,
                        t.direction_id,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -483,6 +485,8 @@ class ScheduleQueryService(
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                         blockId = publishedPlatform(rs.getString("block_id")),
                         timepoint = publishedTimepoint(rs.getObject("timepoint")),
+                        wheelchairAccessible = publishedAccessFlag(rs.getObject("wheelchair_accessible")),
+                        bikesAllowed = publishedAccessFlag(rs.getObject("bikes_allowed")),
                     )
                 },
                 *params.toTypedArray(),
@@ -549,7 +553,7 @@ class ScheduleQueryService(
         val trips =
             jdbcTemplate.query(
                 """
-                SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.block_id, t.direction_id,
+                SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.block_id, t.wheelchair_accessible, t.bikes_allowed, t.direction_id,
                        t.service_id, t.shape_id, r.canonical_id AS route_canonical_id,
                        r.route_short_name, r.route_long_name, r.route_type,
                        r.route_color, r.route_text_color, r.agency_id,
@@ -588,6 +592,8 @@ class ScheduleQueryService(
                         headsign = rs.getString("trip_headsign"),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                         blockId = publishedPlatform(rs.getString("block_id")),
+                        wheelchairAccessible = publishedAccessFlag(rs.getObject("wheelchair_accessible")),
+                        bikesAllowed = publishedAccessFlag(rs.getObject("bikes_allowed")),
                         directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                         serviceId = rs.getString("service_id"),
                         shapeId = rs.getString("shape_id"),
@@ -857,6 +863,8 @@ class ScheduleQueryService(
                        t.trip_headsign AS headsign,
                        t.trip_short_name,
                        t.block_id,
+                       t.wheelchair_accessible,
+                       t.bikes_allowed,
                        t.direction_id,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -922,6 +930,8 @@ class ScheduleQueryService(
                         timeZone = rs.getString("time_zone"),
                         blockId = publishedPlatform(rs.getString("block_id")),
                         timepoint = publishedTimepoint(rs.getObject("timepoint")),
+                        wheelchairAccessible = publishedAccessFlag(rs.getObject("wheelchair_accessible")),
+                        bikesAllowed = publishedAccessFlag(rs.getObject("bikes_allowed")),
                     )
                 },
                 *params.toTypedArray(),
@@ -1010,7 +1020,7 @@ class ScheduleQueryService(
         val trips =
             jdbcTemplate.query(
                 """
-                SELECT trip_id, direction_id, trip_headsign, trip_short_name, block_id, shape_id, service_id
+                SELECT trip_id, direction_id, trip_headsign, trip_short_name, block_id, wheelchair_accessible, bikes_allowed, shape_id, service_id
                 FROM gtfs_trips
                 WHERE snapshot_id = ? AND route_id = ?
                 ORDER BY
@@ -1026,6 +1036,8 @@ class ScheduleQueryService(
                         headsign = rs.getString("trip_headsign"),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                         blockId = publishedPlatform(rs.getString("block_id")),
+                        wheelchairAccessible = publishedAccessFlag(rs.getObject("wheelchair_accessible")),
+                        bikesAllowed = publishedAccessFlag(rs.getObject("bikes_allowed")),
                         shapeId = rs.getString("shape_id"),
                         serviceId = rs.getString("service_id"),
                     )
@@ -1069,6 +1081,8 @@ class ScheduleQueryService(
                     shapeTruncated = shapeLoad.truncated,
                     tripShortName = trip.tripShortName,
                     blockId = trip.blockId,
+                    wheelchairAccessible = trip.wheelchairAccessible,
+                    bikesAllowed = trip.bikesAllowed,
                 )
             }
         return DirectionsLoad(directions, truncated)
@@ -1307,6 +1321,12 @@ class ScheduleQueryService(
         return value.takeIf { it in 0..3 }
     }
 
+    /** GTFS wheelchair and bike flags are 1 or 2. Blank, 0, and other values stay unpublished. */
+    private fun publishedAccessFlag(raw: Any?): Int? {
+        val value = (raw as? Number)?.toInt() ?: return null
+        return value.takeIf { it == 1 || it == 2 }
+    }
+
     /** GTFS timepoint is 0 approximate or 1 exact. Blank, missing, and other values stay unpublished. */
     private fun publishedTimepoint(raw: Any?): Int? {
         val value = (raw as? Number)?.toInt() ?: return null
@@ -1328,6 +1348,8 @@ class ScheduleQueryService(
         val headsign: String?,
         val tripShortName: String?,
         val blockId: String?,
+        val wheelchairAccessible: Int?,
+        val bikesAllowed: Int?,
         val shapeId: String?,
         val serviceId: String,
     )

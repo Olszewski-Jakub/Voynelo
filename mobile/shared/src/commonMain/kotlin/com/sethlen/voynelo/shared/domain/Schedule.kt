@@ -57,6 +57,8 @@ data class NearbyNextDeparture(
     val directionId: Int? = null,
     val blockId: String? = null,
     val timepoint: Int? = null,
+    val wheelchairAccessible: Int? = null,
+    val bikesAllowed: Int? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -191,6 +193,39 @@ fun publishedApproximateTimepointLabel(
     timepoint: Int?,
     copy: ScheduleCopy = ScheduleCopy(),
 ): String? = if (timepoint == 0) copy.timepointApproximate else null
+
+
+/** Wheelchair label only for published GTFS 1 or 2. Blank, 0, and unknown stay unmarked. */
+fun publishedWheelchairLabel(
+    value: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? =
+    when (value) {
+        1 -> copy.wheelchairAccessible
+        2 -> copy.wheelchairNotAccessible
+        else -> null
+    }
+
+/** Bike label only for published GTFS 1 or 2. Blank, 0, and unknown stay unmarked. */
+fun publishedBikesLabel(
+    value: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? =
+    when (value) {
+        1 -> copy.bikesAllowed
+        2 -> copy.bikesNotAllowed
+        else -> null
+    }
+
+fun nearbyWheelchairLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedWheelchairLabel(stop.nextDeparture?.wheelchairAccessible, copy)
+
+fun nearbyBikesLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedBikesLabel(stop.nextDeparture?.bikesAllowed, copy)
 
 /** Published nearby next-departure block id. Blank or missing stays absent. */
 fun nearbyBlockIdLabel(stop: NearbyStop): String? =
@@ -381,6 +416,8 @@ data class RouteDirection(
     val realtimeStaleRejected: Boolean? = null,
     val tripShortName: String? = null,
     val blockId: String? = null,
+    val wheelchairAccessible: Int? = null,
+    val bikesAllowed: Int? = null,
 )
 
 @Serializable
@@ -414,6 +451,8 @@ data class TripDetail(
     val agencyId: String? = null,
     val agencyName: String? = null,
     val blockId: String? = null,
+    val wheelchairAccessible: Int? = null,
+    val bikesAllowed: Int? = null,
     val stopTimes: List<TripStopTime> = emptyList(),
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
@@ -543,6 +582,8 @@ data class ScheduledDeparture(
     val directionId: Int? = null,
     val blockId: String? = null,
     val timepoint: Int? = null,
+    val wheelchairAccessible: Int? = null,
+    val bikesAllowed: Int? = null,
 )
 
 @Serializable

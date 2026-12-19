@@ -21,6 +21,10 @@ import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedBlockId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyWheelchairLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
@@ -118,8 +122,12 @@ class ScheduleRepositoryTest {
                         platformCode = "CG1",
                         agencyName = "Aurora Transit (SYNTHETIC DEMO)",
                         tripShortName = "SYN-OWL",
+                        wheelchairAccessible = 1,
+                        bikesAllowed = 1,
                     ),
             )
+        assertEquals("Wheelchair accessible", nearbyWheelchairLabel(withNext))
+        assertEquals("Bikes allowed", nearbyBikesLabel(withNext))
         assertEquals("CG1", withNext.nextDeparture?.platformCode)
         assertEquals("Aurora Transit (SYNTHETIC DEMO)", nearbyAgencyNameLabel(withNext))
         assertEquals("SYN-OWL", nearbyTripShortNameLabel(withNext))
@@ -376,6 +384,15 @@ class ScheduleRepositoryTest {
             assertEquals("Europe/Dublin", route.timeZone)
             assertEquals("Harbour via Trinity", route.directions.first().headsign)
             assertEquals("SYN-WD-OUT", route.directions.first().tripShortName)
+            assertEquals(1, route.directions.first().wheelchairAccessible)
+            assertEquals(1, route.directions.first().bikesAllowed)
+            assertEquals("Wheelchair accessible", publishedWheelchairLabel(1))
+            assertEquals("Not wheelchair accessible", publishedWheelchairLabel(2))
+            assertEquals(null, publishedWheelchairLabel(0))
+            assertEquals(null, publishedWheelchairLabel(9))
+            assertEquals("Bikes allowed", publishedBikesLabel(1))
+            assertEquals("Bikes not allowed", publishedBikesLabel(2))
+            assertEquals(null, publishedBikesLabel(0))
             assertEquals(null, publishedTripShortName("  "))
             assertEquals("08:00:00", route.directions.first().stops.first().departureTime)
             assertEquals("2026-12-18T08:00:00Z", route.directions.first().stops.first().plannedDepartureAt)
@@ -548,6 +565,8 @@ class ScheduleRepositoryTest {
             assertEquals(0, trip.directionId)
             assertEquals("SYN-OWL", trip.tripShortName)
             assertEquals("SYN-BLOCK-B1", trip.blockId)
+            assertEquals(1, trip.wheelchairAccessible)
+            assertEquals(1, trip.bikesAllowed)
             assertEquals(0, trip.stopTimes.last().timepoint)
             assertEquals("BUS", trip.mode)
             assertEquals("1F6FEB", trip.color)
@@ -664,6 +683,10 @@ class ScheduleRepositoryTest {
             assertEquals("SYN-OWL", fetch.data.departures.first().tripShortName)
             assertEquals("SYN-BLOCK-B1", fetch.data.departures.first().blockId)
             assertEquals(1, fetch.data.departures.first().timepoint)
+            assertEquals(1, fetch.data.departures.first().wheelchairAccessible)
+            assertEquals(1, fetch.data.departures.first().bikesAllowed)
+            assertEquals("Wheelchair accessible", publishedWheelchairLabel(fetch.data.departures.first().wheelchairAccessible))
+            assertEquals("Bikes allowed", publishedBikesLabel(fetch.data.departures.first().bikesAllowed))
             assertEquals(null, publishedBlockId("  "))
             assertEquals("Block SYN-BLOCK-B1", publishedBlockIdLabel("SYN-BLOCK-B1"))
             assertEquals("Approximate time", publishedApproximateTimepointLabel(0))
@@ -1219,6 +1242,8 @@ class ScheduleRepositoryTest {
                   "directionId": 0,
                   "headsign": "Harbour via Trinity",
                   "tripShortName": "SYN-WD-OUT",
+                  "wheelchairAccessible": 1,
+                  "bikesAllowed": 1,
                   "tripId": "aurora:bus1:wd:out",
                   "shapeId": "aurora:shape:bus1:out",
                   "operatesOnServiceDate": true,
@@ -1291,6 +1316,8 @@ class ScheduleRepositoryTest {
               "headsign": "Harbour Night Owl (>24:00)",
               "tripShortName": "SYN-OWL",
               "blockId": "SYN-BLOCK-B1",
+              "wheelchairAccessible": 1,
+              "bikesAllowed": 1,
               "directionId": 0,
               "serviceId": "aurora:overnight",
               "shapeId": "aurora:shape:bus1:out",
@@ -1446,6 +1473,8 @@ class ScheduleRepositoryTest {
                   "tripShortName": "SYN-OWL",
                   "blockId": "SYN-BLOCK-B1",
                   "timepoint": 1,
+                  "wheelchairAccessible": 1,
+                  "bikesAllowed": 1,
                   "directionId": 0,
                   "dropOffType": 1,
                   "stopHeadsign": "Harbour via Trinity (SYNTHETIC STOP)"

@@ -43,6 +43,8 @@ import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: all
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
@@ -397,6 +399,20 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedWheelchairLabel(departure.wheelchairAccessible, scheduleCopy())?.let { label ->
+            Text(
+                label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedBikesLabel(departure.bikesAllowed, scheduleCopy())?.let { label ->
+            Text(
+                label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedPickupLabel(departure.pickupType, scheduleCopy())?.let { pickup ->
             Text(
                 pickup,
@@ -589,6 +605,20 @@ private fun RouteDirectionBlock(
     publishedBlockIdLabel(direction.blockId, scheduleCopy())?.let { block ->
         Text(
             block,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedWheelchairLabel(direction.wheelchairAccessible, scheduleCopy())?.let { label ->
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedBikesLabel(direction.bikesAllowed, scheduleCopy())?.let { label ->
+        Text(
+            label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

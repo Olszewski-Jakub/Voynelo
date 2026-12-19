@@ -221,6 +221,8 @@ class GtfsScheduleIT {
                 jsonPath("$.directions[0].tripId") { value("aurora:bus1:sa:out") }
                 jsonPath("$.directions[0].tripShortName") { value("SYN-SA-OUT") }
                 jsonPath("$.directions[0].blockId") { value("SYN-BLOCK-B1") }
+                jsonPath("$.directions[0].wheelchairAccessible") { value(1) }
+                jsonPath("$.directions[0].bikesAllowed") { value(1) }
                 jsonPath("$.directions[0].stops[0].timepoint") { value(0) }
                 jsonPath("$.directions[0].stops[1].timepoint") { value(1) }
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
@@ -324,6 +326,16 @@ class GtfsScheduleIT {
             }
 
         mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:tram1") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-18")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.directions[0].wheelchairAccessible") { value(1) }
+                jsonPath("$.directions[0].bikesAllowed") { value(2) }
+            }
+
+        mockMvc
             .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
                 accept = MediaType.APPLICATION_JSON
                 param("serviceDate", "2026-12-19")
@@ -412,6 +424,8 @@ class GtfsScheduleIT {
                 jsonPath("$.agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.tripShortName") { value("SYN-OWL") }
                 jsonPath("$.blockId") { value("SYN-BLOCK-B1") }
+                jsonPath("$.wheelchairAccessible") { value(1) }
+                jsonPath("$.bikesAllowed") { value(1) }
                 jsonPath("$.mode") { value("BUS") }
                 jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.freshness") { value("SCHEDULED") }
@@ -581,6 +595,8 @@ class GtfsScheduleIT {
                 jsonPath("$.departures[0].tripShortName") { value("SYN-OWL") }
                 jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.departures[0].timepoint") { value(1) }
+                jsonPath("$.departures[0].wheelchairAccessible") { value(1) }
+                jsonPath("$.departures[0].bikesAllowed") { value(1) }
                 jsonPath("$.departures[0].directionId") { value(0) }
                 jsonPath("$.departures[0].dropOffType") { value(0) }
                 jsonPath("$.departures[0].color") { value("1F6FEB") }

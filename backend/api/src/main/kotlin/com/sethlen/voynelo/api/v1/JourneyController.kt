@@ -48,6 +48,7 @@ class JourneyController(
                 "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. " +
                 "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
+                "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
@@ -164,6 +165,8 @@ class JourneyController(
             blockId = observation?.blockId,
             fromTimepoint = observation?.fromTimepoint,
             toTimepoint = observation?.toTimepoint,
+            wheelchairAccessible = observation?.wheelchairAccessible,
+            bikesAllowed = observation?.bikesAllowed,
         )
     }
 }
@@ -259,6 +262,10 @@ data class JourneyLegHttp(
     val fromTimepoint: Int? = null,
     /** Published alighting timepoint 0 or 1. Missing or unknown stays null. */
     val toTimepoint: Int? = null,
+    /** Published GTFS wheelchair_accessible 1 or 2. Blank, 0, and unknown stay null. */
+    val wheelchairAccessible: Int? = null,
+    /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
+    val bikesAllowed: Int? = null,
 )
 
 data class JourneyGeometryPointHttp(

@@ -87,6 +87,8 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var directionId: Int? = nil
     var blockId: String? = nil
     var timepoint: Int? = nil
+    var wheelchairAccessible: Int? = nil
+    var bikesAllowed: Int? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -199,6 +201,31 @@ func publishedBlockId(_ raw: String?) -> String? {
 func publishedBlockIdLabel(_ raw: String?) -> String? {
     guard let block = publishedBlockId(raw) else { return nil }
     return L10n.format("block_id_value", block)
+}
+
+
+func publishedWheelchairLabel(_ value: Int?) -> String? {
+    switch value {
+    case 1: return L10n.t("wheelchair_accessible")
+    case 2: return L10n.t("wheelchair_not_accessible")
+    default: return nil
+    }
+}
+
+func publishedBikesLabel(_ value: Int?) -> String? {
+    switch value {
+    case 1: return L10n.t("bikes_allowed")
+    case 2: return L10n.t("bikes_not_allowed")
+    default: return nil
+    }
+}
+
+func nearbyWheelchairLabel(_ stop: NearbyStop) -> String? {
+    publishedWheelchairLabel(stop.nextDeparture?.wheelchairAccessible)
+}
+
+func nearbyBikesLabel(_ stop: NearbyStop) -> String? {
+    publishedBikesLabel(stop.nextDeparture?.bikesAllowed)
 }
 
 func publishedApproximateTimepointLabel(_ timepoint: Int?) -> String? {
@@ -449,6 +476,8 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var directionId: Int? = nil
     var blockId: String? = nil
     var timepoint: Int? = nil
+    var wheelchairAccessible: Int? = nil
+    var bikesAllowed: Int? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }
@@ -566,6 +595,8 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     var realtimeStaleRejected: Bool? = nil
     var tripShortName: String? = nil
     var blockId: String? = nil
+    var wheelchairAccessible: Int? = nil
+    var bikesAllowed: Int? = nil
 
     var id: String { tripId }
 
@@ -588,7 +619,9 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             realtimeApplied: realtimeApplied,
             realtimeStaleRejected: realtimeStaleRejected,
             tripShortName: tripShortName,
-            blockId: blockId
+            blockId: blockId,
+            wheelchairAccessible: wheelchairAccessible,
+            bikesAllowed: bikesAllowed
         )
     }
 
@@ -611,7 +644,9 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             realtimeApplied: realtimeApplied,
             realtimeStaleRejected: realtimeStaleRejected,
             tripShortName: tripShortName,
-            blockId: blockId
+            blockId: blockId,
+            wheelchairAccessible: wheelchairAccessible,
+            bikesAllowed: bikesAllowed
         )
     }
 }
@@ -646,6 +681,8 @@ struct TripDetailResponse: Decodable, Sendable {
     var agencyId: String? = nil
     var agencyName: String? = nil
     var blockId: String? = nil
+    var wheelchairAccessible: Int? = nil
+    var bikesAllowed: Int? = nil
     let stopTimes: [TripStopTime]?
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
@@ -682,6 +719,8 @@ struct TripDetailResponse: Decodable, Sendable {
             agencyId: agencyId,
             agencyName: agencyName,
             blockId: blockId,
+            wheelchairAccessible: wheelchairAccessible,
+            bikesAllowed: bikesAllowed,
             stopTimes: stopTimes,
             stopTimesTruncated: truncated,
             shape: shape,
@@ -720,6 +759,8 @@ struct TripDetailResponse: Decodable, Sendable {
             agencyId: agencyId,
             agencyName: agencyName,
             blockId: blockId,
+            wheelchairAccessible: wheelchairAccessible,
+            bikesAllowed: bikesAllowed,
             stopTimes: stopTimes,
             stopTimesTruncated: stopTimesTruncated,
             shape: shape,
@@ -870,6 +911,8 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var blockId: String? = nil
     var fromTimepoint: Int? = nil
     var toTimepoint: Int? = nil
+    var wheelchairAccessible: Int? = nil
+    var bikesAllowed: Int? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

@@ -93,6 +93,8 @@ class NearbyDeparturesEnricher(
                     directionId = next.directionId,
                     blockId = next.blockId,
                     timepoint = next.timepoint,
+                    wheelchairAccessible = next.wheelchairAccessible,
+                    bikesAllowed = next.bikesAllowed,
                 ),
         )
     }

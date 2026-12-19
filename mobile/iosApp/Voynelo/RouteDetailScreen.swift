@@ -216,6 +216,16 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let label = publishedWheelchairLabel(row.wheelchairAccessible) {
+                                Text(label)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if let label = publishedBikesLabel(row.bikesAllowed) {
+                                Text(label)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let pickup = publishedPickupLabel(row.pickupType) {
                                 Text(pickup)
                                     .font(.caption)
@@ -313,6 +323,16 @@ struct RouteDetailScreen: View {
                     }
                     if let block = publishedBlockIdLabel(direction.blockId) {
                         Text(block)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let label = publishedWheelchairLabel(direction.wheelchairAccessible) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let label = publishedBikesLabel(direction.bikesAllowed) {
+                        Text(label)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

@@ -41,6 +41,8 @@ import com.sethlen.voynelo.shared.domain.FavouriteStopBoard // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allowlist secret
@@ -359,6 +361,20 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    publishedWheelchairLabel(board.next?.wheelchairAccessible, scheduleCopy())?.let { label ->
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedBikesLabel(board.next?.bikesAllowed, scheduleCopy())?.let { label ->
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedProvenanceLabel(board.next?.provenance, scheduleCopy())?.let { provenance ->
         Text(
             provenance,
@@ -453,6 +469,20 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
     publishedTripShortName(board.next?.tripShortName)?.let { tripName ->
         Text(
             tripName,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedWheelchairLabel(board.next?.wheelchairAccessible, scheduleCopy())?.let { label ->
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedBikesLabel(board.next?.bikesAllowed, scheduleCopy())?.let { label ->
+        Text(
+            label,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

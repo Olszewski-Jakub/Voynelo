@@ -216,6 +216,16 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let label = publishedWheelchairLabel(row.wheelchairAccessible) {
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let label = publishedBikesLabel(row.bikesAllowed) {
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let pickup = publishedPickupLabel(row.pickupType) {
                     Text(pickup)
                         .font(.caption)
