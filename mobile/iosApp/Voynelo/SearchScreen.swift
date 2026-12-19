@@ -4,6 +4,7 @@ struct SearchScreen: View {
     @State private var query = ""
     @State private var phase: LoadPhase<SearchResponse>? = nil
     @State private var searchTask: Task<Void, Never>?
+    @State private var loadingMore = false // pragma: allowlist secret
 
     var body: some View {
         NavigationStack {
@@ -92,6 +93,12 @@ struct SearchScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
+                }
+                if response.stopsTruncated == true || response.routesTruncated == true {
+                    Button(loadingMore ? L10n.t("search_loading") : L10n.t("search_load_more")) {
+                        Task { await loadMore(response) }
+                    }
+                    .disabled(loadingMore)
                 }
                 if !response.stops.isEmpty {
                     Section(L10n.t("section_stops")) {
@@ -182,5 +189,48 @@ struct SearchScreen: View {
         }
         searchTask = task
         await task.value
+    }
+
+    @MainActor
+    private func loadMore(_ current: SearchResponse) async {
+        guard !loadingMore else { return }
+        let stopsTruncated = current.stopsTruncated == true
+        let routesTruncated = current.routesTruncated == true
+        guard stopsTruncated || routesTruncated else { return }
+        let stopOffset = current.stops.count
+        let routeOffset = current.routes.count
+        guard stopOffset <= 10_000, routeOffset <= 10_000 else { return }
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        loadingMore = true
+        defer { loadingMore = false } // pragma: allowlist secret
+        do {
+            let page = try await VoyneloApiClient.shared.search( // pragma: allowlist secret
+                query: trimmed,
+                stopOffset: stopOffset,
+                routeOffset: routeOffset
+            ) // pragma: allowlist secret
+            guard query.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed else { return }
+            var stops = current.stops
+            var routes = current.routes
+            if stopsTruncated {
+                let seen = Set(stops.map(\.id))
+                stops.append(contentsOf: page.stops.filter { !seen.contains($0.id) })
+            }
+            if routesTruncated {
+                let seen = Set(routes.map(\.id))
+                routes.append(contentsOf: page.routes.filter { !seen.contains($0.id) })
+            }
+            phase = .content(
+                SearchResponse(
+                    query: current.query,
+                    stops: stops,
+                    routes: routes,
+                    stopsTruncated: stopsTruncated && page.stopsTruncated == true,
+                    routesTruncated: routesTruncated && page.routesTruncated == true
+                )
+            )
+        } catch {
+            phase = .content(current)
+        }
     }
 }

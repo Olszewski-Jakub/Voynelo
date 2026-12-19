@@ -22,10 +22,13 @@ class SearchController(
             "Prefers published snapshots for the default region's providers when any exist; " +
                 "otherwise falls back to other published snapshots. " +
                 "Stops and routes are each capped by limit (1 to 100). " +
-                "stopsTruncated and routesTruncated are true when more matches exist.",
+                "stopOffset and routeOffset skip earlier matches in each list. " +
+                "stopsTruncated and routesTruncated are true when more matches exist past that page.",
     )
     fun search(
         @RequestParam q: String,
         @RequestParam(defaultValue = "25") limit: Int,
-    ): SearchResponse = scheduleQueryService.search(q, limit)
+        @RequestParam(defaultValue = "0") stopOffset: Int,
+        @RequestParam(defaultValue = "0") routeOffset: Int,
+    ): SearchResponse = scheduleQueryService.search(q, limit, stopOffset, routeOffset)
 }

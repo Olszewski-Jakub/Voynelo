@@ -94,9 +94,15 @@ paths:
         - name: limit
           in: query
           schema: { type: integer, default: 25, minimum: 1, maximum: 100 }
+        - name: stopOffset
+          in: query
+          schema: { type: integer, default: 0, minimum: 0, maximum: 10000 }
+        - name: routeOffset
+          in: query
+          schema: { type: integer, default: 0, minimum: 0, maximum: 10000 }
       responses:
         "200":
-          description: Matching stops and routes. stopsTruncated and routesTruncated are true when more matches exist past the requested limit.
+          description: Matching stops and routes. stopsTruncated and routesTruncated are true when more matches exist past the requested page.
         "400":
           description: Invalid query
   /v1/routes/{providerId}/{feedId}/{externalId}:

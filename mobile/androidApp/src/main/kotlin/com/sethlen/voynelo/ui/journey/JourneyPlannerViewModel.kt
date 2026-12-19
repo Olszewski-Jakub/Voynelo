@@ -99,6 +99,8 @@ sealed interface PlannerSearchState {
     data class Results(
         val stops: List<SearchStopHit>,
         val stopsTruncated: Boolean = false, // pragma: allowlist secret
+        val fetchedStopCount: Int = stops.size,
+        val loadingMore: Boolean = false, // pragma: allowlist secret
     ) : PlannerSearchState
 }
 
@@ -119,6 +121,7 @@ class JourneyPlannerViewModel(
     private val _search = MutableStateFlow<PlannerSearchState>(PlannerSearchState.Idle)
     val search: StateFlow<PlannerSearchState> = _search.asStateFlow()
     private var searchJob: Job? = null
+    private var plannerSearchQuery = ""
 
     private val _disruptions = MutableStateFlow<PlannerDisruptionState>(PlannerDisruptionState.Idle)
     val disruptions: StateFlow<PlannerDisruptionState> = _disruptions.asStateFlow()
@@ -176,6 +179,7 @@ class JourneyPlannerViewModel(
 
     fun searchStops(query: String) {
         val trimmed = query.trim()
+        plannerSearchQuery = trimmed
         searchJob?.cancel()
         if (trimmed.length < 2) {
             _search.value = PlannerSearchState.Idle
@@ -189,12 +193,13 @@ class JourneyPlannerViewModel(
                     onSuccess = { response ->
                         val stops = response.stops.filter { it.lat != null && it.lon != null }
                         _search.value =
-                            if (stops.isEmpty()) {
+                            if (stops.isEmpty() && !response.stopsTruncated) {
                                 PlannerSearchState.Empty(trimmed)
                             } else {
                                 PlannerSearchState.Results(
                                     stops = stops,
                                     stopsTruncated = response.stopsTruncated,
+                                    fetchedStopCount = response.stops.size,
                                 )
                             }
                     },
@@ -211,6 +216,38 @@ class JourneyPlannerViewModel(
                                 }
                             } ?: (throwable.message ?: "Search failed")
                         _search.value = PlannerSearchState.Error(message)
+                    },
+                )
+            }
+    }
+
+    fun loadMoreStops() {
+        val current = _search.value as? PlannerSearchState.Results ?: return
+        if (current.loadingMore || !current.stopsTruncated) return
+        if (current.fetchedStopCount > SearchScheduleUseCase.MAX_OFFSET) return
+        val query = plannerSearchQuery
+        if (query.length < 2) return
+        _search.value = current.copy(loadingMore = true)
+        searchJob?.cancel()
+        searchJob =
+            viewModelScope.launch {
+                searchSchedule(query, stopOffset = current.fetchedStopCount).fold(
+                    onSuccess = { response ->
+                        val latest = _search.value as? PlannerSearchState.Results ?: return@fold
+                        if (plannerSearchQuery != query) return@fold
+                        val merged =
+                            (latest.stops + response.stops.filter { it.lat != null && it.lon != null })
+                                .distinctBy { it.id }
+                        _search.value =
+                            PlannerSearchState.Results(
+                                stops = merged,
+                                stopsTruncated = response.stopsTruncated,
+                                fetchedStopCount = latest.fetchedStopCount + response.stops.size,
+                            )
+                    },
+                    onFailure = {
+                        val latest = _search.value as? PlannerSearchState.Results ?: return@fold
+                        _search.value = latest.copy(loadingMore = false) // pragma: allowlist secret
                     },
                 )
             }

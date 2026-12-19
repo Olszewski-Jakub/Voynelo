@@ -28,6 +28,8 @@ interface ScheduleRepository {
     suspend fun search(
         q: String,
         limit: Int = SearchScheduleUseCase.DEFAULT_LIMIT,
+        stopOffset: Int = 0,
+        routeOffset: Int = 0,
     ): Result<SearchResponse>
 
     suspend fun routeDetail(
@@ -91,12 +93,16 @@ class KtorScheduleRepository(
     override suspend fun search(
         q: String,
         limit: Int,
+        stopOffset: Int,
+        routeOffset: Int,
     ): Result<SearchResponse> =
         try {
             val response =
                 client.get("v1/search") {
                     parameter("q", q)
                     parameter("limit", limit)
+                    parameter("stopOffset", stopOffset)
+                    parameter("routeOffset", routeOffset)
                 }
             if (!response.status.isSuccess()) {
                 Result.failure(httpError(response.status.value, response.bodyAsText()))

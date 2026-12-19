@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -265,6 +266,14 @@ fun JourneyPlannerScreen(
                         Text(localizedKnownCopy(result.message), modifier = Modifier.padding(top = 12.dp))
                     is PlannerSearchState.Results ->
                         LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
+                            if (result.stops.isEmpty()) {
+                                item {
+                                    Text(
+                                        stringResource(R.string.plan_no_stop_match, stopQuery),
+                                        modifier = Modifier.padding(bottom = 8.dp),
+                                    )
+                                }
+                            }
                             if (result.stopsTruncated) {
                                 item {
                                     Text(
@@ -272,6 +281,18 @@ fun JourneyPlannerScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         modifier = Modifier.padding(bottom = 8.dp),
                                     )
+                                }
+                                item {
+                                    TextButton(
+                                        onClick = viewModel::loadMoreStops,
+                                        enabled = !result.loadingMore,
+                                    ) {
+                                        Text(
+                                            stringResource(
+                                                if (result.loadingMore) R.string.search_loading else R.string.search_load_more,
+                                            ),
+                                        )
+                                    }
                                 }
                             }
                             items(result.stops, key = { it.id }) { stop ->

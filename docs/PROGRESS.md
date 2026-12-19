@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — search marks truncated stop and route matches <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — search pages later stop and route matches <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Search paging:** `GET /v1/search` accepts `stopOffset` and `routeOffset`, each capped at 10000. Android and iOS search and planner screens can load the next page when a list is truncated. Live Aurora search `q=a&limit=1` returns College Green and B1. The next page returns Harbour Terminal and T1, and routes are no longer truncated. `stopOffset=10001` returns 400. Shared unit tests 75 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. Catalogs 648/648. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Search truncation honesty:** `GET /v1/search` returns `stopsTruncated` and `routesTruncated` when more published matches exist past the requested limit. Android and iOS search now request 100 matches, and the search and planner screens say when the list is incomplete. Live Aurora search `q=a&limit=1` returns College Green and B1 with both flags set. `q=Harbour` and `q=a&limit=100` stay untruncated. Shared unit tests 74 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. Catalogs 647/647. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Explicit timetable paging:** `GET /v1/stops/.../departures` accepts `offset` when `serviceDate` or `afterSeconds` is set. A current board with `offset` and no date stays 400. Saturday College Green `limit=1&offset=1` returns Night Owl `23:45:00` after cancelled `09:00:00`. Android and iOS departure requests now use limit 200, and an explicit service date reads later pages until a short page or 2000 rows. Shared `ScheduleRepositoryTest` joins a full 200-row page with the next row. Shared unit tests 73 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Current board page scan:** The default current departure board and nearby next departure now read later schedule pages when earlier rows are already past. One schedule page stays capped at 200 rows, and the current-board scan stops at 2000 rows. A unit test with 200 past Saturday rows still returns Night Owl `23:45:00` from the next page. `GtfsScheduleIT` reads the second Saturday College Green row with offset 1. Saturday afternoon live boards stay Night Owl `23:45:00` at College Green and overnight `25:15:00` at Harbour. `DeparturesMergeServiceTest` 2 PASS. `GtfsScheduleIT` 8 PASS. `GtfsRtDeparturesIT` 7 PASS. Live NTA polling stays off.
@@ -97,6 +98,16 @@ Updated: 19 December 2026 (Europe/Dublin) — search marks truncated stop and ro
 
 | Gate | Result |
 | --- | --- |
+| `GtfsScheduleIT` (search paging) | PASS — 8 tests, 0 failures; `q=a&limit=1` returns College Green and B1; offsets 1 return Harbour Terminal and T1; `stopOffset=10001` is 400 |
+| Shared `ScheduleRepositoryTest` (search paging) | PASS — default search sends stop and route offset 0; a later page sends offset 1 |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (search paging) | PASS — shared 75 / Android 65, 0 failures |
+| `scripts/check-string-catalogs.sh` (search paging) | PASS — 648 Android keys and 648 iOS keys |
+| `scripts/check-ios-pbxproj.sh` (search paging) | PASS — 32 Swift sources |
+| Compose search paging | PASS — live first page College Green and B1; second page Harbour Terminal and T1; bad offset 400; OTP UP; live polling off |
+| `gitleaks detect --no-git` (search paging) | PASS — no leaks |
+| iOS `xcodebuild` (search paging) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (search paging) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `GtfsScheduleIT` (search truncation) | PASS — 8 tests, 0 failures; `q=a&limit=1` sets `stopsTruncated` and `routesTruncated`; Harbour search leaves both unset |
 | Shared `ScheduleRepositoryTest` (search truncation) | PASS — default search requests limit 100 and maps both truncation flags |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (search truncation) | PASS — shared 74 / Android 65, 0 failures |

@@ -13,6 +13,8 @@ private struct PlannerStopPicker: View {
     @State private var query = ""
     @State private var stops: [SearchStopHit] = []
     @State private var stopsTruncated = false // pragma: allowlist secret
+    @State private var fetchedStopCount = 0
+    @State private var loadingMore = false // pragma: allowlist secret
     @State private var message = L10n.t("plan_min_chars")
     @State private var searchTask: Task<Void, Never>?
 
@@ -29,12 +31,17 @@ private struct PlannerStopPicker: View {
                 if stops.isEmpty {
                     Text(message)
                         .foregroundStyle(.secondary)
-                } else {
-                    if stopsTruncated {
-                        Text(L10n.t("search_stops_truncated"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                }
+                if stopsTruncated {
+                    Text(L10n.t("search_stops_truncated"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button(loadingMore ? L10n.t("search_loading") : L10n.t("search_load_more")) {
+                        Task { await loadMoreStops() }
                     }
+                    .disabled(loadingMore)
+                }
+                if !stops.isEmpty {
                     ForEach(stops) { stop in
                         Button {
                             onPick(stop)
@@ -65,6 +72,7 @@ private struct PlannerStopPicker: View {
         guard trimmed.count >= 2 else {
             stops = []
             stopsTruncated = false // pragma: allowlist secret
+            fetchedStopCount = 0
             message = L10n.t("plan_min_chars")
             return
         }
@@ -74,12 +82,40 @@ private struct PlannerStopPicker: View {
             let response = try await VoyneloApiClient.shared.search(query: trimmed) // pragma: allowlist secret
             stops = response.stops.filter { $0.lat != nil && $0.lon != nil }
             stopsTruncated = response.stopsTruncated == true
+            fetchedStopCount = response.stops.count
             message = stops.isEmpty ? L10n.format("plan_no_stop_match", trimmed) : ""
         } catch is CancellationError {
             return
         } catch {
             stops = []
             stopsTruncated = false // pragma: allowlist secret
+            fetchedStopCount = 0
+            message = error.localizedDescription
+        }
+    }
+
+    @MainActor
+    private func loadMoreStops() async {
+        guard !loadingMore, stopsTruncated, fetchedStopCount <= 10_000 else { return }
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2 else { return }
+        loadingMore = true
+        defer { loadingMore = false } // pragma: allowlist secret
+        do {
+            let response = try await VoyneloApiClient.shared.search( // pragma: allowlist secret
+                query: trimmed,
+                stopOffset: fetchedStopCount
+            ) // pragma: allowlist secret
+            guard query.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed else { return }
+            let seen = Set(stops.map(\.id))
+            let extra = response.stops.filter { $0.lat != nil && $0.lon != nil && !seen.contains($0.id) }
+            stops.append(contentsOf: extra)
+            fetchedStopCount += response.stops.count
+            stopsTruncated = response.stopsTruncated == true
+            if stops.isEmpty {
+                message = L10n.format("plan_no_stop_match", trimmed)
+            }
+        } catch {
             message = error.localizedDescription
         }
     }

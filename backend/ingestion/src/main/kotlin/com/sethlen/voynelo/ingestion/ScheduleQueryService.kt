@@ -136,10 +136,14 @@ class ScheduleQueryService(
     fun search(
         query: String,
         limit: Int = 25,
+        stopOffset: Int = 0,
+        routeOffset: Int = 0,
     ): SearchResponse {
         val q = query.trim()
         require(q.length in 1..100) { "q must be between 1 and 100 characters" }
         require(limit in 1..100) { "limit must be between 1 and 100" }
+        require(stopOffset in 0..MAX_SEARCH_OFFSET) { "stopOffset must be between 0 and $MAX_SEARCH_OFFSET" }
+        require(routeOffset in 0..MAX_SEARCH_OFFSET) { "routeOffset must be between 0 and $MAX_SEARCH_OFFSET" }
         val like = "%${q.lowercase()}%"
         val (providerClause, providerArgs) = publishedScheduleScope.sqlAndArgs()
 
@@ -147,6 +151,7 @@ class ScheduleQueryService(
         val stopArgs = mutableListOf<Any>(like, like, like)
         stopArgs.addAll(providerArgs)
         stopArgs += fetchLimit
+        stopArgs += stopOffset
 
         val stopRows =
             jdbcTemplate.query(
@@ -162,7 +167,7 @@ class ScheduleQueryService(
                   )
                   $providerClause
                 ORDER BY s.stop_name ASC
-                LIMIT ?
+                LIMIT ? OFFSET ?
                 """.trimIndent(),
                 { rs, _ ->
                     SearchStopHit(
@@ -180,6 +185,7 @@ class ScheduleQueryService(
         val routeArgs = mutableListOf<Any>(like, like, like, like)
         routeArgs.addAll(providerArgs)
         routeArgs += fetchLimit
+        routeArgs += routeOffset
 
         val routeRows =
             jdbcTemplate.query(
@@ -197,7 +203,7 @@ class ScheduleQueryService(
                   )
                   $providerClause
                 ORDER BY coalesce(r.route_short_name, r.route_long_name, r.route_id) ASC
-                LIMIT ?
+                LIMIT ? OFFSET ?
                 """.trimIndent(),
                 { rs, _ ->
                     SearchRouteHit(
@@ -836,5 +842,6 @@ class ScheduleQueryService(
         const val MAX_TRIP_STOPS = 400
         const val MAX_STOP_ROUTES = 40
         const val MAX_DEPARTURE_OFFSET = 10_000
+        const val MAX_SEARCH_OFFSET = 10_000
     }
 }

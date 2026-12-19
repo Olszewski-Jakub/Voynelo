@@ -292,6 +292,8 @@ private class FakeSchedule(
     override suspend fun search(
         q: String,
         limit: Int,
+        stopOffset: Int,
+        routeOffset: Int,
     ): Result<SearchResponse> = Result.failure(UnsupportedOperationException())
 
     override suspend fun routeDetail(

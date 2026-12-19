@@ -121,6 +121,35 @@ class GtfsScheduleIT {
                 jsonPath("$.routes.length()") { value(1) }
                 jsonPath("$.stopsTruncated") { value(true) }
                 jsonPath("$.routesTruncated") { value(true) }
+                jsonPath("$.stops[0].name") { value("Aurora College Green") }
+                jsonPath("$.routes[0].shortName") { value("B1") }
+            }
+
+        mockMvc
+            .get("/v1/search") {
+                param("q", "a")
+                param("limit", "1")
+                param("stopOffset", "1")
+                param("routeOffset", "1")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.stops.length()") { value(1) }
+                jsonPath("$.routes.length()") { value(1) }
+                jsonPath("$.stops[0].name") { value("Aurora Harbour Terminal") }
+                jsonPath("$.routes[0].shortName") { value("T1") }
+                jsonPath("$.stopsTruncated") { value(true) }
+                jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
+            }
+
+        mockMvc
+            .get("/v1/search") {
+                param("q", "a")
+                param("limit", "1")
+                param("stopOffset", "10001")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isBadRequest() }
             }
 
         mockMvc

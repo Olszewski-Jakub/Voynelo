@@ -171,9 +171,13 @@ class ScheduleRepositoryTest {
     fun `default search requests one hundred matches and keeps truncation flags`() =
         runTest {
             var requestedLimit: String? = null
+            var requestedStopOffset: String? = null
+            var requestedRouteOffset: String? = null
             val engine =
                 MockEngine { request ->
                     requestedLimit = request.url.parameters["limit"]
+                    requestedStopOffset = request.url.parameters["stopOffset"]
+                    requestedRouteOffset = request.url.parameters["routeOffset"]
                     respond(
                         content = SEARCH_TRUNCATED_JSON,
                         status = HttpStatusCode.OK,
@@ -191,8 +195,38 @@ class ScheduleRepositoryTest {
                     KtorScheduleRepository(client, InMemoryScheduleCache(), clock),
                 )("Harbour").getOrThrow()
             assertEquals("100", requestedLimit)
+            assertEquals("0", requestedStopOffset)
+            assertEquals("0", requestedRouteOffset)
             assertEquals(true, search.stopsTruncated)
             assertEquals(true, search.routesTruncated)
+        }
+
+    @Test
+    fun `search page requests the next stop and route offsets`() =
+        runTest {
+            var requestedStopOffset: String? = null
+            var requestedRouteOffset: String? = null
+            val engine =
+                MockEngine { request ->
+                    requestedStopOffset = request.url.parameters["stopOffset"]
+                    requestedRouteOffset = request.url.parameters["routeOffset"]
+                    respond(
+                        content = SEARCH_TRUNCATED_JSON,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            val client =
+                HttpClient(engine) {
+                    install(ContentNegotiation) {
+                        json(Json { ignoreUnknownKeys = true })
+                    }
+                }
+            SearchScheduleUseCase(
+                KtorScheduleRepository(client, InMemoryScheduleCache(), clock),
+            )("Harbour", stopOffset = 1, routeOffset = 1).getOrThrow()
+            assertEquals("1", requestedStopOffset)
+            assertEquals("1", requestedRouteOffset)
         }
 
     @Test
