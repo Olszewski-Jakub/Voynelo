@@ -230,7 +230,11 @@ struct FavouritesScreen: View {
                     favouriteDepartureCaption(board: stopBoards[stop.id])
                 }
             }
-            .accessibilityLabel(L10n.format("favourite_stop_a11y", stop.name))
+            .accessibilityLabel(
+                [L10n.format("favourite_stop_a11y", stop.name), favouriteStopSpokenCaption(stopBoards[stop.id])]
+                    .compactMap { $0 }
+                    .joined(separator: ". ")
+            )
             .accessibilityHint(L10n.t("favourite_stop_hint"))
             favouriteNextDepartureLinks(board: stopBoards[stop.id], includeRoute: true)
 
@@ -283,7 +287,11 @@ struct FavouritesScreen: View {
                     favouriteRouteDepartureCaption(board: routeBoards[route.id])
                 }
             }
-            .accessibilityLabel(L10n.format("favourite_route_a11y", route.displayName))
+            .accessibilityLabel(
+                [L10n.format("favourite_route_a11y", route.displayName), favouriteRouteSpokenCaption(routeBoards[route.id])]
+                    .compactMap { $0 }
+                    .joined(separator: ". ")
+            )
             .accessibilityHint(L10n.t("favourite_route_hint"))
             favouriteNextDepartureLinks(board: routeBoards[route.id], includeRoute: false) // pragma: allowlist secret
 
@@ -330,7 +338,11 @@ struct FavouritesScreen: View {
                         favouriteDepartureCaption(board: destinationBoards[destination.id])
                     }
                 }
-                .accessibilityLabel(L10n.format("favourite_destination_a11y", destination.name))
+                .accessibilityLabel(
+                    [L10n.format("favourite_destination_a11y", destination.name), favouriteStopSpokenCaption(destinationBoards[destination.id])]
+                        .compactMap { $0 }
+                        .joined(separator: ". ")
+                )
                 .accessibilityHint(L10n.t("favourite_stop_hint"))
                 favouriteNextDepartureLinks(board: destinationBoards[destination.id], includeRoute: true)
             } else {
@@ -801,5 +813,57 @@ struct FavouritesScreen: View {
             }
         }
         .foregroundStyle(.secondary)
+    }
+
+    private func favouriteStopSpokenCaption(_ board: FavouriteStopBoard?) -> String? {
+        favouriteSpokenCaption(board, routeStyle: false) // pragma: allowlist secret
+    }
+
+    private func favouriteRouteSpokenCaption(_ board: FavouriteStopBoard?) -> String? {
+        favouriteSpokenCaption(board, routeStyle: true)
+    }
+
+    private func favouriteSpokenCaption(_ board: FavouriteStopBoard?, routeStyle: Bool) -> String? {
+        if board == nil || board?.loading == true {
+            return L10n.t("loading_departures")
+        }
+        if board?.unavailable == true {
+            return L10n.t("favourite_departure_unavailable")
+        }
+        guard let next = board?.next else {
+            return L10n.t("nearby_no_remaining")
+        }
+        let line: String
+        if routeStyle {
+            let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedStopHeadsign = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? trimmedStopHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? next.routeShortName
+                ?? next.routeId
+            line = L10n.format("favourite_next_departure", headsign, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel)
+        } else {
+            let trimmedRoute = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let route = trimmedRoute.flatMap { $0.isEmpty ? nil : $0 }
+                ?? next.routeId.split(separator: "/").last.map(String.init)
+                ?? next.routeId
+            let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedStopHeadsign = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? trimmedStopHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+            let routeLabel = headsign.map { "\(route) · \($0)" } ?? route
+            line = L10n.format("favourite_next_departure", routeLabel, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel)
+        }
+        var parts = [line]
+        if let mode = publishedModeLabel(next.mode) {
+            parts.append(L10n.format("mode_named", mode))
+        }
+        if let planned = publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt) {
+            parts.append(L10n.format("planned_named", planned))
+        }
+        if board?.fromCache == true || board?.scheduleCacheStale == true {
+            parts.append(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+        }
+        return parts.joined(separator: ". ")
     }
 }

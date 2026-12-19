@@ -298,7 +298,9 @@ private fun FavouriteStopRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
 ) {
-    val stopA11y = stringResource(R.string.favourite_stop_a11y, stop.name)
+    val stopA11y =
+        listOf(stringResource(R.string.favourite_stop_a11y, stop.name), favouriteStopSpokenCaption(board))
+            .joinToString(". ")
     val moveUpA11y = stringResource(R.string.move_up, stop.name)
     val moveDownA11y = stringResource(R.string.move_down, stop.name)
     val removeA11y = stringResource(R.string.remove_named_favourite, stop.name)
@@ -862,6 +864,73 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
 }
 
 @Composable
+private fun favouriteStopSpokenCaption(board: FavouriteStopBoard?): String =
+    favouriteSpokenCaption(board, routeStyle = false) // pragma: allowlist secret
+
+@Composable
+private fun favouriteRouteSpokenCaption(board: FavouriteStopBoard?): String =
+    favouriteSpokenCaption(board, routeStyle = true) // pragma: allowlist secret
+
+@Composable
+private fun favouriteSpokenCaption(
+    board: FavouriteStopBoard?,
+    routeStyle: Boolean,
+): String {
+    if (board == null || board.loading) {
+        return stringResource(R.string.loading_departures)
+    }
+    if (board.unavailable) {
+        return stringResource(R.string.favourite_departure_unavailable)
+    }
+    val next = board.next ?: return stringResource(R.string.nearby_no_remaining)
+    val clock =
+        departureBoardTimeLabel(
+            departureTime = next.departureTime,
+            scheduledDepartureTime = next.scheduledDepartureTime,
+            delaySeconds = next.delaySeconds,
+            freshness = next.freshness,
+            copy = scheduleCopy(),
+        )
+    val countdown =
+        departureCountdownLabel(
+            departureCountdownMinutes(
+                freshness = next.freshness,
+                plannedDepartureAt = next.plannedDepartureAt,
+                estimatedDepartureAt = next.estimatedDepartureAt,
+                nowEpochMs = System.currentTimeMillis(),
+            ),
+            scheduleCopy(),
+        )
+    val time = if (countdown == null) clock else "$countdown · $clock"
+    val freshness = publishedFreshnessLabel(next.freshness, scheduleCopy())
+    val line =
+        if (routeStyle) {
+            val headsign =
+                next.headsign?.takeIf { it.isNotBlank() }
+                    ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
+                    ?: next.routeShortName
+                    ?: next.routeId.substringAfterLast('/')
+            stringResource(R.string.favourite_next_departure, headsign, time, freshness)
+        } else {
+            val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
+            val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
+            val routeLabel = if (headsign == null) route else "$route · $headsign"
+            stringResource(R.string.favourite_next_departure, routeLabel, time, freshness)
+        }
+    val parts = mutableListOf(line)
+    publishedModeLabel(next.mode, scheduleCopy())?.let { mode ->
+        parts += stringResource(R.string.mode_named, mode)
+    }
+    publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt)?.let { planned ->
+        parts += stringResource(R.string.planned_named, planned)
+    }
+    if (board.fromCache || board.scheduleCacheStale) {
+        parts += cachedScheduleTimestampLabel(board.fetchedAtEpochMs, board.timeZone, scheduleCopy())
+    }
+    return parts.joinToString(". ")
+}
+
+@Composable
 private fun FavouriteCachedTimestamp(board: FavouriteStopBoard) {
     if (board.fromCache || board.scheduleCacheStale) {
         val timestamp = cachedScheduleTimestampLabel(board.fetchedAtEpochMs, board.timeZone, scheduleCopy())
@@ -887,7 +956,15 @@ private fun FavouriteDestinationRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
 ) {
-    val destA11y = stringResource(R.string.favourite_destination_a11y, destination.name)
+    val destA11y =
+        if (destination.stopId.isNullOrBlank()) {
+            stringResource(R.string.favourite_destination_a11y, destination.name)
+        } else {
+            listOf(
+                stringResource(R.string.favourite_destination_a11y, destination.name),
+                favouriteStopSpokenCaption(board),
+            ).joinToString(". ")
+        }
     val moveUpA11y = stringResource(R.string.move_destination_up, destination.name)
     val moveDownA11y = stringResource(R.string.move_destination_down, destination.name)
     val removeA11y = stringResource(R.string.remove_destination_favourite, destination.name)
@@ -979,7 +1056,9 @@ private fun FavouriteRouteRow(
     onMoveDown: () -> Unit,
 ) {
     val label = route.shortName ?: route.longName ?: route.routeId
-    val routeA11y = stringResource(R.string.favourite_route_a11y, label)
+    val routeA11y =
+        listOf(stringResource(R.string.favourite_route_a11y, label), favouriteRouteSpokenCaption(board))
+            .joinToString(". ")
     val moveUpA11y = stringResource(R.string.move_route_up, label)
     val moveDownA11y = stringResource(R.string.move_route_down, label)
     val removeA11y = stringResource(R.string.remove_route_favourite, label)

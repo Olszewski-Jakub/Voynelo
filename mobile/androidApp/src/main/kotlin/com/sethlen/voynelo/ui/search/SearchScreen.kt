@@ -233,8 +233,12 @@ fun SearchScreen(
                             items(ui.result.stops, key = { "s-${it.id}" }) { stop ->
                                 val nextState = ui.nextDepartures[stop.id]
                                 val nextLine = searchNextDepartureLine(nextState)
+                                val plannedLine =
+                                    searchNextOvernightPlanned(nextState)?.let {
+                                        stringResource(R.string.planned_named, it)
+                                    }
                                 val stopDescription =
-                                    listOfNotNull(stringResource(R.string.search_stop_a11y, stop.name), nextLine)
+                                    listOfNotNull(stringResource(R.string.search_stop_a11y, stop.name), nextLine, plannedLine)
                                         .joinToString(". ")
                                 Column(
                                     modifier =
@@ -315,8 +319,12 @@ fun SearchScreen(
                                         .ifBlank { route.id }
                                 val nextState = ui.nextRouteDepartures[route.id]
                                 val nextLine = searchRouteNextDepartureLine(nextState)
+                                val plannedLine =
+                                    searchNextOvernightPlanned(nextState)?.let {
+                                        stringResource(R.string.planned_named, it)
+                                    }
                                 val routeDescription =
-                                    listOfNotNull(stringResource(R.string.search_route_a11y, label), nextLine)
+                                    listOfNotNull(stringResource(R.string.search_route_a11y, label), nextLine, plannedLine)
                                         .joinToString(". ")
                                 Column(
                                     modifier =

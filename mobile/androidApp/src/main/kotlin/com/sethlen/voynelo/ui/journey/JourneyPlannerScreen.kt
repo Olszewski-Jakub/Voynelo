@@ -420,6 +420,12 @@ fun JourneyPlannerScreen(
                                 val endpoint = stop.toEndpoint()
                                 if (endpoint != null) {
                                     val useStopA11y = stringResource(R.string.plan_use_stop_as, stop.name, target.name.lowercase())
+                                    val nextLine = searchNextDepartureLine(result.nextDepartures[stop.id])
+                                    val plannedLine =
+                                        searchNextOvernightPlanned(result.nextDepartures[stop.id])?.let {
+                                            stringResource(R.string.planned_named, it)
+                                        }
+                                    val useStopDescription = listOfNotNull(useStopA11y, nextLine, plannedLine).joinToString(". ")
                                     Column(
                                         modifier =
                                             Modifier
@@ -433,12 +439,12 @@ fun JourneyPlannerScreen(
                                                     picking = null
                                                 }
                                                 .padding(vertical = 10.dp)
-                                                .semantics { contentDescription = useStopA11y },
+                                                .semantics { contentDescription = useStopDescription },
                                     ) {
                                         Text(stop.name, style = MaterialTheme.typography.titleSmall)
-                                        searchNextDepartureLine(result.nextDepartures[stop.id])?.let { nextLine ->
+                                        nextLine?.let { line ->
                                             Text(
-                                                nextLine,
+                                                line,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )

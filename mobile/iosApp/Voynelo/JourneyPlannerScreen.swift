@@ -114,6 +114,15 @@ private struct PlannerStopPicker: View {
                             }
                         }
                         .disabled(publishedStopCoordinate(stop.lat, stop.lon) == nil)
+                        .accessibilityLabel(
+                            [
+                                L10n.format("plan_use_stop_as", stop.name, role),
+                                searchNextDepartureLine(pickerNext[stop.id]),
+                                searchNextOvernightPlanned(pickerNext[stop.id]).map { L10n.format("planned_named", $0) },
+                            ]
+                            .compactMap { $0 }
+                            .joined(separator: ". ")
+                        )
                     }
                 }
             }

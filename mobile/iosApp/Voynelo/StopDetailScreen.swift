@@ -195,7 +195,23 @@ struct StopDetailScreen: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .accessibilityLabel(L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")))
+                            .accessibilityLabel(
+                                [
+                                    L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")),
+                                    stopRouteDepartureLine(
+                                        nextDeparture,
+                                        departure: boardDepartures.first { $0.routeId == route.id },
+                                        serviceDate: nextDepartureDate,
+                                        boardComplete: boardComplete
+                                    ),
+                                    publishedOvernightPlanned(
+                                        boardDepartures.first { $0.routeId == route.id }?.departureTime,
+                                        boardDepartures.first { $0.routeId == route.id }?.plannedDepartureAt
+                                    ).map { L10n.format("planned_named", $0) },
+                                ]
+                                .compactMap { $0 }
+                                .joined(separator: ". ")
+                            )
                         }
                     }
                     if stop.routesTruncated == true {

@@ -203,7 +203,15 @@ struct SearchScreen: View {
                                         .lineLimit(1)
                                 }
                             }
-                            .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))
+                            .accessibilityLabel(
+                                [
+                                    L10n.format("search_stop_a11y", stop.name),
+                                    searchNextDepartureLine(searchNext[stop.id]),
+                                    searchNextOvernightPlanned(searchNext[stop.id]).map { L10n.format("planned_named", $0) },
+                                ]
+                                .compactMap { $0 }
+                                .joined(separator: ". ")
+                            )
                             .accessibilityHint(L10n.t("open_stop_details"))
                         }
                     }
@@ -261,9 +269,13 @@ struct SearchScreen: View {
                                 }
                             }
                             .accessibilityLabel(
-                                [L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")), searchRouteNextDepartureLine(searchRouteNext[route.id])]
-                                    .compactMap { $0 }
-                                    .joined(separator: ". ")
+                                [
+                                    L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")),
+                                    searchRouteNextDepartureLine(searchRouteNext[route.id]),
+                                    searchNextOvernightPlanned(searchRouteNext[route.id]).map { L10n.format("planned_named", $0) },
+                                ]
+                                .compactMap { $0 }
+                                .joined(separator: ". ")
                             )
                             .accessibilityHint(L10n.t("opens_route_detail"))
                         }
