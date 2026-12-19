@@ -65,7 +65,7 @@ jobs:
       - name: Xcode build (iOS Simulator)
         working-directory: mobile/iosApp
         # Do not put # comments after \ line continuations — bash treats them as end-of-command.
-        # Shared framework is iosSimulatorArm64-only; exclude x86_64 and avoid generic multi-arch.
+        # Simulator destination uses iosSimulatorArm64; exclude x86_64 and avoid generic multi-arch.
         run: |
           set -euo pipefail
           PROJECT="Voynelo.xcodeproj" # pragma: allowlist secret
@@ -77,6 +77,35 @@ jobs:
             -configuration Debug \
             ONLY_ACTIVE_ARCH=YES \
             EXCLUDED_ARCHS=x86_64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=- \
+            build
+
+      - name: Compile and stage device shared framework
+        run: |
+          set -euo pipefail
+          (
+            cd mobile
+            ./gradlew :shared:linkDebugFrameworkIosArm64 --no-daemon --stacktrace
+          )
+          SDK_NAME=iphoneos CONFIGURATION=Debug bash mobile/iosApp/scripts/stage-shared-framework.sh
+          SDK_VER="$(xcrun --sdk iphoneos --show-sdk-version)"
+          ls -la "mobile/shared/build/xcode-frameworks/Debug/iphoneos/"
+          ls -la "mobile/shared/build/xcode-frameworks/Debug/iphoneos${SDK_VER}/"
+          ls -la mobile/shared/build/bin/iosArm64/debugFramework/
+
+      - name: Xcode build (iOS device, unsigned)
+        working-directory: mobile/iosApp
+        run: |
+          set -euo pipefail
+          PROJECT="Voynelo.xcodeproj" # pragma: allowlist secret
+          SCHEME="Voynelo" # pragma: allowlist secret
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination 'generic/platform=iOS' \
+            -configuration Debug \
+            ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY=- \
             build

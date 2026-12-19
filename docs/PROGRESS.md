@@ -1,12 +1,12 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — loopback API bind + credential-gated live schedule one-shot <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — iOS device framework search paths + macOS device CI; loopback API bind + credential-gated live schedule one-shot <!-- pragma: allowlist secret -->
 
 ## Landed
 
 - **Loopback bind:** Compose `api` + local profile set `SERVER_ADDRESS=127.0.0.1` so host networking no longer exposes `:8080` on LAN interfaces // pragma: allowlist secret
 - **Live schedule one-shot:** `LiveScheduleHttpFetcher` + `LiveScheduleOneShotImporter` download allowlisted HTTPS GTFS ZIPs into `data/live-cache/` when live polling + one-shot + `NTA_API_KEY` are set; fixture import stays on as fallback; continuous polling still off // pragma: allowlist secret
-- **iOS device staging:** Stage VoyneloShared links `iosArm64` for `iphoneos` SDKs // pragma: allowlist secret
+- **iOS device staging:** Stage VoyneloShared links `iosArm64` for `iphoneos` SDKs; Xcode search paths include `iphoneos` + `iosArm64/debugFramework`; macOS CI adds unsigned device xcodebuild (Linux cannot run it) // pragma: allowlist secret
 - **Android map titles:** Nearby Google Maps stop markers use published stop names // pragma: allowlist secret
 
 - **UX polish (tip):** iOS Live hub Settings toolbar (Android parity) <!-- pragma: allowlist secret -->
@@ -52,6 +52,9 @@ Updated: 19 December 2026 (Europe/Dublin) — loopback API bind + credential-gat
 | `gitleaks detect` | PASS — no leaks |
 | Compose stack rebuild | PASS — readiness UP; Aurora fixture schedule + local GTFS-RT; live one-shot not started | // pragma: allowlist secret
 | iOS `xcodebuild` | NOT RUN on Linux — deferred to macOS CI |
+| PR #45 CI @ d46f037 | **PASS** backend + mobile + security + **ios** simulator xcodebuild (run 50458088757) |
+| `scripts/check-ios-pbxproj.sh` (device search paths) | PASS — 28 Swift sources; iphoneos + iosArm64 paths present |
+| iOS device unsigned xcodebuild | NOT RUN on Linux — added to `.github/workflows/ios.yml`; await macOS CI |
 | LAN :8080 after loopback bind | PASS — listen `::ffff:127.0.0.1:8080`; LAN `172.30.0.2`/`172.17.0.1`/`172.18.0.1` connection refused; loopback health 200 |
 | NTA HTTPS reachability (no key) | HTTP 401 from `api.nationaltransport.ie` — egress/DNS/TLS OK; auth not claimed | <!-- pragma: allowlist secret -->
 | Compose `api` readiness (this run) | PASS — `curl` readiness UP; PostGIS + schedule + local GTFS-RT |

@@ -24,20 +24,23 @@ open Voynelo.xcodeproj   # pragma: allowlist secret
 
 Xcode runs **Stage VoyneloShared** before compile. That script: <!-- pragma: allowlist secret -->
 
-1. Links `:shared:linkDebugFrameworkIosSimulatorArm64` if the framework is missing <!-- pragma: allowlist secret -->
-2. Copies `VoyneloShared.framework` into `shared/build/xcode-frameworks/Debug/<SDK_NAME>/` <!-- pragma: allowlist secret -->
-3. Stages both unversioned (`iphonesimulator`) and versioned (`iphonesimulator27.2`) paths <!-- pragma: allowlist secret -->
+1. Detects device vs simulator from `SDK_NAME` / `PLATFORM_NAME` (`iphoneos*` → `iosArm64`, otherwise `iosSimulatorArm64`) <!-- pragma: allowlist secret -->
+2. Links the matching Debug/Release framework if it is missing <!-- pragma: allowlist secret -->
+3. Copies `VoyneloShared.framework` into `shared/build/xcode-frameworks/<Configuration>/<SDK_NAME>/` <!-- pragma: allowlist secret -->
+4. Stages both unversioned (`iphonesimulator` / `iphoneos`) and versioned (`iphonesimulator27.2` / `iphoneos27.2`) paths <!-- pragma: allowlist secret -->
 
-Manual: `scripts/stage-shared-framework.sh` from `mobile/iosApp/`. <!-- pragma: allowlist secret -->
+Manual: `scripts/stage-shared-framework.sh` from `mobile/iosApp/`. For a device destination, export `SDK_NAME=iphoneos` first. <!-- pragma: allowlist secret -->
 
 ### If you see `framework 'VoyneloShared' not found` <!-- pragma: allowlist secret -->
 
 1. Confirm the Stage VoyneloShared build phase is enabled (see `project.pbxproj` / `project.yml`). <!-- pragma: allowlist secret -->
-2. From `mobile/`: `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` then re-run the stage script. <!-- pragma: allowlist secret -->
+2. From `mobile/`: link the matching target, then re-run the stage script: <!-- pragma: allowlist secret -->
+   - Simulator: `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64`
+   - Device: `./gradlew :shared:linkDebugFrameworkIosArm64` and `SDK_NAME=iphoneos scripts/stage-shared-framework.sh` from `iosApp/`
 3. Clean DerivedData for Voynelo and rebuild (Product → Clean Build Folder). <!-- pragma: allowlist secret -->
 4. `ScheduleFetchEnvelope` requires Swift 6 Sendable payloads (`Payload: Decodable & Sendable` in `ApiModels.swift`). <!-- pragma: allowlist secret -->
 
 ## Verified <!-- pragma: allowlist secret -->
 
 - **Linux:** `scripts/check-ios-pbxproj.sh` (MapKit import; no third-party map SPM) <!-- pragma: allowlist secret -->
-- **macOS:** `.github/workflows/ios.yml` xcodebuild <!-- pragma: allowlist secret -->
+- **macOS:** `.github/workflows/ios.yml` simulator + unsigned device xcodebuild <!-- pragma: allowlist secret -->

@@ -41,7 +41,7 @@ cd mobile/iosApp
 open Voynelo.xcodeproj <!-- pragma: allowlist secret -->
 ```
 
-Xcode runs **Stage VoyneloShared** before compile (links + stages the KMP framework for versioned SDKs such as `iphonesimulator27.2`). Manual: `../iosApp/scripts/stage-shared-framework.sh` from `mobile/`. <!-- pragma: allowlist secret -->
+Xcode runs **Stage VoyneloShared** before compile (simulator `iosSimulatorArm64`, device `iosArm64`, including versioned SDK paths such as `iphonesimulator27.2` / `iphoneos27.2`). Manual: `../iosApp/scripts/stage-shared-framework.sh` from `mobile/`; set `SDK_NAME=iphoneos` when staging a device build. <!-- pragma: allowlist secret -->
 
 ### Android
 

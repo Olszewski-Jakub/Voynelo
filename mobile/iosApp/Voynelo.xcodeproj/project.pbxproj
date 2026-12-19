@@ -304,7 +304,9 @@
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphonesimulator",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphoneos",
 					"$(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework",
+					"$(SRCROOT)/../shared/build/bin/iosArm64/debugFramework",
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -331,7 +333,9 @@
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphonesimulator",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphoneos",
 					"$(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework",
+					"$(SRCROOT)/../shared/build/bin/iosArm64/debugFramework",
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",

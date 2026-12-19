@@ -91,6 +91,16 @@ if ! grep -q "NSLocationWhenInUseUsageDescription" "${SWIFT_DIR}/Info.plist"; th
   missing=1
 fi
 
+# Device + simulator VoyneloShared search paths (local Xcode device builds). # pragma: allowlist secret
+if ! grep -q "xcode-frameworks/\$(CONFIGURATION)/iphoneos" "$PBX"; then # pragma: allowlist secret
+  echo "pbxproj missing iphoneos VoyneloShared staging path" >&2 # pragma: allowlist secret
+  missing=1
+fi
+if ! grep -q "bin/iosArm64/debugFramework" "$PBX"; then # pragma: allowlist secret
+  echo "pbxproj missing iosArm64 debugFramework search path" >&2 # pragma: allowlist secret
+  missing=1
+fi
+
 if [[ "$missing" -ne 0 ]]; then
   echo "pbxproj coherence FAILED (${#SWIFT_FILES[@]} swift files checked)" >&2
   exit 1
