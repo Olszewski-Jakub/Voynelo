@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
+import com.sethlen.voynelo.ui.search.SearchStopsMap // pragma: allowlist secret
+import com.sethlen.voynelo.ui.search.searchStopMarkers // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
@@ -302,8 +304,62 @@ fun JourneyPlannerScreen(
                         }
                     is PlannerSearchState.Error ->
                         Text(localizedKnownCopy(result.message), modifier = Modifier.padding(top = 12.dp))
-                    is PlannerSearchState.Results ->
+                    is PlannerSearchState.Results -> {
+                        var selectedStopId by remember(result.stops) { mutableStateOf<String?>(null) }
+                        val plannerMarkers = searchStopMarkers(result.stops)
                         LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
+                            if (plannerMarkers.isNotEmpty()) {
+                                item {
+                                    val mapsReady = MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true
+                                    if (mapsReady) {
+                                        val selectedStop = plannerMarkers.firstOrNull { it.id == selectedStopId }
+                                        SearchStopsMap(
+                                            markers = plannerMarkers,
+                                            modifier = Modifier.fillMaxWidth().height(220.dp),
+                                            onStopClick = { selectedStopId = it },
+                                        )
+                                        Text(
+                                            stringResource(R.string.plan_map_note),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        if (selectedStop != null) {
+                                            val picked = result.stops.firstOrNull { it.id == selectedStop.id }
+                                            val endpoint = picked?.toEndpoint()
+                                            Text(selectedStop.name, style = MaterialTheme.typography.titleSmall)
+                                            if (endpoint != null) {
+                                                TextButton(
+                                                    onClick = {
+                                                        if (target == EndpointTarget.FROM) {
+                                                            viewModel.setFrom(endpoint)
+                                                        } else {
+                                                            viewModel.setTo(endpoint)
+                                                        }
+                                                        picking = null
+                                                    },
+                                                ) {
+                                                    Text(
+                                                        stringResource(
+                                                            R.string.plan_use_stop_as,
+                                                            selectedStop.name,
+                                                            target.name.lowercase(),
+                                                        ),
+                                                    )
+                                                }
+                                            }
+                                            TextButton(onClick = { selectedStopId = null }) {
+                                                Text(stringResource(R.string.action_close))
+                                            }
+                                        }
+                                    } else {
+                                        Text(
+                                            stringResource(R.string.plan_maps_key, plannerMarkers.size),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
                             if (result.fromCache || result.scheduleCacheStale) {
                                 item {
                                     CachedPlannerSearchHonesty(
@@ -395,6 +451,7 @@ fun JourneyPlannerScreen(
                                     }
                                 }
                             }
+                        }
                         }
                 }
             }

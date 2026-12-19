@@ -240,6 +240,8 @@
 "coverage_empty_body" = "Region manifests did not return any providers.";
 "coverage_error_title" = "Could not load coverage";
 "plan_title" = "Journey planner";
+"plan_map_note" = "Planner map markers use published stop coordinates.";
+"plan_maps_key" = "%d matching stops have published coordinates. A Google Maps key is required to draw them; the list below still shows those stops.";
 "plan_choose_origin" = "Choose origin stop";
 "plan_choose_destination" = "Choose destination stop";
 "plan_use_location_origin" = "Use my location as origin";

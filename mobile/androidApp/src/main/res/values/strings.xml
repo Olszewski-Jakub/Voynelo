@@ -240,6 +240,8 @@
     <string name="coverage_open_alerts">Open synthetic service alerts list</string>
     <string name="plan_title">Journey planner</string>
     <string name="plan_intro">Plans use POST /v1/journeys/plan against the OTP graph loaded by the local stack. The default graph is the synthetic Aurora demo, not Ireland or live NTA. A stop outside that graph returns no route. Itineraries are never fabricated client-side.</string>
+    <string name="plan_map_note">Planner map markers use published stop coordinates.</string>
+    <string name="plan_maps_key">%1$d matching stops have published coordinates. A Google Maps key is required to draw them; the list below still shows those stops.</string>
     <string name="plan_choose_origin">Choose origin stop</string>
     <string name="plan_choose_destination">Choose destination stop</string>
     <string name="plan_use_location_origin">Use my location as origin</string>

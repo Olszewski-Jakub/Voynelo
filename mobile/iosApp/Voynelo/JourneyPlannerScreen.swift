@@ -8,6 +8,7 @@ private enum EndpointTarget: String, Identifiable {
 
 private struct PlannerStopPicker: View {
     let title: String
+    let role: String
     let onPick: (SearchStopHit) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
@@ -20,6 +21,7 @@ private struct PlannerStopPicker: View {
     @State private var searchSource: ScheduleProvenance = .network
     @State private var searchFetchedAtEpochMs: Int64 = 0
     @State private var searchTimeZone: String?
+    @State private var selectedStopId: String?
 
     var body: some View {
         NavigationStack {
@@ -49,6 +51,24 @@ private struct PlannerStopPicker: View {
                         Task { await loadMoreStops() }
                     }
                     .disabled(loadingMore)
+                }
+                let markers = searchStopMarkers(stops)
+                if !markers.isEmpty {
+                    SearchStopsMap(markers: markers, selectedStopId: $selectedStopId)
+                    Text(L10n.t("plan_map_note"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if let selected = stops.first(where: { $0.id == selectedStopId }),
+                       publishedStopCoordinate(selected.lat, selected.lon) != nil {
+                        Text(selected.name)
+                            .font(.headline)
+                        Button(L10n.format("plan_use_stop_as", selected.name, role)) {
+                            onPick(selected)
+                        }
+                        Button(L10n.t("action_close")) {
+                            selectedStopId = nil
+                        }
+                    }
                 }
                 if !stops.isEmpty {
                     ForEach(stops) { stop in
@@ -116,7 +136,8 @@ private struct PlannerStopPicker: View {
             searchSource = fetch.source
             searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
             searchTimeZone = searchCacheTimeZone(response.stops)
-            stops = response.stops.filter { $0.lat != nil && $0.lon != nil }
+            stops = response.stops.filter { publishedStopCoordinate($0.lat, $0.lon) != nil }
+            selectedStopId = nil
             stopsTruncated = response.stopsTruncated == true
             fetchedStopCount = response.stops.count
             message = stops.isEmpty ? L10n.format("plan_no_stop_match", trimmed) : ""
@@ -154,7 +175,7 @@ private struct PlannerStopPicker: View {
                 }
             }
             let seen = Set(stops.map(\.id))
-            let extra = response.stops.filter { $0.lat != nil && $0.lon != nil && !seen.contains($0.id) }
+            let extra = response.stops.filter { publishedStopCoordinate($0.lat, $0.lon) != nil && !seen.contains($0.id) }
             stops.append(contentsOf: extra)
             searchTimeZone = searchCacheTimeZone(stops)
             fetchedStopCount += response.stops.count
@@ -209,7 +230,10 @@ struct JourneyPlannerScreen: View {
             }
             .navigationTitle(L10n.t("plan_title_short"))
             .sheet(item: $picking) { target in
-                PlannerStopPicker(title: target == .from ? L10n.t("plan_choose_origin") : L10n.t("plan_choose_destination")) { stop in
+                PlannerStopPicker(
+                    title: target == .from ? L10n.t("plan_choose_origin") : L10n.t("plan_choose_destination"),
+                    role: target == .from ? L10n.t("plan_from_label") : L10n.t("plan_to_label")
+                ) { stop in
                     guard let coordinate = publishedStopCoordinate(stop.lat, stop.lon) else { return }
                     let note = stopNote(stop)
                     let place = DemoCoordinate(
