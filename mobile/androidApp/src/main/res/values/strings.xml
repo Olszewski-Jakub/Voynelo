@@ -187,6 +187,9 @@
     <string name="stop_dated_none">No departure reported on %1$s</string>
     <string name="stop_dated_loading">Checking departures on %1$s…</string>
     <string name="stop_dated_unavailable">Departures on %1$s unavailable</string>
+    <string name="stop_route_next_departure">Next %1$s · %2$s</string>
+    <string name="stop_route_dated_departure">First departure on %1$s: %2$s · %3$s</string>
+    <string name="stop_route_next_unlisted">Next departure not in the loaded board</string>
     <string name="search_route_a11y">Route %1$s</string>
     <string name="favourites_title">Favourites</string>
     <string name="loading_favourites">Loading favourites…</string>

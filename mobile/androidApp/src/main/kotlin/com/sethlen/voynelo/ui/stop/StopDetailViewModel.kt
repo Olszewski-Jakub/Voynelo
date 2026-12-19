@@ -12,6 +12,7 @@ import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
@@ -42,6 +43,8 @@ sealed interface StopDetailUiState {
         val fetchedAtEpochMs: Long = 0L,
         val nextDeparture: SearchStopNext = SearchStopNext.Loading,
         val departureServiceDate: String? = null,
+        val boardDepartures: List<ScheduledDeparture> = emptyList(),
+        val boardComplete: Boolean = true, // pragma: allowlist secret
     ) : StopDetailUiState
 }
 
@@ -134,6 +137,8 @@ class StopDetailViewModel(
     private fun loadNextDeparture() {
         val id = stopId ?: return
         viewModelScope.launch {
+            var boardRows = emptyList<ScheduledDeparture>()
+            var boardComplete = true
             val loaded =
                 getStopDepartures(
                     DeparturesQuery(
@@ -164,6 +169,8 @@ class StopDetailViewModel(
                         if (openedToday) {
                             openedDateIsCurrent = true
                         }
+                        boardRows = rows
+                        boardComplete = fetch.data.departures.size < DeparturesQuery.DEFAULT_LIMIT
                         SearchStopNext.Ready(
                             next = rows.firstOrNull(),
                             fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
@@ -180,6 +187,8 @@ class StopDetailViewModel(
                 latest.copy(
                     nextDeparture = loaded,
                     departureServiceDate = if (openedDateIsCurrent) null else latest.departureServiceDate,
+                    boardDepartures = boardRows,
+                    boardComplete = boardComplete,
                 )
         }
     }

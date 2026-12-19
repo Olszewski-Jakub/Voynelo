@@ -149,6 +149,13 @@ class StopDetailViewModelTest {
             assertEquals(null, state.departureServiceDate)
             assertEquals("23:45:00", next.next?.departureTime)
             assertEquals("SCHEDULED", next.next?.freshness)
+            assertEquals(
+                "xx-aurora.transit/schedules/aurora:bus1",
+                state.boardDepartures.firstOrNull { it.routeId == "xx-aurora.transit/schedules/aurora:bus1" }?.routeId,
+            )
+            assertEquals("23:45:00", state.boardDepartures.first { it.routeId.endsWith("aurora:bus1") }.departureTime)
+            assertEquals(null, state.boardDepartures.firstOrNull { it.routeId.endsWith("aurora:tram1") })
+            assertEquals(true, state.boardComplete)
         }
 }
 

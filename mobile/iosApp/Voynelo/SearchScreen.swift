@@ -468,6 +468,38 @@ func stopDepartureLine(_ state: SearchStopNext?, serviceDate: String?) -> String
     }
 }
 
+func stopRouteDepartureLine(
+    _ state: SearchStopNext?,
+    departure: ScheduledDeparture?,
+    serviceDate: String?,
+    boardComplete: Bool
+) -> String? {
+    let dated = serviceDate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let hasDate = !dated.isEmpty && isAgencyServiceDate(dated)
+    switch state {
+    case nil:
+        return nil
+    case .loading:
+        return hasDate ? L10n.format("stop_dated_loading", dated) : L10n.t("search_next_loading")
+    case .unavailable:
+        return hasDate ? L10n.format("stop_dated_unavailable", dated) : L10n.t("search_next_unavailable")
+    case .ready:
+        guard let departure else {
+            if !boardComplete { return L10n.t("stop_route_next_unlisted") }
+            return hasDate ? L10n.format("stop_dated_none", dated) : L10n.t("nearby_no_remaining")
+        }
+        let headsign = departure.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let stopHeadsign = departure.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let heading = (!(headsign?.isEmpty ?? true)) ? headsign : ((!(stopHeadsign?.isEmpty ?? true)) ? stopHeadsign : nil)
+        let time = favouriteDepartureTimeLabel(departure)
+        let detail = heading.map { "\(time) · \($0)" } ?? time
+        if hasDate {
+            return L10n.format("stop_route_dated_departure", dated, detail, departure.freshness)
+        }
+        return L10n.format("stop_route_next_departure", detail, departure.freshness)
+    }
+}
+
 func searchRouteNextDepartureLine(_ state: SearchStopNext?) -> String? {
     switch state {
     case nil:

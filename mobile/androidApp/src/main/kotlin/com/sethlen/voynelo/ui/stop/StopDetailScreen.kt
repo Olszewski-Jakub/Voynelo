@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.ui.stop // pragma: allowlist secret
 
 import com.sethlen.voynelo.ui.stopDepartureLine // pragma: allowlist secret
+import com.sethlen.voynelo.ui.stopRouteDepartureLine // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopRouteHit // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
@@ -106,6 +108,8 @@ fun StopDetailScreen(
                     fetchedAtEpochMs = ui.fetchedAtEpochMs,
                     nextDeparture = ui.nextDeparture,
                     serviceDate = ui.departureServiceDate,
+                    boardDepartures = ui.boardDepartures,
+                    boardComplete = ui.boardComplete,
                     onOpenDepartures = onOpenDepartures,
                     onOpenRoute = onOpenRoute,
                     onToggleDestination = viewModel::toggleDestination,
@@ -126,6 +130,8 @@ private fun StopDetailContent(
     fetchedAtEpochMs: Long,
     nextDeparture: SearchStopNext,
     serviceDate: String?,
+    boardDepartures: List<ScheduledDeparture>,
+    boardComplete: Boolean,
     onOpenDepartures: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     onToggleDestination: () -> Unit,
@@ -246,7 +252,17 @@ private fun StopDetailContent(
             )
         } else {
             stop.routes.forEach { route ->
-                RouteRow(route = route, onOpenRoute = onOpenRoute)
+                RouteRow(
+                    route = route,
+                    nextLine =
+                        stopRouteDepartureLine(
+                            state = nextDeparture,
+                            departure = boardDepartures.firstOrNull { it.routeId == route.id },
+                            serviceDate = serviceDate,
+                            boardComplete = boardComplete,
+                        ),
+                    onOpenRoute = onOpenRoute,
+                )
             }
         }
         if (stop.routesTruncated) {
@@ -275,6 +291,7 @@ private fun StopDetailContent(
 @Composable
 private fun RouteRow(
     route: StopRouteHit,
+    nextLine: String?,
     onOpenRoute: (routeId: String) -> Unit,
 ) {
     val title =
@@ -282,13 +299,14 @@ private fun RouteRow(
             .joinToString(" — ")
             .ifBlank { route.id }
     val routeA11y = stringResource(R.string.search_route_mode_a11y, title, route.mode ?: stringResource(R.string.mode_unknown_lower))
+    val spoken = if (nextLine == null) routeA11y else "$routeA11y. $nextLine"
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clickable(onClickLabel = stringResource(R.string.open_route_short)) { onOpenRoute(route.id) }
                 .padding(vertical = 8.dp)
-                .semantics { contentDescription = routeA11y },
+                .semantics { contentDescription = spoken },
     ) {
         RouteBadge(
             label = route.shortName ?: route.longName ?: route.id,
@@ -296,6 +314,13 @@ private fun RouteRow(
             textColor = route.textColor,
         )
         Text(title, style = MaterialTheme.typography.titleSmall)
+        nextLine?.let { line ->
+            Text(
+                line,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             route.mode ?: stringResource(R.string.mode_unknown),
             style = MaterialTheme.typography.bodySmall,

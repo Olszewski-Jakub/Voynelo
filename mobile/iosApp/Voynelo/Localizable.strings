@@ -202,6 +202,9 @@
 "stop_dated_none" = "No departure reported on %@";
 "stop_dated_loading" = "Checking departures on %@…";
 "stop_dated_unavailable" = "Departures on %@ unavailable";
+"stop_route_next_departure" = "Next %@ · %@";
+"stop_route_dated_departure" = "First departure on %@: %@ · %@";
+"stop_route_next_unlisted" = "Next departure not in the loaded board";
 "search_route_a11y" = "Route %@";
 "search_route_mode_a11y" = "Route %@, %@";
 "favourites_title" = "Favourites";

@@ -12,6 +12,8 @@ struct StopDetailScreen: View {
     @State private var stopFetchedAtEpochMs: Int64 = 0
     @State private var nextDeparture: SearchStopNext? = nil
     @State private var nextDepartureDate: String? = nil
+    @State private var boardDepartures: [ScheduledDeparture] = []
+    @State private var boardComplete = true // pragma: allowlist secret
 
     var body: some View {
         VStack(spacing: 0) {
@@ -145,6 +147,15 @@ struct StopDetailScreen: View {
                                     RouteBadge(label: route.shortName ?? route.longName ?? route.id, color: route.color, textColor: route.textColor)
                                     Text(routeTitle(route))
                                         .font(.body.weight(.semibold))
+                                    if let nextLine = stopRouteDepartureLine(
+                                        nextDeparture,
+                                        departure: boardDepartures.first { $0.routeId == route.id },
+                                        serviceDate: nextDepartureDate,
+                                        boardComplete: boardComplete
+                                    ) {
+                                        Text(nextLine)
+                                            .font(.subheadline)
+                                    }
                                     Text(route.mode ?? L10n.t("mode_unknown"))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -234,6 +245,7 @@ struct StopDetailScreen: View {
         stopFetchedAtEpochMs = 0
         nextDeparture = .loading
         nextDepartureDate = serviceDate.flatMap { isAgencyServiceDate($0) ? $0 : nil }
+        boardDepartures = []
         do {
             let fetch = try await ScheduleService.shared.stopDetail(stopId: stopId)
             loadingMoreRoutes = false // pragma: allowlist secret
@@ -269,6 +281,8 @@ struct StopDetailScreen: View {
             let openedToday = dated != nil && board.serviceDate == today
             let rows = openedToday ? remainingDeparturesBoard(board).departures : board.departures
             nextDepartureDate = openedToday ? nil : dated
+            boardDepartures = rows
+            boardComplete = board.departures.count < 200
             nextDeparture = .ready(
                 rows.first,
                 fromCache: fetch.source == .cache || fetch.source == .stale,
@@ -276,6 +290,8 @@ struct StopDetailScreen: View {
                 timeZone: fetch.data.timeZone
             )
         } catch {
+            boardDepartures = []
+            boardComplete = true // pragma: allowlist secret
             nextDeparture = .unavailable
         }
     }

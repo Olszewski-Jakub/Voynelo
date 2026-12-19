@@ -3,6 +3,7 @@ package com.sethlen.voynelo.ui // pragma: allowlist secret
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.sethlen.voynelo.R // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
@@ -111,6 +112,69 @@ fun searchRouteNextDepartureLine(state: SearchStopNext?): String? {
                 )
             val time = if (countdown == null) clock else "$countdown · $clock"
             stringResource(R.string.search_route_next_departure, from, time, next.freshness)
+        }
+    }
+}
+
+@Composable
+fun stopRouteDepartureLine(
+    state: SearchStopNext?,
+    departure: ScheduledDeparture?,
+    serviceDate: String?,
+    boardComplete: Boolean,
+): String? {
+    val dated = serviceDate?.trim()?.takeIf { it.isNotEmpty() }
+    return when (state) {
+        null -> null
+        SearchStopNext.Loading ->
+            if (dated == null) {
+                stringResource(R.string.search_next_loading)
+            } else {
+                stringResource(R.string.stop_dated_loading, dated)
+            }
+        SearchStopNext.Unavailable ->
+            if (dated == null) {
+                stringResource(R.string.search_next_unavailable)
+            } else {
+                stringResource(R.string.stop_dated_unavailable, dated)
+            }
+        is SearchStopNext.Ready -> {
+            val next = departure
+            if (next == null) {
+                return if (!boardComplete) {
+                    stringResource(R.string.stop_route_next_unlisted)
+                } else if (dated == null) {
+                    stringResource(R.string.nearby_no_remaining)
+                } else {
+                    stringResource(R.string.stop_dated_none, dated)
+                }
+            }
+            val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
+            val clock =
+                departureBoardTimeLabel(
+                    departureTime = next.departureTime,
+                    scheduledDepartureTime = next.scheduledDepartureTime,
+                    delaySeconds = next.delaySeconds,
+                    freshness = next.freshness,
+                    copy = scheduleCopy(),
+                )
+            val countdown =
+                departureCountdownLabel(
+                    departureCountdownMinutes(
+                        freshness = next.freshness,
+                        plannedDepartureAt = next.plannedDepartureAt,
+                        estimatedDepartureAt = next.estimatedDepartureAt,
+                        nowEpochMs = System.currentTimeMillis(),
+                    ),
+                    scheduleCopy(),
+                )
+            val time = if (countdown == null) clock else "$countdown · $clock"
+            val detail = if (headsign == null) time else "$time · $headsign"
+            if (dated == null) {
+                stringResource(R.string.stop_route_next_departure, detail, next.freshness)
+            } else {
+                stringResource(R.string.stop_route_dated_departure, dated, detail, next.freshness)
+            }
         }
     }
 }
