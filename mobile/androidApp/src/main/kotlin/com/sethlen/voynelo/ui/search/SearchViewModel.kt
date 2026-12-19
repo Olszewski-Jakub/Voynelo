@@ -14,6 +14,12 @@ import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowl
 import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchRouteHit // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.remainingDepartures // pragma: allowlist secret
+import java.time.Clock
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,12 +65,15 @@ sealed interface SearchUiState {
         val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
         val fetchedAtEpochMs: Long = 0L,
         val nextDepartures: Map<String, SearchStopNext> = emptyMap(),
+        val nextRouteDepartures: Map<String, SearchStopNext> = emptyMap(),
     ) : SearchUiState
 }
 
 class SearchViewModel(
     private val searchSchedule: SearchScheduleFetchUseCase,
     private val getStopDepartures: GetStopDeparturesUseCase,
+    private val getRouteDepartures: GetRouteDeparturesFetchUseCase,
+    private val clock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -110,10 +119,11 @@ class SearchViewModel(
                                     scheduleCacheStale = stale,
                                     fetchedAtEpochMs = fetch.fetchedAtEpochMs,
                                     nextDepartures = loadingDepartures(response.stops),
+                                    nextRouteDepartures = loadingRouteDepartures(response.routes),
                                 )
                             }
                         if (!empty) {
-                            loadNextDepartures(response.stops)
+                            loadNextDepartures(response.stops, response.routes)
                         }
                     },
                     onFailure = { throwable ->
@@ -169,6 +179,12 @@ class SearchViewModel(
                                 nextDepartures[stop.id] = SearchStopNext.Loading
                             }
                         }
+                        val nextRouteDepartures = latest.nextRouteDepartures.toMutableMap()
+                        for (route in routes.take(MAX_SEARCH_NEXT_DEPARTURES)) {
+                            if (route.id !in nextRouteDepartures) {
+                                nextRouteDepartures[route.id] = SearchStopNext.Loading
+                            }
+                        }
                         _state.value =
                             SearchUiState.Content(
                                 result =
@@ -188,8 +204,9 @@ class SearchViewModel(
                                         page.fetchedAtEpochMs
                                     },
                                 nextDepartures = nextDepartures,
+                                nextRouteDepartures = nextRouteDepartures,
                             )
-                        loadNextDepartures(stops)
+                        loadNextDepartures(stops, routes)
                     },
                     onFailure = {
                         val latest = _state.value as? SearchUiState.Content ?: return@fold
@@ -202,13 +219,20 @@ class SearchViewModel(
     private fun loadingDepartures(stops: List<SearchStopHit>): Map<String, SearchStopNext> =
         stops.take(MAX_SEARCH_NEXT_DEPARTURES).associate { it.id to SearchStopNext.Loading }
 
-    private fun loadNextDepartures(stops: List<SearchStopHit>) {
+    private fun loadingRouteDepartures(routes: List<SearchRouteHit>): Map<String, SearchStopNext> =
+        routes.take(MAX_SEARCH_NEXT_DEPARTURES).associate { it.id to SearchStopNext.Loading }
+
+    private fun loadNextDepartures(
+        stops: List<SearchStopHit>,
+        routes: List<SearchRouteHit>,
+    ) {
         departureJob?.cancel()
         val generation = departureGeneration
-        val bounded = stops.take(MAX_SEARCH_NEXT_DEPARTURES)
+        val boundedStops = stops.take(MAX_SEARCH_NEXT_DEPARTURES)
+        val boundedRoutes = routes.take(MAX_SEARCH_NEXT_DEPARTURES)
         departureJob =
             viewModelScope.launch {
-                for (stop in bounded) {
+                for (stop in boundedStops) {
                     if (generation != departureGeneration) return@launch
                     val current = _state.value as? SearchUiState.Content ?: return@launch
                     if (current.nextDepartures[stop.id] is SearchStopNext.Ready ||
@@ -220,6 +244,19 @@ class SearchViewModel(
                     if (generation != departureGeneration) return@launch
                     val latest = _state.value as? SearchUiState.Content ?: return@launch
                     _state.value = latest.copy(nextDepartures = latest.nextDepartures + (stop.id to loaded))
+                }
+                for (route in boundedRoutes) {
+                    if (generation != departureGeneration) return@launch
+                    val current = _state.value as? SearchUiState.Content ?: return@launch
+                    if (current.nextRouteDepartures[route.id] is SearchStopNext.Ready ||
+                        current.nextRouteDepartures[route.id] is SearchStopNext.Unavailable
+                    ) {
+                        continue
+                    }
+                    val loaded = loadRouteNext(route.id)
+                    if (generation != departureGeneration) return@launch
+                    val latest = _state.value as? SearchUiState.Content ?: return@launch
+                    _state.value = latest.copy(nextRouteDepartures = latest.nextRouteDepartures + (route.id to loaded))
                 }
             }
     }
@@ -236,6 +273,34 @@ class SearchViewModel(
             ).getOrElse { return SearchStopNext.Unavailable }
         return SearchStopNext.Ready(
             next = fetch.data.departures.firstOrNull(),
+            fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
+            scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+            fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+            timeZone = fetch.data.timeZone,
+        )
+    }
+
+    private suspend fun loadRouteNext(routeId: String): SearchStopNext {
+        val id = CanonicalId.parse(routeId) ?: return SearchStopNext.Unavailable
+        val fetch =
+            getRouteDepartures(
+                id.providerId,
+                id.feedId,
+                id.externalId,
+            ).getOrElse { return SearchStopNext.Unavailable }
+        val zone =
+            runCatching { ZoneId.of(fetch.data.timeZone) }
+                .getOrDefault(ZoneOffset.UTC)
+        val localNow = clock.instant().atZone(zone)
+        val remaining =
+            remainingDepartures(
+                departures = fetch.data.departures,
+                boardServiceDate = fetch.data.serviceDate,
+                currentServiceDate = localNow.toLocalDate().toString(),
+                afterSeconds = localNow.toLocalTime().toSecondOfDay(),
+            )
+        return SearchStopNext.Ready(
+            next = remaining.firstOrNull(),
             fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
             scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
             fetchedAtEpochMs = fetch.fetchedAtEpochMs,

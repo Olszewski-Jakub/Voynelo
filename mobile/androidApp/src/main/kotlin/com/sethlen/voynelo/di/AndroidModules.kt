@@ -21,7 +21,7 @@ val androidModule =
     module {
         viewModel { NearbyViewModel(get(), get(), get()) }
         viewModel { FavouritesViewModel(get(), get(), get(), get()) }
-        viewModel { SearchViewModel(get(), get()) }
+        viewModel { SearchViewModel(get(), get(), get()) }
         viewModel { JourneyPlannerViewModel(get(), get(), get(), get(), get()) }
         viewModel { VehiclesViewModel(get()) }
         viewModel { AlertsViewModel(get()) }

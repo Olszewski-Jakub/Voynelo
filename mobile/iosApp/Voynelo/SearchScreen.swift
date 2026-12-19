@@ -10,6 +10,7 @@ struct SearchScreen: View {
     @State private var searchTimeZone: String?
     @State private var selectedSearchStopId: String?
     @State private var searchNext: [String: SearchStopNext] = [:]
+    @State private var searchRouteNext: [String: SearchStopNext] = [:]
     @State private var searchNextGeneration = 0
 
     var body: some View {
@@ -111,6 +112,12 @@ struct SearchScreen: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
+                if response.routes.count > 20 {
+                    Text(L10n.t("search_next_routes_capped"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
                 if response.stopsTruncated == true {
                     Text(L10n.t("search_stops_truncated"))
                         .font(.caption)
@@ -203,6 +210,17 @@ struct SearchScreen: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     RouteBadge(label: route.shortName ?? route.longName ?? route.id, color: route.color, textColor: route.textColor)
                                     Text(routeTitle(route)).font(.headline)
+                                    if let nextLine = searchRouteNextDepartureLine(searchRouteNext[route.id]) {
+                                        Text(nextLine)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if case .ready(_, let fromCache, let fetchedAt, let timeZone) = searchRouteNext[route.id],
+                                       fromCache, fetchedAt > 0 {
+                                        Text(L10n.format("search_next_cached", cachedDeparturesTimestampLabel(fetchedAtEpochMs: fetchedAt, timeZone: timeZone)))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     Text(route.id)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -232,7 +250,11 @@ struct SearchScreen: View {
                                     }
                                 }
                             }
-                            .accessibilityLabel(L10n.format("search_route_mode_a11y", routeTitle(route), route.mode ?? L10n.t("mode_unknown_lower")))
+                            .accessibilityLabel(
+                                [L10n.format("search_route_mode_a11y", routeTitle(route), route.mode ?? L10n.t("mode_unknown_lower")), searchRouteNextDepartureLine(searchRouteNext[route.id])]
+                                    .compactMap { $0 }
+                                    .joined(separator: ". ")
+                            )
                             .accessibilityHint(L10n.t("opens_route_detail"))
                         }
                     }
@@ -258,6 +280,7 @@ struct SearchScreen: View {
             searchFetchedAtEpochMs = 0
             searchTimeZone = nil
             searchNext = [:]
+            searchRouteNext = [:]
             searchNextGeneration += 1
             phase = trimmed.isEmpty ? nil : .empty(
                 title: L10n.t("search_keep_typing"),
@@ -287,10 +310,14 @@ struct SearchScreen: View {
                     } else {
                         phase = .content(response)
                         searchNext = Dictionary(uniqueKeysWithValues: response.stops.prefix(20).map { ($0.id, SearchStopNext.loading) })
+                        searchRouteNext = Dictionary(uniqueKeysWithValues: response.routes.prefix(20).map { ($0.id, SearchStopNext.loading) })
                     }
                 }
                 if !response.stops.isEmpty {
                     await loadSearchNext(response.stops)
+                }
+                if !response.routes.isEmpty {
+                    await loadSearchRouteNext(response.routes)
                 }
             } catch is CancellationError {
                 return
@@ -353,9 +380,38 @@ struct SearchScreen: View {
             for stop in stops.prefix(20) where searchNext[stop.id] == nil {
                 searchNext[stop.id] = .loading
             }
+            for route in routes.prefix(20) where searchRouteNext[route.id] == nil {
+                searchRouteNext[route.id] = .loading
+            }
             await loadSearchNext(stops)
+            await loadSearchRouteNext(routes)
         } catch {
             phase = .content(current)
+        }
+    }
+
+    @MainActor
+    private func loadSearchRouteNext(_ routes: [SearchRouteHit]) async {
+        searchNextGeneration += 1
+        let generation = searchNextGeneration
+        for route in routes.prefix(20) {
+            guard generation == searchNextGeneration else { return }
+            if case .ready = searchRouteNext[route.id] { continue }
+            if case .unavailable = searchRouteNext[route.id] { continue }
+            do {
+                let fetch = try await ScheduleService.shared.routeDepartures(routeId: route.id)
+                guard generation == searchNextGeneration else { return }
+                let remaining = remainingRouteDepartures(fetch.data)
+                searchRouteNext[route.id] = .ready(
+                    remaining.first,
+                    fromCache: fetch.source == .cache || fetch.source == .stale,
+                    fetchedAtEpochMs: fetch.fetchedAtEpochMs,
+                    timeZone: fetch.data.timeZone
+                )
+            } catch {
+                guard generation == searchNextGeneration else { return }
+                searchRouteNext[route.id] = .unavailable
+            }
         }
     }
 
@@ -409,6 +465,25 @@ func stopDepartureLine(_ state: SearchStopNext?, serviceDate: String?) -> String
         let headsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
         let routeLabel = (!(headsign?.isEmpty ?? true)) ? "\(routeLabelBase) · \(headsign!)" : routeLabelBase
         return L10n.format("stop_dated_departure", dated, routeLabel, favouriteDepartureTimeLabel(next), next.freshness)
+    }
+}
+
+func searchRouteNextDepartureLine(_ state: SearchStopNext?) -> String? {
+    switch state {
+    case nil:
+        return nil
+    case .loading:
+        return L10n.t("search_route_next_loading")
+    case .unavailable:
+        return L10n.t("search_route_next_unavailable")
+    case .ready(let next, _, _, _):
+        guard let next else { return L10n.t("nearby_no_remaining") }
+        let stop = next.stopName?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let stopLabel = ((stop?.isEmpty ?? true) ? nil : stop) ?? next.stopId
+        let headsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fromParts = [stopLabel, ((headsign?.isEmpty ?? true) ? nil : headsign)].compactMap { $0 }
+        let from = fromParts.isEmpty ? next.routeId : fromParts.joined(separator: " · ")
+        return L10n.format("search_route_next_departure", from, favouriteDepartureTimeLabel(next), next.freshness)
     }
 }
 

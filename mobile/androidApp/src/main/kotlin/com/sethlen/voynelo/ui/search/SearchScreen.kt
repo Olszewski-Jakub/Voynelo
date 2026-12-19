@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.ui.search // pragma: allowlist secret
 
 import com.sethlen.voynelo.ui.searchNextDepartureLine // pragma: allowlist secret
+import com.sethlen.voynelo.ui.searchRouteNextDepartureLine // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 
 import androidx.compose.foundation.clickable
@@ -134,6 +135,15 @@ fun SearchScreen(
                             item {
                                 Text(
                                     localizedKnownCopy(note),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (ui.result.routes.size > SearchViewModel.MAX_SEARCH_NEXT_DEPARTURES) {
+                            item {
+                                Text(
+                                    stringResource(R.string.search_next_routes_capped),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -294,7 +304,11 @@ fun SearchScreen(
                                     listOfNotNull(route.shortName, route.longName)
                                         .joinToString(" — ")
                                         .ifBlank { route.id }
-                                val routeDescription = stringResource(R.string.search_route_a11y, label)
+                                val nextState = ui.nextRouteDepartures[route.id]
+                                val nextLine = searchRouteNextDepartureLine(nextState)
+                                val routeDescription =
+                                    listOfNotNull(stringResource(R.string.search_route_a11y, label), nextLine)
+                                        .joinToString(". ")
                                 Column(
                                     modifier =
                                         Modifier
@@ -308,6 +322,23 @@ fun SearchScreen(
                                         textColor = route.textColor,
                                     )
                                     Text(label, style = MaterialTheme.typography.titleSmall)
+                                    if (nextLine != null) {
+                                        Text(
+                                            nextLine,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    val ready = nextState as? SearchStopNext.Ready
+                                    if (ready?.fromCache == true && ready.fetchedAtEpochMs > 0L) {
+                                        cachedScheduleTimestampLabel(ready.fetchedAtEpochMs, ready.timeZone, scheduleCopy()).let { stamp ->
+                                            Text(
+                                                stringResource(R.string.search_next_cached, stamp),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    }
                                     Text(
                                         "${route.mode ?: stringResource(R.string.mode_unknown_lower)} · ${route.id}",
                                         style = MaterialTheme.typography.bodySmall,

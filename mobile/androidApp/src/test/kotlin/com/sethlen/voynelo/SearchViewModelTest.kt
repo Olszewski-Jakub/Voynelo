@@ -3,6 +3,7 @@ package com.sethlen.voynelo // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
@@ -20,6 +21,9 @@ import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchUiState // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchViewModel // pragma: allowlist secret
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -37,6 +41,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
+    private val searchClock = Clock.fixed(Instant.parse("2026-12-19T23:14:00Z"), ZoneOffset.UTC)
 
     @Before
     fun setUp() {
@@ -54,6 +59,8 @@ class SearchViewModelTest {
             val vm = SearchViewModel(
                 SearchScheduleFetchUseCase(FakeSearchSchedule(cached = true)),
                 GetStopDeparturesUseCase(FakeSearchSchedule(cached = true)),
+                GetRouteDeparturesFetchUseCase(FakeSearchSchedule(cached = true)),
+                searchClock,
             )
             vm.onQueryChange("B1")
             advanceTimeBy(250)
@@ -68,7 +75,7 @@ class SearchViewModelTest {
     fun searchStopShowsThePublishedNextDeparture() =
         runTest {
             val repo = FakeSearchSchedule(includeStop = true)
-            val vm = SearchViewModel(SearchScheduleFetchUseCase(repo), GetStopDeparturesUseCase(repo))
+            val vm = SearchViewModel(SearchScheduleFetchUseCase(repo), GetStopDeparturesUseCase(repo), GetRouteDeparturesFetchUseCase(repo), searchClock)
             vm.onQueryChange("College")
             advanceTimeBy(250)
             runCurrent()
@@ -83,12 +90,39 @@ class SearchViewModelTest {
     fun failedSearchDepartureStaysUnavailable() =
         runTest {
             val repo = FakeSearchSchedule(includeStop = true, failDepartures = true)
-            val vm = SearchViewModel(SearchScheduleFetchUseCase(repo), GetStopDeparturesUseCase(repo))
+            val vm = SearchViewModel(SearchScheduleFetchUseCase(repo), GetStopDeparturesUseCase(repo), GetRouteDeparturesFetchUseCase(repo), searchClock)
             vm.onQueryChange("College")
             advanceTimeBy(250)
             runCurrent()
             val state = vm.state.value as SearchUiState.Content
             assertTrue(state.nextDepartures["xx-aurora.transit/schedules/aurora:college-green"] is SearchStopNext.Unavailable)
+        }
+
+    @Test
+    fun searchRouteShowsTheRemainingNextDeparture() =
+        runTest {
+            val repo = FakeSearchSchedule(includeRouteBoard = true)
+            val vm = SearchViewModel(SearchScheduleFetchUseCase(repo), GetStopDeparturesUseCase(repo), GetRouteDeparturesFetchUseCase(repo), searchClock)
+            vm.onQueryChange("B1")
+            advanceTimeBy(250)
+            runCurrent()
+            val state = vm.state.value as SearchUiState.Content
+            val next = state.nextRouteDepartures["xx-aurora.transit/schedules/aurora:bus1"] as SearchStopNext.Ready
+            assertEquals("23:45:00", next.next?.departureTime)
+            assertEquals("SCHEDULED", next.next?.freshness)
+            assertEquals("Aurora College Green", next.next?.stopName)
+        }
+
+    @Test
+    fun failedSearchRouteDepartureStaysUnavailable() =
+        runTest {
+            val repo = FakeSearchSchedule(failRouteDepartures = true)
+            val vm = SearchViewModel(SearchScheduleFetchUseCase(repo), GetStopDeparturesUseCase(repo), GetRouteDeparturesFetchUseCase(repo), searchClock)
+            vm.onQueryChange("B1")
+            advanceTimeBy(250)
+            runCurrent()
+            val state = vm.state.value as SearchUiState.Content
+            assertTrue(state.nextRouteDepartures["xx-aurora.transit/schedules/aurora:bus1"] is SearchStopNext.Unavailable)
         }
 }
 
@@ -96,6 +130,8 @@ private class FakeSearchSchedule(
     private val cached: Boolean = false, // pragma: allowlist secret
     private val includeStop: Boolean = false, // pragma: allowlist secret
     private val failDepartures: Boolean = false, // pragma: allowlist secret
+    private val includeRouteBoard: Boolean = false, // pragma: allowlist secret
+    private val failRouteDepartures: Boolean = false, // pragma: allowlist secret
 ) : ScheduleRepository {
     override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
         Result.failure(UnsupportedOperationException())
@@ -164,7 +200,52 @@ private class FakeSearchSchedule(
         feedId: String,
         externalId: String,
         serviceDate: String?,
-    ): Result<RouteDeparturesResponse> = Result.failure(UnsupportedOperationException())
+    ): Result<RouteDeparturesResponse> {
+        if (failRouteDepartures || !includeRouteBoard) return Result.failure(UnsupportedOperationException())
+        return Result.success(
+            RouteDeparturesResponse(
+                routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                routeShortName = "B1",
+                routeLongName = "Harbour Loop",
+                serviceDate = "2026-12-19",
+                timeZone = "Europe/Dublin",
+                freshness = "SCHEDULED",
+                departures =
+                    listOf(
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            headsign = "Harbour via Trinity",
+                            departureTime = "09:00:00",
+                            departureTimeSeconds = 9 * 3600,
+                            stopSequence = 1,
+                            serviceId = "aurora:saturday",
+                            freshness = "CANCELLED",
+                            plannedDepartureAt = "2026-12-19T09:00:00Z",
+                            serviceDate = "2026-12-19",
+                            stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                            stopName = "Aurora College Green",
+                        ),
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            headsign = "Harbour",
+                            departureTime = "23:45:00",
+                            departureTimeSeconds = 23 * 3600 + 45 * 60,
+                            stopSequence = 1,
+                            serviceId = "aurora:overnight",
+                            freshness = "SCHEDULED",
+                            plannedDepartureAt = "2026-12-19T23:45:00Z",
+                            serviceDate = "2026-12-19",
+                            stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                            stopName = "Aurora College Green",
+                        ),
+                    ),
+            ),
+        )
+    }
 
     override suspend fun tripDetail(
         providerId: String,

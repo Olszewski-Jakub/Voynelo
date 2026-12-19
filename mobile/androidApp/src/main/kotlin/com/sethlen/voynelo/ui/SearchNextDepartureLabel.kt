@@ -79,3 +79,38 @@ fun stopDepartureLine(state: SearchStopNext?, serviceDate: String?): String? {
         }
     }
 }
+
+@Composable
+fun searchRouteNextDepartureLine(state: SearchStopNext?): String? {
+    return when (state) {
+        null -> null
+        SearchStopNext.Loading -> stringResource(R.string.search_route_next_loading)
+        SearchStopNext.Unavailable -> stringResource(R.string.search_route_next_unavailable)
+        is SearchStopNext.Ready -> {
+            val next = state.next ?: return stringResource(R.string.nearby_no_remaining)
+            val stop = next.stopName?.takeIf { it.isNotBlank() } ?: next.stopId?.takeIf { it.isNotBlank() }
+            val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
+            val from = listOfNotNull(stop, headsign).joinToString(" · ").ifBlank { next.routeId.substringAfterLast('/') }
+            val clock =
+                departureBoardTimeLabel(
+                    departureTime = next.departureTime,
+                    scheduledDepartureTime = next.scheduledDepartureTime,
+                    delaySeconds = next.delaySeconds,
+                    freshness = next.freshness,
+                    copy = scheduleCopy(),
+                )
+            val countdown =
+                departureCountdownLabel(
+                    departureCountdownMinutes(
+                        freshness = next.freshness,
+                        plannedDepartureAt = next.plannedDepartureAt,
+                        estimatedDepartureAt = next.estimatedDepartureAt,
+                        nowEpochMs = System.currentTimeMillis(),
+                    ),
+                    scheduleCopy(),
+                )
+            val time = if (countdown == null) clock else "$countdown · $clock"
+            stringResource(R.string.search_route_next_departure, from, time, next.freshness)
+        }
+    }
+}

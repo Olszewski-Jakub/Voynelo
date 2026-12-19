@@ -193,6 +193,10 @@
 "search_next_loading" = "Checking the next departure…";
 "search_next_unavailable" = "Next departure unavailable";
 "search_next_departures_capped" = "Next departures are shown for the first 20 matching stops.";
+"search_route_next_departure" = "Next from %@ · %@ · %@";
+"search_route_next_loading" = "Checking the next route departure…";
+"search_route_next_unavailable" = "Next route departure unavailable";
+"search_next_routes_capped" = "Next departures are shown for the first 20 matching routes.";
 "search_next_cached" = "Cached departure fetched at %@";
 "stop_dated_departure" = "First departure on %@: %@ · %@ · %@";
 "stop_dated_none" = "No departure reported on %@";
