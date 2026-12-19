@@ -19,7 +19,7 @@ class ScheduleImportConfiguration {
         providerRegistry: ProviderRegistry,
     ): ScheduleImportRuntimeProperties {
         val fixtureMode = properties.dataMode.equals("fixture", ignoreCase = true) // pragma: allowlist secret
-        val enabled = properties.scheduleImport.onStartup && fixtureMode && !properties.enableLivePolling // pragma: allowlist secret
+        val enabled = properties.scheduleImport.onStartup && fixtureMode // live polling no longer drops local fixture import // pragma: allowlist secret
         val repoRoot = resolveRepoRoot()
 
         val configured =

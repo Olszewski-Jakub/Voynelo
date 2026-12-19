@@ -53,8 +53,7 @@ class RealtimeImportConfiguration {
         val fixtureMode = properties.dataMode.equals("fixture", ignoreCase = true) // pragma: allowlist secret
         val enabled =
             properties.realtime.onStartup &&
-                fixtureMode && // pragma: allowlist secret
-                !properties.enableLivePolling // pragma: allowlist secret
+                fixtureMode // live polling no longer drops local fixture RT import // pragma: allowlist secret
         val repoRoot = resolveRepoRoot()
 
         val discovered =

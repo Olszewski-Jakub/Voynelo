@@ -199,6 +199,7 @@ class GtfsFeedSource(
             listOf(
                 repoRoot.resolve("fixtures").toAbsolutePath().normalize(), // pragma: allowlist secret
                 repoRoot.resolve("config").toAbsolutePath().normalize(),
+                repoRoot.resolve("data/live-cache").toAbsolutePath().normalize(),
             )
     }
 }

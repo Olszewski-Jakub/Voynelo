@@ -97,7 +97,7 @@ Idempotence was checked by running `bash .cursor/base-install.sh` twice, `bash .
 
 ### Full local stack (PostGIS + API) <!-- pragma: allowlist secret -->
 
-`compose.yaml` defines an `api` service (Spring Boot from `backend/Dockerfile`) that depends on healthy PostGIS, mounts synthetic packs + `config/regions`, and publishes the API on `127.0.0.1:8080` only. <!-- pragma: allowlist secret -->
+`compose.yaml` defines an `api` service (Spring Boot from `backend/Dockerfile`) that depends on healthy PostGIS, mounts synthetic packs + `config/regions`, and binds the API process to `127.0.0.1:8080` only. <!-- pragma: allowlist secret -->
 
 ```bash
 cp -n .env.example .env   # set DB_PASSWORD if empty

@@ -111,6 +111,13 @@ class GtfsFeedSourceTest {
         assertThat(tables.tables).containsKey("agency.txt")
     }
 
+
+    @Test
+    fun `default trusted roots include live-cache`() {
+        val roots = GtfsFeedSource.defaultTrustedRoots(tempDir)
+        assertThat(roots.any { it.endsWith(Path.of("data/live-cache")) }).isTrue()
+    }
+
     private fun writeZip(
         zipPath: Path,
         entries: Map<String, String>,

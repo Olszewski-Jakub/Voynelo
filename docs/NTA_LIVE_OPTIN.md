@@ -24,15 +24,22 @@ NTA_API_KEY=… NTA_DRY_RUN_CONFIRM=1 make nta-fetch-rt   # writes data/live-cac
 In a private `.env` (with `make stack`), set the live-polling flag, the live-one-shot flag, <!-- pragma: allowlist secret -->
 and `NTA_API_KEY` as documented in `docs/ENVIRONMENT.md` / `compose.yaml`. <!-- pragma: allowlist secret -->
 
-On API startup, `LiveRtOneShotRunner` fetches allowlisted HTTPS GTFS-RT feeds from <!-- pragma: allowlist secret -->
-`config/regions/ie.yaml` once into the in-memory realtime store. Continuous polling <!-- pragma: allowlist secret -->
-is **not** started. `enabledInLiveMode` stays off in git until you intentionally flip it. <!-- pragma: allowlist secret -->
+On API startup, `LiveScheduleOneShotRunner` downloads allowlisted HTTPS GTFS Schedule <!-- pragma: allowlist secret -->
+ZIPs from `config/regions/ie.yaml` into gitignored `data/live-cache/` and imports them. <!-- pragma: allowlist secret -->
+`LiveRtOneShotRunner` then fetches allowlisted HTTPS GTFS-RT feeds once into the <!-- pragma: allowlist secret -->
+in-memory realtime store. Continuous polling is **not** started. <!-- pragma: allowlist secret -->
+
+One-shot import is gated by `VOYNELO_ENABLE_LIVE_POLLING`, `VOYNELO_LIVE_ONE_SHOT`, and <!-- pragma: allowlist secret -->
+`NTA_API_KEY`. It does **not** require flipping `enabledInLiveMode` in git; those flags <!-- pragma: allowlist secret -->
+stay off until you intentionally claim live mode. Local Aurora fixture import still <!-- pragma: allowlist secret -->
+runs first so a missing key or failed download does not empty the schedule store. <!-- pragma: allowlist secret -->
 
 ## Offline proof (no live key) <!-- pragma: allowlist secret -->
 
 `LiveRtOneShotHttpIT` exercises HTTP + NTA-style auth header → importer → store using
-labelled synthetic Aurora GTFS-RT bytes on loopback. That proves the pipeline; it is
-**not** a live National Transport call. <!-- pragma: allowlist secret -->
+labelled synthetic Aurora GTFS-RT bytes on loopback. `LiveScheduleOneShotImporterTest`
+downloads a labelled synthetic GTFS ZIP on loopback into a trusted cache and opens it.
+Those tests prove the pipeline; they are **not** a live National Transport call. <!-- pragma: allowlist secret -->
 
 ## Reachability vs auth <!-- pragma: allowlist secret -->
 

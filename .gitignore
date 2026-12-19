@@ -16,7 +16,8 @@
 data/raw/
 data/graphs/
 data/history/
-data/live-cache/
+data/live-cache/*
+!data/live-cache/.gitkeep
 logs/
 *.log
 .DS_Store
