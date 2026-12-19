@@ -78,7 +78,7 @@ fun RouteDetailScreen(
     routeId: String,
     onBack: () -> Unit,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
-    onOpenStop: (stopId: String, stopName: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit,
     modifier: Modifier = Modifier,
     serviceDate: String? = null,
     viewModel: RouteDetailViewModel = koinViewModel(parameters = { parametersOf(routeId, serviceDate) }),
@@ -615,7 +615,7 @@ private fun RoutePatterns(
     loadingShapeTripId: String?,
     loadingStopsTripId: String?,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
-    onOpenStop: (stopId: String, stopName: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit,
     onLoadMoreDirections: () -> Unit,
     onLoadMoreShape: (tripId: String) -> Unit,
     onLoadMoreStops: (tripId: String) -> Unit,
@@ -667,7 +667,7 @@ private fun RouteDirectionBlock(
     loadingShape: Boolean,
     loadingStops: Boolean,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
-    onOpenStop: (stopId: String, stopName: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit,
     onLoadMoreShape: (tripId: String) -> Unit,
     onLoadMoreStops: (tripId: String) -> Unit,
 ) {
@@ -856,7 +856,7 @@ private fun RouteDirectionBlock(
             modifier =
                 Modifier
                     .padding(top = 6.dp)
-                    .clickable(onClickLabel = stringResource(R.string.open_stop_details)) { onOpenStop(stop.id, stop.name) }
+                    .clickable(onClickLabel = stringResource(R.string.open_stop_details)) { onOpenStop(stop.id, stop.name, serviceDate) }
                     .semantics { contentDescription = stopA11y },
         )
         (stop.plannedDepartureAt ?: stop.plannedArrivalAt)?.takeIf { it.isNotBlank() }?.let { planned ->

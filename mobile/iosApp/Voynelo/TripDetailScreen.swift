@@ -172,7 +172,7 @@ struct TripDetailScreen: View {
                             .font(.body)
                     }
                     NavigationLink(L10n.t("trip_open_route")) {
-                        RouteDetailScreen(routeId: trip.routeId, titleHint: trip.routeShortName)
+                        RouteDetailScreen(routeId: trip.routeId, titleHint: trip.routeShortName, serviceDate: trip.serviceDate)
                     }
                     let shape = trip.shape ?? []
                     if shape.count >= 2 {
@@ -222,7 +222,7 @@ struct TripDetailScreen: View {
                     }
                     ForEach(Array((trip.stopTimes ?? []).enumerated()), id: \.offset) { _, stop in
                         NavigationLink {
-                            StopDetailScreen(stopId: stop.id, stopName: stop.name)
+                            StopDetailScreen(stopId: stop.id, stopName: stop.name, serviceDate: trip.serviceDate)
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {

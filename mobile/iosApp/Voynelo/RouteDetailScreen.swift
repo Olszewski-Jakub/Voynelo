@@ -489,7 +489,7 @@ struct RouteDetailScreen: View {
                     }
                     ForEach(Array((direction.stops ?? []).enumerated()), id: \.offset) { _, stop in
                         NavigationLink {
-                            StopDetailScreen(stopId: stop.id, stopName: stop.name)
+                            StopDetailScreen(stopId: stop.id, stopName: stop.name, serviceDate: route.serviceDate)
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(

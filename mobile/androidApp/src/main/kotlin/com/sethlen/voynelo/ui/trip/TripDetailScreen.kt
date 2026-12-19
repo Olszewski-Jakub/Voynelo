@@ -68,8 +68,8 @@ import org.koin.core.parameter.parametersOf
 fun TripDetailScreen(
     tripId: String,
     onBack: () -> Unit,
-    onOpenStop: (stopId: String, stopName: String) -> Unit,
-    onOpenRoute: (routeId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
     modifier: Modifier = Modifier,
     serviceDate: String? = null,
     viewModel: TripDetailViewModel = koinViewModel(parameters = { parametersOf(tripId, serviceDate) }),
@@ -210,8 +210,8 @@ private fun TripDetailContent(
     fromCache: Boolean,
     scheduleCacheStale: Boolean,
     fetchedAtEpochMs: Long,
-    onOpenStop: (stopId: String, stopName: String) -> Unit,
-    onOpenRoute: (routeId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
     onLoadMoreStops: () -> Unit,
     onLoadMoreShape: () -> Unit,
     modifier: Modifier = Modifier,
@@ -351,7 +351,7 @@ private fun TripDetailContent(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        TextButton(onClick = { onOpenRoute(trip.routeId) }) {
+        TextButton(onClick = { onOpenRoute(trip.routeId, trip.serviceDate) }) {
             Text(stringResource(R.string.trip_open_route_named, trip.routeShortName ?: trip.routeId))
         }
         if (trip.shape.size >= 2) {
@@ -426,7 +426,7 @@ private fun TripDetailContent(
                 modifier =
                     Modifier
                         .padding(top = 8.dp)
-                        .clickable { onOpenStop(stop.id, stop.name) },
+                        .clickable { onOpenStop(stop.id, stop.name, trip.serviceDate) },
             ) {
                 Text(
                     if (planned.isNullOrBlank()) {

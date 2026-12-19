@@ -264,8 +264,8 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     onOpenTrip = { tripId, serviceDate ->
                         navController.navigate(tripDetailRoute(tripId, serviceDate))
                     },
-                    onOpenStop = { stopId, stopName ->
-                        navController.navigate(stopDetailRoute(stopId, stopName))
+                    onOpenStop = { stopId, stopName, stopDate ->
+                        navController.navigate(stopDetailRoute(stopId, stopName, stopDate))
                     },
                 )
             }
@@ -287,11 +287,11 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     tripId = tripId,
                     serviceDate = serviceDate,
                     onBack = { navController.popBackStack() },
-                    onOpenStop = { stopId, stopName ->
-                        navController.navigate(stopDetailRoute(stopId, stopName))
+                    onOpenStop = { stopId, stopName, stopDate ->
+                        navController.navigate(stopDetailRoute(stopId, stopName, stopDate))
                     },
-                    onOpenRoute = { routeId ->
-                        navController.navigate(routeDetailRoute(routeId))
+                    onOpenRoute = { routeId, routeDate ->
+                        navController.navigate(routeDetailRoute(routeId, routeDate))
                     },
                 )
             }
