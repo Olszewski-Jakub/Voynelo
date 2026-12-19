@@ -19,3 +19,12 @@ aurora:shape:tram1:in,53.34660,-6.25700,2,420.0
 aurora:shape:tram1:in,53.34560,-6.26400,3,880.0
 aurora:shape:tram1:in,53.34500,-6.26180,4,1040.0
 aurora:shape:tram1:in,53.34440,-6.25970,5,1200.0
+aurora:shape:bus1:owl,53.34440,-6.25970,1,0.0
+aurora:shape:bus1:owl,53.34440,-6.26400,2,285.0
+aurora:shape:bus1:owl,53.34560,-6.26400,3,420.0
+aurora:shape:bus1:owl,53.34440,-6.26400,4,555.0
+aurora:shape:bus1:owl,53.34440,-6.25970,5,840.0
+aurora:shape:bus1:owl,53.34440,-6.25460,6,1180.0
+aurora:shape:bus1:owl,53.34390,-6.25460,7,1235.0
+aurora:shape:bus1:owl,53.34390,-6.25000,8,1540.0
+aurora:shape:bus1:owl,53.34750,-6.25000,9,1940.0

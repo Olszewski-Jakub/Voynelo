@@ -40,6 +40,17 @@ def load_table(name: str) -> list[dict[str, str]]:
     return rows
 
 
+def _haversine_m(a: tuple[float, float], b: tuple[float, float]) -> float:
+    import math
+
+    lat1, lon1 = math.radians(a[0]), math.radians(a[1])
+    lat2, lon2 = math.radians(b[0]), math.radians(b[1])
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+    h = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+    return 2 * 6371000 * math.asin(min(1.0, math.sqrt(h)))
+
+
 def parse_gtfs_time(value: str) -> int | None:
     parts = value.split(":")
     if len(parts) != 3:
@@ -246,17 +257,19 @@ def main() -> int:
         errors += 1
 
     shape_points: dict[str, list[int]] = defaultdict(list)
+    shape_coords: dict[str, list[tuple[float, float]]] = defaultdict(list)
     for row in shapes:
         sid = row.get("shape_id", "")
         try:
             seq = int(row["shape_pt_sequence"])
-            float(row["shape_pt_lat"])
-            float(row["shape_pt_lon"])
+            lat = float(row["shape_pt_lat"])
+            lon = float(row["shape_pt_lon"])
         except (KeyError, ValueError):
             fail(f"shapes {sid}: invalid row")
             errors += 1
             continue
         shape_points[sid].append(seq)
+        shape_coords[sid].append((lat, lon))
     for sid, seqs in shape_points.items():
         if len(seqs) < 2:
             fail(f"shape {sid}: need at least two points")
@@ -264,6 +277,34 @@ def main() -> int:
         if sorted(seqs) != seqs or len(set(seqs)) != len(seqs):
             fail(f"shape {sid}: shape_pt_sequence must be unique ascending")
             errors += 1
+
+    # OTP 2.10 defaults maxStopToShapeSnapDistance to 150 m. A published trip
+    # shape that misses a called stop is drawn as if the vehicle skipped it.
+    stop_coords = {
+        stop["stop_id"]: (float(stop["stop_lat"]), float(stop["stop_lon"]))
+        for stop in stops
+        if stop.get("stop_id") and stop.get("stop_lat") and stop.get("stop_lon")
+    }
+    max_snap_m = 150.0
+    for trip in trips:
+        tid = trip.get("trip_id", "")
+        shape_id = trip.get("shape_id", "")
+        if not shape_id:
+            continue
+        coords = shape_coords.get(shape_id) or []
+        if not coords:
+            continue
+        for seq, _arr, stop_id in times_by_trip.get(tid, []):
+            stop = stop_coords.get(stop_id)
+            if stop is None:
+                continue
+            nearest = min(_haversine_m(stop, point) for point in coords)
+            if nearest > max_snap_m:
+                fail(
+                    f"trip {tid} stop {stop_id} seq {seq}: "
+                    f"{nearest:.0f} m from shape {shape_id}"
+                )
+                errors += 1
 
     if errors:
         print(f"validate-aurora-gtfs: {errors} error(s)", file=sys.stderr)

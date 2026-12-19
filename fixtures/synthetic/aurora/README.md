@@ -36,7 +36,10 @@ Irish DST rules even though the region id remains synthetic `xx-aurora`.
 Trip `aurora:bus1:owl:out` (Night Owl) uses GTFS overnight times:
 
 - depart College Green `23:45:00`
+- call Temple Quay `23:52:00`
 - arrive Harbour `25:15:00` (01:15 next calendar day, same **service date**)
+
+The overnight trip uses shape `aurora:shape:bus1:owl`, which visits Temple Quay. The daytime outbound shape skips that stop and must not be reused here.
 
 Importers must preserve times past midnight without wrapping to `01:15:00`.
 

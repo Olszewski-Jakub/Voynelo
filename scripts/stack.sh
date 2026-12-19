@@ -8,6 +8,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 GRAPH_DIR="${OTP_GRAPH_DIR:-$ROOT/data/graphs/aurora}"
+GTFS_ZIP="$ROOT/fixtures/synthetic/aurora/dist/aurora-gtfs.zip" # pragma: allowlist secret
+OSM_PBF="$ROOT/fixtures/synthetic/aurora/osm/aurora-tiny.osm.pbf" # pragma: allowlist secret
 API_PORT="${API_PORT:-8080}"
 OTP_BASE_URL="${OTP_BASE_URL:-http://127.0.0.1:8081}"
 
@@ -23,13 +25,28 @@ api_ready() {
   curl -fsS --max-time 3 "http://127.0.0.1:${API_PORT}/actuator/health/readiness" >/dev/null 2>&1
 }
 
-if [[ ! -f "$GRAPH_DIR/graph.obj" ]]; then
-  echo "==> Aurora OTP graph missing; building from synthetic GTFS + OSM"
+graph_inputs_changed() {
+  [[ ! -f "$GRAPH_DIR/graph.obj" ]] && return 0
+  [[ ! -f "$GTFS_ZIP" || ! -f "$GRAPH_DIR/aurora-gtfs.zip" ]] && return 0
+  [[ ! -f "$OSM_PBF" || ! -f "$GRAPH_DIR/aurora-tiny.osm.pbf" ]] && return 0
+  ! cmp -s "$GTFS_ZIP" "$GRAPH_DIR/aurora-gtfs.zip" && return 0
+  ! cmp -s "$OSM_PBF" "$GRAPH_DIR/aurora-tiny.osm.pbf" && return 0
+  return 1
+}
+
+GRAPH_REBUILT=0
+if graph_inputs_changed; then
+  echo "==> Aurora OTP graph missing or stale; building from synthetic GTFS + OSM"
   bash "$ROOT/scripts/build-otp-graph-aurora.sh"
+  GRAPH_REBUILT=1
 fi
 
 echo "==> Starting PostGIS and Aurora OTP"
-docker compose --profile otp up -d postgis otp
+if [[ "$GRAPH_REBUILT" -eq 1 ]]; then
+  docker compose --profile otp up -d --force-recreate postgis otp
+else
+  docker compose --profile otp up -d postgis otp
+fi
 
 ok=0
 for _ in $(seq 1 90); do

@@ -39,8 +39,12 @@ otp_healthy() {
 if otp_healthy; then
   log "OTP already healthy at ${OTP_BASE_URL}"
 else
-  if [[ ! -f "$GRAPH_DIR/graph.obj" ]]; then
-    log "Building graph (missing graph.obj)…"
+  GTFS_ZIP="$ROOT/fixtures/synthetic/aurora/dist/aurora-gtfs.zip" # pragma: allowlist secret
+  OSM_PBF="$ROOT/fixtures/synthetic/aurora/osm/aurora-tiny.osm.pbf" # pragma: allowlist secret
+  if [[ ! -f "$GRAPH_DIR/graph.obj" ]] \
+    || ! cmp -s "$GTFS_ZIP" "$GRAPH_DIR/aurora-gtfs.zip" \
+    || ! cmp -s "$OSM_PBF" "$GRAPH_DIR/aurora-tiny.osm.pbf"; then
+    log "Building graph (missing or stale inputs)…"
     bash "$ROOT/scripts/build-otp-graph-aurora.sh" 2>&1 | tee -a "$LOG"
   fi
   log "Starting OTP container…"

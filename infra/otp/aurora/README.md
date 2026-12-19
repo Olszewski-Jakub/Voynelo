@@ -14,6 +14,7 @@
 
 ```bash
 make build-otp-graph-aurora   # writes data/graphs/aurora/graph.obj (gitignored)
+# make stack rebuilds the graph when the packed GTFS zip or OSM PBF changes.
 make serve-otp-aurora         # GraphQL on http://127.0.0.1:8081/otp/gtfs/v1
 make smoke-otp                # health + one plan request; writes artifacts
 ```

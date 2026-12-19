@@ -184,7 +184,10 @@ class GtfsScheduleIT {
                 jsonPath("$.stopTimes[0].plannedDepartureAt") { value("2026-12-19T23:45:00Z") }
                 jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }
                 jsonPath("$.stopTimes[3].plannedDepartureAt") { value("2026-12-20T01:15:00Z") }
+                jsonPath("$.shapeId") { value("aurora:shape:bus1:owl") }
                 jsonPath("$.shape.length()") { value(greaterThan(1)) }
+                jsonPath("$.shape[2].lat") { value(53.34560) }
+                jsonPath("$.shape[2].lon") { value(-6.26400) }
             }
 
         mockMvc
