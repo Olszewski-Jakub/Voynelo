@@ -1,13 +1,14 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — published platform codes <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — camera viewport vehicle refetch <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Camera viewport vehicles:** Nearby maps and live vehicle map/list surfaces refetch `GET /v1/vehicles?bbox=` from the visible map region after the camera settles. Markers still require fresh published GPS. A visible span wider than 5 degrees withholds markers and asks the user to zoom in; the client does not invent a smaller box. Nearby maps still withhold Aurora demo vehicles on operator stops when that operator feed is not loaded. Live vehicle screens now offer a map as well as the GPS list.
 - **Published platform codes:** GTFS `platform_code` is imported into `gtfs_stops` and returned as `platformCode` on nearby stops and stop detail. Missing platform stays null. Android and iOS show `Platform …` on nearby rows and stop detail only when the snapshot publishes a value. Aurora College Green publishes synthetic platform `CG1`; Harbour stays unpublished.
 - **Cached departure timestamps:** Android and iOS departure boards now show the last fetch time when the board came from CACHE or STALE schedule cache. The timestamp uses the board timezone. A missing or zero fetch time stays `Cache timestamp unavailable` and is never invented. NETWORK boards stay untimestamped. Empty cached boards keep the same honesty line. Schedule CACHE/STALE banners remain distinct from observation STALE banners.
 - **Destination favourites:** Local Room favourites now save, delete, and reorder destinations as well as stops and routes. A destination is a published stop or labelled demo pin with coordinates. Device location is not stored. Room migrates schema 1 to 2 without dropping existing favourites. Android and iOS can save a destination from stop detail or the planner destination, then open it from Favourites.
-- **Stop details:** `GET /v1/stops/{providerId}/{feedId}/{externalId}` returns published stop fields and bounded routes that call at the stop. Missing stops stay 404. Missing coordinates stay null. Platform stays omitted because `platform_code` is not imported; `stop_code` is shown only as a stop code when present. Android and iOS open stop details from nearby, search, favourites, and trip stop times, then offer the departure board and route detail. Serving-route lists are bounded at 40.
+- **Stop details:** `GET /v1/stops/{providerId}/{feedId}/{externalId}` returns published stop fields and bounded routes that call at the stop. Missing stops stay 404. Missing coordinates stay null. `platformCode` is returned when the snapshot publishes `platform_code`; otherwise it stays null. `stop_code` is shown only as a stop code when present. Android and iOS open stop details from nearby, search, favourites, and trip stop times, then offer the departure board and route detail. Serving-route lists are bounded at 40.
 - **Live vehicle route filter:** Android and iOS live vehicle lists can filter GPS rows by published route id. Vehicles without a route id stay hidden while a route is selected. Missing GPS still means no row.
 - **Nearby next departure:** `GET /v1/stops/nearby` now includes agency `timeZone` and the next remaining departure for the current service date when one exists. The board skips departures already past, keeps GTFS times beyond 24:00, and leaves `nextDeparture` null when none remain. Android and iOS nearby rows show route, headsign, countdown, exact time, and freshness. Schedule-only rows stay labelled `SCHEDULED`.
 - **Nearby viewport vehicles and route filter:** Android and iOS nearby maps fetch `GET /v1/vehicles?bbox=` around the query origin. Markers require fresh `LIVE_OPERATOR` GPS inside the nearby radius. Aurora demo vehicles stay withheld on operator stops when that operator feed is not loaded. Both maps can filter visible markers by published route id. Stale or missing GPS still means no marker.
@@ -58,6 +59,14 @@ Updated: 19 December 2026 (Europe/Dublin) — published platform codes <!-- prag
 
 | Gate | Result |
 | --- | --- |
+| `:shared:testDebugUnitTest` (viewport bbox) | PASS — 57 tests, including visible-region bbox spec order and oversized-span rejection |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (viewport vehicles) | PASS — 52 Android unit tests, including nearby/live viewport refetch and oversized withhold |
+| Compose `GET /v1/vehicles?bbox=` (viewport vehicles) | PASS — College Green viewport returned `aurora:vehicle:1001` `LIVE_OPERATOR`; far bbox empty; span > 5 degrees returned 400; 1 no-GPS entity omitted |
+| `scripts/check-ios-pbxproj.sh` (viewport vehicles) | PASS — 31 Swift sources |
+| `gitleaks detect --no-git` (viewport vehicles) | PASS — no leaks |
+| iOS `xcodebuild` (viewport vehicles) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (viewport vehicles) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | tip ios @ 34f7a39 | PASS (pre-MapLibre SharedSdkHost) |
 | tip CI @ 3b30c1d | backend/mobile/security PASS; ios FAIL (brace — fixed on tip) |
 | tip ios @ 8df1476 | **PASS** MapLibre xcodebuild (run 49846080054) |

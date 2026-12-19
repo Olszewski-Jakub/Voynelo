@@ -43,7 +43,8 @@ enum NearbyVehicleHonesty {
         stopProviderIds: [String],
         centerLat: Double,
         centerLon: Double,
-        radiusM: Int
+        radiusM: Int,
+        viewport: MKCoordinateRegion? = nil
     ) -> NearbyVehiclesPhase {
         let operators = Array(Set(stopProviderIds.filter { !ScheduleHonesty.looksSyntheticProvider($0) }))
         if operators.count == 1 {
@@ -68,7 +69,14 @@ enum NearbyVehicleHonesty {
                   (-90.0 ... 90.0).contains(vehicle.lat),
                   (-180.0 ... 180.0).contains(vehicle.lon),
                   vehicle.freshness.uppercased() == "LIVE_OPERATOR",
-                  distanceMetres(centerLat, centerLon, vehicle.lat, vehicle.lon) <= Double(radiusM)
+                  vehicleIsInsideViewport(
+                    vehicle.lat,
+                    vehicle.lon,
+                    centerLat: centerLat,
+                    centerLon: centerLon,
+                    radiusM: radiusM,
+                    viewport: viewport
+                  )
             else {
                 return nil
             }
@@ -81,7 +89,11 @@ enum NearbyVehicleHonesty {
             )
         }
         if markers.isEmpty {
-            return .withheld("No fresh vehicle GPS within \(radiusM) m — no vehicle markers shown.")
+            let reason =
+                viewport == nil
+                    ? "No fresh vehicle GPS within \(radiusM) m — no vehicle markers shown."
+                    : "No fresh vehicle GPS in the visible map area — no vehicle markers shown."
+            return .withheld(reason)
         }
         let lead = response.feeds.first
         let synthetic = lead.map { ScheduleHonesty.looksSyntheticProvider($0.providerId) } ?? false // pragma: allowlist secret
@@ -104,6 +116,26 @@ enum NearbyVehicleHonesty {
             return !markerRoute.isEmpty &&
                 (markerRoute == selected || markerRoute.hasSuffix(selected) || selected.hasSuffix(markerRoute))
         }
+    }
+
+    private static func vehicleIsInsideViewport(
+        _ lat: Double,
+        _ lon: Double,
+        centerLat: Double,
+        centerLon: Double,
+        radiusM: Int,
+        viewport: MKCoordinateRegion?
+    ) -> Bool {
+        if let viewport {
+            let halfLat = viewport.span.latitudeDelta / 2
+            let halfLon = viewport.span.longitudeDelta / 2
+            let minLat = viewport.center.latitude - halfLat
+            let maxLat = viewport.center.latitude + halfLat
+            let minLon = viewport.center.longitude - halfLon
+            let maxLon = viewport.center.longitude + halfLon
+            return (minLat ... maxLat).contains(lat) && (minLon ... maxLon).contains(lon)
+        }
+        return distanceMetres(centerLat, centerLon, lat, lon) <= Double(radiusM)
     }
 
     private static func distanceMetres(
@@ -130,6 +162,7 @@ struct NearbyStopsMapView: View {
     let origin: DemoCoordinate
     let originIsDevice: Bool
     @Binding var selectedStopId: String?
+    var onVisibleRegion: ((MKCoordinateRegion) -> Void)? = nil
 
     @State private var position: MapCameraPosition = .automatic
 
@@ -172,10 +205,14 @@ struct NearbyStopsMapView: View {
         .onChange(of: framingKey) { _, _ in
             frameCamera(animated: true)
         }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            onVisibleRegion?(context.region)
+        }
     }
 
     private var framingKey: String {
-        ([origin.label, "\(origin.lat),\(origin.lon)"] + stops.map(\.id).sorted() + vehicles.map(\.id).sorted())
+        // Vehicle ids stay out of the framing key so a viewport refetch does not undo a pan.
+        ([origin.label, "\(origin.lat),\(origin.lon)"] + stops.map(\.id).sorted())
             .joined(separator: "|")
     }
 

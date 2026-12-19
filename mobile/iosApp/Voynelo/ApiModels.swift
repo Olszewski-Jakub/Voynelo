@@ -479,6 +479,23 @@ enum ViewportBbox {
         let maxLon = min(max(lon + lonDelta, -180.0), 180.0)
         return "\(minLat),\(minLon),\(maxLat),\(maxLon)"
     }
+
+    static let maxSpanDegrees = 5.0
+
+    /// Spec bbox from a visible map region. Nil when the region is invalid or too wide.
+    static func fromVisibleRegion(
+        minLat: Double,
+        minLon: Double,
+        maxLat: Double,
+        maxLon: Double
+    ) -> String? {
+        guard minLat.isFinite, minLon.isFinite, maxLat.isFinite, maxLon.isFinite else { return nil }
+        guard (-90.0 ... 90.0).contains(minLat), (-90.0 ... 90.0).contains(maxLat) else { return nil }
+        guard (-180.0 ... 180.0).contains(minLon), (-180.0 ... 180.0).contains(maxLon) else { return nil }
+        guard minLat <= maxLat, minLon <= maxLon else { return nil }
+        guard maxLat - minLat <= maxSpanDegrees, maxLon - minLon <= maxSpanDegrees else { return nil }
+        return "\(minLat),\(minLon),\(maxLat),\(maxLon)"
+    }
 }
 
 // MARK: - Schedule provenance (SharedSdk ScheduleDataSource)

@@ -130,6 +130,27 @@ class NearbyViewModelTest {
     }
 
     @Test
+    fun mapViewportRefetchesVisibleBboxAndWithholdsOversizedSpan() {
+        val realtime = FakeRealtime(Result.success(liveVehicles()))
+        val vm = viewModel(realtime = realtime)
+        vm.setMode(NearbyViewMode.MAP)
+        assertEquals(1, realtime.calls)
+
+        vm.onMapViewport(53.33, -6.28, 53.36, -6.24)
+        assertEquals(2, realtime.calls)
+        assertEquals("53.33,-6.28,53.36,-6.24", realtime.requestedBboxes.last())
+        assertTrue((vm.state.value as NearbyUiState.Content).vehicles is NearbyVehiclesState.Shown)
+
+        vm.onMapViewport(53.33, -6.28, 53.36, -6.24)
+        assertEquals(2, realtime.calls)
+
+        vm.onMapViewport(53.0, -6.0, 59.0, -6.0)
+        val withheld = (vm.state.value as NearbyUiState.Content).vehicles as NearbyVehiclesState.Withheld
+        assertTrue(withheld.reason.contains("5 degrees"))
+        assertEquals(2, realtime.calls)
+    }
+
+    @Test
     fun operatorNearbyDoesNotOverlayAuroraVehiclesWhenOperatorFeedUnloaded() {
         val realtime =
             FakeRealtime(

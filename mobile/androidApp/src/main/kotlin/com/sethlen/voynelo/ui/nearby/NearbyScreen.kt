@@ -114,6 +114,7 @@ fun NearbyScreen(
                         onSelectMode = viewModel::setMode,
                         onOpenStop = onOpenStop,
                         onToggleFavourite = { stop -> viewModel.toggleFavourite(stop.id, stop.name) },
+                        onVisibleBounds = viewModel::onMapViewport,
                     )
             }
         }
@@ -217,6 +218,7 @@ private fun NearbyContent(
     onSelectMode: (NearbyViewMode) -> Unit,
     onOpenStop: (String, String) -> Unit,
     onToggleFavourite: (NearbyStop) -> Unit,
+    onVisibleBounds: (Double, Double, Double, Double) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -325,6 +327,7 @@ private fun NearbyContent(
                             mapConfig = mapConfig,
                             onOpenStop = onOpenStop,
                             onToggleFavourite = onToggleFavourite,
+                            onVisibleBounds = onVisibleBounds,
                             modifier = Modifier.fillMaxSize(),
                         )
                 }
@@ -338,6 +341,7 @@ private fun NearbyMapPanel(
     mapConfig: MapStyleConfig,
     onOpenStop: (String, String) -> Unit,
     onToggleFavourite: (NearbyStop) -> Unit,
+    onVisibleBounds: (Double, Double, Double, Double) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -385,6 +389,7 @@ private fun NearbyMapPanel(
                 colors = colors,
                 onStopClick = { id -> selectedStopId = id },
                 onMapLoadFailed = { mapLoadFailed = true },
+                onVisibleBounds = onVisibleBounds,
                 modifier =
                     Modifier
                         .fillMaxSize()

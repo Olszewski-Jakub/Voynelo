@@ -2,11 +2,13 @@ package com.sethlen.voynelo.ui.vehicles // pragma: allowlist secret
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,7 +33,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
+import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
+import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -39,6 +44,7 @@ import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.nearby.filterVehicleMarkers // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.filterVehiclePositions // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
@@ -50,6 +56,8 @@ fun VehiclesScreen(
     viewModel: VehiclesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val mapConfig = remember { MapStyleConfig.fromBuildConfig() }
+    var showMap by remember { mutableStateOf(false) } // pragma: allowlist secret
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -58,7 +66,7 @@ fun VehiclesScreen(
                 title = { Text("Live vehicles", modifier = Modifier.semantics { heading() }) },
                 actions = {
                     TextButton(
-                        onClick = viewModel::refresh,
+                        onClick = { viewModel.refresh() },
                         modifier = Modifier.semantics { contentDescription = "Refresh vehicles" },
                     ) {
                         Text("Refresh")
@@ -74,34 +82,28 @@ fun VehiclesScreen(
                     modifier = Modifier.padding(padding),
                 )
             is VehiclesUiState.Empty ->
-                EmptyView(
-                    title = "No GPS vehicles",
-                    body =
-                        buildString {
-                            append(ui.feedNote)
-                            append(" Freshness: ${ui.freshness.userLabel()}.")
-                            if (ui.notes.isNotEmpty()) {
-                                append(' ')
-                                append(ui.notes.joinToString(" "))
-                            }
-                            append(
-                                " GPS markers with LIVE_OPERATOR coordinates appear on the " +
-                                    "Nearby Google Maps surface when a Maps key is configured. " +
-                                    "This screen stays list-only.",
-                            )
-                        },
+                VehiclesEmpty(
+                    ui = ui,
+                    mapConfig = mapConfig,
+                    showMap = showMap,
+                    onShowMap = { showMap = it },
+                    onVisibleBounds = viewModel::onMapViewport,
                     modifier = Modifier.padding(padding),
                 )
             is VehiclesUiState.Error ->
                 ErrorView(
                     title = if (ui.offline) "Offline" else "Could not load vehicles",
                     message = "${ui.feedLabel}: ${ui.error.toUserMessage()}",
-                    onRetry = viewModel::refresh,
+                    onRetry = { viewModel.refresh() },
                     modifier = Modifier.padding(padding),
                 )
             is VehiclesUiState.Content ->
                 VehiclesContent(
                     ui = ui,
+                    mapConfig = mapConfig,
+                    showMap = showMap,
+                    onShowMap = { showMap = it },
+                    onVisibleBounds = viewModel::onMapViewport,
                     modifier = Modifier.padding(padding),
                 )
         }
@@ -109,8 +111,50 @@ fun VehiclesScreen(
 }
 
 @Composable
+private fun VehiclesEmpty(
+    ui: VehiclesUiState.Empty,
+    mapConfig: MapStyleConfig?,
+    showMap: Boolean,
+    onShowMap: (Boolean) -> Unit,
+    onVisibleBounds: (Double, Double, Double, Double) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        VehiclesModeRow(showMap = showMap, onShowMap = onShowMap)
+        if (showMap) {
+            VehiclesMapPanel(
+                mapConfig = mapConfig,
+                vehicles = emptyList(),
+                feedIsStale = ui.freshness == FreshnessKind.STALE,
+                selectedRouteId = null,
+                onVisibleBounds = onVisibleBounds,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        EmptyView(
+            title = "No GPS vehicles",
+            body =
+                buildString {
+                    append(ui.feedNote)
+                    append(" Freshness: ${ui.freshness.userLabel()}.")
+                    if (ui.notes.isNotEmpty()) {
+                        append(' ')
+                        append(ui.notes.joinToString(" "))
+                    }
+                    append(" Missing GPS means no marker. The map refetches the visible viewport.")
+                },
+            modifier = if (showMap) Modifier else Modifier.fillMaxSize(),
+        )
+    }
+}
+
+@Composable
 private fun VehiclesContent(
     ui: VehiclesUiState.Content,
+    mapConfig: MapStyleConfig?,
+    showMap: Boolean,
+    onShowMap: (Boolean) -> Unit,
+    onVisibleBounds: (Double, Double, Double, Double) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -135,6 +179,7 @@ private fun VehiclesContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
+        VehiclesModeRow(showMap = showMap, onShowMap = onShowMap)
         val routeIds =
             ui.vehicles.mapNotNull { it.routeId?.trim()?.takeIf(String::isNotEmpty) }.distinct()
         var selectedRouteId by remember(ui.vehicles) { mutableStateOf<String?>(null) }
@@ -142,7 +187,7 @@ private fun VehiclesContent(
         Text(
             text =
                 "${ui.providerId}/${ui.feedId} · ${ui.freshness.userLabel()} · " +
-                    "${visibleVehicles.size} GPS markers · list view (map on Nearby)",
+                    "${visibleVehicles.size} GPS rows · viewport refetch",
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
@@ -178,23 +223,118 @@ private fun VehiclesContent(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
-        LazyColumn(
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            items(visibleVehicles, key = { it.entityId }) { vehicle ->
-                VehicleRow(vehicle)
-            }
-            if (ui.notes.isNotEmpty()) {
-                item {
-                    Text(
-                        text = ui.notes.joinToString("\n"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        if (showMap) {
+            VehiclesMapPanel(
+                mapConfig = mapConfig,
+                vehicles = ui.vehicles,
+                feedIsStale = ui.freshness == FreshnessKind.STALE,
+                selectedRouteId = selectedRouteId,
+                onVisibleBounds = onVisibleBounds,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                items(visibleVehicles, key = { it.entityId }) { vehicle ->
+                    VehicleRow(vehicle)
+                }
+                if (ui.notes.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = ui.notes.joinToString("\n"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun VehiclesModeRow(
+    showMap: Boolean,
+    onShowMap: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = !showMap,
+            onClick = { onShowMap(false) }, // pragma: allowlist secret
+            label = { Text("List") },
+        )
+        FilterChip(
+            selected = showMap,
+            onClick = { onShowMap(true) },
+            label = { Text("Map") },
+        )
+    }
+}
+
+@Composable
+private fun VehiclesMapPanel(
+    mapConfig: MapStyleConfig?,
+    vehicles: List<VehiclePosition>,
+    feedIsStale: Boolean,
+    selectedRouteId: String?,
+    onVisibleBounds: (Double, Double, Double, Double) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val markers = filterVehicleMarkers(liveVehicleMarkers(vehicles, feedIsStale), selectedRouteId)
+    Column(modifier = modifier.fillMaxWidth()) {
+        when {
+            mapConfig == null ->
+                EmptyView(
+                    title = "Map unavailable",
+                    body = "Map attribution is not configured for this build. List view still shows GPS vehicles.",
+                )
+            !mapConfig.mapsApiKeyPresent ->
+                EmptyView(
+                    title = "Google Maps key required",
+                    body =
+                        "Set mapsApiKey in mobile/local.properties (MAPS_API_KEY) or pass -PmapsApiKey. " +
+                            "List view still shows GPS vehicles without a key.",
+                )
+            else ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .height(280.dp),
+                ) {
+                    VehiclesMap(
+                        originLat = DemoPins.CollegeGreen.lat,
+                        originLon = DemoPins.CollegeGreen.lon,
+                        vehicles = markers,
+                        onVisibleBounds = onVisibleBounds,
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .semantics {
+                                    contentDescription =
+                                        "Map of ${markers.size} live vehicle markers from reported GPS. " +
+                                            "Missing GPS means no marker."
+                                },
+                    )
+                }
+        }
+        mapConfig?.attribution?.let { attribution ->
+            Text(
+                text = attribution,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier =
+                    Modifier
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .semantics { contentDescription = "Map attribution: $attribution" },
+            )
         }
     }
 }

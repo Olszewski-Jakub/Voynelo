@@ -78,6 +78,16 @@ class RealtimeRepositoryTest {
         }
 
     @Test
+    fun `visible region bbox uses spec order and rejects oversized spans`() {
+        assertEquals(
+            "53.33,-6.28,53.36,-6.24",
+            ViewportBbox.fromVisibleRegion(53.33, -6.28, 53.36, -6.24),
+        )
+        assertEquals(null, ViewportBbox.fromVisibleRegion(53.0, -6.0, 59.0, -6.0))
+        assertEquals(null, ViewportBbox.fromVisibleRegion(Double.NaN, -6.28, 53.36, -6.24))
+    }
+
+    @Test
     fun `disruptions map loaded alerts and keep unavailable notes`() =
         runTest {
             val response =

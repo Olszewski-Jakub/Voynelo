@@ -26,8 +26,8 @@ class RealtimeFeedResolver(
         lat: Double,
         lon: Double,
         radiusM: Int,
+        bbox: String = ViewportBbox.around(lat, lon, radiusM),
     ): Result<ResolvedVehicles> {
-        val bbox = ViewportBbox.around(lat, lon, radiusM)
         return getViewportVehicles(bbox).map { response ->
             val mapped = response.toVehiclePositions()
             ResolvedVehicles(feedFromBbox(response), mapped)
@@ -39,8 +39,8 @@ class RealtimeFeedResolver(
         lat: Double,
         lon: Double,
         radiusM: Int,
+        bbox: String = ViewportBbox.around(lat, lon, radiusM),
     ): Result<ResolvedVehicles> {
-        val bbox = ViewportBbox.around(lat, lon, radiusM)
         val bboxResult = getViewportVehicles(bbox)
         val bboxResponse = bboxResult.getOrElse { return Result.failure(it) }
         val operatorProviders =

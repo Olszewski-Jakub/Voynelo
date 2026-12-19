@@ -60,6 +60,34 @@ class NearbyMapModelTest {
     }
 
     @Test
+    fun viewportFilterUsesVisibleBoundsInsteadOfNearbyRadius() {
+        val response =
+            vehicles(
+                feedFreshness = "LIVE_OPERATOR",
+                VehiclePosition(entityId = "inside", lat = 53.3500, lon = -6.2580, freshness = "LIVE_OPERATOR"),
+                VehiclePosition(entityId = "outside", lat = 53.3700, lon = -6.2580, freshness = "LIVE_OPERATOR"),
+                VehiclePosition(entityId = "nogps", lat = Double.NaN, lon = -6.2580, freshness = "LIVE_OPERATOR"),
+            )
+        val viewport =
+            com.sethlen.voynelo.ui.nearby.VisibleVehicleBounds( // pragma: allowlist secret
+                minLat = 53.34,
+                minLon = -6.27,
+                maxLat = 53.36,
+                maxLon = -6.25,
+            )
+        val state =
+            nearbyVehiclesState(
+                response,
+                "Demo feed",
+                centerLat,
+                centerLon,
+                radiusM = 200,
+                viewport = viewport,
+            ) as NearbyVehiclesState.Shown
+        assertEquals(listOf("inside"), state.markers.map { it.entityId })
+    }
+
+    @Test
     fun routeFilterKeepsMatchingVehicleMarkersOnly() {
         val response =
             vehicles(

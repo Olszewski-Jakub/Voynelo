@@ -48,10 +48,12 @@ fun NearbyMap(
     colors: NearbyMapColors,
     onStopClick: (String) -> Unit,
     onMapLoadFailed: (String) -> Unit,
+    onVisibleBounds: ((minLat: Double, minLon: Double, maxLat: Double, maxLon: Double) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val currentOnStopClick by rememberUpdatedState(onStopClick)
     val currentOnFailure by rememberUpdatedState(onMapLoadFailed)
+    val currentOnVisibleBounds by rememberUpdatedState(onVisibleBounds)
     val dark = isSystemInDarkTheme()
     val cameraPositionState =
         rememberCameraPositionState {
@@ -99,6 +101,17 @@ fun NearbyMap(
         } catch (e: Exception) {
             currentOnFailure(e.message ?: "Google Maps camera update failed")
         }
+    }
+
+    LaunchedEffect(cameraFitted, cameraPositionState.isMoving, cameraPositionState.projection) {
+        if (!cameraFitted || cameraPositionState.isMoving) return@LaunchedEffect
+        val bounds = cameraPositionState.projection?.visibleRegion?.latLngBounds ?: return@LaunchedEffect
+        currentOnVisibleBounds?.invoke(
+            bounds.southwest.latitude,
+            bounds.southwest.longitude,
+            bounds.northeast.latitude,
+            bounds.northeast.longitude,
+        )
     }
 
     GoogleMap(

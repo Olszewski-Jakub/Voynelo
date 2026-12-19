@@ -1,3 +1,4 @@
+import MapKit
 import SwiftUI
 import UIKit
 
@@ -25,6 +26,7 @@ struct NearbyStopsScreen: View {
     @State private var selectedStopId: String?
     @State private var vehiclesPhase: NearbyVehiclesPhase = .notRequested
     @State private var selectedRouteId: String?
+    @State private var lastVehicleBbox: String?
     @State private var favourites = DeviceFavouritesStore.shared
     @StateObject private var location = LocationPermissionModel()
     @Environment(\.openURL) private var openURL
@@ -255,7 +257,10 @@ struct NearbyStopsScreen: View {
                     vehicles: shownMarkers,
                     origin: origin,
                     originIsDevice: location.deviceOrigin != nil,
-                    selectedStopId: $selectedStopId
+                    selectedStopId: $selectedStopId,
+                    onVisibleRegion: { region in
+                        Task { await loadVehiclesForVisibleRegion(region) }
+                    }
                 )
                 .accessibilityLabel("Map of \(plotted.count) nearby stops, \(shownMarkers.count) vehicle markers")
                 if let selected {
@@ -507,21 +512,55 @@ struct NearbyStopsScreen: View {
     }
 
     @MainActor
+    private func loadVehiclesForVisibleRegion(_ region: MKCoordinateRegion) async {
+        guard case .content(let board) = phase else { return }
+        let halfLat = region.span.latitudeDelta / 2
+        let halfLon = region.span.longitudeDelta / 2
+        guard
+            let bbox = ViewportBbox.fromVisibleRegion(
+                minLat: region.center.latitude - halfLat,
+                minLon: region.center.longitude - halfLon,
+                maxLat: region.center.latitude + halfLat,
+                maxLon: region.center.longitude + halfLon
+            )
+        else {
+            vehiclesPhase = .withheld(
+                "Zoom in to load vehicles for this viewport. The API bbox span is capped at 5 degrees."
+            )
+            lastVehicleBbox = nil
+            return
+        }
+        if bbox == lastVehicleBbox { return }
+        lastVehicleBbox = bbox
+        await loadVehicles(
+            stops: board.stops,
+            radiusM: board.radiusM,
+            origin: origin,
+            bbox: bbox,
+            viewport: region
+        )
+    }
+
+    @MainActor
     private func loadVehicles(
         stops: [NearbyStop],
         radiusM: Int,
-        origin: DemoCoordinate
+        origin: DemoCoordinate,
+        bbox: String? = nil,
+        viewport: MKCoordinateRegion? = nil
     ) async {
         vehiclesPhase = .loading
-        let bbox = ViewportBbox.around(lat: origin.lat, lon: origin.lon, radiusM: radiusM)
+        let queryBbox = bbox ?? ViewportBbox.around(lat: origin.lat, lon: origin.lon, radiusM: radiusM)
+        lastVehicleBbox = queryBbox
         do {
-            let response = try await RealtimeService.shared.vehiclePositionsInBbox(bbox: bbox)
+            let response = try await RealtimeService.shared.vehiclePositionsInBbox(bbox: queryBbox)
             vehiclesPhase = NearbyVehicleHonesty.phase(
                 response: response,
                 stopProviderIds: stops.map(\.providerId),
                 centerLat: origin.lat,
                 centerLon: origin.lon,
-                radiusM: radiusM
+                radiusM: radiusM,
+                viewport: viewport
             )
         } catch let error as ApiClientError where error.isOffline {
             vehiclesPhase = .unavailable(offline: true)

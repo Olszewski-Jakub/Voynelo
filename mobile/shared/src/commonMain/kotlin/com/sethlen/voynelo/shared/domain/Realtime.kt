@@ -176,4 +176,26 @@ object ViewportBbox {
         val maxLon = (lon + lonDelta).coerceIn(-180.0, 180.0)
         return "$minLat,$minLon,$maxLat,$maxLon"
     }
+
+    /**
+     * Spec bbox order from a visible map region. Null when the region is invalid
+     * or wider than the API span cap; callers must not invent a smaller box.
+     */
+    fun fromVisibleRegion(
+        minLat: Double,
+        minLon: Double,
+        maxLat: Double,
+        maxLon: Double,
+    ): String? {
+        if (!minLat.isFinite() || !minLon.isFinite() || !maxLat.isFinite() || !maxLon.isFinite()) {
+            return null
+        }
+        if (minLat !in -90.0..90.0 || maxLat !in -90.0..90.0) return null
+        if (minLon !in -180.0..180.0 || maxLon !in -180.0..180.0) return null
+        if (minLat > maxLat || minLon > maxLon) return null
+        if (maxLat - minLat > MAX_SPAN_DEGREES || maxLon - minLon > MAX_SPAN_DEGREES) return null
+        return "$minLat,$minLon,$maxLat,$maxLon"
+    }
+
+    const val MAX_SPAN_DEGREES = 5.0
 }

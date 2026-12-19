@@ -10,6 +10,7 @@ import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ViewportBbox // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,19 +57,62 @@ class VehiclesViewModel(
 
     private val _state = MutableStateFlow<VehiclesUiState>(VehiclesUiState.Loading)
     val state: StateFlow<VehiclesUiState> = _state.asStateFlow()
+    private var lastBbox: String? = null
 
     init {
         refresh()
     }
 
+    fun onMapViewport(
+        minLat: Double,
+        minLon: Double,
+        maxLat: Double,
+        maxLon: Double,
+    ) {
+        val bbox = ViewportBbox.fromVisibleRegion(minLat, minLon, maxLat, maxLon)
+        if (bbox == null) {
+            _state.value =
+                VehiclesUiState.Empty(
+                    feedLabel = DemoRealtimeFeeds.vehicles.label,
+                    feedNote = "Zoom in to load vehicles for this viewport. The API bbox span is capped at 5 degrees.",
+                    freshness = FreshnessKind.UNKNOWN,
+                    notes = emptyList(),
+                    sourceTimestamp = null,
+                    receivedAt = null,
+                )
+            lastBbox = null
+            return
+        }
+        if (bbox == lastBbox) return
+        load(bbox, showLoading = false) // pragma: allowlist secret
+    }
+
     fun refresh() {
+        load(lastBbox, showLoading = true)
+    }
+
+    private fun load(
+        bbox: String?,
+        showLoading: Boolean,
+    ) {
         viewModelScope.launch {
-            _state.value = VehiclesUiState.Loading
+            if (showLoading) {
+                _state.value = VehiclesUiState.Loading
+            }
+            val queryBbox =
+                bbox
+                    ?: ViewportBbox.around(
+                        DemoPins.CollegeGreen.lat,
+                        DemoPins.CollegeGreen.lon,
+                        VIEWPORT_RADIUS_M,
+                    )
+            lastBbox = queryBbox
             resolver
                 .resolveLiveVehicles(
                     lat = DemoPins.CollegeGreen.lat,
                     lon = DemoPins.CollegeGreen.lon,
                     radiusM = VIEWPORT_RADIUS_M,
+                    bbox = queryBbox,
                 ).fold(
                 onSuccess = { resolved ->
                     val feed = resolved.feed

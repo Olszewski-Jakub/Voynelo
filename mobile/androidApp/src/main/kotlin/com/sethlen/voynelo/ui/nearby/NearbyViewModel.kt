@@ -14,6 +14,7 @@ import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RealtimeFeedProbe // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ViewportBbox // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,6 +75,8 @@ class NearbyViewModel(
     private var mode: NearbyViewMode = NearbyViewMode.LIST
     private var vehicles: NearbyVehiclesState = NearbyVehiclesState.NotRequested
     private var vehiclesJob: Job? = null
+    private var lastVehicleBbox: String? = null
+    private var lastVisibleBounds: VisibleVehicleBounds? = null
 
     init {
         refresh()
@@ -95,6 +98,8 @@ class NearbyViewModel(
         viewModelScope.launch {
             _state.value = NearbyUiState.Loading
             vehicles = NearbyVehiclesState.NotRequested
+            lastVehicleBbox = null
+            lastVisibleBounds = null
             val favourites = favouritesRepository.listStops().map { it.stopId }.toSet()
             getNearbyStops(query).fold(
                 onSuccess = { fetch ->
@@ -163,10 +168,41 @@ class NearbyViewModel(
         }
     }
 
-    /** One-shot fetch per refresh; the nearby map never polls the realtime feed. */
-    private fun loadVehicles() {
+    /**
+     * Refetch vehicles for the visible map region after the camera settles.
+     * An oversized or invalid region withholds markers instead of inventing a box.
+     */
+    fun onMapViewport(
+        minLat: Double,
+        minLon: Double,
+        maxLat: Double,
+        maxLon: Double,
+    ) {
+        if (mode != NearbyViewMode.MAP) return
+        val bbox = ViewportBbox.fromVisibleRegion(minLat, minLon, maxLat, maxLon)
+        if (bbox == null) {
+            vehiclesJob?.cancel()
+            publishVehicles(
+                NearbyVehiclesState.Withheld(
+                    "Zoom in to load vehicles for this viewport. The API bbox span is capped at 5 degrees.",
+                ),
+            )
+            lastVehicleBbox = null
+            lastVisibleBounds = null
+            return
+        }
+        if (bbox == lastVehicleBbox) return
+        lastVisibleBounds = VisibleVehicleBounds(minLat, minLon, maxLat, maxLon)
+        loadVehicles(bbox)
+    }
+
+    /** Fetch vehicles for the current nearby viewport. Does not poll. */
+    private fun loadVehicles(bbox: String? = null) {
         val content = _state.value as? NearbyUiState.Content ?: return
-        if (vehiclesJob?.isActive == true) return
+        if (vehiclesJob?.isActive == true && bbox == null) return
+        if (bbox != null) vehiclesJob?.cancel()
+        val queryBbox = bbox ?: ViewportBbox.around(content.pinLat, content.pinLon, content.radiusM)
+        lastVehicleBbox = queryBbox
         publishVehicles(NearbyVehiclesState.Loading)
         vehiclesJob =
             viewModelScope.launch {
@@ -177,6 +213,7 @@ class NearbyViewModel(
                             lat = content.pinLat,
                             lon = content.pinLon,
                             radiusM = content.radiusM,
+                            bbox = queryBbox,
                         ).fold(
                         onSuccess = { resolved ->
                             if (RealtimeFeedProbe.isUnloaded(resolved.response)) {
@@ -188,6 +225,7 @@ class NearbyViewModel(
                                     centerLat = content.pinLat,
                                     centerLon = content.pinLon,
                                     radiusM = content.radiusM,
+                                    viewport = if (bbox != null) lastVisibleBounds else null,
                                 )
                             }
                         },

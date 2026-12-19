@@ -79,6 +79,7 @@ fun nearbyVehiclesState(
     centerLat: Double,
     centerLon: Double,
     radiusM: Int,
+    viewport: VisibleVehicleBounds? = null,
 ): NearbyVehiclesState {
     if (parseFreshness(response.freshness) == FreshnessKind.STALE) {
         return NearbyVehiclesState.Withheld("Vehicle feed is stale — markers withheld.")
@@ -88,7 +89,11 @@ fun nearbyVehiclesState(
             .filter { vehicle ->
                 isValidCoordinate(vehicle.lat, vehicle.lon) &&
                     parseFreshness(vehicle.freshness) == FreshnessKind.LIVE_OPERATOR &&
-                    distanceMetres(centerLat, centerLon, vehicle.lat, vehicle.lon) <= radiusM
+                    if (viewport != null) {
+                        viewport.contains(vehicle.lat, vehicle.lon)
+                    } else {
+                        distanceMetres(centerLat, centerLon, vehicle.lat, vehicle.lon) <= radiusM
+                    }
             }.map { vehicle ->
                 VehicleMarker(
                     entityId = vehicle.entityId,
@@ -99,10 +104,28 @@ fun nearbyVehiclesState(
                 )
             }
     return if (markers.isEmpty()) {
-        NearbyVehiclesState.Withheld("No fresh vehicle GPS within $radiusM m — no vehicle markers shown.")
+        val emptyReason =
+            if (viewport != null) {
+                "No fresh vehicle GPS in the visible map area — no vehicle markers shown."
+            } else {
+                "No fresh vehicle GPS within $radiusM m — no vehicle markers shown."
+            }
+        NearbyVehiclesState.Withheld(emptyReason)
     } else {
         NearbyVehiclesState.Shown(markers, feedLabel, response.sourceTimestamp)
     }
+}
+
+data class VisibleVehicleBounds(
+    val minLat: Double,
+    val minLon: Double,
+    val maxLat: Double,
+    val maxLon: Double,
+) {
+    fun contains(
+        lat: Double,
+        lon: Double,
+    ): Boolean = lat in minLat..maxLat && lon in minLon..maxLon
 }
 
 fun filterVehicleMarkers(

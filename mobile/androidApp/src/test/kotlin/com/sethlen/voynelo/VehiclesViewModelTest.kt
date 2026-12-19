@@ -130,6 +130,31 @@ class VehiclesViewModelTest {
     }
 
     @Test
+    fun mapViewportRefetchesVisibleBboxAndSkipsDuplicates() {
+        val repository = FakeRealtimeRepository(vehicles = liveGpsVehicles())
+        val vm = VehiclesViewModel(GetViewportVehiclesUseCase(repository))
+        assertEquals(1, repository.requestedBboxes.size)
+
+        vm.onMapViewport(53.33, -6.28, 53.36, -6.24)
+        assertEquals(2, repository.requestedBboxes.size)
+        assertEquals("53.33,-6.28,53.36,-6.24", repository.requestedBboxes.last())
+        assertTrue(vm.state.value is VehiclesUiState.Content)
+
+        vm.onMapViewport(53.33, -6.28, 53.36, -6.24)
+        assertEquals(2, repository.requestedBboxes.size)
+    }
+
+    @Test
+    fun oversizedViewportWithholdsMarkersWithoutInventingBbox() {
+        val repository = FakeRealtimeRepository(vehicles = liveGpsVehicles())
+        val vm = VehiclesViewModel(GetViewportVehiclesUseCase(repository))
+        vm.onMapViewport(53.0, -6.0, 59.0, -6.0)
+        val state = vm.state.value as VehiclesUiState.Empty
+        assertTrue(state.feedNote.contains("5 degrees"))
+        assertEquals(1, repository.requestedBboxes.size)
+    }
+
+    @Test
     fun offlineErrorSurfacesHonestly() {
         val repository =
             FakeRealtimeRepository(
@@ -140,6 +165,24 @@ class VehiclesViewModelTest {
         assertTrue(state.offline)
         assertTrue(state.error is AppError.Network)
     }
+
+    private fun liveGpsVehicles() =
+        VehiclePositionsResponse(
+            providerId = "xx-aurora.transit",
+            feedId = "vehicle-positions",
+            freshness = "LIVE_OPERATOR",
+            sourceTimestamp = "2026-03-16T12:00:00Z",
+            vehicles =
+                listOf(
+                    VehiclePosition(
+                        entityId = "bus1",
+                        vehicleId = "aurora:vehicle:1001",
+                        lat = 53.3450,
+                        lon = -6.2580,
+                        freshness = "LIVE_OPERATOR",
+                    ),
+                ),
+        )
 }
 
 private class FakeRealtimeRepository(

@@ -16,13 +16,13 @@ struct RealtimeServiceBackend {
         return decoder
     }()
 
-    func resolvedVehiclePositions() async throws -> VehiclePositionsResponse {
-        let bbox = ViewportBbox.around(
+    func resolvedVehiclePositions(bbox: String? = nil) async throws -> VehiclePositionsResponse {
+        let queryBbox = bbox ?? ViewportBbox.around(
             lat: ApiEnvironment.demoOrigin.lat,
             lon: ApiEnvironment.demoOrigin.lon,
             radiusM: 4000
         )
-        let viewport = try await vehiclePositionsInBbox(bbox: bbox)
+        let viewport = try await vehiclePositionsInBbox(bbox: queryBbox)
         return viewport.asVehiclePositionsResponse()
     }
 
