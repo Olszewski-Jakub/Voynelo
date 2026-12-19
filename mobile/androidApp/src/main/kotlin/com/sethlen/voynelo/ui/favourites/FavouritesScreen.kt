@@ -28,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.FavouriteDestination // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -53,23 +55,23 @@ fun FavouritesScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = { TopAppBar(title = { Text("Favourites", modifier = Modifier.semantics { heading() }) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.tab_favourites), modifier = Modifier.semantics { heading() }) }) },
     ) { padding ->
         when (val ui = state) {
             FavouritesUiState.Loading ->
                 LoadingView(
-                    message = "Loading favourites…",
+                    message = stringResource(R.string.loading_favourites),
                     modifier = Modifier.padding(padding),
                 )
             is FavouritesUiState.Empty ->
                 EmptyView(
-                    title = "No favourites yet",
+                    title = stringResource(R.string.no_favourites),
                     body = ui.message,
                     modifier = Modifier.padding(padding),
                 )
             is FavouritesUiState.Error ->
                 ErrorView(
-                    title = "Could not load favourites",
+                    title = stringResource(R.string.could_not_load_favourites),
                     message = ui.message,
                     onRetry = null,
                     modifier = Modifier.padding(padding),
@@ -106,6 +108,7 @@ private fun FavouritesContent(
     onMoveDestination: (String, Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val localA11y = stringResource(R.string.favourites_local_a11y)
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -113,19 +116,16 @@ private fun FavouritesContent(
     ) {
         item {
             Text(
-                text = "Saved on this device only — never synced to a server.",
+                text = stringResource(R.string.favourites_local_only),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier.semantics {
-                        contentDescription = "Favourites are local only and never synced to a server"
-                    },
+                modifier = Modifier.semantics { contentDescription = localA11y },
             )
         }
         if (ui.stops.isNotEmpty()) {
             item {
                 Text(
-                    "Stops",
+                    stringResource(R.string.section_stops),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
@@ -145,7 +145,7 @@ private fun FavouritesContent(
         if (ui.routes.isNotEmpty()) {
             item {
                 Text(
-                    "Routes",
+                    stringResource(R.string.section_routes),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
@@ -165,7 +165,7 @@ private fun FavouritesContent(
         if (ui.destinations.isNotEmpty()) {
             item {
                 Text(
-                    "Destinations",
+                    stringResource(R.string.section_destinations),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
@@ -200,13 +200,15 @@ private fun FavouriteStopRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
 ) {
+    val stopA11y = stringResource(R.string.favourite_stop_a11y, stop.name)
+    val moveUpA11y = stringResource(R.string.move_up, stop.name)
+    val moveDownA11y = stringResource(R.string.move_down, stop.name)
+    val removeA11y = stringResource(R.string.remove_named_favourite, stop.name)
     Surface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics {
-                    contentDescription = "Favourite stop ${stop.name}"
-                },
+                .semantics { contentDescription = stopA11y },
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         tonalElevation = 1.dp,
@@ -215,7 +217,7 @@ private fun FavouriteStopRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = "open stop details", onClick = onOpen)
+                    .clickable(onClickLabel = stringResource(R.string.open_stop_details), onClick = onOpen)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -230,7 +232,7 @@ private fun FavouriteStopRow(
             if (canMoveUp) {
                 IconButton(
                     onClick = onMoveUp,
-                    modifier = Modifier.semantics { contentDescription = "Move ${stop.name} up" },
+                    modifier = Modifier.semantics { contentDescription = moveUpA11y },
                 ) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowUp,
@@ -242,7 +244,7 @@ private fun FavouriteStopRow(
             if (canMoveDown) {
                 IconButton(
                     onClick = onMoveDown,
-                    modifier = Modifier.semantics { contentDescription = "Move ${stop.name} down" },
+                    modifier = Modifier.semantics { contentDescription = moveDownA11y },
                 ) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowDown,
@@ -254,13 +256,11 @@ private fun FavouriteStopRow(
             IconButton(
                 onClick = onRemove,
                 modifier =
-                    Modifier.semantics {
-                        contentDescription = "Remove ${stop.name} from favourites"
-                    },
+                    Modifier.semantics { contentDescription = removeA11y },
             ) {
                 Icon(
                     imageVector = Icons.Filled.Star,
-                    contentDescription = "Favourite",
+                    contentDescription = stringResource(R.string.favourite),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -278,13 +278,15 @@ private fun FavouriteDestinationRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
 ) {
+    val destA11y = stringResource(R.string.favourite_destination_a11y, destination.name)
+    val moveUpA11y = stringResource(R.string.move_destination_up, destination.name)
+    val moveDownA11y = stringResource(R.string.move_destination_down, destination.name)
+    val removeA11y = stringResource(R.string.remove_destination_favourite, destination.name)
     Surface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics {
-                    contentDescription = "Favourite destination ${destination.name}"
-                },
+                .semantics { contentDescription = destA11y },
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         tonalElevation = 1.dp,
@@ -293,7 +295,7 @@ private fun FavouriteDestinationRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = "open destination stop", onClick = onOpen)
+                    .clickable(onClickLabel = stringResource(R.string.open_destination_stop), onClick = onOpen)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -308,7 +310,7 @@ private fun FavouriteDestinationRow(
             if (canMoveUp) {
                 IconButton(
                     onClick = onMoveUp,
-                    modifier = Modifier.semantics { contentDescription = "Move destination ${destination.name} up" },
+                    modifier = Modifier.semantics { contentDescription = moveUpA11y },
                 ) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowUp,
@@ -320,7 +322,7 @@ private fun FavouriteDestinationRow(
             if (canMoveDown) {
                 IconButton(
                     onClick = onMoveDown,
-                    modifier = Modifier.semantics { contentDescription = "Move destination ${destination.name} down" },
+                    modifier = Modifier.semantics { contentDescription = moveDownA11y },
                 ) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowDown,
@@ -332,13 +334,11 @@ private fun FavouriteDestinationRow(
             IconButton(
                 onClick = onRemove,
                 modifier =
-                    Modifier.semantics {
-                        contentDescription = "Remove destination ${destination.name} from favourites"
-                    },
+                    Modifier.semantics { contentDescription = removeA11y },
             ) {
                 Icon(
                     imageVector = Icons.Filled.Star,
-                    contentDescription = "Favourite",
+                    contentDescription = stringResource(R.string.favourite),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -357,13 +357,15 @@ private fun FavouriteRouteRow(
     onMoveDown: () -> Unit,
 ) {
     val label = route.shortName ?: route.longName ?: route.routeId
+    val routeA11y = stringResource(R.string.favourite_route_a11y, label)
+    val moveUpA11y = stringResource(R.string.move_route_up, label)
+    val moveDownA11y = stringResource(R.string.move_route_down, label)
+    val removeA11y = stringResource(R.string.remove_route_favourite, label)
     Surface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics {
-                    contentDescription = "Favourite route $label"
-                },
+                .semantics { contentDescription = routeA11y },
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         tonalElevation = 1.dp,
@@ -372,7 +374,7 @@ private fun FavouriteRouteRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = "open route detail", onClick = onOpen)
+                    .clickable(onClickLabel = stringResource(R.string.open_route_detail), onClick = onOpen)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -392,7 +394,7 @@ private fun FavouriteRouteRow(
             if (canMoveUp) {
                 IconButton(
                     onClick = onMoveUp,
-                    modifier = Modifier.semantics { contentDescription = "Move route $label up" },
+                    modifier = Modifier.semantics { contentDescription = moveUpA11y },
                 ) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowUp,
@@ -404,7 +406,7 @@ private fun FavouriteRouteRow(
             if (canMoveDown) {
                 IconButton(
                     onClick = onMoveDown,
-                    modifier = Modifier.semantics { contentDescription = "Move route $label down" },
+                    modifier = Modifier.semantics { contentDescription = moveDownA11y },
                 ) {
                     Icon(
                         imageVector = Icons.Filled.KeyboardArrowDown,
@@ -416,13 +418,11 @@ private fun FavouriteRouteRow(
             IconButton(
                 onClick = onRemove,
                 modifier =
-                    Modifier.semantics {
-                        contentDescription = "Remove route $label from favourites"
-                    },
+                    Modifier.semantics { contentDescription = removeA11y },
             ) {
                 Icon(
                     imageVector = Icons.Filled.Star,
-                    contentDescription = "Favourite",
+                    contentDescription = stringResource(R.string.favourite),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }

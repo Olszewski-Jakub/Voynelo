@@ -4,6 +4,14 @@ private enum EndpointTarget: String, Identifiable {
     case from
     case to
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .leaveNow: return L10n.t("plan_leave_now")
+        case .departAt: return L10n.t("plan_depart_at")
+        case .arriveBy: return L10n.t("plan_arrive_by")
+        }
+    }
 }
 
 private struct PlannerStopPicker: View {
@@ -12,13 +20,13 @@ private struct PlannerStopPicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var stops: [SearchStopHit] = []
-    @State private var message = "Type at least two characters."
+    @State private var message = L10n.t("plan_min_chars")
     @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
         NavigationStack {
             List {
-                TextField("Search published stops", text: $query)
+                TextField(L10n.t("plan_search_stops"), text: $query)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .onChange(of: query) { _, newValue in
@@ -47,7 +55,7 @@ private struct PlannerStopPicker: View {
             .navigationTitle(title)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(L10n.t("action_cancel")) { dismiss() }
                 }
             }
         }
@@ -58,15 +66,15 @@ private struct PlannerStopPicker: View {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else {
             stops = []
-            message = "Type at least two characters."
+            message = L10n.t("plan_min_chars")
             return
         }
-        message = "Searching…"
+        message = L10n.t("search_loading")
         do {
             try await Task.sleep(nanoseconds: 250_000_000)
             let response = try await VoyneloApiClient.shared.search(query: trimmed) // pragma: allowlist secret
             stops = response.stops.filter { $0.lat != nil && $0.lon != nil }
-            message = stops.isEmpty ? "No published stops matched “\(trimmed)”." : ""
+            message = stops.isEmpty ? L10n.format("plan_no_stop_match", trimmed) : ""
         } catch is CancellationError {
             return
         } catch {
@@ -82,14 +90,22 @@ private enum PlanWhen: String, CaseIterable, Identifiable {
     case arriveBy = "Arrive by"
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .leaveNow: return L10n.t("plan_leave_now")
+        case .departAt: return L10n.t("plan_depart_at")
+        case .arriveBy: return L10n.t("plan_arrive_by")
+        }
+    }
 }
 
 struct JourneyPlannerScreen: View {
     @State private var favourites = DeviceFavouritesStore.shared
     @State private var from = ApiEnvironment.demoOrigin
     @State private var to = ApiEnvironment.demoDestination
-    @State private var fromNote = "Fixed demo pin — not live GPS."
-    @State private var toNote = "Fixed demo pin — not live GPS."
+    @State private var fromNote = L10n.t("nearby_demo_pin_note")
+    @State private var toNote = L10n.t("nearby_demo_pin_note")
     @State private var planWhen: PlanWhen = .leaveNow
     @State private var when = JourneyPlannerScreen.defaultPlanDate()
     @State private var phase: LoadPhase<JourneyPlanResponse>? = nil
@@ -107,9 +123,9 @@ struct JourneyPlannerScreen: View {
                 }
                 results
             }
-            .navigationTitle("Planner")
+            .navigationTitle(L10n.t("plan_title_short"))
             .sheet(item: $picking) { target in
-                PlannerStopPicker(title: target == .from ? "Choose origin stop" : "Choose destination stop") { stop in
+                PlannerStopPicker(title: target == .from ? L10n.t("plan_choose_origin") : L10n.t("plan_choose_destination")) { stop in
                     guard let lat = stop.lat, let lon = stop.lon else { return }
                     let note = stopNote(stop)
                     let place = DemoCoordinate(
@@ -133,7 +149,7 @@ struct JourneyPlannerScreen: View {
             .onChange(of: location.deviceOrigin) { _, origin in
                 guard let origin else { return }
                 from = origin
-                fromNote = "One-shot device fix for this plan only. Not stored as travel history."
+                fromNote = L10n.t("plan_oneshot_note")
                 phase = nil
                 disruptionNote = nil
                 matchedAlerts = []
@@ -143,16 +159,16 @@ struct JourneyPlannerScreen: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 12) {
-            endpointCard(title: "From", coordinate: from, note: fromNote)
-            Button("Choose origin stop") { picking = .from }
-            Button("Use my location as origin") { location.requestOneShotLocation() }
+            endpointCard(title: L10n.t("plan_from_label"), coordinate: from, note: fromNote)
+            Button(L10n.t("plan_choose_origin")) { picking = .from }
+            Button(L10n.t("plan_use_location_origin")) { location.requestOneShotLocation() }
             if case .denied = location.status {
-                Text("Location permission denied. Origin stays the selected stop or demo pin.")
+                Text(L10n.t("plan_location_denied"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             if case .restricted = location.status {
-                Text("Location is restricted on this device. Origin stays the selected stop or demo pin.")
+                Text(L10n.t("plan_location_restricted"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -161,10 +177,10 @@ struct JourneyPlannerScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            endpointCard(title: "To", coordinate: to, note: toNote)
-            Button("Choose destination stop") { picking = .to }
+            endpointCard(title: L10n.t("plan_to_label"), coordinate: to, note: toNote)
+            Button(L10n.t("plan_choose_destination")) { picking = .to }
             if let stopId = to.stopId, !stopId.isEmpty {
-                Button(favourites.containsDestination(stopId) ? "Remove destination favourite" : "Save destination") {
+                Button(favourites.containsDestination(stopId) ? L10n.t("stop_remove_destination") : L10n.t("stop_save_destination")) {
                     favourites.toggleDestination(
                         id: stopId,
                         name: to.label,
@@ -175,8 +191,8 @@ struct JourneyPlannerScreen: View {
                 }
                 .accessibilityLabel(
                     favourites.containsDestination(stopId)
-                        ? "Remove \(to.label) from destination favourites"
-                        : "Save \(to.label) as a destination favourite"
+                        ? L10n.format("remove_destination_named", to.label)
+                        : L10n.format("save_destination_named", to.label)
                 )
             }
             Button {
@@ -184,19 +200,19 @@ struct JourneyPlannerScreen: View {
                 swap(&fromNote, &toNote)
                 phase = nil
             } label: {
-                Label("Swap", systemImage: "arrow.up.arrow.down")
+                Label(L10n.t("plan_swap"), systemImage: "arrow.up.arrow.down")
             }
-            .accessibilityHint("Swaps the origin and destination")
-            Picker("When", selection: $planWhen) {
+            .accessibilityHint(L10n.t("plan_swap_a11y"))
+            Picker(L10n.t("plan_when"), selection: $planWhen) {
                 ForEach(PlanWhen.allCases) { option in
-                    Text(option.rawValue).tag(option)
+                    Text(option.title).tag(option)
                 }
             }
             .pickerStyle(.segmented)
-            .accessibilityLabel("Leave now, depart at, or arrive by")
+            .accessibilityLabel(L10n.t("plan_when_a11y"))
             if planWhen != .leaveNow {
                 DatePicker(
-                    "Europe/Dublin time",
+                    L10n.t("plan_clock_label"),
                     selection: $when,
                     displayedComponents: [.date, .hourAndMinute]
                 )
@@ -205,14 +221,14 @@ struct JourneyPlannerScreen: View {
             Button {
                 Task { await plan() }
             } label: {
-                Label("Plan journey", systemImage: "arrow.triangle.swap")
+                Label(L10n.t("plan_journey"), systemImage: "arrow.triangle.swap")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .tint(VoyneloColors.accent) // pragma: allowlist secret
             .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
-            .accessibilityHint("Requests itineraries from \(from.label) to \(to.label)")
-            Text("Uses real OTP itineraries from the graph loaded by the local stack. The default graph is the synthetic Aurora demo, not Ireland or live NTA. A stop outside that graph returns no route. Never invents legs.")
+            .accessibilityHint(L10n.format("plan_journey_a11y", from.label, to.label))
+            Text(L10n.t("plan_intro_ios"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -245,11 +261,11 @@ struct JourneyPlannerScreen: View {
         switch phase {
         case nil:
             EmptyStateView(
-                title: "Ready to plan",
-                detail: "Synthetic Aurora OD presets are pre-filled for the tiny OTP graph."
+                title: L10n.t("plan_ready_title"),
+                detail: L10n.t("plan_ready_detail")
             )
         case .loading:
-            LoadingView(message: "Planning journey…")
+            LoadingView(message: L10n.t("plan_loading"))
         case .empty(let title, let detail):
             EmptyStateView(title: title, detail: detail)
         case .offline(let message):
@@ -257,7 +273,7 @@ struct JourneyPlannerScreen: View {
                 Task { await plan() }
             }
         case .error(let message):
-            ErrorStateView(title: "Plan failed", message: message) {
+            ErrorStateView(title: L10n.t("plan_failed"), message: message) {
                 Task { await plan() }
             }
         case .content(let response):
@@ -271,19 +287,19 @@ struct JourneyPlannerScreen: View {
         case "ITINERARIES":
             if response.itineraries.isEmpty {
                 EmptyStateView(
-                    title: "No itineraries",
-                    detail: response.reason ?? "API returned ITINERARIES with an empty list."
+                    title: L10n.t("plan_no_itineraries"),
+                    detail: response.reason ?? L10n.t("plan_empty_itineraries")
                 )
             } else {
                 List {
-                    Section("Disruptions") {
+                    Section(L10n.t("plan_disruptions")) {
                         if let disruptionNote {
                             Text(disruptionNote)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        if matchedAlerts.isEmpty, disruptionNote != nil, disruptionNote?.contains("Loading") != true {
-                            Text("Absence is not claimed as all-clear.")
+                        if matchedAlerts.isEmpty, disruptionNote != nil, disruptionNote != L10n.t("plan_loading_disruptions") {
+                            Text(L10n.t("plan_absence_not_clear"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -291,7 +307,7 @@ struct JourneyPlannerScreen: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(alert.headerText ?? alert.entityId)
                                 if let effect = alert.effect {
-                                    Text("Effect \(effect)")
+                                    Text(L10n.format("plan_effect", effect))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -310,7 +326,7 @@ struct JourneyPlannerScreen: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(legTitle(leg))
                                         .font(.headline)
-                                    Text("\(leg.fromName ?? "Origin") → \(leg.toName ?? "Destination")")
+                                    Text("\(leg.fromName ?? L10n.t("plan_leg_origin")) → \(leg.toName ?? L10n.t("plan_leg_destination"))")
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                     Text(legDetail(leg))
@@ -319,7 +335,13 @@ struct JourneyPlannerScreen: View {
                                 }
                                 .accessibilityElement(children: .combine)
                                 .accessibilityLabel(
-                                    "\(legTitle(leg)) from \(leg.fromName ?? "origin") to \(leg.toName ?? "destination"), \(legDetail(leg))"
+                                    L10n.format(
+                                        "plan_leg_a11y",
+                                        legTitle(leg),
+                                        leg.fromName ?? L10n.t("plan_leg_origin"),
+                                        leg.toName ?? L10n.t("plan_leg_destination"),
+                                        legDetail(leg)
+                                    )
                                 )
                             }
                         }
@@ -329,19 +351,19 @@ struct JourneyPlannerScreen: View {
             }
         case "NO_ROUTE":
             EmptyStateView(
-                title: "No route",
-                detail: response.reason ?? "OTP found no itinerary for this OD/time."
+                title: L10n.t("plan_no_route"),
+                detail: response.reason ?? L10n.t("plan_no_route_body")
             )
         case "UNAVAILABLE":
             ErrorStateView(
-                title: "Routing unavailable",
+                title: L10n.t("plan_unavailable"),
                 message: response.reason
-                    ?? "Backend returned UNAVAILABLE — OTP may be disabled or unreachable.",
+                    ?? L10n.t("plan_unavailable_body"),
                 retry: { Task { await plan() } }
             )
         default:
             ErrorStateView(
-                title: "Unexpected status",
+                title: L10n.t("plan_unexpected"),
                 message: "status=\(response.status) \(response.reason ?? "")",
                 retry: { Task { await plan() } }
             )
@@ -349,8 +371,8 @@ struct JourneyPlannerScreen: View {
     }
 
     private func itineraryTitle(index: Int, itinerary: JourneyItinerary) -> String {
-        let transfers = itinerary.numberOfTransfers.map { " · \($0) transfers" } ?? ""
-        return "Option \(index + 1) · \(formatDuration(itinerary.durationSeconds))\(transfers)"
+        let transfers = itinerary.numberOfTransfers.map { L10n.format("plan_transfers", $0) } ?? ""
+        return L10n.format("plan_option", index + 1, formatDuration(itinerary.durationSeconds), transfers)
     }
 
     private func legTitle(_ leg: JourneyLeg) -> String {
@@ -378,7 +400,7 @@ struct JourneyPlannerScreen: View {
             }.count >= 2
         }
         if drawableLegs.isEmpty {
-            Text("OTP did not return drawable leg geometry. Walking and transit paths are not inferred from stop coordinates.")
+            Text(L10n.t("plan_geometry_missing"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {
@@ -386,7 +408,7 @@ struct JourneyPlannerScreen: View {
                 .frame(height: 220)
                 .listRowInsets(EdgeInsets())
             if itinerary.legs.contains(where: { $0.geometryTruncated == true }) {
-                Text("Geometry is bounded at 2000 points per leg. Extra OTP points were omitted.")
+                Text(L10n.t("plan_geometry_bounded"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -397,7 +419,7 @@ struct JourneyPlannerScreen: View {
         guard let startClock = formatClock(start), let endClock = formatClock(end) else {
             return nil
         }
-        return "\(startClock)–\(endClock) Europe/Dublin"
+        return L10n.format("plan_window", startClock, endClock)
     }
 
     private func formatClock(_ raw: String?) -> String? {
@@ -415,12 +437,14 @@ struct JourneyPlannerScreen: View {
         let minutes = total / 60
         let rem = total % 60
         if minutes >= 60 {
-            return String(format: "%dh %dm", minutes / 60, minutes % 60)
+            return L10n.format("duration_hours_minutes", minutes / 60, minutes % 60)
         }
         if minutes > 0 {
-            return rem == 0 ? "\(minutes) min" : "\(minutes) min \(rem) s"
+            return rem == 0
+                ? L10n.format("duration_minutes", minutes)
+                : L10n.format("duration_minutes_seconds", minutes, rem)
         }
-        return "\(rem) s"
+        return L10n.format("duration_seconds", rem)
     }
 
     @MainActor
@@ -457,14 +481,14 @@ struct JourneyPlannerScreen: View {
 
     @MainActor
     private func loadDisruptions(_ response: JourneyPlanResponse) async {
-        disruptionNote = "Loading disruptions…"
+        disruptionNote = L10n.t("plan_loading_disruptions")
         let providers = [from.providerId, to.providerId].compactMap { $0 }
         let operators = providers.filter { !ScheduleHonesty.looksSyntheticProvider($0) }
         let providerId = operators.count == 1 ? operators[0] : ApiEnvironment.demoRealtimeProviderId
         let feedNote =
             operators.count == 1
-            ? "Alerts requested for \(providerId). An unloaded feed is shown as unavailable, not as all-clear."
-            : "Labelled Aurora demo alerts. The default Ireland provider has no configured service-alerts feed."
+            ? L10n.format("plan_alerts_requested", providerId)
+            : L10n.t("plan_demo_alerts")
         do {
             let disruptions = try await RealtimeService.shared.disruptions()
             let operatorOnly = operators.count == 1
@@ -474,7 +498,7 @@ struct JourneyPlannerScreen: View {
                 providerIds: operatorOnly ? [providerId] : nil
             )
             if disruptions.isUnloaded || !operatorLoaded {
-                disruptionNote = "No service-alerts feed is loaded for \(providerId). This is not an all-clear."
+                disruptionNote = L10n.format("plan_alerts_unloaded", providerId)
                 matchedAlerts = []
                 return
             }
@@ -483,13 +507,18 @@ struct JourneyPlannerScreen: View {
             matchedAlerts = response.itineraries.flatMap { itinerary in
                 JourneyDisruptionMatch.matchingAlerts(alerts.alerts, legs: itinerary.legs, extraStopIds: extraStops)
             }.filter { seen.insert($0.entityId).inserted }
+            let freshnessNote = L10n.format(
+                "plan_feed_freshness",
+                feedNote,
+                ObservationFreshness(raw: alerts.freshness).displayLabel
+            )
             if matchedAlerts.isEmpty {
                 disruptionNote =
                     alerts.alerts.isEmpty
-                    ? "\(feedNote) Freshness \(alerts.freshness). The loaded feed has no structured alerts."
-                    : "\(feedNote) Freshness \(alerts.freshness). No loaded alerts matched this itinerary."
+                    ? "\(freshnessNote) \(L10n.t("plan_alerts_empty_feed"))"
+                    : "\(freshnessNote) \(L10n.t("plan_alerts_unmatched"))"
             } else {
-                disruptionNote = "\(feedNote) Freshness \(alerts.freshness)."
+                disruptionNote = freshnessNote
             }
         } catch {
             disruptionNote = error.localizedDescription
@@ -499,9 +528,9 @@ struct JourneyPlannerScreen: View {
 
     private func stopNote(_ stop: SearchStopHit) -> String {
         let source = ScheduleHonesty.looksSyntheticProvider(stop.providerId)
-            ? "Labelled synthetic demo pack. Not a live operator feed."
-            : "Published operator schedule. Not live GPS and not a live NTA feed."
-        return "Stop coordinates from the published schedule. \(source)"
+            ? L10n.t("plan_synthetic_pack")
+            : L10n.t("plan_operator_schedule")
+        return L10n.format("plan_stop_coords", source)
     }
 
     private static func defaultPlanDate() -> Date {

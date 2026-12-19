@@ -35,53 +35,40 @@ struct SettingsScreen: View {
     // MARK: - Sections
 
     private var aboutSection: some View {
-        Section("About") {
-            LabeledContent("Product", value: "Voynelo") // pragma: allowlist secret
-            LabeledContent("Developer", value: "Sethlen")
-            Text("Go anywhere. Know when.")
+        Section(L10n.t("settings_about")) {
+            LabeledContent(L10n.t("settings_product"), value: "Voynelo") // pragma: allowlist secret
+            LabeledContent(L10n.t("settings_developer"), value: "Sethlen")
+            Text(L10n.t("settings_tagline"))
                 .font(.body)
                 .foregroundStyle(.secondary)
-            Text(
-                "Independent of transport operators. Ireland is the initial region. " +
-                    "Voynelo is not affiliated with or endorsed by the NTA or any government body." // pragma: allowlist secret
-            )
+            Text(L10n.t("settings_independence")) // pragma: allowlist secret
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel("Independent of operators; not NTA endorsed")
-            LabeledContent("Version", value: appVersion)
+            .accessibilityLabel(L10n.t("settings_independence_a11y"))
+            LabeledContent(L10n.t("settings_version"), value: appVersion)
         }
     }
 
     private var demoSection: some View {
-        Section("Demo data") {
+        Section(L10n.t("settings_demo_data")) {
             Text(ApiEnvironment.demoBanner)
                 .font(.body)
-            Text(
-                "Default local builds use labelled synthetic demo packs. " + // pragma: allowlist secret
-                    "Live NTA polling is not enabled in this client. " +
-                    "Do not treat demo times or vehicle positions as live Ireland feeds."
-            )
+            Text(L10n.t("settings_demo_body")) // pragma: allowlist secret
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel("Default local builds use labelled demo packs; live NTA disabled")
-            LabeledContent("API base", value: ApiEnvironment.baseURL.absoluteString)
+            .accessibilityLabel(L10n.t("settings_demo_a11y"))
+            LabeledContent(L10n.t("settings_api_base"), value: ApiEnvironment.baseURL.absoluteString)
         }
     }
 
     private var privacySection: some View {
-        Section("Privacy") {
-            Text("No account or registration is required.")
-            Text(
-                "Favourites and recent choices stay on this device. " +
-                    "They are not uploaded or synced to Voynelo servers." // pragma: allowlist secret
-            )
-            Text(
-                "Location is optional. When denied, use search or the fixed demo pins. " +
-                    "Precise travel histories are not collected by default."
-            )
+        Section(L10n.t("settings_privacy")) {
+            Text(L10n.t("settings_privacy_no_account"))
+            Text(L10n.t("settings_privacy_local")) // pragma: allowlist secret
+            Text(L10n.t("settings_privacy_location"))
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel("Local favourites; optional location; no travel history by default")
+            .accessibilityLabel(L10n.t("settings_privacy_a11y"))
         }
     }
 
@@ -96,17 +83,14 @@ struct SettingsScreen: View {
     }
 
     private var mapSection: some View {
-        Section("Map") {
-            LabeledContent("Renderer", value: "Apple Maps (MapKit)")
-            LabeledContent("Basemap", value: MapStyleConfig.tileProviderName)
+        Section(L10n.t("action_map")) {
+            LabeledContent(L10n.t("settings_renderer"), value: L10n.t("settings_renderer_apple"))
+            LabeledContent(L10n.t("settings_basemap"), value: MapStyleConfig.tileProviderName)
             Text(MapStyleConfig.attribution)
                 .font(.footnote)
                 .accessibilityLabel(MapStyleConfig.attributionAccessibilityLabel)
-            Link("About Apple Maps", destination: MapStyleConfig.appleMapsURL)
-            Text(
-                "Map markers are published stop positions only — no invented vehicles or GPS. " +
-                    "Transit attribution comes from the coverage API."
-            )
+            Link(L10n.t("settings_about_apple_maps"), destination: MapStyleConfig.appleMapsURL)
+            Text(L10n.t("settings_map_body"))
             .font(.footnote)
             .foregroundStyle(.secondary)
         }
@@ -119,20 +103,20 @@ struct SettingsScreen: View {
             case .loading:
                 HStack(spacing: 12) {
                     ProgressView()
-                    Text("Loading attributions…")
+                    Text(L10n.t("settings_attr_loading"))
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
             case .empty:
-                Text("No attribution strings returned by the coverage API.")
+                Text(L10n.t("settings_attr_empty"))
                     .foregroundStyle(.secondary)
             case .offline(let message):
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Offline").font(.headline)
-                    Text(message.isEmpty ? "Cannot reach the demo API." : message)
+                    Text(L10n.t("state_offline_title")).font(.headline)
+                    Text(message.isEmpty ? L10n.t("settings_attr_offline") : message)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    Button("Retry") {
+                    Button(L10n.t("action_retry")) {
                         Task { await refreshAttributions() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -141,11 +125,11 @@ struct SettingsScreen: View {
                 }
             case .error(let message):
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Could not load attributions").font(.headline)
+                    Text(L10n.t("settings_attr_error")).font(.headline)
                     Text(message)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                    Button("Retry") {
+                    Button(L10n.t("action_retry")) {
                         Task { await refreshAttributions() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -153,10 +137,7 @@ struct SettingsScreen: View {
                     .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
                 }
             case .content(let rows):
-                Text(
-                    "Source attribution and licenceStatus from the coverage API. " +
-                        "These are config metadata — not proof of live feed verification."
-                )
+                Text(L10n.t("settings_attr_note"))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 ForEach(rows) { row in
@@ -164,7 +145,7 @@ struct SettingsScreen: View {
                 }
             }
         } header: {
-            Text("Attribution & licences")
+            Text(L10n.t("settings_attr_title"))
         }
     }
 
@@ -207,17 +188,17 @@ private struct AttributionCard: View {
                 Text(attribution)
                     .font(.body)
             } else {
-                Text("No attribution string for this provider.")
+                Text(L10n.t("settings_attr_missing"))
                     .font(.body)
                     .foregroundStyle(.secondary)
             }
-            LabeledContent("Licence status", value: row.licenseStatus ?? "unknown")
+            LabeledContent(L10n.t("settings_licence_status"), value: row.licenseStatus ?? L10n.t("unknown"))
             LabeledContent(
-                "Live feeds verified",
-                value: row.liveFeedsVerified ? "yes" : "no"
+                L10n.t("settings_live_verified"),
+                value: row.liveFeedsVerified ? L10n.t("value_yes") : L10n.t("value_no")
             )
             if !row.liveFeedsVerified {
-                Text("Live verification is not claimed for this provider.")
+                Text(L10n.t("settings_live_not_claimed"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -228,10 +209,10 @@ private struct AttributionCard: View {
     }
 
     private var accessibilitySummary: String {
-        let licence = row.licenseStatus ?? "unknown"
-        let verified = row.liveFeedsVerified ? "verified" : "not verified"
-        let attr = row.attribution ?? "no attribution"
-        return "\(row.providerName), licence \(licence), live feeds \(verified). \(attr)"
+        let licence = row.licenseStatus ?? L10n.t("unknown")
+        let verified = row.liveFeedsVerified ? L10n.t("settings_verified") : L10n.t("settings_not_verified")
+        let attr = row.attribution ?? L10n.t("settings_no_attribution")
+        return L10n.format("settings_provider_a11y", row.providerName, licence, verified, attr)
     }
 }
 

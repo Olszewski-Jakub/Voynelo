@@ -11,7 +11,7 @@ struct ServiceAlertsScreen: View {
             feedCaption
             content
         }
-        .navigationTitle("Service alerts")
+        .navigationTitle(L10n.t("live_alerts"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -20,7 +20,7 @@ struct ServiceAlertsScreen: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .accessibilityLabel("Refresh service alerts")
+                .accessibilityLabel(L10n.t("alerts_refresh_ios"))
             }
         }
         .task { await refresh() }
@@ -32,14 +32,14 @@ struct ServiceAlertsScreen: View {
     }
 
     private var feedTitle: String {
-        guard let response = loadedAlertsResponse else { return "Disruptions" }
+        guard let response = loadedAlertsResponse else { return L10n.t("alerts_feed_title") }
         if response.providerId.hasPrefix("xx-") {
-            return "Synthetic disruptions feed"
+            return L10n.t("alerts_synthetic_feed")
         }
         if response.providerId == "disruptions" {
-            return "Disruptions unavailable"
+            return L10n.t("alerts_unavailable")
         }
-        return "Loaded disruptions feed"
+        return L10n.t("alerts_loaded_feed")
     }
 
     private var feedCaptionText: String {
@@ -58,7 +58,7 @@ struct ServiceAlertsScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
-            Text("GET /v1/disruptions. An unloaded feed is unavailable, not all-clear. Live NTA polling is off.")
+            Text(L10n.t("alerts_unavailable_note"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -66,14 +66,14 @@ struct ServiceAlertsScreen: View {
         .padding(.horizontal)
         .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Demo alerts feed \(ApiEnvironment.demoRealtimeProviderId)")
+        .accessibilityLabel(L10n.format("synthetic_feed", ApiEnvironment.demoRealtimeProviderId))
     }
 
     @ViewBuilder
     private var content: some View {
         switch phase {
         case .loading:
-            LoadingView(message: "Loading alerts…")
+            LoadingView(message: L10n.t("loading_alerts_ios"))
         case .empty(let title, let detail):
             EmptyStateView(title: title, detail: detail)
         case .offline(let message):
@@ -94,21 +94,21 @@ struct ServiceAlertsScreen: View {
         return List {
             Section {
                 HStack {
-                    Text("Feed freshness")
+                    Text(L10n.t("feed_freshness"))
                     Spacer()
                     FreshnessBadge(freshness: freshness)
                 }
                 .accessibilityElement(children: .combine)
                 if let source = response.sourceTimestamp {
-                    labeledRow("Source timestamp", source)
+                    labeledRow(L10n.t("source_timestamp"), source)
                 }
                 if let received = response.receivedAt {
-                    labeledRow("Received at", received)
+                    labeledRow(L10n.t("received_at"), received)
                 }
                 StaleBannerView(freshness: freshness)
             }
             if let notes = response.notes, !notes.isEmpty {
-                Section("Notes") {
+                Section(L10n.t("notes")) {
                     ForEach(notes, id: \.self) { note in
                         Text(note)
                             .font(.footnote)
@@ -120,8 +120,8 @@ struct ServiceAlertsScreen: View {
                 if response.alerts.isEmpty {
                     Text(
                         freshness == .stale
-                            ? "STALE feeds withhold alerts. This is not an all-clear signal."
-                            : "No structured alerts in this response. Absence is not claimed as all-clear."
+                            ? L10n.t("alerts_stale_withhold")
+                            : L10n.t("alerts_empty_not_clear")
                     )
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -131,7 +131,7 @@ struct ServiceAlertsScreen: View {
                     }
                 }
             } header: {
-                Text("Disruptions (\(response.alerts.count))")
+                Text(L10n.format("alerts_disruptions_count", response.alerts.count))
             }
         }
         .listStyle(.insetGrouped)
@@ -147,7 +147,7 @@ struct ServiceAlertsScreen: View {
                 .textSelection(.enabled)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title) \(value)")
+        .accessibilityLabel(L10n.format("labelled_value_a11y", title, value))
     }
 
     @MainActor
@@ -195,13 +195,13 @@ private struct AlertRow: View {
                 }
             }
             if let routes = alert.routeIds, !routes.isEmpty {
-                Text("Routes: \(routes.joined(separator: ", "))")
+                Text(L10n.format("routes_list", routes.joined(separator: ", ")))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             if let stops = alert.stopIds, !stops.isEmpty {
-                Text("Stops: \(stops.joined(separator: ", "))")
+                Text(L10n.format("stops_list", stops.joined(separator: ", ")))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
@@ -228,9 +228,9 @@ private struct AlertRow: View {
 
     private func activeWindow(start: String, end: String?) -> String {
         if let end, !end.isEmpty {
-            return "Active \(start) → \(end)"
+            return L10n.format("active_window", start, end)
         }
-        return "Active from \(start)"
+        return L10n.format("active_from", start)
     }
 
     private var accessibilitySummary: String {

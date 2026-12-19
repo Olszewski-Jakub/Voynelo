@@ -26,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -37,10 +38,11 @@ import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allo
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
-import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
@@ -61,6 +63,7 @@ fun DeparturesScreen(
         koinViewModel(parameters = { parametersOf(stopId, stopName) }),
 ) {
     val state by viewModel.state.collectAsState()
+    val backDescription = stringResource(R.string.action_back)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -71,7 +74,7 @@ fun DeparturesScreen(
                         when (val ui = state) {
                             is DeparturesUiState.Content -> ui.stopName
                             is DeparturesUiState.Empty -> ui.stopName
-                            else -> stopName ?: "Departures"
+                            else -> stopName ?: stringResource(R.string.departures_title)
                         },
                         modifier = Modifier.semantics { heading() },
                     )
@@ -79,8 +82,8 @@ fun DeparturesScreen(
                 navigationIcon = {
                     TextButton(
                         onClick = onBack,
-                        modifier = Modifier.semantics { contentDescription = "Back" },
-                    ) { Text("Back") }
+                        modifier = Modifier.semantics { contentDescription = backDescription },
+                    ) { Text(stringResource(R.string.action_back)) }
                 },
                 actions = {
                     val favourited =
@@ -93,23 +96,21 @@ fun DeparturesScreen(
                         when (val ui = state) {
                             is DeparturesUiState.Content -> ui.stopName
                             is DeparturesUiState.Empty -> ui.stopName
-                            else -> stopName ?: "stop"
+                            else -> stopName ?: stringResource(R.string.stop_title)
+                        }
+                    val favouriteDescription =
+                        if (favourited) {
+                            stringResource(R.string.remove_named_favourite, favouriteName)
+                        } else {
+                            stringResource(R.string.add_named_favourite, favouriteName)
                         }
                     IconButton(
                         onClick = viewModel::toggleFavourite,
-                        modifier =
-                            Modifier.semantics {
-                                contentDescription =
-                                    if (favourited) {
-                                        "Remove $favouriteName from favourites"
-                                    } else {
-                                        "Add $favouriteName to favourites"
-                                    }
-                            },
+                        modifier = Modifier.semantics { contentDescription = favouriteDescription },
                     ) {
                         Icon(
                         imageVector = if (favourited) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                        contentDescription = if (favourited) "Favourited" else "Add favourite",
+                        contentDescription = if (favourited) stringResource(R.string.favourited) else stringResource(R.string.add_favourite),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     }
@@ -120,7 +121,7 @@ fun DeparturesScreen(
         when (val ui = state) {
             DeparturesUiState.Loading ->
                 LoadingView(
-                    message = "Loading departures…",
+                    message = stringResource(R.string.loading_departures),
                     modifier = Modifier.padding(padding),
                 )
             is DeparturesUiState.Empty ->
@@ -132,17 +133,21 @@ fun DeparturesScreen(
                         timeZone = ui.timeZone,
                     )
                     EmptyView(
-                        title = "No departures",
+                        title = stringResource(R.string.no_departures),
                         body =
-                            "No ${ui.freshness.userLabel().lowercase()} departures for " +
-                                "${ui.serviceDate ?: "today"} (${ui.timeZone ?: "agency TZ"}).",
+stringResource(
+                            R.string.departures_empty_body,
+                            ui.freshness.catalogLabel().lowercase(),
+                            ui.serviceDate ?: stringResource(R.string.today),
+                            ui.timeZone ?: stringResource(R.string.agency_tz),
+                        ),
                     )
                 }
             is DeparturesUiState.Error ->
                 Column(modifier = Modifier.padding(padding)) {
                     if (ui.offline) OfflineBanner()
                     ErrorView(
-                        title = if (ui.offline) "Offline" else "Could not load departures",
+                        title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_departures),
                         message = ui.error.toUserMessage(),
                         onRetry = viewModel::refresh,
                     )
@@ -158,19 +163,29 @@ fun DeparturesScreen(
                     if (ui.showStaleBanner) StaleBanner()
                     if (ui.freshness == FreshnessKind.CANCELLED) {
                         StaleBanner(
-                            message = "Every remaining departure on this board is cancelled. Do not treat times as a running service.",
+                            message = stringResource(R.string.departures_all_cancelled),
                         )
                     }
+                    val freshnessLabel = ui.freshness.catalogLabel()
+                    val boardA11y =
+                        stringResource(
+                            R.string.departures_board_a11y,
+                            freshnessLabel,
+                            ui.serviceDate,
+                            ui.timeZone,
+                        )
                     Text(
-                        "${ui.freshness.userLabel()} · ${ui.serviceDate} · ${ui.timeZone}",
+                        stringResource(
+                            R.string.departures_board_line,
+                            freshnessLabel,
+                            ui.serviceDate,
+                            ui.timeZone,
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                         modifier =
                             Modifier
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .semantics {
-                                    contentDescription =
-                                        "Freshness ${ui.freshness.userLabel()}, service date ${ui.serviceDate}, timezone ${ui.timeZone}"
-                                },
+                                .semantics { contentDescription = boardA11y },
                     )
                     LazyColumn(
                         contentPadding = PaddingValues(16.dp),
@@ -195,11 +210,11 @@ private fun CachedDeparturesHonesty(
     if (!fromCache && !scheduleCacheStale) return
     if (scheduleCacheStale) {
         OfflineBanner(
-            message = "Departures schedule cache is stale — reconnect for a fresh snapshot.",
+            message = stringResource(R.string.departures_cache_stale),
         )
     } else {
         OfflineBanner(
-            message = "Showing last-fetched departures cache — reconnect for a fresh schedule snapshot.",
+            message = stringResource(R.string.departures_cache_shown),
         )
     }
     val timestamp = cachedScheduleTimestampLabel(fetchedAtEpochMs, timeZone)
@@ -232,19 +247,21 @@ private fun DepartureRow(
             delaySeconds = departure.delaySeconds,
             freshness = departure.freshness,
         )
+    val openTripLabel = stringResource(R.string.open_trip_timetable_action)
+    val departsLabel = stringResource(R.string.departs_label, timeLabel)
+    val freshnessLabel = freshness.catalogLabel()
+    val rowDescription =
+        if (freshness == FreshnessKind.CANCELLED) {
+            stringResource(R.string.departures_row_cancelled_a11y, title, timeLabel)
+        } else {
+            stringResource(R.string.departures_row_a11y, title, departsLabel, freshnessLabel)
+        }
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "open trip timetable") { onOpenTrip(departure.tripId) }
-                .clearAndSetSemantics {
-                    contentDescription =
-                        if (freshness == FreshnessKind.CANCELLED) {
-                            "$title, $timeLabel"
-                        } else {
-                            "$title, departs $timeLabel, ${freshness.userLabel()}"
-                        }
-                },
+                .clickable(onClickLabel = openTripLabel) { onOpenTrip(departure.tripId) }
+                .clearAndSetSemantics { contentDescription = rowDescription },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -256,7 +273,7 @@ private fun DepartureRow(
             ) {
                 FreshnessBadge(freshness)
                 Text(
-                    "trip ${departure.tripId}",
+                    stringResource(R.string.trip_named, departure.tripId),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

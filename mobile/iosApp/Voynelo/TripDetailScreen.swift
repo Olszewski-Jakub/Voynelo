@@ -10,7 +10,7 @@ struct TripDetailScreen: View {
             DemoBannerView()
             content
         }
-        .navigationTitle("Trip")
+        .navigationTitle(L10n.t("trip_title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -19,7 +19,7 @@ struct TripDetailScreen: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .accessibilityLabel("Refresh trip detail")
+                .accessibilityLabel(L10n.t("trip_refresh"))
             }
         }
         .task { await refresh() }
@@ -29,7 +29,7 @@ struct TripDetailScreen: View {
     private var content: some View {
         switch phase {
         case .loading:
-            LoadingView(message: "Loading trip…")
+            LoadingView(message: L10n.t("loading_trip"))
         case .empty(let title, let detail):
             EmptyStateView(title: title, detail: detail)
         case .offline(let message):
@@ -45,14 +45,14 @@ struct TripDetailScreen: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(trip.headsign ?? trip.routeLongName ?? trip.externalId)
                         .font(.title2.weight(.semibold))
-                    labeled("Canonical id", trip.id)
-                    labeled("Route", trip.routeShortName ?? trip.routeId)
-                    labeled("Service", "\(trip.serviceId) · \(trip.timeZone)")
-                    labeled("Mode", trip.mode ?? "Mode unknown")
+                    labeled(L10n.t("label_canonical_id"), trip.id)
+                    labeled(L10n.t("label_route"), trip.routeShortName ?? trip.routeId)
+                    labeled(L10n.t("label_service"), "\(trip.serviceId) · \(trip.timeZone)")
+                    labeled(L10n.t("label_mode"), trip.mode ?? L10n.t("mode_unknown"))
                     if let serviceDate = trip.serviceDate, !serviceDate.isEmpty {
-                        labeled("Service date", serviceDate)
+                        labeled(L10n.t("label_service_date"), serviceDate)
                     }
-                    NavigationLink("Open route") {
+                    NavigationLink(L10n.t("trip_open_route")) {
                         RouteDetailScreen(routeId: trip.routeId, titleHint: trip.routeShortName)
                     }
                     let shape = trip.shape ?? []
@@ -73,17 +73,17 @@ struct TripDetailScreen: View {
                         .frame(height: 220)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         if trip.shapeTruncated == true {
-                            Text("Shape points were truncated at the API bound.")
+                            Text(L10n.t("shape_truncated"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     } else {
-                        Text("No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.")
+                        Text(L10n.t("shape_missing"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     if trip.stopTimesTruncated == true {
-                        Text("Stop times were truncated at the API bound.")
+                        Text(L10n.t("stop_times_truncated"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -106,7 +106,7 @@ struct TripDetailScreen: View {
                             }
                         }
                     }
-                    Text("Schedule snapshot only — \(trip.freshness). Live trip updates are not merged on this screen.")
+                    Text(L10n.format("schedule_only_live_updates", trip.freshness))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -127,7 +127,7 @@ struct TripDetailScreen: View {
                 .textSelection(.enabled)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(value)")
+        .accessibilityLabel(L10n.format("labelled_value_a11y", title, value))
     }
 
     @MainActor

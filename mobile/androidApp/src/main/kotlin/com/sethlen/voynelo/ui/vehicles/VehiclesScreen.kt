@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -37,11 +38,12 @@ import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
-import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.filterVehicleMarkers // pragma: allowlist secret
@@ -57,19 +59,20 @@ fun VehiclesScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val mapConfig = remember { MapStyleConfig.fromBuildConfig() }
+    val refreshDescription = stringResource(R.string.vehicles_refresh)
     var showMap by remember { mutableStateOf(false) } // pragma: allowlist secret
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Live vehicles", modifier = Modifier.semantics { heading() }) },
+                title = { Text(stringResource(R.string.live_vehicles), modifier = Modifier.semantics { heading() }) },
                 actions = {
                     TextButton(
                         onClick = { viewModel.refresh() },
-                        modifier = Modifier.semantics { contentDescription = "Refresh vehicles" },
+                        modifier = Modifier.semantics { contentDescription = refreshDescription },
                     ) {
-                        Text("Refresh")
+                        Text(stringResource(R.string.action_refresh))
                     }
                 },
             )
@@ -78,7 +81,7 @@ fun VehiclesScreen(
         when (val ui = state) {
             VehiclesUiState.Loading ->
                 LoadingView(
-                    message = "Loading vehicle positions…",
+                    message = stringResource(R.string.loading_vehicles),
                     modifier = Modifier.padding(padding),
                 )
             is VehiclesUiState.Empty ->
@@ -92,7 +95,7 @@ fun VehiclesScreen(
                 )
             is VehiclesUiState.Error ->
                 ErrorView(
-                    title = if (ui.offline) "Offline" else "Could not load vehicles",
+                    title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_vehicles),
                     message = "${ui.feedLabel}: ${ui.error.toUserMessage()}",
                     onRetry = { viewModel.refresh() },
                     modifier = Modifier.padding(padding),
@@ -132,16 +135,18 @@ private fun VehiclesEmpty(
             )
         }
         EmptyView(
-            title = "No GPS vehicles",
+            title = stringResource(R.string.no_gps_vehicles),
             body =
                 buildString {
                     append(ui.feedNote)
-                    append(" Freshness: ${ui.freshness.userLabel()}.")
+                    append(" ")
+                    append(stringResource(R.string.freshness_named, ui.freshness.catalogLabel()))
                     if (ui.notes.isNotEmpty()) {
                         append(' ')
                         append(ui.notes.joinToString(" "))
                     }
-                    append(" Missing GPS means no marker. The map refetches the visible viewport.")
+                    append(" ")
+                    append(stringResource(R.string.vehicles_missing_gps))
                 },
             modifier = if (showMap) Modifier else Modifier.fillMaxSize(),
         )
@@ -157,12 +162,13 @@ private fun VehiclesContent(
     onVisibleBounds: (Double, Double, Double, Double) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val feedDescription = stringResource(R.string.synthetic_feed, ui.feedLabel)
+    val unknownLabel = stringResource(R.string.freshness_unknown).lowercase()
     Column(modifier = modifier.fillMaxSize()) {
         if (ui.showStaleBanner) {
             StaleBanner(
                 message =
-                    "Stale vehicle observations — positions may be outdated. " +
-                        "No invented GPS or live ETAs.",
+                    stringResource(R.string.vehicles_stale),
             )
         }
         Text(
@@ -171,7 +177,7 @@ private fun VehiclesContent(
             modifier =
                 Modifier
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .semantics { contentDescription = "Synthetic feed ${ui.feedLabel}" },
+                    .semantics { contentDescription = feedDescription },
         )
         Text(
             text = ui.feedNote,
@@ -186,8 +192,13 @@ private fun VehiclesContent(
         val visibleVehicles = filterVehiclePositions(ui.vehicles, selectedRouteId)
         Text(
             text =
-                "${ui.providerId}/${ui.feedId} · ${ui.freshness.userLabel()} · " +
-                    "${visibleVehicles.size} GPS rows · viewport refetch",
+                stringResource(
+                    R.string.vehicles_gps_summary,
+                    ui.providerId,
+                    ui.feedId,
+                    ui.freshness.catalogLabel(),
+                    visibleVehicles.size,
+                ),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
@@ -203,7 +214,7 @@ private fun VehiclesContent(
                 FilterChip(
                     selected = selectedRouteId == null,
                     onClick = { selectedRouteId = null },
-                    label = { Text("All routes") },
+                    label = { Text(stringResource(R.string.all_routes)) },
                 )
                 routeIds.forEach { routeId ->
                     val label = routeId.substringAfterLast('/').substringAfterLast(':').ifBlank { routeId }
@@ -217,7 +228,7 @@ private fun VehiclesContent(
         }
         ui.sourceTimestamp?.let { ts ->
             Text(
-                text = "Source $ts · received ${ui.receivedAt ?: "unknown"}",
+                text = stringResource(R.string.source_received, ts, ui.receivedAt ?: unknownLabel),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -267,12 +278,12 @@ private fun VehiclesModeRow(
         FilterChip(
             selected = !showMap,
             onClick = { onShowMap(false) }, // pragma: allowlist secret
-            label = { Text("List") },
+            label = { Text(stringResource(R.string.action_list)) },
         )
         FilterChip(
             selected = showMap,
             onClick = { onShowMap(true) },
-            label = { Text("Map") },
+            label = { Text(stringResource(R.string.action_map)) },
         )
     }
 }
@@ -287,19 +298,20 @@ private fun VehiclesMapPanel(
     modifier: Modifier = Modifier,
 ) {
     val markers = filterVehicleMarkers(liveVehicleMarkers(vehicles, feedIsStale), selectedRouteId)
+    val mapA11y = stringResource(R.string.vehicles_map_a11y, markers.size)
+    val mapAttributionDescription = mapConfig?.attribution?.let { stringResource(R.string.map_attribution, it) }
     Column(modifier = modifier.fillMaxWidth()) {
         when {
             mapConfig == null ->
                 EmptyView(
-                    title = "Map unavailable",
-                    body = "Map attribution is not configured for this build. List view still shows GPS vehicles.",
+                    title = stringResource(R.string.map_unavailable),
+                    body = stringResource(R.string.vehicles_map_unavailable),
                 )
             !mapConfig.mapsApiKeyPresent ->
                 EmptyView(
-                    title = "Google Maps key required",
+                    title = stringResource(R.string.google_maps_key_required),
                     body =
-                        "Set mapsApiKey in mobile/local.properties (MAPS_API_KEY) or pass -PmapsApiKey. " +
-                            "List view still shows GPS vehicles without a key.",
+                        stringResource(R.string.vehicles_maps_key_body),
                 )
             else ->
                 Box(
@@ -317,11 +329,7 @@ private fun VehiclesMapPanel(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .semantics {
-                                    contentDescription =
-                                        "Map of ${markers.size} live vehicle markers from reported GPS. " +
-                                            "Missing GPS means no marker."
-                                },
+                                .semantics { contentDescription = mapA11y },
                     )
                 }
         }
@@ -333,7 +341,7 @@ private fun VehiclesMapPanel(
                 modifier =
                     Modifier
                         .padding(horizontal = 16.dp, vertical = 8.dp)
-                        .semantics { contentDescription = "Map attribution: $attribution" },
+                        .semantics { contentDescription = mapAttributionDescription ?: attribution },
             )
         }
     }
@@ -346,19 +354,20 @@ private fun VehicleRow(vehicle: VehiclePosition) {
         vehicle.vehicleLabel?.takeIf { it.isNotBlank() }
             ?: vehicle.vehicleId?.takeIf { it.isNotBlank() }
             ?: vehicle.entityId
+    val rowA11y =
+        buildString {
+            append(stringResource(R.string.vehicle_row_a11y, title, vehicle.lat.toString(), vehicle.lon.toString()))
+            vehicle.routeId?.let { append(", ")
+                append(stringResource(R.string.route_id_named, it)) }
+            vehicle.currentStatus?.let { append(", $it") }
+            append(", ${freshness.catalogLabel()}. ")
+            append(stringResource(R.string.vehicle_coords_feed_only))
+        }
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clearAndSetSemantics {
-                    contentDescription =
-                        buildString {
-                            append("Vehicle $title at latitude ${vehicle.lat}, longitude ${vehicle.lon}")
-                            vehicle.routeId?.let { append(", route $it") }
-                            vehicle.currentStatus?.let { append(", $it") }
-                            append(", ${freshness.userLabel()}. Coordinates from feed only.")
-                        }
-                },
+                .clearAndSetSemantics { contentDescription = rowA11y },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -368,14 +377,14 @@ private fun VehicleRow(vehicle: VehiclePosition) {
             FreshnessBadge(freshness)
         }
         Text(
-            "lat ${vehicle.lat} · lon ${vehicle.lon}",
+            stringResource(R.string.vehicle_lat_lon, vehicle.lat.toString(), vehicle.lon.toString()),
             style = MaterialTheme.typography.bodyMedium,
         )
         val details =
             listOfNotNull(
-                vehicle.bearing?.let { "bearing $it°" },
+                vehicle.bearing?.let { stringResource(R.string.bearing_named, it.toString()) },
                 vehicle.currentStatus,
-                vehicle.routeId?.let { "route $it" },
+                vehicle.routeId?.let { stringResource(R.string.route_id_named, it) },
             ).joinToString(" · ")
         if (details.isNotEmpty()) {
             Text(
@@ -386,7 +395,7 @@ private fun VehicleRow(vehicle: VehiclePosition) {
         }
         vehicle.sourceTimestamp?.let { ts ->
             Text(
-                "Observed $ts",
+                stringResource(R.string.observed_at, ts),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -656,14 +656,7 @@ enum ObservationFreshness: String, Sendable {
     }
 
     var accessibilityLabel: String {
-        switch self {
-        case .scheduled: return "Scheduled"
-        case .liveOperator: return "Live operator"
-        case .predicted: return "Predicted"
-        case .stale: return "Stale"
-        case .unknown: return "Unknown freshness"
-        case .cancelled: return "Cancelled"
-        }
+        displayLabel
     }
 }
 

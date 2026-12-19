@@ -9,33 +9,33 @@ struct FavouritesScreen: View {
                 DemoBannerView()
                 if store.isEmpty {
                     EmptyStateView(
-                        title: "No favourites yet",
-                        detail: "Star a stop, route, or destination. Favourites are stored on this device only and survive app restarts."
+                        title: L10n.t("no_favourites"),
+                        detail: L10n.t("favourites_empty_ios")
                     )
                 } else {
                     List {
                         Section {
-                            Text("Saved on this device only — never synced to a server.")
+                            Text(L10n.t("favourites_local_only"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                                .accessibilityLabel("Favourites are local only and never synced to a server")
+                                .accessibilityLabel(L10n.t("favourites_local_a11y"))
                         }
                         if !store.stops.isEmpty {
-                            Section("Stops") {
+                            Section(L10n.t("section_stops")) {
                                 ForEach(Array(store.stops.enumerated()), id: \.element.id) { index, stop in
                                     stopRow(stop: stop, index: index)
                                 }
                             }
                         }
                         if !store.routes.isEmpty {
-                            Section("Routes") {
+                            Section(L10n.t("section_routes")) {
                                 ForEach(Array(store.routes.enumerated()), id: \.element.id) { index, route in
                                     routeRow(route: route, index: index)
                                 }
                             }
                         }
                         if !store.destinations.isEmpty {
-                            Section("Destinations") {
+                            Section(L10n.t("section_destinations")) {
                                 ForEach(Array(store.destinations.enumerated()), id: \.element.id) { index, destination in
                                     destinationRow(destination: destination, index: index)
                                 }
@@ -45,7 +45,7 @@ struct FavouritesScreen: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Favourites")
+            .navigationTitle(L10n.t("tab_favourites"))
         }
     }
 
@@ -63,8 +63,8 @@ struct FavouritesScreen: View {
                         .lineLimit(1)
                 }
             }
-            .accessibilityLabel("Favourite stop \(stop.name)")
-            .accessibilityHint("Opens stop details. Swipe actions include Remove.")
+            .accessibilityLabel(L10n.format("favourite_stop_a11y", stop.name))
+            .accessibilityHint(L10n.t("favourite_stop_hint"))
 
             reorderControls(
                 canMoveUp: index > 0,
@@ -83,7 +83,7 @@ struct FavouritesScreen: View {
             Button(role: .destructive) {
                 store.remove(id: stop.id)
             } label: {
-                Label("Remove", systemImage: "trash")
+                Label(L10n.t("action_remove"), systemImage: "trash")
             }
         }
     }
@@ -102,8 +102,8 @@ struct FavouritesScreen: View {
                         .lineLimit(1)
                 }
             }
-            .accessibilityLabel("Favourite route \(route.displayName)")
-            .accessibilityHint("Opens route detail. Swipe actions include Remove.")
+            .accessibilityLabel(L10n.format("favourite_route_a11y", route.displayName))
+            .accessibilityHint(L10n.t("favourite_route_hint"))
 
             reorderControls(
                 canMoveUp: index > 0,
@@ -122,7 +122,7 @@ struct FavouritesScreen: View {
             Button(role: .destructive) {
                 store.removeRoute(id: route.id)
             } label: {
-                Label("Remove", systemImage: "trash")
+                Label(L10n.t("action_remove"), systemImage: "trash")
             }
         }
     }
@@ -142,8 +142,8 @@ struct FavouritesScreen: View {
                             .lineLimit(1)
                     }
                 }
-                .accessibilityLabel("Favourite destination \(destination.name)")
-                .accessibilityHint("Opens stop details. Swipe actions include Remove.")
+                .accessibilityLabel(L10n.format("favourite_destination_a11y", destination.name))
+                .accessibilityHint(L10n.t("favourite_stop_hint"))
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(destination.name).font(.headline)
@@ -152,7 +152,7 @@ struct FavouritesScreen: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-                .accessibilityLabel("Favourite destination \(destination.name)")
+                .accessibilityLabel(L10n.format("favourite_destination_a11y", destination.name))
             }
 
             reorderControls(
@@ -172,7 +172,7 @@ struct FavouritesScreen: View {
             Button(role: .destructive) {
                 store.removeDestination(id: destination.id)
             } label: {
-                Label("Remove", systemImage: "trash")
+                Label(L10n.t("action_remove"), systemImage: "trash")
             }
         }
     }
@@ -192,7 +192,7 @@ struct FavouritesScreen: View {
                         .frame(width: 36, height: 36)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Move \(name) up")
+                .accessibilityLabel(L10n.format("move_up", name))
             }
             if canMoveDown {
                 Button(action: onMoveDown) {
@@ -201,7 +201,7 @@ struct FavouritesScreen: View {
                         .frame(width: 36, height: 36)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Move \(name) down")
+                .accessibilityLabel(L10n.format("move_down", name))
             }
         }
         .foregroundStyle(.secondary)

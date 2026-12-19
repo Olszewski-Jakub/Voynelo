@@ -27,11 +27,11 @@ struct CoverageScreen: View {
                 Group {
                     switch phase {
                     case .loading:
-                        LoadingView(message: "Loading coverage…")
+                        LoadingView(message: L10n.t("coverage_loading"))
                     case .empty:
                         EmptyStateView(
-                            title: "No coverage configured",
-                            detail: "Region manifests did not return any providers."
+                            title: L10n.t("coverage_empty_title"),
+                            detail: L10n.t("coverage_empty_body")
                         )
                     case .offline(let message):
                         OfflineStateView(message: message) {
@@ -57,7 +57,7 @@ struct CoverageScreen: View {
                     }
                 }
             }
-            .navigationTitle("Coverage")
+            .navigationTitle(L10n.t("live_coverage"))
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -66,7 +66,7 @@ struct CoverageScreen: View {
                     } label: {
                         Image(systemName: "gearshape")
                     }
-                    .accessibilityLabel("Settings, About and Attribution")
+                    .accessibilityLabel(L10n.t("coverage_settings_a11y"))
                 }
             }
             .task { await refresh() }

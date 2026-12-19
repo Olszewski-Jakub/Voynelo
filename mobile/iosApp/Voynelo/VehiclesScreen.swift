@@ -11,8 +11,8 @@ struct VehiclesScreen: View {
 
         var title: String {
             switch self {
-            case .list: return "List"
-            case .map: return "Map"
+            case .list: return L10n.t("action_list")
+            case .map: return L10n.t("action_map")
             }
         }
     }
@@ -30,7 +30,7 @@ struct VehiclesScreen: View {
             modePicker
             content
         }
-        .navigationTitle("Live vehicles")
+        .navigationTitle(L10n.t("live_vehicles"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -39,14 +39,14 @@ struct VehiclesScreen: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .accessibilityLabel("Refresh vehicle positions")
+                .accessibilityLabel(L10n.t("vehicles_refresh_ios"))
             }
         }
         .task { await refresh() }
     }
 
     private var modePicker: some View {
-        Picker("Display mode", selection: $mode) {
+        Picker(L10n.t("nearby_display_mode"), selection: $mode) {
             ForEach(DisplayMode.allCases) { item in
                 Text(item.title).tag(item)
             }
@@ -54,7 +54,7 @@ struct VehiclesScreen: View {
         .pickerStyle(.segmented)
         .padding(.horizontal)
         .padding(.bottom, 8)
-        .accessibilityLabel(mode == .map ? "Map view" : "List view")
+        .accessibilityLabel(mode == .map ? L10n.t("nearby_map_view") : L10n.t("nearby_list_view"))
     }
 
     private var loadedVehicleResponse: VehiclePositionsResponse? {
@@ -63,11 +63,11 @@ struct VehiclesScreen: View {
     }
 
     private var vehicleFeedTitle: String {
-        guard let response = loadedVehicleResponse else { return "Vehicle feed" }
+        guard let response = loadedVehicleResponse else { return L10n.t("vehicle_feed") }
         if response.providerId.hasPrefix("xx-") {
-            return "Synthetic realtime feed"
+            return L10n.t("vehicles_synthetic_feed")
         }
-        return "Loaded vehicle feed"
+        return L10n.t("vehicles_loaded_feed")
     }
 
     private var vehicleFeedCaption: String {
@@ -92,7 +92,7 @@ struct VehiclesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
-                Text("Pan or zoom to refetch GET /v1/vehicles?bbox= for the visible region. Only vehicles with finite GPS are listed. No invented map markers.")
+                Text(L10n.t("vehicles_feed_note"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -109,7 +109,7 @@ struct VehiclesScreen: View {
     private var content: some View {
         switch phase {
         case .loading:
-            LoadingView(message: "Loading vehicles…")
+            LoadingView(message: L10n.t("loading_vehicles_ios"))
         case .empty(let title, let detail):
             EmptyStateView(title: title, detail: detail)
         case .offline(let message):
@@ -151,7 +151,7 @@ struct VehiclesScreen: View {
                 StaleBannerView(freshness: freshness)
                     .padding(.horizontal)
             } else if visibleVehicles.isEmpty {
-                Text("No fresh vehicle GPS in the visible map area — no vehicle markers shown.")
+                Text(L10n.t("vehicles_none_viewport"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal)
@@ -168,7 +168,7 @@ struct VehiclesScreen: View {
                 }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityLabel("Map of \(visibleVehicles.count) live vehicle markers from reported GPS")
+            .accessibilityLabel(L10n.format("vehicle_map_a11y_ios", visibleVehicles.count))
             MapAttributionBar()
         }
     }
@@ -187,7 +187,7 @@ struct VehiclesScreen: View {
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) { // pragma: allowlist secret
                         HStack(spacing: 8) {
-                            vehicleRouteChip(title: "All routes", selected: selectedRouteId == nil) {
+                            vehicleRouteChip(title: L10n.t("all_routes"), selected: selectedRouteId == nil) {
                                 selectedRouteId = nil
                             }
                             ForEach(routeIds, id: \.self) { routeId in
@@ -199,26 +199,26 @@ struct VehiclesScreen: View {
                             }
                         }
                     }
-                    .accessibilityLabel("Filter vehicles by route")
+                    .accessibilityLabel(L10n.t("vehicles_filter_route"))
                 }
             }
             Section {
                 HStack {
-                    Text("Board freshness")
+                    Text(L10n.t("board_freshness"))
                     Spacer()
                     FreshnessBadge(freshness: freshness)
                 }
                 .accessibilityElement(children: .combine)
                 if let source = response.sourceTimestamp {
-                    labeledRow("Source timestamp", source)
+                    labeledRow(L10n.t("source_timestamp"), source)
                 }
                 if let received = response.receivedAt {
-                    labeledRow("Received at", received)
+                    labeledRow(L10n.t("received_at"), received)
                 }
                 StaleBannerView(freshness: freshness)
             }
             if let notes = response.notes, !notes.isEmpty {
-                Section("Notes") {
+                Section(L10n.t("notes")) {
                     ForEach(notes, id: \.self) { note in
                         Text(note)
                             .font(.footnote)
@@ -230,10 +230,10 @@ struct VehiclesScreen: View {
                 if visibleVehicles.isEmpty {
                     Text(
                         freshness == .stale
-                            ? "No GPS markers while the feed is STALE. Coordinates are never invented."
+                            ? L10n.t("vehicles_stale_no_markers")
                             : gpsVehicles.isEmpty
-                                ? "No vehicles with GPS in this response. Missing position means no marker."
-                                : "No fresh GPS vehicles match the selected route."
+                                ? L10n.t("vehicles_none_gps")
+                                : L10n.t("vehicles_none_route")
                     )
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -243,7 +243,7 @@ struct VehiclesScreen: View {
                     }
                 }
             } header: {
-                Text("GPS positions (\(visibleVehicles.count))")
+                Text(L10n.format("vehicles_gps_positions", visibleVehicles.count))
             }
         }
         .listStyle(.insetGrouped)
@@ -252,7 +252,7 @@ struct VehiclesScreen: View {
     private func routeFilterRow(_ routeIds: [String]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) { // pragma: allowlist secret
             HStack(spacing: 8) {
-                vehicleRouteChip(title: "All routes", selected: selectedRouteId == nil) {
+                vehicleRouteChip(title: L10n.t("all_routes"), selected: selectedRouteId == nil) {
                     selectedRouteId = nil
                 }
                 ForEach(routeIds, id: \.self) { routeId in
@@ -265,7 +265,7 @@ struct VehiclesScreen: View {
             }
             .padding(.horizontal)
         }
-        .accessibilityLabel("Filter vehicles by route")
+        .accessibilityLabel(L10n.t("vehicles_filter_route"))
         .padding(.vertical, 4)
     }
 
@@ -279,7 +279,7 @@ struct VehiclesScreen: View {
                 .textSelection(.enabled)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title) \(value)")
+        .accessibilityLabel(L10n.format("labelled_value_a11y", title, value))
     }
 
     private func vehicleRouteMatches(_ routeId: String?, _ selectedRouteId: String?) -> Bool {
@@ -343,7 +343,7 @@ struct VehiclesScreen: View {
                 maxLon: region.center.longitude + halfLon
             )
         else {
-            viewportNote = "Zoom in to load vehicles for this viewport. The API bbox span is capped at 5 degrees."
+            viewportNote = L10n.t("vehicles_bbox_zoom")
             lastVehicleBbox = nil
             if case .content(let response) = phase {
                 phase = .content(
@@ -437,7 +437,7 @@ private struct VehicleRow: View {
                 .foregroundStyle(.secondary)
                 .labelStyle(.titleAndIcon)
                 if let routeId = vehicle.routeId, !routeId.isEmpty {
-                    Label("Route \(routeId)", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                    Label(L10n.format("route_named", routeId), systemImage: "point.topleft.down.to.point.bottomright.curvepath")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -448,7 +448,7 @@ private struct VehicleRow: View {
                         .font(.caption)
                 }
                 if let source = vehicle.sourceTimestamp {
-                    Text("Observed \(source)")
+                    Text(L10n.format("observed_at", source))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -461,7 +461,7 @@ private struct VehicleRow: View {
 
     private var title: String {
         if let label = vehicle.vehicleLabel, !label.isEmpty {
-            return "Vehicle \(label)"
+            return L10n.format("vehicle_named", label)
         }
         if let id = vehicle.vehicleId, !id.isEmpty {
             return id

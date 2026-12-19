@@ -36,7 +36,7 @@ struct JourneyItineraryMap: View {
             MapCompass()
             MapScaleView()
         }
-        .accessibilityLabel("Published OTP journey geometry")
+        .accessibilityLabel(L10n.t("map_journey_geometry_a11y"))
         .onAppear { frameCamera() }
         .onChange(of: drawableLegs.count) { _, _ in
             frameCamera()

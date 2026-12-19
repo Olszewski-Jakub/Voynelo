@@ -17,12 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopRouteHit // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
@@ -42,6 +44,7 @@ fun StopDetailScreen(
     viewModel: StopDetailViewModel = koinViewModel(parameters = { parametersOf(stopId) }),
 ) {
     val state by viewModel.state.collectAsState()
+    val backDescription = stringResource(R.string.action_back)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -51,7 +54,7 @@ fun StopDetailScreen(
                     Text(
                         when (val ui = state) {
                             is StopDetailUiState.Content -> ui.stop.name
-                            else -> stopName ?: "Stop"
+                            else -> stopName ?: stringResource(R.string.stop_title)
                         },
                         modifier = Modifier.semantics { heading() },
                     )
@@ -59,8 +62,8 @@ fun StopDetailScreen(
                 navigationIcon = {
                     TextButton(
                         onClick = onBack,
-                        modifier = Modifier.semantics { contentDescription = "Back" },
-                    ) { Text("Back") }
+                        modifier = Modifier.semantics { contentDescription = backDescription },
+                    ) { Text(stringResource(R.string.action_back)) }
                 },
             )
         },
@@ -68,14 +71,14 @@ fun StopDetailScreen(
         when (val ui = state) {
             StopDetailUiState.Loading ->
                 LoadingView(
-                    message = "Loading stop…",
+                    message = stringResource(R.string.loading_stop),
                     modifier = Modifier.padding(padding),
                 )
             is StopDetailUiState.Error ->
                 Column(modifier = Modifier.padding(padding)) {
                     if (ui.offline) OfflineBanner()
                     ErrorView(
-                        title = if (ui.offline) "Offline" else "Could not load stop",
+                        title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_stop),
                         message = ui.error.toUserMessage(),
                         onRetry = viewModel::refresh,
                     )
@@ -116,54 +119,53 @@ private fun StopDetailContent(
             modifier = Modifier.padding(top = 4.dp),
         )
         stop.stopCode?.takeIf { it.isNotBlank() }?.let {
-            Text("Stop code: $it", modifier = Modifier.padding(top = 12.dp))
+            Text(stringResource(R.string.stop_code_value, it), modifier = Modifier.padding(top = 12.dp))
         }
         stop.description?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
         }
-        Text("Location type: ${locationTypeLabel(stop.locationType)}", modifier = Modifier.padding(top = 12.dp))
+        Text(stringResource(R.string.location_type_value, locationTypeLabel(stop.locationType)), modifier = Modifier.padding(top = 12.dp))
         stop.parentStation?.takeIf { it.isNotBlank() }?.let {
-            Text("Parent station: $it")
+            Text(stringResource(R.string.parent_station_value, it))
         }
         if (stop.lat != null && stop.lon != null) {
-            Text("Coordinates: ${stop.lat}, ${stop.lon}")
+            Text(stringResource(R.string.coordinates_value, stop.lat.toString(), stop.lon.toString()))
         } else {
-            Text("Coordinates unpublished for this stop.")
+            Text(stringResource(R.string.stop_coords_missing))
         }
-        Text("Timezone: ${stop.timeZone}")
+        Text(stringResource(R.string.timezone_value, stop.timeZone))
         val platform = stop.platformCode?.trim().orEmpty()
         if (platform.isNotEmpty()) {
-            Text("Platform: $platform")
+            Text(stringResource(R.string.platform_value, platform))
         } else {
-            Text("Platform is not published by this schedule snapshot.")
+            Text(stringResource(R.string.stop_platform_missing))
         }
         if (stop.lat != null && stop.lon != null) {
+            val destinationA11y =
+                if (destinationFavourite) {
+                    stringResource(R.string.remove_destination_named, stop.name)
+                } else {
+                    stringResource(R.string.save_destination_named, stop.name)
+                }
             TextButton(
                 onClick = onToggleDestination,
-                modifier =
-                    Modifier.semantics {
-                        contentDescription =
-                            if (destinationFavourite) {
-                                "Remove ${stop.name} from destination favourites"
-                            } else {
-                                "Save ${stop.name} as a destination favourite"
-                            }
-                    },
+                modifier = Modifier.semantics { contentDescription = destinationA11y },
             ) {
-                Text(if (destinationFavourite) "Remove destination favourite" else "Save destination")
+                Text(if (destinationFavourite) stringResource(R.string.stop_remove_destination) else stringResource(R.string.stop_save_destination))
             }
         }
+        val boardA11y = stringResource(R.string.open_departure_board, stop.name)
         TextButton(
             onClick = { onOpenDepartures(stop.id, stop.name) },
             modifier =
                 Modifier
                     .padding(top = 8.dp)
-                    .semantics { contentDescription = "Open departure board for ${stop.name}" },
+                    .semantics { contentDescription = boardA11y },
         ) {
-            Text("Departure board")
+            Text(stringResource(R.string.departure_board))
         }
         Text(
-            "Routes serving this stop",
+            stringResource(R.string.routes_serving_stop),
             style = MaterialTheme.typography.titleMedium,
             modifier =
                 Modifier
@@ -172,7 +174,7 @@ private fun StopDetailContent(
         )
         if (stop.routes.isEmpty()) {
             Text(
-                "No published routes call at this stop.",
+                stringResource(R.string.no_routes_at_stop),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -183,14 +185,14 @@ private fun StopDetailContent(
         }
         if (stop.routesTruncated) {
             Text(
-                "Serving routes were truncated at the API bound.",
+                stringResource(R.string.routes_truncated),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
         Text(
-            "Schedule snapshot only — no invented live vehicle tracking.",
+            stringResource(R.string.schedule_snapshot_no_tracking),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 16.dp),
@@ -207,17 +209,18 @@ private fun RouteRow(
         listOfNotNull(route.shortName, route.longName)
             .joinToString(" — ")
             .ifBlank { route.id }
+    val routeA11y = stringResource(R.string.search_route_mode_a11y, title, route.mode ?: stringResource(R.string.mode_unknown_lower))
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "open route") { onOpenRoute(route.id) }
+                .clickable(onClickLabel = stringResource(R.string.open_route_short)) { onOpenRoute(route.id) }
                 .padding(vertical = 8.dp)
-                .semantics { contentDescription = "Route $title, ${route.mode ?: "mode unknown"}" },
+                .semantics { contentDescription = routeA11y },
     ) {
         Text(title, style = MaterialTheme.typography.titleSmall)
         Text(
-            route.mode ?: "Mode unknown",
+            route.mode ?: stringResource(R.string.mode_unknown),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -229,12 +232,13 @@ private fun RouteRow(
     }
 }
 
+@Composable
 private fun locationTypeLabel(locationType: Int): String =
     when (locationType) {
-        0 -> "Stop"
-        1 -> "Station"
-        2 -> "Entrance"
-        3 -> "Generic node"
-        4 -> "Boarding area"
-        else -> "Type $locationType"
+        0 -> stringResource(R.string.stop_type_stop)
+        1 -> stringResource(R.string.stop_type_station)
+        2 -> stringResource(R.string.stop_type_entrance)
+        3 -> stringResource(R.string.stop_type_node)
+        4 -> stringResource(R.string.stop_type_boarding)
+        else -> stringResource(R.string.stop_type_other, locationType)
     }

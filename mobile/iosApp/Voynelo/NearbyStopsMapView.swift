@@ -200,7 +200,7 @@ struct NearbyStopsMapView: View {
             MapCompass()
             MapScaleView()
         }
-        .accessibilityLabel("Map of nearby stops and live vehicle markers")
+        .accessibilityLabel(L10n.t("map_nearby_a11y"))
         .onAppear { frameCamera(animated: false) } // pragma: allowlist secret
         .onChange(of: framingKey) { _, _ in
             frameCamera(animated: true)

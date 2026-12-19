@@ -12,7 +12,7 @@ struct SearchScreen: View {
                 searchField
                 results
             }
-            .navigationTitle("Search")
+            .navigationTitle(L10n.t("tab_search"))
             .navigationDestination(for: SearchStopHit.self) { stop in
                 StopDetailScreen(stopId: stop.id, stopName: stop.name)
             }
@@ -27,12 +27,12 @@ struct SearchScreen: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            TextField("Stops or routes", text: $query)
+            TextField(L10n.t("search_ios_field"), text: $query)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .onSubmit { Task { await runSearch(immediate: true) } }
-                .accessibilityLabel("Search stops or routes")
+                .accessibilityLabel(L10n.t("search_ios_a11y"))
             if !query.isEmpty {
                 Button {
                     query = ""
@@ -41,7 +41,7 @@ struct SearchScreen: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                 }
-                .accessibilityLabel("Clear search")
+                .accessibilityLabel(L10n.t("search_clear"))
             }
         }
         .padding(12)
@@ -57,11 +57,11 @@ struct SearchScreen: View {
         switch phase {
         case nil:
             EmptyStateView(
-                title: "Search the published schedule",
-                detail: "Try a stop name, “B1”, or “Harbour” against the published snapshot."
+                title: L10n.t("search_ios_idle_title"),
+                detail: L10n.t("search_ios_idle_detail")
             )
         case .loading:
-            LoadingView(message: "Searching…")
+            LoadingView(message: L10n.t("search_loading"))
         case .empty(let title, let detail):
             EmptyStateView(title: title, detail: detail)
         case .offline(let message):
@@ -82,7 +82,7 @@ struct SearchScreen: View {
                         .listRowBackground(Color.clear)
                 }
                 if !response.stops.isEmpty {
-                    Section("Stops") {
+                    Section(L10n.t("section_stops")) {
                         ForEach(response.stops) { stop in
                             NavigationLink(value: stop) {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -93,13 +93,13 @@ struct SearchScreen: View {
                                         .lineLimit(1)
                                 }
                             }
-                            .accessibilityLabel("Stop \(stop.name)")
-                            .accessibilityHint("Opens departures")
+                            .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))
+                            .accessibilityHint(L10n.t("opens_departures"))
                         }
                     }
                 }
                 if !response.routes.isEmpty {
-                    Section("Routes") {
+                    Section(L10n.t("section_routes")) {
                         ForEach(response.routes) { route in
                             NavigationLink(value: route) {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -108,13 +108,13 @@ struct SearchScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
-                                    Text(route.mode ?? "Mode unknown")
+                                    Text(route.mode ?? L10n.t("mode_unknown"))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            .accessibilityLabel("Route \(routeTitle(route)), \(route.mode ?? "mode unknown")")
-                            .accessibilityHint("Opens route detail")
+                            .accessibilityLabel(L10n.format("search_route_mode_a11y", routeTitle(route), route.mode ?? L10n.t("mode_unknown_lower")))
+                            .accessibilityHint(L10n.t("opens_route_detail"))
                         }
                     }
                 }
@@ -136,8 +136,8 @@ struct SearchScreen: View {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else {
             phase = trimmed.isEmpty ? nil : .empty(
-                title: "Keep typing",
-                detail: "Enter at least two characters."
+                title: L10n.t("search_keep_typing"),
+                detail: L10n.t("search_min_chars")
             )
             return
         }
@@ -153,8 +153,8 @@ struct SearchScreen: View {
                 await MainActor.run {
                     if response.stops.isEmpty && response.routes.isEmpty {
                         phase = .empty(
-                            title: "No matches",
-                            detail: "Nothing in the published schedule matched “\(trimmed)”."
+                            title: L10n.t("search_no_matches"),
+                            detail: L10n.format("search_ios_empty_body", trimmed)
                         )
                     } else {
                         phase = .content(response)

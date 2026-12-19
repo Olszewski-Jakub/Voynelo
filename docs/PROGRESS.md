@@ -1,10 +1,11 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — English string catalogs for navigation, settings, and shared chrome <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — English string catalogs for journey screens <!-- pragma: allowlist secret -->
 
 ## Landed
 
-- **English string catalogs:** Android `strings.xml` and iOS `Localizable.strings` now hold English copy for tabs, settings preferences, nearby location explanation, freshness badges, retry, and shared loading/offline banners. Additional languages can be added to those catalogs. Remaining screen copy is still English. `scripts/check-string-catalogs.sh` fails if the shared keys drift or iOS `Localizable.strings` is missing from the Xcode resources phase.
+- **Journey screen English catalogs:** Android `strings.xml` and iOS `Localizable.strings` now share 506 English keys. Search, nearby, favourites, live, plan, stop, route, trip, departure, vehicle, alert, coverage, and settings screens read those catalogs. Freshness labels shown on boards and rows use the same catalog keys as the badges. Duration units, planner windows, and map accessibility labels are catalogued. Additional languages can be added without renaming keys. `scripts/check-string-catalogs.sh` requires identical key sets and that every Android/iOS catalog lookup exists. Remaining English is mainly ViewModel messages, shared KMP formatters, map marker snippets, and a few technical captions.
+- **English string catalogs (first slice):** Android `strings.xml` and iOS `Localizable.strings` now hold English copy for tabs, settings preferences, nearby location explanation, freshness badges, retry, and shared loading/offline banners. Additional languages can be added to those catalogs. `scripts/check-string-catalogs.sh` fails if the shared keys drift or iOS `Localizable.strings` is missing from the Xcode resources phase.
 - **Published GTFS mode and trip planned ISO times:** Search, stop serving routes, route detail, trip detail, departure boards, and nearby next departures now include `mode` derived from the published GTFS `route_type`. Unknown types stay null; the API never invents a mode such as DART from a rail type. Trip detail accepts optional `serviceDate` and defaults to the agency local date. Stop times include `plannedArrivalAt` and `plannedDepartureAt`. Estimated trip times stay null because live trip updates are not merged. GTFS hours beyond 24:00 roll to the next local day. Android and iOS show the published mode, or `mode unknown` when it is absent, and trip screens show planned ISO times.
 - **Planner OTP leg geometry:** `POST /v1/journeys/plan` now returns lat/lon points decoded from OTP `legGeometry` encoded polylines. Missing or unusable geometry stays empty; paths are never inferred from endpoints or stop coordinates. Responses are bounded at 2000 points per leg. Android and iOS Plan screens draw the published walking and transit paths when a map surface is available. This remains Aurora demo routing, not an Ireland graph.
 - **Planned and estimated ISO departure times:** Departure boards and nearby next departures now include `plannedDepartureAt` and, when a trusted official delay applies, `estimatedDepartureAt`. Schedule-only and cancelled rows keep the estimate null. GTFS hours beyond 24:00 roll to the next local day. Android and iOS show the ISO instants when the API reports them.
@@ -66,6 +67,13 @@ Updated: 19 December 2026 (Europe/Dublin) — English string catalogs for naviga
 
 | Gate | Result |
 | --- | --- |
+| `scripts/check-string-catalogs.sh` (journey screens) | PASS — 506 Android keys and 506 iOS keys; identical key sets; required journey keys present |
+| `scripts/check-ios-pbxproj.sh` (journey screens) | PASS — 32 Swift sources; `Localizable.strings` registered in Resources |
+| `:shared:testDebugUnitTest` (journey screens) | PASS — 58 tests / 0 failures |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (journey screens) | PASS — 53 Android unit tests; debug APK resource table includes `search_empty_body`, `plan_title`, `departures_board_line`, and `duration_minutes` |
+| `gitleaks detect --no-git` (journey screens) | PASS — no leaks |
+| iOS `xcodebuild` (journey screens) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (journey screens) | NOT RUN — no system image / emulator binary on this agent |
 | `scripts/check-string-catalogs.sh` | PASS — 39 Android keys and 32 iOS keys; required tab/location/settings/freshness keys present |
 | `scripts/check-ios-pbxproj.sh` (string catalogs) | PASS — 32 Swift sources; `Localizable.strings` registered in Resources |
 | `:shared:testDebugUnitTest` (string catalogs) | PASS — 58 tests / 0 failures |
@@ -324,5 +332,6 @@ Updated: 19 December 2026 (Europe/Dublin) — English string catalogs for naviga
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph
-3. Hold merge to main / deploy until human approval
+2. Move remaining ViewModel messages, shared KMP formatters, and map marker snippets into the English catalogs
+3. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph
+4. Hold merge to main / deploy until human approval

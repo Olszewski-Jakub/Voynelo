@@ -31,8 +31,8 @@ struct StopDeparturesScreen: View {
                 }
                 .accessibilityLabel(
                     favourites.contains(stopId)
-                        ? "Remove \(stopName) from favourites"
-                        : "Add \(stopName) to favourites"
+                        ? L10n.format("remove_named_favourite", stopName)
+                        : L10n.format("add_named_favourite", stopName)
                 )
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -41,7 +41,7 @@ struct StopDeparturesScreen: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .accessibilityLabel("Refresh departures")
+                .accessibilityLabel(L10n.t("departures_refresh"))
             }
         }
         .task { await refresh() }
@@ -51,7 +51,7 @@ struct StopDeparturesScreen: View {
     private var content: some View {
         switch phase {
         case .loading:
-            LoadingView(message: "Loading departures…")
+            LoadingView(message: L10n.t("loading_departures"))
         case .empty(let title, let detail):
             EmptyStateView(title: title, detail: detail)
         case .offline(let message):
@@ -86,8 +86,8 @@ struct StopDeparturesScreen: View {
                 StaleBannerView(freshness: boardFreshness)
                 if board.departures.isEmpty {
                     EmptyStateView(
-                        title: "No departures",
-                        detail: "Schedule snapshot has no upcoming trips for this stop on \(board.serviceDate)."
+                        title: L10n.t("no_departures"),
+                        detail: L10n.format("departures_empty_body", board.serviceDate)
                     )
                 } else {
                     List(board.departures) { row in
@@ -111,7 +111,7 @@ struct StopDeparturesScreen: View {
                 Spacer()
                 FreshnessBadge(freshness: freshness)
             }
-            Text("Service date \(board.serviceDate) · \(board.timeZone)")
+            Text(L10n.format("service_date_named", "\(board.serviceDate) · \(board.timeZone)"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(board.stopId)
@@ -122,7 +122,7 @@ struct StopDeparturesScreen: View {
         .padding()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            "\(board.stopName), freshness \(freshness.accessibilityLabel), service date \(board.serviceDate)"
+            L10n.format("departures_header_a11y", board.stopName, freshness.accessibilityLabel, board.serviceDate)
         )
     }
 
@@ -136,11 +136,11 @@ struct StopDeparturesScreen: View {
             lineLayout {
                 Text(row.routeShortName ?? "—")
                     .font(.title3.weight(.bold))
-                    .accessibilityLabel("Route \(row.routeShortName ?? "unknown")")
+                    .accessibilityLabel(L10n.format("route_named", row.routeShortName ?? L10n.t("unknown")))
                 if let mode = row.mode, !mode.isEmpty {
                     Text(mode)
                         .font(.subheadline.weight(.semibold))
-                        .accessibilityLabel("Mode \(mode)")
+                        .accessibilityLabel(L10n.format("mode_named", mode))
                 }
                 Text(row.headsign ?? row.routeLongName ?? "")
                     .font(.subheadline)
@@ -154,13 +154,13 @@ struct StopDeparturesScreen: View {
                     .accessibilityLabel(
                         freshness == .cancelled
                             ? departureBoardTimeLabel(row)
-                            : "Departs \(departureBoardTimeLabel(row))"
+                            : L10n.format("departs_label", departureBoardTimeLabel(row))
                     )
             }
             lineLayout {
                 FreshnessBadge(freshness: freshness)
                 if freshness == .scheduled {
-                    Text("Schedule only — not a live ETA")
+                    Text(L10n.t("schedule_only_not_live_eta"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.SharedSdk // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.CoverageAction // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.CoverageUiState // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -56,18 +58,16 @@ fun CoverageScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Coverage", modifier = Modifier.semantics { heading() }) },
+                title = { Text(stringResource(R.string.live_coverage), modifier = Modifier.semantics { heading() }) },
                 actions = {
                     if (onOpenSettings != null) {
+                        val settingsA11y = stringResource(R.string.coverage_open_settings)
                         TextButton(
                             onClick = onOpenSettings,
-                            modifier =
-                                Modifier.semantics {
-                                    contentDescription = "Open settings and attribution"
-                                },
+                            modifier = Modifier.semantics { contentDescription = settingsA11y },
                         ) {
                             Text(
-                                "About",
+                                stringResource(R.string.coverage_about),
                                 color = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
@@ -84,18 +84,18 @@ fun CoverageScreen(
         when (val ui = state) {
             CoverageUiState.Loading ->
                 LoadingView(
-                    message = "Loading coverage…",
+                    message = stringResource(R.string.coverage_loading),
                     modifier = Modifier.padding(padding),
                 )
             CoverageUiState.Empty ->
                 EmptyView(
-                    title = "No coverage configured",
-                    body = "Region manifests did not return any providers.",
+                    title = stringResource(R.string.coverage_empty_title),
+                    body = stringResource(R.string.coverage_empty_body),
                     modifier = Modifier.padding(padding),
                 )
             is CoverageUiState.Error ->
                 ErrorView(
-                    title = "Could not load coverage",
+                    title = stringResource(R.string.coverage_error_title),
                     message = ui.error.toUserMessage(),
                     onRetry = { controller.dispatch(CoverageAction.Refresh) },
                     modifier = Modifier.padding(padding),
@@ -125,41 +125,37 @@ private fun CoverageContent(
     ) {
         item {
             Text(
-                "Transport coverage",
+                stringResource(R.string.coverage_heading),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                "Configured regions and providers. Live polling is off in synthetic mode.",
+                stringResource(R.string.coverage_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
             )
             if (onOpenVehicles != null || onOpenAlerts != null) {
                 Text(
-                    "Realtime (synthetic Aurora only)",
+                    stringResource(R.string.coverage_realtime),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
                 if (onOpenVehicles != null) {
+                    val vehiclesA11y = stringResource(R.string.coverage_open_vehicles)
                     TextButton(
                         onClick = onOpenVehicles,
-                        modifier =
-                            Modifier.semantics {
-                                contentDescription = "Open synthetic live vehicles list"
-                            },
+                        modifier = Modifier.semantics { contentDescription = vehiclesA11y },
                     ) {
-                        Text("Live vehicles")
+                        Text(stringResource(R.string.live_vehicles))
                     }
                 }
                 if (onOpenAlerts != null) {
+                    val alertsA11y = stringResource(R.string.coverage_open_alerts)
                     TextButton(
                         onClick = onOpenAlerts,
-                        modifier =
-                            Modifier.semantics {
-                                contentDescription = "Open synthetic service alerts list"
-                            },
+                        modifier = Modifier.semantics { contentDescription = alertsA11y },
                     ) {
-                        Text("Service alerts")
+                        Text(stringResource(R.string.live_alerts))
                     }
                 }
             }
@@ -171,17 +167,23 @@ private fun CoverageContent(
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
             ) {
+                val regionA11y = stringResource(R.string.region_named, region.name)
                 Text(
                     region.name,
                     style = MaterialTheme.typography.titleMedium,
                     modifier =
                         Modifier.semantics {
-                            contentDescription = "Region ${region.name}"
+                            contentDescription = regionA11y
                             heading()
                         },
                 )
                 Text(
-                    "${region.countryCode} · ${region.timeZone} · ${region.providers.size} providers",
+                    stringResource(
+                        R.string.coverage_region_meta,
+                        region.countryCode,
+                        region.timeZone,
+                        region.providers.size,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 region.providers.forEach { provider ->

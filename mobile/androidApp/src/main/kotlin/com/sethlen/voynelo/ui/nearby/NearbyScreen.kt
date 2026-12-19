@@ -125,7 +125,7 @@ fun NearbyScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Nearby stops", modifier = Modifier.semantics { heading() }) },
+                title = { Text(stringResource(R.string.nearby_title), modifier = Modifier.semantics { heading() }) },
             )
         },
     ) { padding ->
@@ -138,15 +138,15 @@ fun NearbyScreen(
             )
             when (val ui = state) {
                 NearbyUiState.Loading ->
-                    LoadingView(message = "Loading nearby stops…")
+                    LoadingView(message = stringResource(R.string.loading_nearby))
                 is NearbyUiState.Empty ->
                     EmptyView(
-                        title = "No stops nearby",
-                        body = "No published stops within range of ${ui.pinLabel}.",
+                        title = stringResource(R.string.no_stops_nearby),
+                        body = stringResource(R.string.nearby_empty_body, ui.pinLabel),
                     )
                 is NearbyUiState.Error ->
                     ErrorView(
-                        title = if (ui.offline) "Offline" else "Could not load nearby stops",
+                        title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_nearby),
                         message = ui.error.toUserMessage(),
                         onRetry = viewModel::refresh,
                     )
@@ -171,6 +171,13 @@ private fun LocationOriginBanner(
     onUseDemo: () -> Unit,
     onOpenSearch: () -> Unit,
 ) {
+    val deniedShort = stringResource(R.string.nearby_location_denied_short)
+    val useLocationA11y = stringResource(R.string.nearby_use_location_a11y)
+    val useDemoA11y = stringResource(R.string.nearby_use_demo_origin)
+    val openSearchA11y = stringResource(R.string.nearby_open_search)
+    val failedDetail =
+        location.failureMessage?.let { stringResource(R.string.nearby_failed_detail, it) }
+            ?: stringResource(R.string.nearby_location_failed_fallback)
     Column(
         modifier =
             Modifier
@@ -179,41 +186,30 @@ private fun LocationOriginBanner(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            text =
-                "Location is optional. Nearby defaults to the fixed demo pin. " +
-                    "If permission is denied, Search still works.",
+            text = stringResource(R.string.nearby_location_default),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         when (location.status) {
             LocationUiStatus.Denied ->
                 Text(
-                    text =
-                        "Location permission denied. Showing the fixed demo origin; " +
-                            "Search still works.",
+                    text = stringResource(R.string.nearby_location_denied),
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier =
-                        Modifier.semantics {
-                            contentDescription =
-                                "Location permission denied. Showing demo origin. Search still works."
-                        },
+                    modifier = Modifier.semantics { contentDescription = deniedShort },
                 )
             LocationUiStatus.Failed ->
                 Text(
-                    text =
-                        "Could not get a location fix" +
-                            (location.failureMessage?.let { " ($it)" } ?: "") +
-                            ". Showing the fixed demo origin.",
+                    text = failedDetail,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             LocationUiStatus.Located ->
                 Text(
-                    text = "Using a one-shot device fix for this query only.",
+                    text = stringResource(R.string.nearby_using_device_fix),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             LocationUiStatus.Requesting ->
                 Text(
-                    text = "Waiting for location permission…",
+                    text = stringResource(R.string.nearby_waiting_permission),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             LocationUiStatus.NotRequested -> Unit
@@ -224,29 +220,29 @@ private fun LocationOriginBanner(
                 enabled = location.status != LocationUiStatus.Requesting,
                 modifier =
                     Modifier.semantics {
-                        contentDescription = "Use my location for nearby stops"
+                        contentDescription = useLocationA11y
                     },
             ) {
-                Text("Use my location")
+                Text(stringResource(R.string.action_use_my_location))
             }
             TextButton(
                 onClick = onUseDemo,
                 modifier =
                     Modifier.semantics {
-                        contentDescription = "Use fixed demo origin"
+                        contentDescription = useDemoA11y
                     },
             ) {
-                Text("Use demo origin")
+                Text(stringResource(R.string.nearby_use_demo_origin_short))
             }
             if (location.status == LocationUiStatus.Denied) {
                 TextButton(
                     onClick = onOpenSearch,
                     modifier =
                         Modifier.semantics {
-                            contentDescription = "Open search without location"
+                            contentDescription = openSearchA11y
                         },
                 ) {
-                    Text("Search")
+                    Text(stringResource(R.string.tab_search))
                 }
             }
         }
@@ -264,14 +260,22 @@ private fun NearbyContent(
     onVisibleBounds: (Double, Double, Double, Double) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val originDescription =
+        if (ui.usingDeviceOrigin) {
+            stringResource(R.string.nearby_device_origin, ui.pinLabel)
+        } else {
+            stringResource(R.string.nearby_demo_pin, ui.pinLabel)
+        }
+    val showListA11y = stringResource(R.string.nearby_show_list)
+    val showMapA11y = stringResource(R.string.nearby_show_map)
     Column(modifier = modifier.fillMaxSize()) {
         if (ui.stale) {
             OfflineBanner(
-                message = "Nearby schedule cache is stale — reconnect for a fresh snapshot.",
+                message = stringResource(R.string.nearby_cache_stale),
             )
         } else if (ui.fromCache) {
             OfflineBanner(
-                message = "Showing last-fetched nearby cache — reconnect for a fresh schedule snapshot.",
+                message = stringResource(R.string.nearby_cache_shown),
             )
         }
         Text(
@@ -280,14 +284,7 @@ private fun NearbyContent(
             modifier =
                 Modifier
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .semantics {
-                        contentDescription =
-                            if (ui.usingDeviceOrigin) {
-                                "Device origin ${ui.pinLabel}"
-                            } else {
-                                "Demo pin ${ui.pinLabel}"
-                            }
-                    },
+                    .semantics { contentDescription = originDescription },
         )
         Text(
             text = ui.pinNote,
@@ -296,7 +293,7 @@ private fun NearbyContent(
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         Text(
-            text = "Radius ${ui.radiusM} m · schedule data only",
+            text = stringResource(R.string.nearby_radius, ui.radiusM),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
@@ -316,15 +313,15 @@ private fun NearbyContent(
                         Modifier.semantics {
                             contentDescription =
                                 when (option) {
-                                    NearbyViewMode.LIST -> "Show nearby stops as a list"
-                                    NearbyViewMode.MAP -> "Show nearby stops on a map"
+                                    NearbyViewMode.LIST -> showListA11y
+                                    NearbyViewMode.MAP -> showMapA11y
                                 }
                         },
                 ) {
                     Text(
                         when (option) {
-                            NearbyViewMode.LIST -> "List"
-                            NearbyViewMode.MAP -> "Map"
+                            NearbyViewMode.LIST -> stringResource(R.string.action_list)
+                            NearbyViewMode.MAP -> stringResource(R.string.action_map)
                         },
                     )
                 }
@@ -351,18 +348,15 @@ private fun NearbyContent(
                 when {
                     mapConfig == null ->
                         EmptyView(
-                            title = "Map unavailable",
+                            title = stringResource(R.string.map_unavailable),
                             body =
-                                "Map attribution is not configured for this build. " +
-                                    "All ${ui.stops.size} stops remain available in List view.",
+stringResource(R.string.nearby_map_unavailable_body, ui.stops.size),
                         )
                     !mapConfig.mapsApiKeyPresent ->
                         EmptyView(
-                            title = "Google Maps key required",
+                            title = stringResource(R.string.google_maps_key_required),
                             body =
-                                "Set mapsApiKey in mobile/local.properties (MAPS_API_KEY) or pass -PmapsApiKey. " +
-                                    "for a local Google Maps SDK key. List view still shows all " +
-                                    "${ui.stops.size} stops without a key.",
+stringResource(R.string.nearby_maps_key_body, ui.stops.size),
                         )
                     else ->
                         NearbyMapPanel(
@@ -399,6 +393,8 @@ private fun NearbyMapPanel(
     var selectedStopId by remember { mutableStateOf<String?>(null) }
     var mapLoadFailed by remember { mutableStateOf(false) } // pragma: allowlist secret
     val selectedStop = ui.stops.firstOrNull { it.id == selectedStopId }
+    val mapA11y = stringResource(R.string.nearby_map_a11y, stopMarkers.size, ui.pinLabel, visibleVehicles.size)
+    val mapAttributionDescription = stringResource(R.string.map_attribution, mapConfig.attribution)
 
     Column(modifier = modifier) {
         VehicleStatusLine(ui.vehicles, visibleCount = visibleVehicles.size)
@@ -411,7 +407,7 @@ private fun NearbyMapPanel(
         }
         if (unmappedCount > 0) {
             Text(
-                text = "$unmappedCount stops have no published coordinates and appear only in List view.",
+                text = stringResource(R.string.nearby_unmapped, unmappedCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
@@ -437,10 +433,7 @@ private fun NearbyMapPanel(
                     Modifier
                         .fillMaxSize()
                         .semantics {
-                            contentDescription =
-                                "Map of ${stopMarkers.size} published stops around ${ui.pinLabel}, " +
-                                    "${visibleVehicles.size} vehicle markers from reported GPS. " +
-                                    "Tap a stop marker for details; List view offers the same stops."
+                            contentDescription = mapA11y
                         },
             )
             MapLegend(
@@ -455,8 +448,7 @@ private fun NearbyMapPanel(
                 ) {
                     Text(
                         text =
-                            "Google Maps could not load — offline, key invalid, or Play Services unavailable. " +
-                                "Stops remain available in List view.",
+stringResource(R.string.nearby_map_load_failed),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.padding(12.dp),
@@ -482,7 +474,7 @@ private fun NearbyMapPanel(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp)
-                    .semantics { contentDescription = "Map attribution: ${mapConfig.attribution}" },
+                    .semantics { contentDescription = mapAttributionDescription },
         )
     }
 }
@@ -504,7 +496,7 @@ private fun NearbyRouteFilterRow(
         FilterChip(
             selected = selectedRouteId == null,
             onClick = { onSelect(null) },
-            label = { Text("All routes") },
+            label = { Text(stringResource(R.string.all_routes)) },
         )
         routeIds.forEach { routeId ->
             val label = routeId.substringAfterLast('/').substringAfterLast(':').ifBlank { routeId }
@@ -524,16 +516,20 @@ private fun VehicleStatusLine(
 ) {
     val text =
         when (vehicles) {
-            NearbyVehiclesState.NotRequested, NearbyVehiclesState.Loading -> "Checking vehicle feed…"
+            NearbyVehiclesState.NotRequested, NearbyVehiclesState.Loading -> stringResource(R.string.nearby_checking_vehicles)
             is NearbyVehiclesState.Shown ->
-                "$visibleCount vehicle markers · Live (operator) GPS · ${vehicles.feedLabel} · " +
-                    "source ${vehicles.sourceTimestamp ?: "time not reported"}"
+stringResource(
+                    R.string.nearby_vehicle_markers_full,
+                    visibleCount,
+                    vehicles.feedLabel,
+                    vehicles.sourceTimestamp ?: stringResource(R.string.time_not_reported),
+                )
             is NearbyVehiclesState.Withheld -> vehicles.reason
             is NearbyVehiclesState.Unavailable ->
                 if (vehicles.offline) {
-                    "Offline — vehicle positions unavailable; no vehicle markers shown."
+                    stringResource(R.string.nearby_vehicles_offline)
                 } else {
-                    "Vehicle positions unavailable; no vehicle markers shown."
+                    stringResource(R.string.nearby_vehicles_unavailable)
                 }
         }
     Text(
@@ -560,10 +556,10 @@ private fun MapLegend(
         modifier = modifier,
     ) {
         Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            LegendRow(colors.pinFill, colors.pinHalo, "Demo pin (not your location)")
-            LegendRow(colors.stopFill, colors.stopStroke, "Published stop (schedule)")
+            LegendRow(colors.pinFill, colors.pinHalo, stringResource(R.string.nearby_demo_pin_legend))
+            LegendRow(colors.stopFill, colors.stopStroke, stringResource(R.string.nearby_stop_legend))
             if (showVehicles) {
-                LegendRow(colors.vehicleFill, colors.vehicleStroke, "Vehicle · reported GPS")
+                LegendRow(colors.vehicleFill, colors.vehicleStroke, stringResource(R.string.nearby_vehicle_legend))
             }
         }
     }
@@ -603,10 +599,18 @@ private fun SelectedStopCard(
         shadowElevation = 4.dp,
         modifier = modifier.fillMaxWidth(),
     ) {
+        val openDeparturesDescription = stringResource(R.string.nearby_open_departures, stop.name)
+        val favouriteDescription =
+            if (isFavourite) {
+                stringResource(R.string.remove_named_favourite, stop.name)
+            } else {
+                stringResource(R.string.add_named_favourite, stop.name)
+            }
+        val closeDetailsDescription = stringResource(R.string.nearby_close_details)
         Column(modifier = Modifier.padding(16.dp)) {
             Text(stop.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                "${stop.distanceM.toInt()} m · ${stop.providerId}/${stop.feedId}",
+                stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -631,34 +635,29 @@ private fun SelectedStopCard(
             ) {
                 Button(
                     onClick = onOpen,
-                    modifier = Modifier.semantics { contentDescription = "Open departures for ${stop.name}" },
+                    modifier = Modifier.semantics { contentDescription = openDeparturesDescription },
                 ) {
-                    Text("Departures")
+                    Text(stringResource(R.string.departures_title))
                 }
                 IconButton(
                     onClick = onToggleFavourite,
                     modifier =
                         Modifier.semantics {
-                            contentDescription =
-                                if (isFavourite) {
-                                    "Remove ${stop.name} from favourites"
-                                } else {
-                                    "Add ${stop.name} to favourites"
-                                }
+                            contentDescription = favouriteDescription
                         },
                 ) {
                     Icon(
                 imageVector = if (isFavourite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                contentDescription = if (isFavourite) "Favourited" else "Add favourite",
+                contentDescription = if (isFavourite) stringResource(R.string.favourited) else stringResource(R.string.add_favourite),
                 tint = MaterialTheme.colorScheme.primary,
             )
                 }
                 Spacer(Modifier.weight(1f))
                 TextButton(
                     onClick = onDismiss,
-                    modifier = Modifier.semantics { contentDescription = "Close stop details" },
+                    modifier = Modifier.semantics { contentDescription = closeDetailsDescription },
                 ) {
-                    Text("Close")
+                    Text(stringResource(R.string.action_close))
                 }
             }
         }
@@ -695,27 +694,33 @@ private fun NearbyStopRow(
     onOpen: () -> Unit,
     onToggleFavourite: () -> Unit,
 ) {
+    val metresAway = stringResource(R.string.nearby_metres_away, stop.distanceM.toInt())
+    val rowFavouriteDescription =
+        if (isFavourite) {
+            stringResource(R.string.remove_named_favourite, stop.name)
+        } else {
+            stringResource(R.string.add_named_favourite, stop.name)
+        }
+    val rowDescription =
+        listOfNotNull(
+            stop.name,
+            metresAway,
+            nearbyPlatformLabel(stop),
+            nearbyNextDepartureLabel(stop),
+        ).joinToString(", ")
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = "open departures", onClick = onOpen)
+                .clickable(onClickLabel = stringResource(R.string.open_departures), onClick = onOpen)
                 .padding(vertical = 8.dp)
-                .semantics {
-                    contentDescription =
-                        listOfNotNull(
-                            stop.name,
-                            "${stop.distanceM.toInt()} metres away",
-                            nearbyPlatformLabel(stop),
-                            nearbyNextDepartureLabel(stop),
-                        ).joinToString(", ")
-                },
+                .semantics { contentDescription = rowDescription },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(stop.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                "${stop.distanceM.toInt()} m · ${stop.providerId}/${stop.feedId}",
+                stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -736,17 +741,12 @@ private fun NearbyStopRow(
             onClick = onToggleFavourite,
             modifier =
                 Modifier.semantics {
-                    contentDescription =
-                        if (isFavourite) {
-                            "Remove ${stop.name} from favourites"
-                        } else {
-                            "Add ${stop.name} to favourites"
-                        }
+                    contentDescription = rowFavouriteDescription
                 },
         ) {
             Icon(
                 imageVector = if (isFavourite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                contentDescription = if (isFavourite) "Favourited" else "Add favourite",
+                contentDescription = if (isFavourite) stringResource(R.string.favourited) else stringResource(R.string.add_favourite),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }

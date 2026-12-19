@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDirection // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
@@ -43,6 +45,7 @@ fun RouteDetailScreen(
     viewModel: RouteDetailViewModel = koinViewModel(parameters = { parametersOf(routeId) }),
 ) {
     val state by viewModel.state.collectAsState()
+    val backDescription = stringResource(R.string.action_back)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -52,8 +55,8 @@ fun RouteDetailScreen(
                     Text(
                         when (val ui = state) {
                             is RouteDetailUiState.Content ->
-                                ui.route.shortName ?: ui.route.longName ?: "Route"
-                            else -> "Route"
+                                ui.route.shortName ?: ui.route.longName ?: stringResource(R.string.label_route)
+                            else -> stringResource(R.string.label_route)
                         },
                         modifier = Modifier.semantics { heading() },
                     )
@@ -61,8 +64,8 @@ fun RouteDetailScreen(
                 navigationIcon = {
                     TextButton(
                         onClick = onBack,
-                        modifier = Modifier.semantics { contentDescription = "Back" },
-                    ) { Text("Back") }
+                        modifier = Modifier.semantics { contentDescription = backDescription },
+                    ) { Text(stringResource(R.string.action_back)) }
                 },
             )
         },
@@ -70,14 +73,14 @@ fun RouteDetailScreen(
         when (val ui = state) {
             RouteDetailUiState.Loading ->
                 LoadingView(
-                    message = "Loading route…",
+                    message = stringResource(R.string.loading_route),
                     modifier = Modifier.padding(padding),
                 )
             is RouteDetailUiState.Error ->
                 Column(modifier = Modifier.padding(padding)) {
                     if (ui.offline) OfflineBanner()
                     ErrorView(
-                        title = if (ui.offline) "Offline" else "Could not load route",
+                        title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_route),
                         message = ui.error.toUserMessage(),
                         onRetry = viewModel::refresh,
                     )
@@ -107,15 +110,15 @@ fun RouteDetailScreen(
                         Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
                     }
                     Text(
-                        route.mode?.let { "Mode $it · GTFS route type ${route.routeType}" }
-                            ?: "Mode unknown · GTFS route type ${route.routeType}",
+                        route.mode?.let { stringResource(R.string.route_mode_with_type, it, route.routeType) }
+                            ?: stringResource(R.string.route_mode_unknown_type, route.routeType),
                         modifier = Modifier.padding(top = 12.dp),
                     )
-                    Text("Agency: ${route.agencyId ?: "—"}")
-                    Text("Snapshot: ${route.snapshotId}")
+                    Text(stringResource(R.string.label_agency_value, route.agencyId ?: "—"))
+                    Text(stringResource(R.string.label_snapshot_value, route.snapshotId))
                     RoutePatterns(route, onOpenTrip, onOpenStop)
                     Text(
-                        "Schedule snapshot only — no invented live vehicle tracking.",
+                        stringResource(R.string.schedule_snapshot_no_tracking),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 16.dp),
@@ -134,7 +137,7 @@ private fun RoutePatterns(
 ) {
     if (route.directions.isEmpty()) {
         Text(
-            "No published trip stop sequence is available for this route.",
+            stringResource(R.string.route_no_sequence),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 16.dp),
         )
@@ -142,7 +145,7 @@ private fun RoutePatterns(
     }
     if (route.directionsTruncated) {
         Text(
-            "Showing a bounded set of published trip patterns for this route.",
+            stringResource(R.string.route_bounded_patterns),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 16.dp),
         )
@@ -160,20 +163,20 @@ private fun RouteDirectionBlock(
     onOpenTrip: (tripId: String) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
 ) {
-    val title = direction.headsign ?: "Direction ${direction.directionId ?: "—"}"
+    val title = direction.headsign ?: stringResource(R.string.route_direction, direction.directionId?.toString() ?: "—")
     Text(
         title,
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.padding(top = 20.dp).semantics { heading() },
     )
     Text(
-        "Published stop sequence for trip ${direction.tripId}.",
+        stringResource(R.string.route_sequence_trip, direction.tripId),
         style = MaterialTheme.typography.bodySmall,
     )
     val canonicalTripId = direction.canonicalTripId
     if (!canonicalTripId.isNullOrBlank()) {
         TextButton(onClick = { onOpenTrip(canonicalTripId) }) {
-            Text("Open trip timetable")
+            Text(stringResource(R.string.open_trip_timetable))
         }
     }
     if (direction.shape.size >= 2) {
@@ -185,33 +188,34 @@ private fun RouteDirectionBlock(
             )
         } else {
             Text(
-                "Published shape has ${direction.shape.size} points. Google Maps key required to draw it; the stop list below still uses published coordinates.",
+                stringResource(R.string.route_maps_key, direction.shape.size),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
         if (direction.shapeTruncated) {
             Text(
-                "Shape points were truncated at the API bound.",
+                stringResource(R.string.shape_truncated),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
     } else {
         Text(
-            "No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.",
+            stringResource(R.string.shape_missing),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(top = 8.dp),
         )
     }
     direction.stops.forEach { stop ->
+        val stopA11y = stringResource(R.string.search_stop_a11y, stop.name)
         Text(
             "${stop.stopSequence}. ${stop.name}",
             style = MaterialTheme.typography.bodyMedium,
             modifier =
                 Modifier
                     .padding(top = 6.dp)
-                    .clickable(onClickLabel = "open stop details") { onOpenStop(stop.id, stop.name) }
-                    .semantics { contentDescription = "Stop ${stop.name}" },
+                    .clickable(onClickLabel = stringResource(R.string.open_stop_details)) { onOpenStop(stop.id, stop.name) }
+                    .semantics { contentDescription = stopA11y },
         )
     }
 }

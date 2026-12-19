@@ -5,6 +5,10 @@ enum L10n {
     static func t(_ key: String) -> String {
         NSLocalizedString(key, comment: "")
     }
+
+    static func format(_ key: String, _ args: CVarArg...) -> String {
+        String(format: t(key), arguments: args)
+    }
 }
 
 struct LoadingView: View {
@@ -63,7 +67,7 @@ struct ErrorStateView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(VoyneloColors.accent) // pragma: allowlist secret
                 .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
-                .accessibilityHint("Attempts to load the data again")
+                .accessibilityHint(L10n.t("state_retry_hint"))
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -120,15 +124,15 @@ struct StaleBannerView: View {
         if freshness.isStaleOrCancelled {
             let colors = VoyneloColors.freshnessColors(freshness) // pragma: allowlist secret
             let message = freshness == .cancelled
-                ? "Board marked CANCELLED by the feed. Do not treat times as live."
-                : "Board freshness is STALE. Times may be outdated; no live ETA invented."
+                ? L10n.t("banner_cancelled")
+                : L10n.t("banner_stale_board")
             Text(message)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(colors.text)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
                 .background(colors.fill)
-                .accessibilityLabel("Warning: \(message)")
+                .accessibilityLabel(L10n.format("warning_prefix", message))
         }
     }
 }
@@ -136,7 +140,7 @@ struct StaleBannerView: View {
 /// Matches Android `OfflineBanner` for schedule CACHE / schedule-cache STALE surfaces.
 struct OfflineBannerView: View {
     var message: String =
-        "Offline — showing cached UI only. Connect to the local API to load schedule data."
+        L10n.t("state_offline_banner")
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -182,18 +186,18 @@ struct ScheduleProvenanceBannerView: View {
     private var staleMessage: String {
         switch surface {
         case .nearby:
-            return "Nearby schedule cache is stale — reconnect for a fresh snapshot."
+            return L10n.t("nearby_cache_stale")
         case .departures:
-            return "Departures schedule cache is stale — reconnect for a fresh snapshot."
+            return L10n.t("departures_cache_stale")
         }
     }
 
     private var cacheMessage: String {
         switch surface {
         case .nearby:
-            return "Showing last-fetched nearby cache — reconnect for a fresh schedule snapshot."
+            return L10n.t("nearby_cache_shown")
         case .departures:
-            return "Showing last-fetched departures cache — reconnect for a fresh schedule snapshot."
+            return L10n.t("departures_cache_shown")
         }
     }
 }
@@ -204,7 +208,7 @@ struct DistanceLabel: View {
         Text(formatted)
             .font(.subheadline)
             .foregroundStyle(.secondary)
-            .accessibilityLabel("Distance \(formatted)")
+            .accessibilityLabel(L10n.format("distance_a11y", formatted))
     }
 
     private var formatted: String {

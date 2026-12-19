@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +41,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.rememberLocationPermissionController // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -64,6 +66,7 @@ fun JourneyPlannerScreen(
     }
     var picking by remember { mutableStateOf<EndpointTarget?>(null) }
     var stopQuery by remember { mutableStateOf("") }
+    val oneshotNote = stringResource(R.string.plan_oneshot_note)
     val (location, requestLocation) =
         rememberLocationPermissionController { pin, usingDevice ->
             if (usingDevice) {
@@ -72,7 +75,7 @@ fun JourneyPlannerScreen(
                         label = pin.label,
                         lat = pin.lat,
                         lon = pin.lon,
-                        note = "One-shot device fix for this plan only. Not stored as travel history.",
+                        note = oneshotNote,
                     ),
                 )
             }
@@ -81,7 +84,7 @@ fun JourneyPlannerScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(title = { Text("Journey planner", modifier = Modifier.semantics { heading() }) })
+            TopAppBar(title = { Text(stringResource(R.string.plan_title), modifier = Modifier.semantics { heading() }) })
         },
     ) { padding ->
         Column(
@@ -93,13 +96,11 @@ fun JourneyPlannerScreen(
                     .verticalScroll(rememberScrollState()),
         ) {
             Text(
-                "Plans use POST /v1/journeys/plan against the OTP graph loaded by the local stack. " +
-                    "The default graph is the synthetic Aurora demo, not Ireland or live NTA. " +
-                    "A stop outside that graph returns no route. Itineraries are never fabricated client-side.",
+                stringResource(R.string.plan_intro),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "From: ${form.fromPin.label}",
+                stringResource(R.string.plan_from, form.fromPin.label),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 16.dp),
             )
@@ -111,16 +112,16 @@ fun JourneyPlannerScreen(
                     picking = EndpointTarget.FROM
                 },
                 modifier = Modifier.padding(top = 4.dp),
-            ) { Text("Choose origin stop") }
+            ) { Text(stringResource(R.string.plan_choose_origin)) }
             OutlinedButton(
                 onClick = requestLocation,
                 modifier = Modifier.padding(top = 4.dp),
-            ) { Text("Use my location as origin") }
+            ) { Text(stringResource(R.string.plan_use_location_origin)) }
             if (location.state.failureMessage != null) {
                 Text(location.state.failureMessage ?: "", style = MaterialTheme.typography.bodySmall)
             }
             Text(
-                "To: ${form.toPin.label}",
+                stringResource(R.string.plan_to, form.toPin.label),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 12.dp),
             )
@@ -132,33 +133,33 @@ fun JourneyPlannerScreen(
                     picking = EndpointTarget.TO
                 },
                 modifier = Modifier.padding(top = 4.dp),
-            ) { Text("Choose destination stop") }
+            ) { Text(stringResource(R.string.plan_choose_destination)) }
             if (!form.toPin.stopId.isNullOrBlank()) {
+                val destinationA11y =
+                    if (destinationFavourite) {
+                        stringResource(R.string.remove_destination_named, form.toPin.label)
+                    } else {
+                        stringResource(R.string.save_destination_named, form.toPin.label)
+                    }
                 OutlinedButton(
                     onClick = viewModel::toggleDestinationFavourite,
                     modifier =
                         Modifier
                             .padding(top = 4.dp)
-                            .semantics {
-                                contentDescription =
-                                    if (destinationFavourite) {
-                                        "Remove ${form.toPin.label} from destination favourites"
-                                    } else {
-                                        "Save ${form.toPin.label} as a destination favourite"
-                                    }
-                            },
+                            .semantics { contentDescription = destinationA11y },
                 ) {
-                    Text(if (destinationFavourite) "Remove destination favourite" else "Save destination")
+                    Text(if (destinationFavourite) stringResource(R.string.stop_remove_destination) else stringResource(R.string.stop_save_destination))
                 }
             }
+            val swapA11y = stringResource(R.string.plan_swap_a11y)
             OutlinedButton(
                 onClick = viewModel::swapEnds,
                 modifier =
                     Modifier
                         .padding(top = 8.dp)
-                        .semantics { contentDescription = "Swap origin and destination" },
+                        .semantics { contentDescription = swapA11y },
             ) {
-                Text("Swap")
+                Text(stringResource(R.string.plan_swap))
             }
             PlanWhenChips(form.planWhen, viewModel::setPlanWhen)
             if (form.planWhen != PlanWhen.LEAVE_NOW) {
@@ -166,40 +167,38 @@ fun JourneyPlannerScreen(
                     value = form.clock,
                     onValueChange = viewModel::setClock,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    label = { Text("Europe/Dublin time (HH:mm)") },
+                    label = { Text(stringResource(R.string.plan_clock_label)) },
                     isError = form.clockError != null,
                     supportingText = {
-                        Text(form.clockError ?: "Uses today's date in Europe/Dublin.")
+                        Text(form.clockError ?: stringResource(R.string.plan_clock_help))
                     },
                     singleLine = true,
                 )
             }
 
+            val planA11y = stringResource(R.string.plan_journey_a11y, form.fromPin.label, form.toPin.label)
             Button(
                 onClick = viewModel::plan,
                 modifier =
                     Modifier
                         .padding(top = 16.dp)
-                        .semantics {
-                            contentDescription =
-                                "Plan journey from ${form.fromPin.label} to ${form.toPin.label}"
-                        },
+                        .semantics { contentDescription = planA11y },
             ) {
-                Text("Plan journey")
+                Text(stringResource(R.string.plan_journey))
             }
 
             when (val ui = state) {
                 JourneyUiState.Idle -> Unit
                 JourneyUiState.Loading ->
                     LoadingView(
-                        message = "Planning journey…",
+                        message = stringResource(R.string.plan_loading),
                         modifier = Modifier.padding(top = 24.dp),
                     )
                 is JourneyUiState.Error ->
                     Column(modifier = Modifier.padding(top = 16.dp)) {
                         if (ui.offline) OfflineBanner()
                         ErrorView(
-                            title = if (ui.offline) "Offline" else "Journey plan failed",
+                            title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.plan_failed),
                             message = ui.error.toUserMessage(),
                             onRetry = viewModel::plan,
                         )
@@ -219,7 +218,7 @@ fun JourneyPlannerScreen(
         ModalBottomSheet(onDismissRequest = { picking = null }) {
             Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
                 Text(
-                    if (target == EndpointTarget.FROM) "Choose origin stop" else "Choose destination stop",
+                    if (target == EndpointTarget.FROM) stringResource(R.string.plan_choose_origin) else stringResource(R.string.plan_choose_destination),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -230,21 +229,21 @@ fun JourneyPlannerScreen(
                         viewModel.searchStops(it)
                     },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    label = { Text("Search published stops") },
+                    label = { Text(stringResource(R.string.plan_search_stops)) },
                     singleLine = true,
                 )
                 when (val result = search) {
                     PlannerSearchState.Idle ->
                         Text(
-                            "Type at least two characters.",
+                            stringResource(R.string.plan_min_chars),
                             modifier = Modifier.padding(top = 12.dp),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     PlannerSearchState.Loading ->
-                        Text("Searching…", modifier = Modifier.padding(top = 12.dp))
+                        Text(stringResource(R.string.search_loading), modifier = Modifier.padding(top = 12.dp))
                     is PlannerSearchState.Empty ->
                         Text(
-                            "No published stops matched “${result.query}”.",
+                            stringResource(R.string.plan_no_stop_match, result.query),
                             modifier = Modifier.padding(top = 12.dp),
                         )
                     is PlannerSearchState.Error ->
@@ -254,6 +253,7 @@ fun JourneyPlannerScreen(
                             items(result.stops, key = { it.id }) { stop ->
                                 val endpoint = stop.toEndpoint()
                                 if (endpoint != null) {
+                                    val useStopA11y = stringResource(R.string.plan_use_stop_as, stop.name, target.name.lowercase())
                                     Column(
                                         modifier =
                                             Modifier
@@ -267,9 +267,7 @@ fun JourneyPlannerScreen(
                                                     picking = null
                                                 }
                                                 .padding(vertical = 10.dp)
-                                                .semantics {
-                                                    contentDescription = "Use ${stop.name} as ${target.name.lowercase()}"
-                                                },
+                                                .semantics { contentDescription = useStopA11y },
                                     ) {
                                         Text(stop.name, style = MaterialTheme.typography.titleSmall)
                                         Text(endpoint.note, style = MaterialTheme.typography.bodySmall)
@@ -294,22 +292,22 @@ private fun JourneyResult(
     when (ui.response.status) {
         "NO_ROUTE" ->
             EmptyView(
-                title = "No route",
-                body = ui.response.reason ?: "OTP returned no itineraries for this OD/time.",
+                title = stringResource(R.string.plan_no_route),
+                body = ui.response.reason ?: stringResource(R.string.plan_no_route_body),
                 modifier = modifier,
             )
         "UNAVAILABLE" ->
             ErrorView(
-                title = "Routing unavailable",
-                message = ui.response.reason ?: "OTP is disabled or unreachable.",
+                title = stringResource(R.string.plan_unavailable),
+                message = ui.response.reason ?: stringResource(R.string.plan_unavailable_body),
                 onRetry = null,
                 modifier = modifier,
             )
         "ITINERARIES" ->
             if (ui.response.itineraries.isEmpty()) {
                 EmptyView(
-                    title = "No itineraries",
-                    body = "Server returned ITINERARIES with an empty list.",
+                    title = stringResource(R.string.plan_no_itineraries),
+                    body = stringResource(R.string.plan_empty_itineraries),
                     modifier = modifier,
                 )
             } else {
@@ -325,7 +323,7 @@ private fun JourneyResult(
             }
         else ->
             ErrorView(
-                title = "Unexpected status",
+                title = stringResource(R.string.plan_unexpected),
                 message = "status=${ui.response.status} reason=${ui.response.reason}",
                 onRetry = null,
                 modifier = modifier,
@@ -338,22 +336,22 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
     when (disruptions) {
         PlannerDisruptionState.Idle -> Unit
         PlannerDisruptionState.Loading ->
-            Text("Loading disruptions…", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.plan_loading_disruptions), style = MaterialTheme.typography.bodySmall)
         is PlannerDisruptionState.Unavailable ->
             Text(disruptions.message, style = MaterialTheme.typography.bodySmall)
         is PlannerDisruptionState.Ready ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Disruptions", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.plan_disruptions), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "${disruptions.feedNote} Freshness ${disruptions.freshness}.",
+                    stringResource(R.string.plan_feed_freshness, disruptions.feedNote, disruptions.freshness),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (disruptions.matched.isEmpty()) {
                     Text(
                         if (disruptions.loadedCount == 0) {
-                            "The loaded feed has no structured alerts. Absence is not claimed as all-clear."
+                            stringResource(R.string.plan_alerts_empty_feed)
                         } else {
-                            "No loaded alerts matched this itinerary. Absence is not claimed as all-clear."
+                            stringResource(R.string.plan_alerts_unmatched)
                         },
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -364,7 +362,7 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         alert.effect?.let {
-                            Text("Effect $it", style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.plan_effect, it), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -383,16 +381,22 @@ private fun ItineraryCard(
                 .fillMaxWidth()
                 .semantics(mergeDescendants = true) {},
     ) {
-        val transfers = itinerary.numberOfTransfers?.let { " · $it transfers" }.orEmpty()
+        val transfers = itinerary.numberOfTransfers?.let { stringResource(R.string.plan_transfers, it) }.orEmpty()
         Text(
-            "Option $index · ${formatDuration(itinerary.durationSeconds)}$transfers · ${itinerary.legs.size} legs",
+            stringResource(
+                R.string.plan_option,
+                index,
+                formatDuration(itinerary.durationSeconds),
+                transfers,
+                itinerary.legs.size,
+            ),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() },
         )
         val window = listOfNotNull(formatClock(itinerary.startTime), formatClock(itinerary.endTime))
         if (window.size == 2) {
             Text(
-                "${window[0]} – ${window[1]} Europe/Dublin",
+                stringResource(R.string.plan_window, window[0], window[1]),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -408,21 +412,21 @@ private fun ItineraryCard(
                 )
             } else {
                 Text(
-                    "OTP published geometry for $drawableLegs leg(s), $geometryPoints points. Google Maps key required to draw it; the leg list below still uses OTP modes and times.",
+                    stringResource(R.string.plan_geometry_key, drawableLegs, geometryPoints),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
             if (itinerary.legs.any { it.geometryTruncated }) {
                 Text(
-                    "Geometry is bounded at 2000 points per leg. Extra OTP points were omitted.",
+                    stringResource(R.string.plan_geometry_bounded),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
         } else {
             Text(
-                "OTP did not return drawable leg geometry. Walking and transit paths are not inferred from stop coordinates.",
+                stringResource(R.string.plan_geometry_missing),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -435,7 +439,15 @@ private fun ItineraryCard(
                     ?.let { " · ${it[0]}–${it[1]}" }
                     .orEmpty()
             Text(
-                "${leg.mode}$route: ${leg.fromName ?: "?"} → ${leg.toName ?: "?"} · ${formatDuration(leg.durationSeconds)}$times",
+                stringResource(
+                    R.string.plan_leg_line,
+                    leg.mode,
+                    route,
+                    leg.fromName ?: stringResource(R.string.plan_leg_origin),
+                    leg.toName ?: stringResource(R.string.plan_leg_destination),
+                    formatDuration(leg.durationSeconds),
+                    times,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
@@ -456,9 +468,9 @@ private fun PlanWhenChips(
         PlanWhen.entries.forEach { option ->
             val label =
                 when (option) {
-                    PlanWhen.LEAVE_NOW -> "Leave now"
-                    PlanWhen.DEPART_AT -> "Depart at"
-                    PlanWhen.ARRIVE_BY -> "Arrive by"
+                    PlanWhen.LEAVE_NOW -> stringResource(R.string.plan_leave_now)
+                    PlanWhen.DEPART_AT -> stringResource(R.string.plan_depart_at)
+                    PlanWhen.ARRIVE_BY -> stringResource(R.string.plan_arrive_by)
                 }
             FilterChip(
                 selected = selected == option,
@@ -481,13 +493,14 @@ internal fun formatClock(raw: String?): String? {
     }
 }
 
+@Composable
 internal fun formatDuration(seconds: Long): String {
     val minutes = seconds / 60
     val rem = seconds % 60
     return when {
-        minutes >= 60 -> "${minutes / 60} h ${minutes % 60} min"
-        minutes > 0 && rem == 0L -> "$minutes min"
-        minutes > 0 -> "$minutes min $rem s"
-        else -> "$rem s"
+        minutes >= 60 -> stringResource(R.string.duration_hours_minutes, (minutes / 60).toInt(), (minutes % 60).toInt())
+        minutes > 0 && rem == 0L -> stringResource(R.string.duration_minutes, minutes.toInt())
+        minutes > 0 -> stringResource(R.string.duration_minutes_seconds, minutes.toInt(), rem.toInt())
+        else -> stringResource(R.string.duration_seconds, rem.toInt())
     }
 }

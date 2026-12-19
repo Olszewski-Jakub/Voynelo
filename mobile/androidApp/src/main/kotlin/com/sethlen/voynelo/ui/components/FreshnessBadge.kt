@@ -50,23 +50,26 @@ fun freshnessBadgeColors(
     }
 
 @Composable
+fun FreshnessKind.catalogLabel(): String =
+    stringResource(
+        when (this) {
+            FreshnessKind.SCHEDULED -> R.string.freshness_scheduled
+            FreshnessKind.LIVE_OPERATOR -> R.string.freshness_live_operator
+            FreshnessKind.PREDICTED -> R.string.freshness_predicted
+            FreshnessKind.STALE -> R.string.freshness_stale
+            FreshnessKind.CANCELLED -> R.string.freshness_cancelled
+            FreshnessKind.UNKNOWN -> R.string.freshness_unknown
+        },
+    )
+
+@Composable
 fun FreshnessBadge(
     kind: FreshnessKind,
     modifier: Modifier = Modifier,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val colors = freshnessBadgeColors(kind, dark)
-    val label =
-        stringResource(
-            when (kind) {
-                FreshnessKind.SCHEDULED -> R.string.freshness_scheduled
-                FreshnessKind.LIVE_OPERATOR -> R.string.freshness_live_operator
-                FreshnessKind.PREDICTED -> R.string.freshness_predicted
-                FreshnessKind.STALE -> R.string.freshness_stale
-                FreshnessKind.CANCELLED -> R.string.freshness_cancelled
-                FreshnessKind.UNKNOWN -> R.string.freshness_unknown
-            },
-        )
+    val label = kind.catalogLabel()
     val accessibility = stringResource(R.string.freshness_accessibility, label)
     Surface(
         color = colors.container,

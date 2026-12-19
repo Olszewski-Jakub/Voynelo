@@ -20,17 +20,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
-import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
@@ -43,18 +45,19 @@ fun AlertsScreen(
     viewModel: AlertsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val refreshDescription = stringResource(R.string.alerts_refresh)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Service alerts", modifier = Modifier.semantics { heading() }) },
+                title = { Text(stringResource(R.string.live_alerts), modifier = Modifier.semantics { heading() }) },
                 actions = {
                     TextButton(
                         onClick = viewModel::refresh,
-                        modifier = Modifier.semantics { contentDescription = "Refresh alerts" },
+                        modifier = Modifier.semantics { contentDescription = refreshDescription },
                     ) {
-                        Text("Refresh")
+                        Text(stringResource(R.string.action_refresh))
                     }
                 },
             )
@@ -63,16 +66,17 @@ fun AlertsScreen(
         when (val ui = state) {
             AlertsUiState.Loading ->
                 LoadingView(
-                    message = "Loading synthetic service alerts…",
+                    message = stringResource(R.string.loading_alerts),
                     modifier = Modifier.padding(padding),
                 )
             is AlertsUiState.Empty ->
                 EmptyView(
-                    title = "No active disruptions",
+                    title = stringResource(R.string.alerts_none),
                     body =
                         buildString {
                             append(ui.feedNote)
-                            append(" Freshness: ${ui.freshness.userLabel()}.")
+                            append(" ")
+                            append(stringResource(R.string.freshness_named, ui.freshness.catalogLabel()))
                             if (ui.notes.isNotEmpty()) {
                                 append(' ')
                                 append(ui.notes.joinToString(" "))
@@ -82,7 +86,7 @@ fun AlertsScreen(
                 )
             is AlertsUiState.Error ->
                 ErrorView(
-                    title = if (ui.offline) "Offline" else "Could not load alerts",
+                    title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_alerts),
                     message = "${ui.feedLabel}: ${ui.error.toUserMessage()}",
                     onRetry = viewModel::refresh,
                     modifier = Modifier.padding(padding),
@@ -101,12 +105,12 @@ private fun AlertsContent(
     ui: AlertsUiState.Content,
     modifier: Modifier = Modifier,
 ) {
+    val feedDescription = stringResource(R.string.synthetic_feed, ui.feedLabel)
     Column(modifier = modifier.fillMaxSize()) {
         if (ui.showStaleBanner) {
             StaleBanner(
                 message =
-                    "Stale alert feed — disruption text may be outdated. " +
-                        "Synthetic demo protobuf only; not live operator coverage.", // pragma: allowlist secret
+                    stringResource(R.string.alerts_stale),
             )
         }
         Text(
@@ -115,7 +119,7 @@ private fun AlertsContent(
             modifier =
                 Modifier
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .semantics { contentDescription = "Synthetic feed ${ui.feedLabel}" },
+                    .semantics { contentDescription = feedDescription },
         )
         Text(
             text = ui.feedNote,
@@ -125,14 +129,23 @@ private fun AlertsContent(
         )
         Text(
             text =
-                "${ui.providerId}/${ui.feedId} · ${ui.freshness.userLabel()} · " +
-                    "${ui.alerts.size} alerts",
+                stringResource(
+                    R.string.alerts_gps_summary,
+                    ui.providerId,
+                    ui.feedId,
+                    ui.freshness.catalogLabel(),
+                    ui.alerts.size,
+                ),
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
         ui.sourceTimestamp?.let { ts ->
             Text(
-                text = "Source $ts · received ${ui.receivedAt ?: "unknown"}",
+                text = stringResource(
+                    R.string.source_received,
+                    ts,
+                    ui.receivedAt ?: stringResource(R.string.freshness_unknown).lowercase(),
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -166,20 +179,27 @@ private fun AlertRow(alert: ServiceAlert) {
         alert.headerText?.takeIf { it.isNotBlank() }
             ?: alert.effect?.takeIf { it.isNotBlank() }
             ?: alert.entityId
+    val alertA11y =
+        buildString {
+            append(stringResource(R.string.alert_a11y, header, freshness.catalogLabel()))
+            alert.descriptionText?.takeIf { it.isNotBlank() }?.let { append(" $it") }
+            alert.effect?.let { append(" "); append(stringResource(R.string.plan_effect, it)); append(".") }
+            if (alert.routeIds.isNotEmpty()) {
+                append(" ")
+                append(stringResource(R.string.routes_list, alert.routeIds.joinToString()))
+                append(".")
+            }
+            if (alert.stopIds.isNotEmpty()) {
+                append(" ")
+                append(stringResource(R.string.stops_list, alert.stopIds.joinToString()))
+                append(".")
+            }
+        }
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clearAndSetSemantics {
-                    contentDescription =
-                        buildString {
-                            append("Alert: $header. ${freshness.userLabel()}.")
-                            alert.descriptionText?.takeIf { it.isNotBlank() }?.let { append(" $it") }
-                            alert.effect?.let { append(" Effect $it.") }
-                            if (alert.routeIds.isNotEmpty()) append(" Routes ${alert.routeIds.joinToString()}.")
-                            if (alert.stopIds.isNotEmpty()) append(" Stops ${alert.stopIds.joinToString()}.")
-                        }
-                },
+                .clearAndSetSemantics { contentDescription = alertA11y },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -197,8 +217,8 @@ private fun AlertRow(alert: ServiceAlert) {
         }
         val causeEffect =
             listOfNotNull(
-                alert.cause?.let { "cause $it" },
-                alert.effect?.let { "effect $it" },
+                alert.cause?.let { stringResource(R.string.cause_named, it) },
+                alert.effect?.let { stringResource(R.string.effect_named, it) },
             ).joinToString(" · ")
         if (causeEffect.isNotEmpty()) {
             Text(
@@ -211,11 +231,11 @@ private fun AlertRow(alert: ServiceAlert) {
             Text(
                 buildString {
                     if (alert.routeIds.isNotEmpty()) {
-                        append("Routes: ${alert.routeIds.joinToString()}")
+                        append(stringResource(R.string.routes_list, alert.routeIds.joinToString()))
                     }
                     if (alert.stopIds.isNotEmpty()) {
                         if (isNotEmpty()) append(" · ")
-                        append("Stops: ${alert.stopIds.joinToString()}")
+                        append(stringResource(R.string.stops_list, alert.stopIds.joinToString()))
                     }
                 },
                 style = MaterialTheme.typography.labelSmall,
@@ -224,7 +244,11 @@ private fun AlertRow(alert: ServiceAlert) {
         }
         if (alert.activeStart != null || alert.activeEnd != null) {
             Text(
-                "Active ${alert.activeStart ?: "?"} → ${alert.activeEnd ?: "open"}",
+                stringResource(
+                    R.string.active_window,
+                    alert.activeStart ?: "?",
+                    alert.activeEnd ?: stringResource(R.string.open_window),
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

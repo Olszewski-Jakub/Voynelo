@@ -9,15 +9,15 @@ struct LiveHubScreen: View {
                 DemoBannerView()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Local GTFS-RT only. A loaded operator vehicle feed is preferred; otherwise the labelled Aurora demo is used. Live NTA polling is disabled.")
+                        Text(L10n.t("live_intro_ios"))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                            .accessibilityLabel("Local realtime only; live NTA polling disabled")
+                            .accessibilityLabel(L10n.t("live_intro_ios_a11y"))
 
                         VStack(spacing: 12) {
                             LiveHubDestinationCard(
-                                title: "Live vehicles",
-                                subtitle: "GPS positions from the loaded vehicle feed",
+                                title: L10n.t("live_vehicles"),
+                                subtitle: L10n.t("live_vehicles_subtitle_ios"),
                                 systemImage: "bus.fill",
                                 symbolColor: VoyneloColors.accent // pragma: allowlist secret
                             ) {
@@ -25,8 +25,8 @@ struct LiveHubScreen: View {
                             }
 
                             LiveHubDestinationCard(
-                                title: "Service alerts",
-                                subtitle: "Labelled Aurora demo alerts; Ireland alerts feed is not configured",
+                                title: L10n.t("live_alerts"),
+                                subtitle: L10n.t("live_alerts_subtitle_ios"),
                                 systemImage: "exclamationmark.triangle.fill",
                                 symbolColor: .orange
                             ) {
@@ -34,8 +34,8 @@ struct LiveHubScreen: View {
                             }
 
                             LiveHubDestinationCard(
-                                title: "Coverage",
-                                subtitle: "Regions, modes, attribution, and licence status",
+                                title: L10n.t("live_coverage"),
+                                subtitle: L10n.t("live_coverage_subtitle_ios"),
                                 systemImage: "globe.europe.africa.fill",
                                 symbolColor: VoyneloColors.accent // pragma: allowlist secret
                             ) {
@@ -46,7 +46,7 @@ struct LiveHubScreen: View {
                     .padding()
                 }
             }
-            .navigationTitle("Live")
+            .navigationTitle(L10n.t("tab_live"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
@@ -54,7 +54,7 @@ struct LiveHubScreen: View {
                     } label: {
                         Image(systemName: "gearshape")
                     }
-                    .accessibilityLabel("Open settings")
+                    .accessibilityLabel(L10n.t("open_settings"))
                 }
             }
             .voyneloScreenBackground() // pragma: allowlist secret

@@ -39,7 +39,7 @@ struct RouteShapeMap: View {
             MapCompass()
             MapScaleView()
         }
-        .accessibilityLabel("Published route shape and stop sequence")
+        .accessibilityLabel(L10n.t("map_route_shape_a11y"))
         .onAppear { frameCamera() }
         .onChange(of: shapeCoordinates.count) { _, _ in
             frameCamera()

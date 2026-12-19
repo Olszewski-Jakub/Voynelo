@@ -12,7 +12,7 @@ struct RouteDetailScreen: View {
             DemoBannerView()
             content
         }
-        .navigationTitle(titleHint ?? "Route")
+        .navigationTitle(titleHint ?? L10n.t("label_route"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -21,7 +21,7 @@ struct RouteDetailScreen: View {
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
-                .accessibilityLabel("Refresh route detail")
+                .accessibilityLabel(L10n.t("route_refresh"))
             }
         }
         .task { await refresh() }
@@ -31,7 +31,7 @@ struct RouteDetailScreen: View {
     private var content: some View {
         switch phase {
         case .loading:
-            LoadingView(message: "Loading route…")
+            LoadingView(message: L10n.t("loading_route"))
         case .empty(let title, let detail):
             EmptyStateView(title: title, detail: detail)
         case .offline(let message):
@@ -63,7 +63,7 @@ struct RouteDetailScreen: View {
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(
-                        "Route \(route.shortName ?? route.externalId), \(route.longName ?? ""), \(publishedModeLabel(route.mode, routeType: route.routeType))"
+                        L10n.format("route_detail_a11y", route.shortName ?? route.externalId, route.longName ?? "", publishedModeLabel(route.mode, routeType: route.routeType))
                     )
 
                     if let description = route.description, !description.isEmpty {
@@ -71,18 +71,18 @@ struct RouteDetailScreen: View {
                             .font(.body)
                     }
 
-                    labeled("Canonical id", route.id)
-                    labeled("External id", route.externalId)
-                    labeled("Provider", route.providerId)
-                    labeled("Feed", route.feedId)
+                    labeled(L10n.t("label_canonical_id"), route.id)
+                    labeled(L10n.t("label_external_id"), route.externalId)
+                    labeled(L10n.t("label_provider"), route.providerId)
+                    labeled(L10n.t("label_feed"), route.feedId)
                     if let agency = route.agencyId {
-                        labeled("Agency", agency)
+                        labeled(L10n.t("label_agency"), agency)
                     }
-                    labeled("Snapshot", route.snapshotId)
+                    labeled(L10n.t("label_snapshot"), route.snapshotId)
 
                     routePatterns(route)
 
-                    Text("Schedule metadata only. Live vehicles are not shown without valid GPS observations.")
+                    Text(L10n.t("route_schedule_only"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -97,28 +97,28 @@ struct RouteDetailScreen: View {
     private func routePatterns(_ route: RouteDetailResponse) -> some View {
         let directions = route.directions ?? []
         if directions.isEmpty {
-            Text("No published trip stop sequence is available for this route.")
+            Text(L10n.t("route_no_sequence"))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         } else {
             if route.directionsTruncated == true {
-                Text("Showing a bounded set of published trip patterns for this route.")
+                Text(L10n.t("route_bounded_patterns"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             ForEach(directions) { direction in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(direction.headsign ?? "Direction \(direction.directionId.map(String.init) ?? "—")")
+                    Text(direction.headsign ?? L10n.format("route_direction", direction.directionId.map(String.init) ?? "—"))
                         .font(.headline)
-                    Text("Published stop sequence for trip \(direction.tripId).")
+                    Text(L10n.format("route_sequence_trip", direction.tripId))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if let canonicalTripId = direction.canonicalTripId {
-                        NavigationLink("Open trip timetable") {
+                        NavigationLink(L10n.t("open_trip_timetable")) {
                             TripDetailScreen(tripId: canonicalTripId)
                         }
                     } else {
-                        NavigationLink("Open trip timetable") {
+                        NavigationLink(L10n.t("open_trip_timetable")) {
                             TripDetailScreen(
                                 tripId: "\(route.providerId)/\(route.feedId)/\(direction.tripId)"
                             )
@@ -130,12 +130,12 @@ struct RouteDetailScreen: View {
                             .frame(height: 220)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         if direction.shapeTruncated == true {
-                            Text("Shape points were truncated at the API bound.")
+                            Text(L10n.t("shape_truncated"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     } else {
-                        Text("No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.")
+                        Text(L10n.t("shape_missing"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -146,7 +146,7 @@ struct RouteDetailScreen: View {
                             Text("\(stop.stopSequence). \(stop.name)")
                                 .font(.body)
                         }
-                        .accessibilityLabel("Stop \(stop.name)")
+                        .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))
                     }
                 }
             }
@@ -163,14 +163,14 @@ struct RouteDetailScreen: View {
                 .textSelection(.enabled)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(value)")
+        .accessibilityLabel(L10n.format("labelled_value_a11y", title, value))
     }
 
     private func publishedModeLabel(_ mode: String?, routeType: Int) -> String {
         if let mode, !mode.isEmpty {
             return mode
         }
-        return "Mode unknown · GTFS route_type \(routeType)"
+        return L10n.format("route_mode_unknown_type", routeType)
     }
 
     private func routeBackground(_ route: RouteDetailResponse) -> Color {

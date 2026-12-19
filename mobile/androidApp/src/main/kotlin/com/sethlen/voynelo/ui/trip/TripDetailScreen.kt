@@ -18,12 +18,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
@@ -43,6 +45,7 @@ fun TripDetailScreen(
     viewModel: TripDetailViewModel = koinViewModel(parameters = { parametersOf(tripId) }),
 ) {
     val state by viewModel.state.collectAsState()
+    val backDescription = stringResource(R.string.action_back)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -52,8 +55,8 @@ fun TripDetailScreen(
                     Text(
                         when (val ui = state) {
                             is TripDetailUiState.Content ->
-                                ui.trip.routeShortName ?: ui.trip.headsign ?: "Trip"
-                            else -> "Trip"
+                                ui.trip.routeShortName ?: ui.trip.headsign ?: stringResource(R.string.trip_title)
+                            else -> stringResource(R.string.trip_title)
                         },
                         modifier = Modifier.semantics { heading() },
                     )
@@ -61,8 +64,8 @@ fun TripDetailScreen(
                 navigationIcon = {
                     TextButton(
                         onClick = onBack,
-                        modifier = Modifier.semantics { contentDescription = "Back" },
-                    ) { Text("Back") }
+                        modifier = Modifier.semantics { contentDescription = backDescription },
+                    ) { Text(stringResource(R.string.action_back)) }
                 },
             )
         },
@@ -70,14 +73,14 @@ fun TripDetailScreen(
         when (val ui = state) {
             TripDetailUiState.Loading ->
                 LoadingView(
-                    message = "Loading trip…",
+                    message = stringResource(R.string.loading_trip),
                     modifier = Modifier.padding(padding),
                 )
             is TripDetailUiState.Error ->
                 Column(modifier = Modifier.padding(padding)) {
                     if (ui.offline) OfflineBanner()
                     ErrorView(
-                        title = if (ui.offline) "Offline" else "Could not load trip",
+                        title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_trip),
                         message = ui.error.toUserMessage(),
                         onRetry = viewModel::refresh,
                     )
@@ -117,16 +120,16 @@ private fun TripDetailContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
-        Text("Service ${trip.serviceId} · ${trip.timeZone}", modifier = Modifier.padding(top = 12.dp))
+        Text(stringResource(R.string.service_named, trip.serviceId, trip.timeZone), modifier = Modifier.padding(top = 12.dp))
         Text(
-            trip.mode?.let { "Mode $it" } ?: "Mode unknown",
+            trip.mode?.let { stringResource(R.string.mode_named, it) } ?: stringResource(R.string.mode_unknown),
             style = MaterialTheme.typography.bodyMedium,
         )
         trip.serviceDate?.let {
-            Text("Service date $it", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.service_date_named, it), style = MaterialTheme.typography.bodySmall)
         }
         TextButton(onClick = { onOpenRoute(trip.routeId) }) {
-            Text("Open route ${trip.routeShortName ?: trip.routeId}")
+            Text(stringResource(R.string.trip_open_route_named, trip.routeShortName ?: trip.routeId))
         }
         if (trip.shape.size >= 2) {
             if (mapsReady) {
@@ -147,24 +150,24 @@ private fun TripDetailContent(
                 )
             } else {
                 Text(
-                    "Published shape has ${trip.shape.size} points. Google Maps key required to draw it; the stop list still uses published times.",
+                    stringResource(R.string.trip_maps_key, trip.shape.size),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
             if (trip.shapeTruncated) {
-                Text("Shape points were truncated at the API bound.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.shape_truncated), style = MaterialTheme.typography.bodySmall)
             }
         } else {
             Text(
-                "No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.",
+                stringResource(R.string.shape_missing),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
         if (trip.stopTimesTruncated) {
             Text(
-                "Stop times were truncated at the API bound.",
+                stringResource(R.string.stop_times_truncated),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -186,7 +189,7 @@ private fun TripDetailContent(
             )
         }
         Text(
-            "Schedule snapshot only — ${trip.freshness}. Live trip updates are not merged on this screen.",
+            stringResource(R.string.schedule_only_live_updates, trip.freshness),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 16.dp),

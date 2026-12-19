@@ -133,13 +133,14 @@ private fun SettingsContent(
             item {
                 SectionHeading(title = stringResource(R.string.settings_coverage_notes), body = null)
                 ui.coverageNotes.forEach { note ->
+                    val coverageNoteA11y = stringResource(R.string.settings_coverage_note, note)
                     Text(
                         "• $note",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier =
                             Modifier
                                 .padding(top = 4.dp)
-                                .semantics { contentDescription = "Coverage note: $note" },
+                                .semantics { contentDescription = coverageNoteA11y },
                     )
                 }
             }
@@ -206,14 +207,15 @@ private fun SectionHeading(
 @Composable
 private fun RegionAttributionCard(region: SettingsRegionSection) {
     Column(modifier = Modifier.fillMaxWidth()) {
+        val regionA11y =
+            stringResource(R.string.region_named, region.name) +
+                if (region.syntheticLabelled) ", synthetic" else ""
         Text(
             region.name,
             style = MaterialTheme.typography.titleSmall,
             modifier =
                 Modifier.semantics {
-                    contentDescription =
-                        "Region ${region.name}" +
-                            if (region.syntheticLabelled) ", synthetic" else ""
+                    contentDescription = regionA11y
                     heading()
                 },
         )
@@ -222,22 +224,20 @@ private fun RegionAttributionCard(region: SettingsRegionSection) {
             style = MaterialTheme.typography.bodySmall,
         )
         if (region.syntheticLabelled) {
+            val syntheticA11y = stringResource(R.string.settings_synthetic_a11y, region.regionId)
             Text(
-                "SYNTHETIC — not live operator coverage.",
+                stringResource(R.string.settings_synthetic),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.tertiary,
                 modifier =
                     Modifier
                         .padding(top = 6.dp)
-                        .semantics {
-                            contentDescription =
-                                "Synthetic disclaimer for region ${region.regionId}"
-                        },
+                        .semantics { contentDescription = syntheticA11y },
             )
         }
         if (region.attributions.isNotEmpty()) {
             Text(
-                "Attributions",
+                stringResource(R.string.settings_attributions),
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(top = 8.dp),
             )
@@ -250,20 +250,36 @@ private fun RegionAttributionCard(region: SettingsRegionSection) {
             }
         }
         region.providers.forEach { provider ->
-            Text(
+            val providerA11y =
+                stringResource(
+                    R.string.settings_provider_licence,
+                    provider.name,
+                    provider.licenseStatus ?: stringResource(R.string.freshness_unknown).lowercase(),
+                )
+            val providerLine =
                 buildString {
-                    append("• ${provider.name} (${provider.providerId})")
-                    provider.licenseStatus?.let { append(" — licence: $it") }
-                    append(" — live verified: ${provider.liveFeedsVerified}")
-                },
+                    append(stringResource(R.string.settings_provider_line, provider.name, provider.providerId))
+                    provider.licenseStatus?.let {
+                        append(stringResource(R.string.settings_provider_licence_line, it))
+                    }
+                    append(
+                        stringResource(
+                            R.string.settings_provider_live_line,
+                            if (provider.liveFeedsVerified) {
+                                stringResource(R.string.value_yes)
+                            } else {
+                                stringResource(R.string.value_no)
+                            },
+                        ),
+                    )
+                }
+            Text(
+                providerLine,
                 style = MaterialTheme.typography.bodySmall,
                 modifier =
                     Modifier
                         .padding(top = 4.dp)
-                        .semantics {
-                            contentDescription =
-                                "Provider ${provider.name}, licence ${provider.licenseStatus ?: "unknown"}"
-                        },
+                        .semantics { contentDescription = providerA11y },
             )
             provider.attribution?.takeIf { it.isNotBlank() }?.let { attribution ->
                 Text(
@@ -278,41 +294,40 @@ private fun RegionAttributionCard(region: SettingsRegionSection) {
 
 @Composable
 private fun CapabilitiesCard(caps: SettingsCapabilitiesSection) {
+    val capsA11y = stringResource(R.string.settings_capabilities_a11y, caps.regionId)
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Capabilities for region ${caps.regionId}" },
+                .semantics { contentDescription = capsA11y },
     ) {
         Text(
-            "Capabilities · ${caps.regionId}",
+            stringResource(R.string.settings_capabilities_region, caps.regionId),
             style = MaterialTheme.typography.titleSmall,
         )
         if (caps.implemented.isNotEmpty()) {
             Text(
-                "Implemented: ${caps.implemented.joinToString()}",
+                stringResource(R.string.settings_implemented, caps.implemented.joinToString()),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
         if (caps.planned.isNotEmpty()) {
             Text(
-                "Planned (not claimed live): ${caps.planned.joinToString()}",
+                stringResource(R.string.settings_planned, caps.planned.joinToString()),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
         caps.licenseStatuses.forEach { row ->
+            val licenceA11y = stringResource(R.string.settings_licence_a11y, row.providerId, row.licenseStatus)
             Text(
                 "• ${row.providerId}: ${row.licenseStatus} (liveFeedsVerified=${row.liveFeedsVerified})",
                 style = MaterialTheme.typography.bodySmall,
                 modifier =
                     Modifier
                         .padding(top = 4.dp)
-                        .semantics {
-                            contentDescription =
-                                "Licence status for ${row.providerId}: ${row.licenseStatus}"
-                        },
+                        .semantics { contentDescription = licenceA11y },
             )
         }
         caps.notes.forEach { note ->

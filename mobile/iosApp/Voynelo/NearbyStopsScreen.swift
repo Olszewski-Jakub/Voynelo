@@ -13,8 +13,8 @@ struct NearbyStopsScreen: View {
 
         var title: String {
             switch self {
-            case .map: return "Map"
-            case .list: return "List"
+            case .map: return L10n.t("action_map")
+            case .list: return L10n.t("action_list")
             }
         }
     }
@@ -52,7 +52,7 @@ struct NearbyStopsScreen: View {
                 originCaption
                 content
             }
-            .navigationTitle("Nearby")
+            .navigationTitle(L10n.t("tab_nearby"))
             .navigationDestination(for: NearbyStop.self) { stop in
                 StopDetailScreen(stopId: stop.id, stopName: stop.name)
             }
@@ -66,7 +66,7 @@ struct NearbyStopsScreen: View {
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
-                    .accessibilityLabel("Refresh nearby stops")
+                    .accessibilityLabel(L10n.t("nearby_refresh"))
                 }
             }
             .task { await refresh() }
@@ -105,18 +105,18 @@ struct NearbyStopsScreen: View {
     // MARK: - Header
 
     private var modePicker: some View {
-        Picker("Display mode", selection: $mode) {
+        Picker(L10n.t("nearby_display_mode"), selection: $mode) {
             ForEach(DisplayMode.allCases) { mode in
                 Text(mode.title)
                     .tag(mode)
-                    .accessibilityLabel(mode == .map ? "Map view" : "List view")
+                    .accessibilityLabel(mode == .map ? L10n.t("nearby_map_view") : L10n.t("nearby_list_view"))
             }
         }
         .pickerStyle(.segmented)
         .padding(.horizontal)
         .padding(.top, 8)
-        .accessibilityLabel("Nearby display mode")
-        .accessibilityHint("Switches between the map and the list of nearby stops")
+        .accessibilityLabel(L10n.t("nearby_display_mode_a11y"))
+        .accessibilityHint(L10n.t("nearby_display_mode_hint"))
     }
 
     private var locationButton: some View {
@@ -130,15 +130,15 @@ struct NearbyStopsScreen: View {
             }
         }
         .disabled(location.isBusy)
-        .accessibilityLabel(location.deviceOrigin == nil ? "Use my location" : "Update my location")
+        .accessibilityLabel(location.deviceOrigin == nil ? L10n.t("action_use_my_location") : L10n.t("nearby_update_location"))
         .accessibilityHint(
-            "Asks for location permission once. If denied, the fixed demo origin stays in use."
+            L10n.t("nearby_location_a11y")
         )
     }
 
     private var originCaption: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Query origin")
+            Text(L10n.t("nearby_query_origin"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             Text(origin.label)
@@ -147,7 +147,7 @@ struct NearbyStopsScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if location.deviceOrigin == nil {
-                Text("Fixed demo pin — not live GPS.")
+                Text(L10n.t("nearby_demo_pin_note"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -174,43 +174,43 @@ struct NearbyStopsScreen: View {
     private var locationNotice: some View {
         switch location.status {
         case .notRequested:
-            Text("Location is optional. Stops are queried around the fixed demo origin. Vehicle markers appear only for fresh GPS.")
+            Text(L10n.t("nearby_ios_optional"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         case .requesting, .locating:
-            Text("Getting a single location fix…")
+            Text(L10n.t("nearby_getting_fix"))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         case .located:
             HStack(spacing: 8) {
-                Text("One-shot device fix, kept in memory only. Not a live tracking position.")
+                Text(L10n.t("nearby_oneshot_note"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 4)
-                Button("Use demo origin") {
+                Button(L10n.t("nearby_use_demo_origin_short")) {
                     location.useDemoOrigin()
                 }
                 .font(.caption2.weight(.semibold))
-                .accessibilityHint("Queries stops around the fixed demo origin again")
+                .accessibilityHint(L10n.t("nearby_demo_origin_hint"))
             }
         case .denied, .restricted:
             HStack(spacing: 8) {
                 Text(
                     location.status == .denied
-                        ? "Location permission denied. Showing the fixed demo origin; search still works."
-                        : "Location is restricted on this device. Showing the fixed demo origin."
+                        ? L10n.t("nearby_location_denied_ios")
+                        : L10n.t("nearby_location_restricted")
                 )
                 .font(.caption2)
                 .foregroundStyle(.orange)
                 Spacer(minLength: 4)
                 if location.status == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
-                    Button("Settings") { openURL(url) }
+                    Button(L10n.t("settings_title_short")) { openURL(url) }
                         .font(.caption2.weight(.semibold))
-                        .accessibilityLabel("Open iOS Settings to allow location")
+                        .accessibilityLabel(L10n.t("nearby_open_settings"))
                 }
             }
         case .failed(let message):
-            Text("Could not get a location fix (\(message)). Showing the fixed demo origin.")
+            Text(L10n.format("nearby_location_failed_detail", message))
                 .font(.caption2)
                 .foregroundStyle(.orange)
         }
@@ -222,7 +222,7 @@ struct NearbyStopsScreen: View {
     private var content: some View {
         switch phase {
         case .loading:
-            LoadingView(message: "Loading nearby stops…")
+            LoadingView(message: L10n.t("loading_nearby"))
         case .empty(let title, let detail):
             EmptyStateView(title: title, detail: detail)
         case .offline(let message):
@@ -285,7 +285,7 @@ struct NearbyStopsScreen: View {
                         Task { await loadVehiclesForVisibleRegion(region) }
                     }
                 )
-                .accessibilityLabel("Map of \(plotted.count) nearby stops, \(shownMarkers.count) vehicle markers")
+                .accessibilityLabel(L10n.format("nearby_ios_map_a11y", plotted.count, shownMarkers.count))
                 if let selected {
                     selectedStopCard(selected)
                         .padding()
@@ -301,18 +301,18 @@ struct NearbyStopsScreen: View {
         let text: String
         switch vehiclesPhase {
         case .notRequested, .loading:
-            text = "Checking vehicle feed…"
+            text = L10n.t("nearby_checking_vehicles")
         case .shown(let markers, let feedLabel, let sourceTimestamp):
             let visible = NearbyVehicleHonesty.filter(markers, routeId: selectedRouteId).count
             text =
-                "\(visible) vehicle markers · Live (operator) GPS · \(feedLabel) · source \(sourceTimestamp ?? "time not reported")"
+                L10n.format("nearby_vehicle_markers", visible, feedLabel, sourceTimestamp ?? L10n.t("time_not_reported"))
         case .withheld(let reason):
             text = reason
         case .unavailable(let offline):
             text =
                 offline
-                ? "Offline — vehicle positions unavailable; no vehicle markers shown."
-                : "Vehicle positions unavailable; no vehicle markers shown."
+                ? L10n.t("nearby_vehicles_offline")
+                : L10n.t("nearby_vehicles_unavailable")
         }
         return Text(text)
             .font(.caption)
@@ -326,7 +326,7 @@ struct NearbyStopsScreen: View {
     private func routeFilterRow(_ routeIds: [String]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) { // pragma: allowlist secret
             HStack(spacing: 8) {
-                routeChip(title: "All routes", selected: selectedRouteId == nil) {
+                routeChip(title: L10n.t("all_routes"), selected: selectedRouteId == nil) {
                     selectedRouteId = nil
                 }
                 ForEach(routeIds, id: \.self) { routeId in
@@ -340,7 +340,7 @@ struct NearbyStopsScreen: View {
             .padding(.horizontal)
         }
         .padding(.bottom, 4)
-        .accessibilityLabel("Filter vehicle markers by route")
+        .accessibilityLabel(L10n.t("vehicles_filter_markers"))
     }
 
     private func routeChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -360,10 +360,10 @@ struct NearbyStopsScreen: View {
     private func mapNotices(plottedCount: Int, unplottedCount: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if plottedCount == 0 {
-                Text("The API published no coordinates for these stops, so nothing is plotted. Use the list view.")
+                Text(L10n.t("nearby_unplotted"))
                     .foregroundStyle(.secondary)
             } else if unplottedCount > 0 {
-                Text("\(unplottedCount) stop(s) have no published coordinates and appear only in the list.")
+                Text(L10n.format("nearby_unmapped_ios", unplottedCount))
                     .foregroundStyle(.secondary)
             }
         }
@@ -387,7 +387,7 @@ struct NearbyStopsScreen: View {
                         Text(platform)
                             .font(.caption)
                     }
-                    Text("Stop position as published by the API. Departures show schedule or feed status.")
+                    Text(L10n.t("nearby_stop_published"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -401,16 +401,16 @@ struct NearbyStopsScreen: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Close stop details")
+                .accessibilityLabel(L10n.t("nearby_close_details"))
             }
             NavigationLink(value: stop) {
-                Label("Departures", systemImage: "clock")
+                Label(L10n.t("departures_title"), systemImage: "clock")
                     .frame(maxWidth: .infinity)
                     .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
             }
             .buttonStyle(.borderedProminent)
             .tint(VoyneloColors.accent) // pragma: allowlist secret
-            .accessibilityLabel("Departures for \(stop.name)")
+            .accessibilityLabel(L10n.format("departures_for", stop.name))
         }
         .padding()
         .voyneloGlass( // pragma: allowlist secret
@@ -447,13 +447,13 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(
-                [stop.name, "\(Int(stop.distanceM)) metres away", nearbyPlatformLabel(stop), nearbyNextDepartureLabel(stop)]
+                [stop.name, L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyPlatformLabel(stop), nearbyNextDepartureLabel(stop)]
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )
-            .accessibilityHint("Opens departures")
+            .accessibilityHint(L10n.t("opens_departures"))
             .accessibilityAction(
-                named: favourites.contains(stop.id) ? "Remove from favourites" : "Add to favourites"
+                named: favourites.contains(stop.id) ? L10n.t("remove_from_favourites") : L10n.t("add_to_favourites")
             ) {
                 favourites.toggle(id: stop.id, name: stop.name)
             }
@@ -471,8 +471,8 @@ struct NearbyStopsScreen: View {
         .buttonStyle(.borderless)
         .accessibilityLabel(
             favourites.contains(stop.id)
-                ? "Remove \(stop.name) from favourites"
-                : "Add \(stop.name) to favourites"
+                ? L10n.format("remove_named_favourite", stop.name)
+                : L10n.format("add_named_favourite", stop.name)
         )
     }
 
@@ -494,8 +494,8 @@ struct NearbyStopsScreen: View {
             let response = fetch.data
             if response.stops.isEmpty {
                 phase = .empty(
-                    title: "No stops nearby",
-                    detail: "The API returned no stops within \(response.radiusM) m of \(queryOrigin.label)."
+                    title: L10n.t("no_stops_nearby"),
+                    detail: L10n.format("nearby_ios_empty_body", response.radiusM, queryOrigin.label)
                 )
             } else {
                 phase = .content(
@@ -548,7 +548,7 @@ struct NearbyStopsScreen: View {
             )
         else {
             vehiclesPhase = .withheld(
-                "Zoom in to load vehicles for this viewport. The API bbox span is capped at 5 degrees."
+                L10n.t("vehicles_bbox_zoom")
             )
             lastVehicleBbox = nil
             return
@@ -606,9 +606,9 @@ struct MapAttributionBar: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 4)
-            Link("Apple Maps", destination: MapStyleConfig.appleMapsURL)
+            Link(L10n.t("apple_maps"), destination: MapStyleConfig.appleMapsURL)
                 .fontWeight(.semibold)
-                .accessibilityLabel("About Apple Maps")
+                .accessibilityLabel(L10n.t("settings_about_apple_maps"))
         }
         .font(.caption2)
         .foregroundStyle(.secondary)

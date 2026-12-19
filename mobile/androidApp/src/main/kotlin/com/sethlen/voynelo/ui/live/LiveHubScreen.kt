@@ -1,5 +1,7 @@
 package com.sethlen.voynelo.ui.live // pragma: allowlist secret
 
+import com.sethlen.voynelo.R // pragma: allowlist secret
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +27,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -46,6 +49,7 @@ fun LiveHubScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val settingsDescription = stringResource(R.string.open_settings)
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -53,14 +57,14 @@ fun LiveHubScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "Live",
+                        stringResource(R.string.tab_live),
                         modifier = Modifier.semantics { heading() },
                     )
                 },
                 actions = {
                     IconButton(
                         onClick = onOpenSettings,
-                        modifier = Modifier.semantics { contentDescription = "Open settings" },
+                        modifier = Modifier.semantics { contentDescription = settingsDescription },
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Settings,
@@ -86,45 +90,44 @@ fun LiveHubScreen(
             item {
                 Text(
                     text =
-                        "Local GTFS-RT only. A loaded operator vehicle feed is preferred; " +
-                            "otherwise the labelled Aurora demo is used. Live NTA polling stays off.",
+                        stringResource(R.string.live_intro),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
             item {
-                LiveHubSection(title = "Realtime") {
+                LiveHubSection(title = stringResource(R.string.live_section_realtime)) {
                     LiveHubRow(
-                        title = "Live vehicles",
-                        subtitle = "GPS positions only when the feed reports LIVE_OPERATOR coordinates",
+                        title = stringResource(R.string.live_vehicles),
+                        subtitle = stringResource(R.string.live_vehicles_subtitle),
                         icon = Icons.Filled.DirectionsBus,
-                        contentDescription = "Open live vehicles",
+                        contentDescription = stringResource(R.string.open_live_vehicles),
                         onClick = onOpenVehicles,
                     )
                     LiveHubRow(
-                        title = "Service alerts",
-                        subtitle = "Operator disruptions from the alerts feed",
+                        title = stringResource(R.string.live_alerts),
+                        subtitle = stringResource(R.string.live_alerts_subtitle),
                         icon = Icons.Filled.Campaign,
-                        contentDescription = "Open service alerts",
+                        contentDescription = stringResource(R.string.open_service_alerts),
                         onClick = onOpenAlerts,
                     )
                 }
             }
             item {
-                LiveHubSection(title = "Data") {
+                LiveHubSection(title = stringResource(R.string.live_section_data)) {
                     LiveHubRow(
-                        title = "Coverage",
-                        subtitle = "Regions, modes, attribution, licence status",
+                        title = stringResource(R.string.live_coverage),
+                        subtitle = stringResource(R.string.live_coverage_subtitle),
                         icon = Icons.Filled.Public,
-                        contentDescription = "Open coverage",
+                        contentDescription = stringResource(R.string.open_coverage),
                         onClick = onOpenCoverage,
                     )
                     LiveHubRow(
-                        title = "Settings and attribution",
-                        subtitle = "Privacy note and source licences",
+                        title = stringResource(R.string.settings_pane_title),
+                        subtitle = stringResource(R.string.live_settings_subtitle),
                         icon = Icons.Filled.Settings,
-                        contentDescription = "Open settings",
+                        contentDescription = stringResource(R.string.open_settings),
                         onClick = onOpenSettings,
                     )
                 }
