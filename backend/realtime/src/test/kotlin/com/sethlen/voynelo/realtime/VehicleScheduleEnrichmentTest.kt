@@ -61,6 +61,7 @@ class VehicleScheduleEnrichmentTest {
         val schedule = mockk<ScheduleQueryService>()
         val trip = mockk<TripDetailResponse>()
         every { trip.routeShortName } returns "B1"
+        every { trip.routeLongName } returns "College Green City Loop (SYNTHETIC)"
         every { trip.mode } returns "BUS"
         every { trip.headsign } returns "Harbour via Trinity"
         every { trip.timeZone } returns "Europe/Dublin"
@@ -79,6 +80,7 @@ class VehicleScheduleEnrichmentTest {
 
         val vehicle = response.vehicles.single()
         assertThat(vehicle.routeShortName).isEqualTo("B1")
+        assertThat(vehicle.routeLongName).isEqualTo("College Green City Loop (SYNTHETIC)")
         assertThat(vehicle.mode).isEqualTo("BUS")
         assertThat(vehicle.headsign).isEqualTo("Harbour via Trinity")
         assertThat(vehicle.timeZone).isEqualTo("Europe/Dublin")
@@ -102,6 +104,7 @@ class VehicleScheduleEnrichmentTest {
 
         val vehicle = response.vehicles.single()
         assertThat(vehicle.routeShortName).isNull()
+        assertThat(vehicle.routeLongName).isNull()
         assertThat(vehicle.mode).isNull()
         assertThat(vehicle.headsign).isNull()
         assertThat(vehicle.timeZone).isNull()

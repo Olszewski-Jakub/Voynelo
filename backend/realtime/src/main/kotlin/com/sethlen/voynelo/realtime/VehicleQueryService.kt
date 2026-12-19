@@ -85,6 +85,7 @@ class VehicleQueryService(
                         freshness = feed.freshness.name,
                         sourceTimestamp = vehicle.entityTimestamp ?: feed.headerTimestamp,
                         routeShortName = published.routeShortName,
+                        routeLongName = published.routeLongName,
                         mode = published.mode,
                         headsign = published.headsign,
                         timeZone = published.timeZone,
@@ -212,6 +213,7 @@ class VehicleQueryService(
                         freshness = feed.freshness.name,
                         sourceTimestamp = vehicle.entityTimestamp ?: feed.headerTimestamp,
                         routeShortName = published.routeShortName,
+                        routeLongName = published.routeLongName,
                         mode = published.mode,
                         headsign = published.headsign,
                         timeZone = published.timeZone,
@@ -275,6 +277,7 @@ class VehicleQueryService(
             if (trip != null) {
                 return PublishedVehicleSchedule(
                     routeShortName = trip.routeShortName.publishedText(),
+                    routeLongName = trip.routeLongName.publishedText(),
                     mode = trip.mode.publishedText(),
                     headsign = trip.headsign.publishedText(),
                     timeZone = trip.timeZone.publishedText(),
@@ -293,6 +296,7 @@ class VehicleQueryService(
             if (route != null) {
                 return PublishedVehicleSchedule(
                     routeShortName = route.shortName.publishedText(),
+                    routeLongName = route.longName.publishedText(),
                     mode = route.mode.publishedText(),
                     timeZone = route.timeZone.publishedText(),
                     color = route.color,
@@ -337,6 +341,7 @@ class VehicleQueryService(
 
     private data class PublishedVehicleSchedule(
         val routeShortName: String? = null,
+        val routeLongName: String? = null,
         val mode: String? = null,
         val headsign: String? = null,
         val timeZone: String? = null,

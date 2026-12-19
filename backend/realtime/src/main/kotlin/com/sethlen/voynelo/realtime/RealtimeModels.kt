@@ -103,6 +103,8 @@ data class VehiclePositionDto(
     val sourceTimestamp: Instant?,
     /** Published route short name when the schedule match is unique. Null otherwise. */
     val routeShortName: String? = null,
+    /** Published route long name when the schedule match exists. Blank or missing stays null. */
+    val routeLongName: String? = null,
     /** Stable mode from the published route type. Null when unknown or unmatched. */
     val mode: String? = null,
     /** Published trip headsign. Null when the trip is unmatched or the headsign is blank. */
@@ -175,6 +177,8 @@ data class BboxVehiclePositionDto(
     val sourceTimestamp: Instant?,
     /** Published route short name when the schedule match is unique. Null otherwise. */
     val routeShortName: String? = null,
+    /** Published route long name when the schedule match exists. Blank or missing stays null. */
+    val routeLongName: String? = null,
     /** Stable mode from the published route type. Null when unknown or unmatched. */
     val mode: String? = null,
     /** Published trip headsign. Null when the trip is unmatched or the headsign is blank. */

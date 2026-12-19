@@ -36,6 +36,7 @@ class RealtimeRepositoryTest {
             assertEquals(53.3450, response.vehicles.single().lat)
             assertEquals(-6.2580, response.vehicles.single().lon)
             assertEquals("B1", response.vehicles.single().routeShortName)
+            assertEquals("College Green City Loop (SYNTHETIC)", response.vehicles.single().routeLongName)
             assertEquals("BUS", response.vehicles.single().mode)
             assertEquals("Harbour via Trinity", response.vehicles.single().headsign)
             assertEquals("Europe/Dublin", response.vehicles.single().timeZone)
@@ -167,6 +168,7 @@ class RealtimeRepositoryTest {
                   "freshness":"LIVE_OPERATOR",
                   "sourceTimestamp":"2026-03-16T12:00:00Z",
                   "routeShortName":"B1",
+                  "routeLongName":"College Green City Loop (SYNTHETIC)",
                   "mode":"BUS",
                   "headsign":"Harbour via Trinity",
                   "timeZone":"Europe/Dublin",

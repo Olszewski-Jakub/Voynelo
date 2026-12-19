@@ -405,6 +405,7 @@ class GtfsRtDeparturesIT {
                 if (expectedGpsVehicles() == 1) {
                     jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
                     jsonPath("$.vehicles[0].routeShortName") { value("B1") }
+                    jsonPath("$.vehicles[0].routeLongName") { value("College Green City Loop (SYNTHETIC)") }
                     jsonPath("$.vehicles[0].mode") { value("BUS") }
                     jsonPath("$.vehicles[0].headsign") { value("Harbour via Trinity") }
                     jsonPath("$.vehicles[0].provenance") { value("gtfs-rt-vehicle-position") }
@@ -438,6 +439,7 @@ class GtfsRtDeparturesIT {
                 if (expectedGpsVehicles() == 1) {
                     jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
                     jsonPath("$.vehicles[0].routeShortName") { value("B1") }
+                    jsonPath("$.vehicles[0].routeLongName") { value("College Green City Loop (SYNTHETIC)") }
                     jsonPath("$.vehicles[0].mode") { value("BUS") }
                     jsonPath("$.vehicles[0].headsign") { value("Harbour via Trinity") }
                     jsonPath("$.vehicles[0].provenance") { value("gtfs-rt-vehicle-position") }

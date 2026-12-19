@@ -740,6 +740,7 @@ struct VehiclePosition: Decodable, Identifiable, Sendable {
     let freshness: String
     let sourceTimestamp: String?
     let routeShortName: String?
+    var routeLongName: String? = nil
     let mode: String?
     let headsign: String?
     let timeZone: String?
@@ -867,6 +868,7 @@ struct BboxVehiclePosition: Decodable, Sendable {
     let freshness: String
     let sourceTimestamp: String?
     let routeShortName: String?
+    var routeLongName: String? = nil
     let mode: String?
     let headsign: String?
     let timeZone: String?
@@ -890,6 +892,7 @@ struct BboxVehiclePosition: Decodable, Sendable {
             freshness: freshness,
             sourceTimestamp: sourceTimestamp,
             routeShortName: routeShortName,
+            routeLongName: routeLongName,
             mode: mode,
             headsign: headsign,
             timeZone: timeZone,
