@@ -7,6 +7,7 @@ struct TripDetailScreen: View {
     @State private var phase: LoadPhase<TripDetailResponse> = .loading
     @State private var tripDate: String
     @State private var dateError: String?
+    @State private var loadingMoreStops = false // pragma: allowlist secret
 
     init(tripId: String, serviceDate: String? = nil) {
         self.tripId = tripId
@@ -121,6 +122,10 @@ struct TripDetailScreen: View {
                         Text(L10n.t("stop_times_truncated"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        Button(L10n.t("trip_stops_load_more")) {
+                            Task { await loadMoreStops(current: trip) }
+                        }
+                        .disabled(loadingMoreStops)
                     }
                     ForEach(Array((trip.stopTimes ?? []).enumerated()), id: \.offset) { _, stop in
                         NavigationLink {
@@ -247,6 +252,31 @@ struct TripDetailScreen: View {
             phase = .offline(error.localizedDescription)
         } catch {
             phase = .error(error.localizedDescription)
+        }
+    }
+
+    @MainActor
+    private func loadMoreStops(current: TripDetailResponse) async {
+        let shown = current.stopTimes ?? []
+        guard current.stopTimesTruncated == true, !loadingMoreStops, shown.count < 10_000 else { return }
+        loadingMoreStops = true
+        defer { loadingMoreStops = false } // pragma: allowlist secret
+        do {
+            let requested = tripDate.trimmingCharacters(in: .whitespacesAndNewlines)
+            let page = try await VoyneloApiClient.shared.tripDetail( // pragma: allowlist secret
+                tripId: tripId,
+                serviceDate: requested.isEmpty ? nil : requested,
+                stopOffset: shown.count
+            )
+            var seen = Set(shown.map(\.stopSequence))
+            var merged = shown
+            for stop in page.stopTimes ?? [] where seen.insert(stop.stopSequence).inserted {
+                merged.append(stop)
+            }
+            let truncated = page.stopTimesTruncated == true && merged.count < 10_000
+            phase = .content(current.replacingStopTimes(merged, truncated: truncated))
+        } catch {
+            // Keep the stops already shown. The truncated note stays so the next page can be retried.
         }
     }
 }

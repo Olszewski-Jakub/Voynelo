@@ -397,7 +397,14 @@ class ScheduleQueryService(
     fun tripById(
         id: String,
         serviceDate: LocalDate? = null,
+    ): TripDetailResponse = tripById(id, serviceDate, 0)
+
+    fun tripById(
+        id: String,
+        serviceDate: LocalDate?,
+        stopOffset: Int,
     ): TripDetailResponse {
+        require(stopOffset in 0..MAX_SEARCH_OFFSET) { "stopOffset must be between 0 and $MAX_SEARCH_OFFSET" }
         val canonical = CanonicalId.parse(id)
         val trips =
             jdbcTemplate.query(
@@ -450,7 +457,7 @@ class ScheduleQueryService(
             runCatching { ZoneId.of(trip.timeZone) }
                 .getOrDefault(java.time.ZoneOffset.UTC)
         val date = serviceDate ?: LocalDate.now(zone)
-        val stopLoad = loadTripStopTimes(trip.snapshotId, trip.externalId, date, trip.timeZone)
+        val stopLoad = loadTripStopTimes(trip.snapshotId, trip.externalId, date, trip.timeZone, stopOffset)
         val shapeLoad = loadShape(trip.snapshotId, trip.shapeId)
         val operates = trip.serviceId in activeServiceIds(trip.snapshotId, date)
         return trip.copy(
@@ -824,6 +831,7 @@ class ScheduleQueryService(
         tripId: String,
         serviceDate: LocalDate,
         timeZone: String,
+        stopOffset: Int,
     ): TripStopLoad {
         val rows =
             jdbcTemplate.query(
@@ -836,6 +844,7 @@ class ScheduleQueryService(
                 WHERE st.snapshot_id = ? AND st.trip_id = ?
                 ORDER BY st.stop_sequence
                 LIMIT ?
+                OFFSET ?
                 """.trimIndent(),
                 { rs, _ ->
                     TripStopTime(
@@ -854,6 +863,7 @@ class ScheduleQueryService(
                 snapshotId,
                 tripId,
                 MAX_TRIP_STOPS + 1,
+                stopOffset,
             )
         val truncated = rows.size > MAX_TRIP_STOPS
         return TripStopLoad(rows.take(MAX_TRIP_STOPS), truncated)

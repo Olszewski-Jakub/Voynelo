@@ -76,6 +76,7 @@
     <string name="shape_truncated">Shape points were truncated at the API bound.</string>
     <string name="shape_missing">No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.</string>
     <string name="stop_times_truncated">Stop times were truncated at the API bound.</string>
+    <string name="trip_stops_load_more">Show more stops</string>
     <string name="schedule_only_live_updates">Schedule snapshot only — %1$s. Live trip updates are not merged on this screen.</string>
     <string name="trip_updates_live">Fresh official trip update applied. Published times stay unchanged.</string>
     <string name="trip_updates_cancelled">This trip is cancelled by a fresh official trip update.</string>

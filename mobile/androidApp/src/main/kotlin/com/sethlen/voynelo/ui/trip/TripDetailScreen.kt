@@ -103,8 +103,10 @@ fun TripDetailScreen(
                 is TripDetailUiState.Content ->
                     TripDetailContent(
                         trip = ui.trip,
+                        loadingMoreStops = ui.loadingMoreStops,
                         onOpenStop = onOpenStop,
                         onOpenRoute = onOpenRoute,
+                        onLoadMoreStops = viewModel::loadMoreStops,
                     )
             }
         }
@@ -145,8 +147,10 @@ private fun TripDateControls(
 @Composable
 private fun TripDetailContent(
     trip: TripDetail,
+    loadingMoreStops: Boolean,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
+    onLoadMoreStops: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val mapsReady = MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true
@@ -217,6 +221,12 @@ private fun TripDetailContent(
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 8.dp),
             )
+            TextButton(
+                onClick = onLoadMoreStops,
+                enabled = !loadingMoreStops,
+            ) {
+                Text(stringResource(R.string.trip_stops_load_more))
+            }
         }
         trip.stopTimes.forEach { stop ->
             val time = stop.departureTime ?: stop.arrivalTime ?: "—"

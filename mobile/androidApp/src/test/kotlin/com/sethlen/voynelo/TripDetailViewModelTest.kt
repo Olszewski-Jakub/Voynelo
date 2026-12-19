@@ -11,6 +11,7 @@ import com.sethlen.voynelo.shared.domain.SearchResponse // pragma: allowlist sec
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.TripStopTime // pragma: allowlist secret
 import com.sethlen.voynelo.ui.trip.TripDetailUiState // pragma: allowlist secret
 import com.sethlen.voynelo.ui.trip.TripDetailViewModel // pragma: allowlist secret
 import kotlinx.coroutines.Dispatchers
@@ -73,11 +74,36 @@ class TripDetailViewModelTest {
         assertEquals("Enter a date as YYYY-MM-DD.", vm.dateError.value)
         assertTrue(vm.state.value is TripDetailUiState.Content)
     }
+
+    @Test
+    fun loadMoreStopsAppendsTheNextPublishedPage() {
+        val repository = FakeTripSchedule()
+        repository.truncateFirstPage = true
+        val vm =
+            TripDetailViewModel(
+                getTripDetail = GetTripDetailUseCase(repository),
+                tripIdRaw = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                serviceDateRaw = "2026-12-19",
+            )
+        val first = vm.state.value as TripDetailUiState.Content
+        assertEquals(1, first.trip.stopTimes.size)
+        assertTrue(first.trip.stopTimesTruncated)
+
+        vm.loadMoreStops()
+
+        assertEquals(1, repository.lastStopOffset)
+        val loaded = vm.state.value as TripDetailUiState.Content
+        assertEquals(listOf("College Green", "Temple Quay"), loaded.trip.stopTimes.map { it.name })
+        assertTrue(!loaded.trip.stopTimesTruncated)
+        assertTrue(!loaded.loadingMoreStops)
+    }
 }
 
 private class FakeTripSchedule : ScheduleRepository {
     var lastServiceDate: String? = null
+    var lastStopOffset: Int = 0
     var queryCount: Int = 0
+    var truncateFirstPage: Boolean = false // pragma: allowlist secret
 
     override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
         Result.failure(UnsupportedOperationException())
@@ -110,9 +136,19 @@ private class FakeTripSchedule : ScheduleRepository {
         feedId: String,
         externalId: String,
         serviceDate: String?,
+        stopOffset: Int,
     ): Result<TripDetail> {
         queryCount += 1
         lastServiceDate = serviceDate
+        lastStopOffset = stopOffset
+        val stops =
+            if (!truncateFirstPage) {
+                emptyList()
+            } else if (stopOffset == 0) {
+                listOf(stop("college", "College Green", 1))
+            } else {
+                listOf(stop("quay", "Temple Quay", 2))
+            }
         return Result.success(
             TripDetail(
                 id = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
@@ -124,9 +160,23 @@ private class FakeTripSchedule : ScheduleRepository {
                 snapshotId = "11111111-1111-1111-1111-111111111111",
                 timeZone = "Europe/Dublin",
                 serviceDate = serviceDate ?: "2026-12-19",
+                stopTimes = stops,
+                stopTimesTruncated = truncateFirstPage && stopOffset == 0,
             ),
         )
     }
+
+    private fun stop(
+        id: String,
+        name: String,
+        sequence: Int,
+    ): TripStopTime =
+        TripStopTime(
+            id = id,
+            externalId = id,
+            name = name,
+            stopSequence = sequence,
+        )
 
     override suspend fun stopDetail(
         providerId: String,

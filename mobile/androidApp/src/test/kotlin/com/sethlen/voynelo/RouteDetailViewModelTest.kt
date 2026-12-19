@@ -158,6 +158,7 @@ private class FakeRouteSchedule : ScheduleRepository {
         feedId: String,
         externalId: String,
         serviceDate: String?,
+        stopOffset: Int,
     ): Result<TripDetail> = Result.failure(UnsupportedOperationException())
 
     override suspend fun stopDetail(

@@ -115,6 +115,7 @@
 "no_routes_at_stop" = "No published routes call at this stop.";
 "routes_truncated" = "Serving routes were truncated at the API bound.";
 "stop_routes_load_more" = "Show more routes";
+"trip_stops_load_more" = "Show more stops";
 "departure_board" = "Departure board";
 "open_departure_board" = "Open departure board for %@";
 "departures_title" = "Departures";

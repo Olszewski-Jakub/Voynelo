@@ -191,7 +191,9 @@ paths:
         matching trip update adds official delay, estimated ISO times, or
         cancellation only when the trip operates that day. Published stop times
         stay unchanged. Stale trip updates are rejected. Estimated times stay
-        null when there is no delay evidence.
+        null when there is no delay evidence. Stop times are returned 400 at a
+        time. stopOffset skips earlier stops. stopTimesTruncated is true when
+        more stop times exist past this page.
       parameters:
         - name: providerId
           in: path
@@ -210,6 +212,11 @@ paths:
           required: false # pragma: allowlist secret
           schema: { type: string, format: date }
           description: Agency service date for planned ISO stop times. Defaults to the agency local date.
+        - name: stopOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many published stop times. Values outside 0 to 10000 return 400.
       responses:
         "200":
           description: >
@@ -220,6 +227,8 @@ paths:
             operating date, estimatedArrivalAt and estimatedDepartureAt are
             present. Cancelled trips keep estimated times null. mode is derived
             from the published GTFS route_type.
+        "400":
+          description: stopOffset outside 0 to 10000
         "404":
           description: Unknown trip
   /v1/stops/{providerId}/{feedId}/{externalId}:

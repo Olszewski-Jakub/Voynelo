@@ -23,6 +23,7 @@ sealed interface TripDetailUiState {
 
     data class Content(
         val trip: TripDetail,
+        val loadingMoreStops: Boolean = false, // pragma: allowlist secret
     ) : TripDetailUiState
 }
 
@@ -103,6 +104,43 @@ class TripDetailViewModel(
                             error = error,
                             offline = error.isOffline(), // pragma: allowlist secret
                         )
+                },
+            )
+        }
+    }
+
+    fun loadMoreStops() {
+        val content = _state.value as? TripDetailUiState.Content ?: return
+        val id = tripId ?: return
+        if (!content.trip.stopTimesTruncated || content.loadingMoreStops) return
+        if (content.trip.stopTimes.size >= 10_000) return
+        _state.value = content.copy(loadingMoreStops = true)
+        val requestedDate = _tripDate.value.trim().ifEmpty { null }
+        viewModelScope.launch {
+            getTripDetail(
+                id.providerId,
+                id.feedId,
+                id.externalId,
+                requestedDate,
+                content.trip.stopTimes.size,
+            ).fold(
+                onSuccess = { page ->
+                    val latest = _state.value as? TripDetailUiState.Content ?: return@fold
+                    val seen = latest.trip.stopTimes.map { it.stopSequence }.toSet()
+                    val merged = latest.trip.stopTimes + page.stopTimes.filter { it.stopSequence !in seen }
+                    _state.value =
+                        latest.copy(
+                            trip =
+                                latest.trip.copy(
+                                    stopTimes = merged,
+                                    stopTimesTruncated = page.stopTimesTruncated && merged.size < 10_000,
+                                ),
+                            loadingMoreStops = false, // pragma: allowlist secret
+                        )
+                },
+                onFailure = {
+                    val latest = _state.value as? TripDetailUiState.Content ?: return@fold
+                    _state.value = latest.copy(loadingMoreStops = false) // pragma: allowlist secret
                 },
             )
         }

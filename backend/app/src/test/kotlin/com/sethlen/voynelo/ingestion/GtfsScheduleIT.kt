@@ -290,6 +290,28 @@ class GtfsScheduleIT {
             }
 
         mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:owl:out") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-19")
+                param("stopOffset", "1")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.stopTimes.length()") { value(3) }
+                jsonPath("$.stopTimes[0].name") { value("Aurora Temple Quay") }
+                jsonPath("$.stopTimes[0].departureTime") { value("23:52:00") }
+                jsonPath("$.stopTimesTruncated") { value(false) } // pragma: allowlist secret
+            }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:owl:out") {
+                accept = MediaType.APPLICATION_JSON
+                param("serviceDate", "2026-12-19")
+                param("stopOffset", "10001")
+            }.andExpect {
+                status { isBadRequest() }
+            }
+
+        mockMvc
             .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:wd:out") {
                 accept = MediaType.APPLICATION_JSON
                 param("serviceDate", "2026-12-19")

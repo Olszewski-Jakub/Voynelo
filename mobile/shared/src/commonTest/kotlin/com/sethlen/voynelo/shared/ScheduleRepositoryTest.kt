@@ -327,6 +327,37 @@ class ScheduleRepositoryTest {
         }
 
     @Test
+    fun `trip detail sends the requested stop offset`() =
+        runTest {
+            var seen: String? = "unset"
+            val engine =
+                MockEngine { request ->
+                    seen = request.url.parameters["stopOffset"]
+                    respond(
+                        content = TRIP_JSON,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            val client =
+                HttpClient(engine) {
+                    install(ContentNegotiation) {
+                        json(Json { ignoreUnknownKeys = true })
+                    }
+                }
+            GetTripDetailUseCase(
+                KtorScheduleRepository(client, InMemoryScheduleCache(), clock),
+            )(
+                "xx-aurora",
+                "transit",
+                "aurora:bus1:owl:out",
+                "2026-12-18",
+                1,
+            ).getOrThrow()
+            assertEquals("1", seen)
+        }
+
+    @Test
     fun `trip detail maps published stop times and overnight hours`() =
         runTest {
             val trip =

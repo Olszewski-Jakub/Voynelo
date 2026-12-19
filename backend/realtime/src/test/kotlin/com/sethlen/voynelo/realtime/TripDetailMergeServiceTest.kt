@@ -45,7 +45,7 @@ class TripDetailMergeServiceTest {
                 receivedAt = clock.instant(),
             )
 
-        every { schedule.tripById(any(), any()) } answers {
+        every { schedule.tripById(any(), any(), any()) } answers {
             val id = firstArg<String>()
             val date = secondArg<LocalDate?>() ?: LocalDate.of(2026, 12, 18)
             val external = id.substringAfterLast('/')

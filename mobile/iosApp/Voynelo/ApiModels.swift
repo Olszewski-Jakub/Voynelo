@@ -359,6 +359,39 @@ struct TripDetailResponse: Decodable, Sendable {
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
     let shapeTruncated: Bool?
+
+    func replacingStopTimes(_ stopTimes: [TripStopTime], truncated: Bool) -> TripDetailResponse {
+        TripDetailResponse(
+            id: id,
+            externalId: externalId,
+            routeId: routeId,
+            routeShortName: routeShortName,
+            routeLongName: routeLongName,
+            headsign: headsign,
+            tripShortName: tripShortName,
+            directionId: directionId,
+            serviceId: serviceId,
+            shapeId: shapeId,
+            providerId: providerId,
+            feedId: feedId,
+            snapshotId: snapshotId,
+            timeZone: timeZone,
+            serviceDate: serviceDate,
+            operatesOnServiceDate: operatesOnServiceDate,
+            routeType: routeType,
+            mode: mode,
+            freshness: freshness,
+            provenance: provenance,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            realtimeApplied: realtimeApplied,
+            realtimeStaleRejected: realtimeStaleRejected,
+            stopTimes: stopTimes,
+            stopTimesTruncated: truncated,
+            shape: shape,
+            shapeTruncated: shapeTruncated
+        )
+    }
 }
 
 struct TripStopTime: Decodable, Identifiable, Sendable {
