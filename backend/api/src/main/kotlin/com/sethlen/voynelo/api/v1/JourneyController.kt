@@ -51,7 +51,7 @@ class JourneyController(
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
                 "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. A matched published trip also carries published calendar weekdays and start and end dates when the snapshot has a calendar row. A missing calendar row stays null. Walk legs leave these fields absent. The API does not invent weekdays from calendar exceptions. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
-                "A matched published trip also carries the agency URL when it is http or https. Blank, missing, and other schemes stay null. " +
+                "A matched published trip also carries the agency URL when it is http or https. Blank, missing, and other schemes stay null. A matched published trip also carries published GTFS agency_lang when the stored value is nonblank and has no whitespace. Missing stays null. The API does not invent a language from feed_info. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
     )
@@ -161,6 +161,7 @@ class JourneyController(
             textColor = observation?.textColor,
             agencyName = observation?.agencyName,
             agencyUrl = observation?.agencyUrl,
+            agencyLang = observation?.agencyLang,
             tripShortName = observation?.tripShortName,
             directionId = observation?.directionId,
             fromPickupType = observation?.fromPickupType,
@@ -259,6 +260,8 @@ data class JourneyLegHttp(
     val agencyName: String? = null,
     /** Published agency URL from the matched trip when it is http or https. Blank, missing, and other schemes stay null. */
     val agencyUrl: String? = null,
+    /** Published GTFS agency_lang from the matched trip. Blank, missing, or whitespace stays null. */
+    val agencyLang: String? = null,
     /** Published GTFS trip short name from the matched trip. Blank or missing stays null. */
     val tripShortName: String? = null,
     /** Published GTFS direction of the matched trip. Null when unmatched or omitted. */

@@ -66,6 +66,7 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.textColor).isEqualTo("FFFFFF")
         assertThat(observation?.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
         assertThat(observation?.agencyUrl).isEqualTo("https://example.invalid/aurora")
+        assertThat(observation?.agencyLang).isEqualTo("en")
         assertThat(observation?.tripShortName).isEqualTo("SYN-SA-OUT")
         assertThat(observation?.directionId).isEqualTo(0)
         assertThat(observation?.fromPickupType).isEqualTo(0)
@@ -198,6 +199,29 @@ class JourneyLegObservationServiceTest {
     }
 
     @Test
+    fun `agency language with whitespace stays absent on the planner leg`() {
+        val tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out"
+        every { schedule.tripById(tripId, null) } returns
+            trip(serviceDate = LocalDate.parse("2026-12-19"), freshness = "SCHEDULED")
+        every { merge.tripById(tripId, LocalDate.parse("2026-12-19")) } returns
+            trip(
+                serviceDate = LocalDate.parse("2026-12-19"),
+                freshness = "SCHEDULED",
+                agencyLang = "en IE",
+            )
+
+        val observation =
+            service.observe(
+                canonicalTripId = tripId,
+                startTime = "2026-12-19T09:00:00Z",
+                fromStopId = "aurora:aurora:college-green",
+                toStopId = "aurora:aurora:harbour",
+            )
+
+        assertThat(observation?.agencyLang).isNull()
+    }
+
+    @Test
     fun `identical irish stop name stays absent on the planner leg`() {
         val tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out"
         every { schedule.tripById(tripId, null) } returns
@@ -241,6 +265,7 @@ class JourneyLegObservationServiceTest {
         wheelchairAccessible: Int? = 1,
         bikesAllowed: Int? = 1,
         agencyUrl: String? = "https://example.invalid/aurora",
+        agencyLang: String? = "en",
         serviceException: Int? = 1,
         serviceDays: List<String>? = null,
         serviceStartDate: String? = null,
@@ -270,6 +295,7 @@ class JourneyLegObservationServiceTest {
         textColor = "FFFFFF",
         agencyName = "Aurora Transit (SYNTHETIC DEMO)",
         agencyUrl = agencyUrl,
+        agencyLang = agencyLang,
         blockId = "SYN-BLOCK-B1",
         wheelchairAccessible = wheelchairAccessible,
         bikesAllowed = bikesAllowed,

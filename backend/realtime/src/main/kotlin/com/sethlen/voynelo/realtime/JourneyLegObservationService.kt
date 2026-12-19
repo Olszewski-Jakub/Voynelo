@@ -59,6 +59,7 @@ class JourneyLegObservationService(
             textColor = detail.textColor?.trim()?.takeIf { it.isNotEmpty() },
             agencyName = detail.agencyName?.trim()?.takeIf { it.isNotEmpty() },
             agencyUrl = publishedAgencyUrl(detail.agencyUrl),
+            agencyLang = publishedAgencyLang(detail.agencyLang),
             tripShortName = detail.tripShortName?.trim()?.takeIf { it.isNotEmpty() },
             directionId = detail.directionId,
             fromPickupType = fromStop?.pickupType,
@@ -147,6 +148,8 @@ data class JourneyLegObservation(
     val agencyName: String? = null,
     /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
     val agencyUrl: String? = null,
+    /** Published GTFS agency_lang from the matched trip. Blank, missing, or whitespace stays null. */
+    val agencyLang: String? = null,
     /** Published GTFS trip short name from the matched trip. Blank or missing stays null. */
     val tripShortName: String? = null,
     /** Published GTFS direction of the matched trip. Null when the trip omits it. */
@@ -193,6 +196,13 @@ private fun publishedIrishStopName(stop: TripStopTime?): String? {
 
 /** GTFS timepoint is 0 approximate or 1 exact. Blank, missing, and other values stay unpublished. */
 private fun publishedTimepoint(value: Int?): Int? = value?.takeIf { it == 0 || it == 1 }
+
+/** Publish GTFS agency_lang only when the stored value is nonblank and has no whitespace. */
+private fun publishedAgencyLang(raw: String?): String? {
+    val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (value.any { it.isWhitespace() }) return null
+    return value
+}
 
 /** Publish an agency URL only when the stored value is http or https and has no whitespace. */
 private fun publishedAgencyUrl(raw: String?): String? {

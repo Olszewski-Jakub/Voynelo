@@ -508,6 +508,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let agencyLang = publishedAgencyLang(leg.agencyLang) {
+                                        Text(L10n.format("agency_lang_value", agencyLang))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let tripName = publishedTripShortName(leg.tripShortName) {
                                         Text(tripName)
                                             .font(.caption)

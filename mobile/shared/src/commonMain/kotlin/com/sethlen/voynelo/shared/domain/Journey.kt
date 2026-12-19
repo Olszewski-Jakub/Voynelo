@@ -76,6 +76,7 @@ data class JourneyLeg(
     val textColor: String? = null,
     val agencyName: String? = null,
     val agencyUrl: String? = null,
+    val agencyLang: String? = null,
     val tripShortName: String? = null,
     val directionId: Int? = null,
     val fromPickupType: Int? = null,
