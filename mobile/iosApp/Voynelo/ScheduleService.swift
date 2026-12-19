@@ -92,6 +92,82 @@ struct ScheduleServiceBackend {
         #endif
     }
 
+    func tripDetail(
+        tripId: String,
+        serviceDate: String? = nil,
+        stopOffset: Int = 0,
+        shapeOffset: Int = 0
+    ) async throws -> ScheduleFetchEnvelope<TripDetailResponse> {
+        guard let parts = CanonicalTransitId.parts(of: tripId) else {
+            throw ApiClientError.invalidCanonicalId(tripId)
+        }
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        let useCase = SharedSdkHost.tripDetailFetchUseCase()
+        let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
+            ScheduleIosFacade().tripDetail(
+                useCase: useCase,
+                providerId: parts.providerId,
+                feedId: parts.feedId,
+                externalId: parts.externalId,
+                serviceDate: serviceDate,
+                stopOffset: Int32(stopOffset),
+                shapeOffset: Int32(shapeOffset)
+            ) { payload, error in
+                Self.resumeJSON(
+                    continuation: continuation,
+                    payload: payload,
+                    error: error,
+                    emptyMessage: "Empty trip detail response"
+                )
+            }
+        }
+        return try decode(ScheduleFetchEnvelope<TripDetailResponse>.self, from: jsonPayload)
+        #else
+        let trip = try await VoyneloApiClient.shared.tripDetail( // pragma: allowlist secret
+            tripId: tripId,
+            serviceDate: serviceDate,
+            stopOffset: stopOffset,
+            shapeOffset: shapeOffset
+        )
+        return ScheduleFetchEnvelope(source: .network, fetchedAtEpochMs: 0, data: trip)
+        #endif
+    }
+
+    func stopDetail(
+        stopId: String,
+        routeOffset: Int = 0
+    ) async throws -> ScheduleFetchEnvelope<StopDetailResponse> {
+        guard let parts = CanonicalTransitId.parts(of: stopId) else {
+            throw ApiClientError.invalidCanonicalId(stopId)
+        }
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        let useCase = SharedSdkHost.stopDetailFetchUseCase()
+        let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
+            ScheduleIosFacade().stopDetail(
+                useCase: useCase,
+                providerId: parts.providerId,
+                feedId: parts.feedId,
+                externalId: parts.externalId,
+                routeOffset: Int32(routeOffset)
+            ) { payload, error in
+                Self.resumeJSON(
+                    continuation: continuation,
+                    payload: payload,
+                    error: error,
+                    emptyMessage: "Empty stop detail response"
+                )
+            }
+        }
+        return try decode(ScheduleFetchEnvelope<StopDetailResponse>.self, from: jsonPayload)
+        #else
+        let stop = try await VoyneloApiClient.shared.stopDetail( // pragma: allowlist secret
+            stopId: stopId,
+            routeOffset: routeOffset
+        )
+        return ScheduleFetchEnvelope(source: .network, fetchedAtEpochMs: 0, data: stop)
+        #endif
+    }
+
     func routeDetail(
         routeId: String,
         serviceDate: String? = nil,

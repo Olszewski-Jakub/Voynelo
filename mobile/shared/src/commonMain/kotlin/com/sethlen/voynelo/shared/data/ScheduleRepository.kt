@@ -82,12 +82,34 @@ interface ScheduleRepository {
         shapeOffset: Int = 0,
     ): Result<TripDetail>
 
+    suspend fun tripDetailFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String? = null,
+        stopOffset: Int = 0,
+        shapeOffset: Int = 0,
+    ): Result<ScheduleFetch<TripDetail>> =
+        tripDetail(providerId, feedId, externalId, serviceDate, stopOffset, shapeOffset).map { trip ->
+            ScheduleFetch(trip, ScheduleDataSource.NETWORK, 0L)
+        }
+
     suspend fun stopDetail(
         providerId: String,
         feedId: String,
         externalId: String,
         routeOffset: Int = 0,
     ): Result<StopDetail>
+
+    suspend fun stopDetailFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        routeOffset: Int = 0,
+    ): Result<ScheduleFetch<StopDetail>> =
+        stopDetail(providerId, feedId, externalId, routeOffset).map { stop ->
+            ScheduleFetch(stop, ScheduleDataSource.NETWORK, 0L)
+        }
 
     suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>>
 }
@@ -275,7 +297,18 @@ class KtorScheduleRepository(
         stopOffset: Int,
         shapeOffset: Int,
     ): Result<TripDetail> =
-        try {
+        tripDetailFetch(providerId, feedId, externalId, serviceDate, stopOffset, shapeOffset).map { it.data }
+
+    override suspend fun tripDetailFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        stopOffset: Int,
+        shapeOffset: Int,
+    ): Result<ScheduleFetch<TripDetail>> {
+        val cacheKey = tripDetailCacheKey(providerId, feedId, externalId, serviceDate, stopOffset, shapeOffset)
+        return try {
             val response =
                 client.get("v1/trips/$providerId/$feedId/$externalId") {
                     serviceDate?.let { parameter("serviceDate", it) }
@@ -284,21 +317,35 @@ class KtorScheduleRepository(
                 }
             when {
                 response.status.value == 404 ->
-                    Result.failure(
+                    failureOrCacheTripDetail(
+                        cacheKey,
                         RepositoryException(AppError.NotFound(response.bodyAsText().ifBlank { "Trip not found" })),
                     )
                 !response.status.isSuccess() ->
-                    Result.failure(httpError(response.status.value, response.bodyAsText()))
-                else -> Result.success(response.body())
+                    failureOrCacheTripDetail(cacheKey, httpError(response.status.value, response.bodyAsText()))
+                else -> {
+                    val body = response.body<TripDetail>()
+                    val fetchedAt = clock.now()
+                    cache.putTripDetail(cacheKey, body, fetchedAt)
+                    Result.success(ScheduleFetch(body, ScheduleDataSource.NETWORK, fetchedAt))
+                }
             }
         } catch (ex: SerializationException) {
-            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad trip payload"), ex))
+            failureOrCacheTripDetail(
+                cacheKey,
+                RepositoryException(AppError.Serialization(ex.message ?: "Bad trip payload"), ex),
+            )
         } catch (ex: Throwable) {
             when (ex) {
-                is RepositoryException -> Result.failure(ex)
-                else -> Result.failure(RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex))
+                is RepositoryException -> failureOrCacheTripDetail(cacheKey, ex)
+                else ->
+                    failureOrCacheTripDetail(
+                        cacheKey,
+                        RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex),
+                    )
             }
         }
+    }
 
     override suspend fun stopDetail(
         providerId: String,
@@ -306,28 +353,51 @@ class KtorScheduleRepository(
         externalId: String,
         routeOffset: Int,
     ): Result<StopDetail> =
-        try {
+        stopDetailFetch(providerId, feedId, externalId, routeOffset).map { it.data }
+
+    override suspend fun stopDetailFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        routeOffset: Int,
+    ): Result<ScheduleFetch<StopDetail>> {
+        val cacheKey = stopDetailCacheKey(providerId, feedId, externalId, routeOffset)
+        return try {
             val response =
                 client.get("v1/stops/$providerId/$feedId/$externalId") {
                     parameter("routeOffset", routeOffset)
                 }
             when {
                 response.status.value == 404 ->
-                    Result.failure(
+                    failureOrCacheStopDetail(
+                        cacheKey,
                         RepositoryException(AppError.NotFound(response.bodyAsText().ifBlank { "Stop not found" })),
                     )
                 !response.status.isSuccess() ->
-                    Result.failure(httpError(response.status.value, response.bodyAsText()))
-                else -> Result.success(response.body())
+                    failureOrCacheStopDetail(cacheKey, httpError(response.status.value, response.bodyAsText()))
+                else -> {
+                    val body = response.body<StopDetail>()
+                    val fetchedAt = clock.now()
+                    cache.putStopDetail(cacheKey, body, fetchedAt)
+                    Result.success(ScheduleFetch(body, ScheduleDataSource.NETWORK, fetchedAt))
+                }
             }
         } catch (ex: SerializationException) {
-            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad stop payload"), ex))
+            failureOrCacheStopDetail(
+                cacheKey,
+                RepositoryException(AppError.Serialization(ex.message ?: "Bad stop payload"), ex),
+            )
         } catch (ex: Throwable) {
             when (ex) {
-                is RepositoryException -> Result.failure(ex)
-                else -> Result.failure(RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex))
+                is RepositoryException -> failureOrCacheStopDetail(cacheKey, ex)
+                else ->
+                    failureOrCacheStopDetail(
+                        cacheKey,
+                        RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex),
+                    )
             }
         }
+    }
 
     override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> =
         try {
@@ -424,6 +494,44 @@ class KtorScheduleRepository(
             ?: return Result.failure(error)
         return Result.success(cached.copy(source = source))
     }
+
+    private suspend fun failureOrCacheTripDetail(
+        cacheKey: String,
+        error: RepositoryException,
+    ): Result<ScheduleFetch<TripDetail>> {
+        val cached = cache.getTripDetail(cacheKey) ?: return Result.failure(error)
+        val source = cachePolicy.classifyDepartures(cached.fetchedAtEpochMs, clock.now())
+            ?: return Result.failure(error)
+        return Result.success(cached.copy(source = source))
+    }
+
+    private fun tripDetailCacheKey(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        stopOffset: Int,
+        shapeOffset: Int,
+    ): String =
+        listOf("trip-detail", providerId, feedId, externalId, serviceDate.orEmpty(), stopOffset, shapeOffset)
+            .joinToString("|")
+
+    private suspend fun failureOrCacheStopDetail(
+        cacheKey: String,
+        error: RepositoryException,
+    ): Result<ScheduleFetch<StopDetail>> {
+        val cached = cache.getStopDetail(cacheKey) ?: return Result.failure(error)
+        val source = cachePolicy.classifyDepartures(cached.fetchedAtEpochMs, clock.now())
+            ?: return Result.failure(error)
+        return Result.success(cached.copy(source = source))
+    }
+
+    private fun stopDetailCacheKey(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        routeOffset: Int,
+    ): String = listOf("stop-detail", providerId, feedId, externalId, routeOffset).joinToString("|")
 
     private suspend fun failureOrCacheRouteDetail(
         cacheKey: String,

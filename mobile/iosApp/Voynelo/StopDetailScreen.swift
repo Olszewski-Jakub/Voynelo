@@ -7,6 +7,8 @@ struct StopDetailScreen: View {
     @State private var phase: LoadPhase<StopDetailResponse> = .loading
     @State private var favourites = DeviceFavouritesStore.shared
     @State private var loadingMoreRoutes = false // pragma: allowlist secret
+    @State private var stopSource: ScheduleProvenance = .network
+    @State private var stopFetchedAtEpochMs: Int64 = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -46,6 +48,12 @@ struct StopDetailScreen: View {
         case .content(let stop):
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    if stopSource.isFromCache {
+                        ScheduleProvenanceBannerView(source: stopSource, surface: .stop)
+                        Text(cachedStopTimestampLabel(fetchedAtEpochMs: stopFetchedAtEpochMs, timeZone: stop.timeZone))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(stop.name)
                         .font(.title2.weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
@@ -183,14 +191,24 @@ struct StopDetailScreen: View {
     @MainActor
     private func refresh() async {
         phase = .loading
+        stopSource = .network
+        stopFetchedAtEpochMs = 0
         do {
-            let detail = try await VoyneloApiClient.shared.stopDetail(stopId: stopId) // pragma: allowlist secret
+            let fetch = try await ScheduleService.shared.stopDetail(stopId: stopId)
             loadingMoreRoutes = false // pragma: allowlist secret
-            phase = .content(detail)
+            stopSource = fetch.source
+            stopFetchedAtEpochMs = fetch.fetchedAtEpochMs
+            phase = .content(fetch.data)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
-            phase = .error(error.localizedDescription)
+            let message = error.localizedDescription
+            let offlineHints = ["not connected", "network", "offline", "timed out", "could not connect"]
+            if offlineHints.contains(where: { message.localizedCaseInsensitiveContains($0) }) {
+                phase = .offline(message)
+            } else {
+                phase = .error(message)
+            }
         }
     }
 
@@ -200,10 +218,11 @@ struct StopDetailScreen: View {
         loadingMoreRoutes = true
         defer { loadingMoreRoutes = false } // pragma: allowlist secret
         do {
-            let page = try await VoyneloApiClient.shared.stopDetail(stopId: stopId, routeOffset: current.routes.count) // pragma: allowlist secret
+            let page = try await ScheduleService.shared.stopDetail(stopId: stopId, routeOffset: current.routes.count)
+            noteStopPage(page)
             var seen = Set(current.routes.map(\.id))
             var merged = current.routes
-            for route in page.routes where seen.insert(route.id).inserted {
+            for route in page.data.routes where seen.insert(route.id).inserted {
                 merged.append(route)
             }
             phase = .content(
@@ -222,11 +241,24 @@ struct StopDetailScreen: View {
                     feedId: current.feedId,
                     timeZone: current.timeZone,
                     routes: merged,
-                    routesTruncated: page.routesTruncated == true && merged.count < 10_000
+                    routesTruncated: page.data.routesTruncated == true && merged.count < 10_000
                 )
             )
         } catch {
             // Keep the routes already shown. The truncated note stays so the next page can be retried.
+        }
+    }
+
+    @MainActor
+    private func noteStopPage(_ page: ScheduleFetchEnvelope<StopDetailResponse>) {
+        guard page.source.isFromCache else { return }
+        if page.source == .stale {
+            stopSource = .stale
+        } else if stopSource == .network {
+            stopSource = .cache
+        }
+        if stopFetchedAtEpochMs <= 0 {
+            stopFetchedAtEpochMs = page.fetchedAtEpochMs
         }
     }
 }

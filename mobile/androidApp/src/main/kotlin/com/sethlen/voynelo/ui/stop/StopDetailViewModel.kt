@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetStopDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDetailFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
@@ -26,11 +28,14 @@ sealed interface StopDetailUiState {
         val stop: StopDetail,
         val destinationFavourite: Boolean,
         val loadingMoreRoutes: Boolean = false, // pragma: allowlist secret
+        val fromCache: Boolean = false, // pragma: allowlist secret
+        val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
+        val fetchedAtEpochMs: Long = 0L,
     ) : StopDetailUiState
 }
 
 class StopDetailViewModel(
-    private val getStopDetail: GetStopDetailUseCase,
+    private val getStopDetail: GetStopDetailFetchUseCase,
     private val favouritesRepository: FavouritesRepository,
     private val stopIdRaw: String,
 ) : ViewModel() {
@@ -55,11 +60,14 @@ class StopDetailViewModel(
             }
             _state.value = StopDetailUiState.Loading
             getStopDetail(stopId.providerId, stopId.feedId, stopId.externalId).fold(
-                onSuccess = { stop ->
+                onSuccess = { fetch ->
                     _state.value =
                         StopDetailUiState.Content(
-                            stop = stop,
-                            destinationFavourite = favouritesRepository.isDestinationFavourite(stop.id),
+                            stop = fetch.data,
+                            destinationFavourite = favouritesRepository.isDestinationFavourite(fetch.data.id),
+                            fromCache = fetch.source == ScheduleDataSource.CACHE,
+                            scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+                            fetchedAtEpochMs = fetch.fetchedAtEpochMs,
                         )
                 },
                 onFailure = { throwable ->
@@ -85,13 +93,13 @@ class StopDetailViewModel(
                 onSuccess = { page ->
                     val latest = _state.value as? StopDetailUiState.Content ?: return@fold
                     val seen = latest.stop.routes.map { it.id }.toSet()
-                    val merged = latest.stop.routes + page.routes.filter { it.id !in seen }
+                    val merged = latest.stop.routes + page.data.routes.filter { it.id !in seen }
                     _state.value =
-                        latest.copy(
+                        latest.withStopPage(page).copy(
                             stop =
                                 latest.stop.copy(
                                     routes = merged,
-                                    routesTruncated = page.routesTruncated && merged.size < 10_000,
+                                    routesTruncated = page.data.routesTruncated && merged.size < 10_000,
                                 ),
                             loadingMoreRoutes = false, // pragma: allowlist secret
                         )
@@ -121,10 +129,21 @@ class StopDetailViewModel(
                     lon = lon,
                 )
             }
+            val latest = _state.value as? StopDetailUiState.Content ?: return@launch
             _state.value =
-                content.copy(
+                latest.copy(
                     destinationFavourite = favouritesRepository.isDestinationFavourite(stop.id),
                 )
         }
     }
+}
+
+private fun StopDetailUiState.Content.withStopPage(page: ScheduleFetch<StopDetail>): StopDetailUiState.Content {
+    val cached = page.source == ScheduleDataSource.CACHE || page.source == ScheduleDataSource.STALE
+    if (!cached) return this
+    return copy(
+        fromCache = fromCache || page.source == ScheduleDataSource.CACHE,
+        scheduleCacheStale = scheduleCacheStale || page.source == ScheduleDataSource.STALE,
+        fetchedAtEpochMs = if (fetchedAtEpochMs > 0L) fetchedAtEpochMs else page.fetchedAtEpochMs,
+    )
 }

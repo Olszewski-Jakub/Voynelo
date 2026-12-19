@@ -8,6 +8,8 @@ import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secr
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import kotlinx.serialization.json.Json
 
 class RoomScheduleCache(
@@ -49,6 +51,46 @@ class RoomScheduleCache(
             CachedDeparturesEntity(
                 queryKey = query.cacheKey,
                 payloadJson = json.encodeToString(StopDeparturesResponse.serializer(), response),
+                fetchedAtEpochMs = fetchedAtEpochMs,
+            ),
+        )
+    }
+
+    override suspend fun getTripDetail(cacheKey: String): ScheduleFetch<TripDetail>? {
+        val row = dao.getDepartures(cacheKey) ?: return null
+        val payload = json.decodeFromString(TripDetail.serializer(), row.payloadJson)
+        return ScheduleFetch(payload, ScheduleDataSource.CACHE, row.fetchedAtEpochMs)
+    }
+
+    override suspend fun putTripDetail(
+        cacheKey: String,
+        response: TripDetail,
+        fetchedAtEpochMs: Long,
+    ) {
+        dao.putDepartures(
+            CachedDeparturesEntity(
+                queryKey = cacheKey,
+                payloadJson = json.encodeToString(TripDetail.serializer(), response),
+                fetchedAtEpochMs = fetchedAtEpochMs,
+            ),
+        )
+    }
+
+    override suspend fun getStopDetail(cacheKey: String): ScheduleFetch<StopDetail>? {
+        val row = dao.getDepartures(cacheKey) ?: return null
+        val payload = json.decodeFromString(StopDetail.serializer(), row.payloadJson)
+        return ScheduleFetch(payload, ScheduleDataSource.CACHE, row.fetchedAtEpochMs)
+    }
+
+    override suspend fun putStopDetail(
+        cacheKey: String,
+        response: StopDetail,
+        fetchedAtEpochMs: Long,
+    ) {
+        dao.putDepartures(
+            CachedDeparturesEntity(
+                queryKey = cacheKey,
+                payloadJson = json.encodeToString(StopDetail.serializer(), response),
                 fetchedAtEpochMs = fetchedAtEpochMs,
             ),
         )

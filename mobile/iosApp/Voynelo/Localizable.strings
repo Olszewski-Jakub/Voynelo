@@ -130,6 +130,12 @@
 "route_cache_stale" = "Route schedule cache is stale — reconnect for a fresh snapshot.";
 "route_cache_shown" = "Showing last-fetched route cache — reconnect for a fresh schedule snapshot.";
 "route_cache_fetched_at" = "Cached route fetched at %@ %@";
+"trip_cache_stale" = "Trip schedule cache is stale — reconnect for a fresh snapshot.";
+"trip_cache_shown" = "Showing last-fetched trip cache — reconnect for a fresh schedule snapshot.";
+"trip_cache_fetched_at" = "Cached trip fetched at %@ %@";
+"stop_cache_stale" = "Stop schedule cache is stale — reconnect for a fresh snapshot.";
+"stop_cache_shown" = "Showing last-fetched stop cache — reconnect for a fresh schedule snapshot.";
+"stop_cache_fetched_at" = "Cached stop fetched at %@ %@";
 "nearby_title_short" = "Nearby";
 "loading_nearby" = "Loading nearby stops…";
 "no_stops_nearby" = "No stops nearby";

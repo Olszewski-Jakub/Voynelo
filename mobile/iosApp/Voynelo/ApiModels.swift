@@ -864,6 +864,24 @@ enum ScheduleProvenance: String, Decodable, Sendable {
     }
 }
 
+/// Visible timestamp for a cached trip. A missing fetch time is never invented.
+func cachedTripTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "trip_cache_fetched_at"
+    )
+}
+
+/// Visible timestamp for a cached stop. A missing fetch time is never invented.
+func cachedStopTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "stop_cache_fetched_at"
+    )
+}
+
 /// Visible timestamp for a cached route pattern. A missing fetch time is never invented.
 func cachedRouteTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
     cachedScheduleTimestampLabel(

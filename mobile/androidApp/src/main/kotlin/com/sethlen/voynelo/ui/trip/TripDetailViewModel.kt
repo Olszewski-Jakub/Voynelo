@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetTripDetailFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
@@ -25,11 +27,14 @@ sealed interface TripDetailUiState {
         val trip: TripDetail,
         val loadingMoreStops: Boolean = false, // pragma: allowlist secret
         val loadingMoreShape: Boolean = false, // pragma: allowlist secret
+        val fromCache: Boolean = false, // pragma: allowlist secret
+        val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
+        val fetchedAtEpochMs: Long = 0L,
     ) : TripDetailUiState
 }
 
 class TripDetailViewModel(
-    private val getTripDetail: GetTripDetailUseCase,
+    private val getTripDetail: GetTripDetailFetchUseCase,
     private val tripIdRaw: String,
     serviceDateRaw: String? = null,
 ) : ViewModel() {
@@ -97,7 +102,15 @@ class TripDetailViewModel(
                 tripId.externalId,
                 requestedDate,
             ).fold(
-                onSuccess = { _state.value = TripDetailUiState.Content(it) },
+                onSuccess = { fetch ->
+                    _state.value =
+                        TripDetailUiState.Content(
+                            trip = fetch.data,
+                            fromCache = fetch.source == ScheduleDataSource.CACHE,
+                            scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+                            fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                        )
+                },
                 onFailure = { throwable ->
                     val error = throwable.toAppError()
                     _state.value =
@@ -128,13 +141,13 @@ class TripDetailViewModel(
                 onSuccess = { page ->
                     val latest = _state.value as? TripDetailUiState.Content ?: return@fold
                     val seen = latest.trip.stopTimes.map { it.stopSequence }.toSet()
-                    val merged = latest.trip.stopTimes + page.stopTimes.filter { it.stopSequence !in seen }
+                    val merged = latest.trip.stopTimes + page.data.stopTimes.filter { it.stopSequence !in seen }
                     _state.value =
-                        latest.copy(
+                        latest.withTripPage(page).copy(
                             trip =
                                 latest.trip.copy(
                                     stopTimes = merged,
-                                    stopTimesTruncated = page.stopTimesTruncated && merged.size < 10_000,
+                                    stopTimesTruncated = page.data.stopTimesTruncated && merged.size < 10_000,
                                 ),
                             loadingMoreStops = false, // pragma: allowlist secret
                         )
@@ -166,13 +179,13 @@ class TripDetailViewModel(
                 onSuccess = { page ->
                     val latest = _state.value as? TripDetailUiState.Content ?: return@fold
                     val seen = latest.trip.shape.map { it.sequence }.toSet()
-                    val shape = latest.trip.shape + page.shape.filter { it.sequence !in seen }
+                    val shape = latest.trip.shape + page.data.shape.filter { it.sequence !in seen }
                     _state.value =
-                        latest.copy(
+                        latest.withTripPage(page).copy(
                             trip =
                                 latest.trip.copy(
                                     shape = shape,
-                                    shapeTruncated = page.shapeTruncated && shape.size < 10_000,
+                                    shapeTruncated = page.data.shapeTruncated && shape.size < 10_000,
                                 ),
                             loadingMoreShape = false, // pragma: allowlist secret
                         )
@@ -184,4 +197,14 @@ class TripDetailViewModel(
             )
         }
     }
+}
+
+private fun TripDetailUiState.Content.withTripPage(page: ScheduleFetch<TripDetail>): TripDetailUiState.Content {
+    val cached = page.source == ScheduleDataSource.CACHE || page.source == ScheduleDataSource.STALE
+    if (!cached) return this
+    return copy(
+        fromCache = fromCache || page.source == ScheduleDataSource.CACHE,
+        scheduleCacheStale = scheduleCacheStale || page.source == ScheduleDataSource.STALE,
+        fetchedAtEpochMs = if (fetchedAtEpochMs > 0L) fetchedAtEpochMs else page.fetchedAtEpochMs,
+    )
 }

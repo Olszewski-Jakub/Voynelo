@@ -6,6 +6,8 @@ import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist se
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDetailFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetTripDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetchJson // pragma: allowlist secret
@@ -69,6 +71,54 @@ class ScheduleIosFacade {
                 ),
             ).onSuccess { fetch ->
                 callback(ScheduleFetchJson.encodeDepartures(fetch), null)
+            }.onFailure { throwable ->
+                callback(null, Exception(throwable.toScheduleUserMessage()))
+            }
+        }
+    }
+
+    fun tripDetail(
+        useCase: GetTripDetailFetchUseCase,
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        stopOffset: Int,
+        shapeOffset: Int,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(
+                providerId = providerId,
+                feedId = feedId,
+                externalId = externalId,
+                serviceDate = serviceDate,
+                stopOffset = stopOffset,
+                shapeOffset = shapeOffset,
+            ).onSuccess { fetch ->
+                callback(ScheduleFetchJson.encodeTripDetail(fetch), null)
+            }.onFailure { throwable ->
+                callback(null, Exception(throwable.toScheduleUserMessage()))
+            }
+        }
+    }
+
+    fun stopDetail(
+        useCase: GetStopDetailFetchUseCase,
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        routeOffset: Int,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(
+                providerId = providerId,
+                feedId = feedId,
+                externalId = externalId,
+                routeOffset = routeOffset,
+            ).onSuccess { fetch ->
+                callback(ScheduleFetchJson.encodeStopDetail(fetch), null)
             }.onFailure { throwable ->
                 callback(null, Exception(throwable.toScheduleUserMessage()))
             }

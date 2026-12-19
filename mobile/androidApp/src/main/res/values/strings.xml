@@ -106,6 +106,12 @@
     <string name="route_cache_stale">Route schedule cache is stale — reconnect for a fresh snapshot.</string>
     <string name="route_cache_shown">Showing last-fetched route cache — reconnect for a fresh schedule snapshot.</string>
     <string name="route_cache_fetched_at">Cached route fetched at %1$s %2$s</string>
+    <string name="trip_cache_stale">Trip schedule cache is stale — reconnect for a fresh snapshot.</string>
+    <string name="trip_cache_shown">Showing last-fetched trip cache — reconnect for a fresh schedule snapshot.</string>
+    <string name="trip_cache_fetched_at">Cached trip fetched at %1$s %2$s</string>
+    <string name="stop_cache_stale">Stop schedule cache is stale — reconnect for a fresh snapshot.</string>
+    <string name="stop_cache_shown">Showing last-fetched stop cache — reconnect for a fresh schedule snapshot.</string>
+    <string name="stop_cache_fetched_at">Cached stop fetched at %1$s %2$s</string>
     <string name="nearby_title">Nearby stops</string>
     <string name="loading_nearby">Loading nearby stops…</string>
     <string name="no_stops_nearby">No stops nearby</string>

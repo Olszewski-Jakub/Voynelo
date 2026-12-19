@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopRouteHit // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -88,6 +90,9 @@ fun StopDetailScreen(
                     stop = ui.stop,
                     destinationFavourite = ui.destinationFavourite,
                     loadingMoreRoutes = ui.loadingMoreRoutes,
+                    fromCache = ui.fromCache,
+                    scheduleCacheStale = ui.scheduleCacheStale,
+                    fetchedAtEpochMs = ui.fetchedAtEpochMs,
                     onOpenDepartures = onOpenDepartures,
                     onOpenRoute = onOpenRoute,
                     onToggleDestination = viewModel::toggleDestination,
@@ -103,6 +108,9 @@ private fun StopDetailContent(
     stop: StopDetail,
     destinationFavourite: Boolean,
     loadingMoreRoutes: Boolean,
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
     onOpenDepartures: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     onToggleDestination: () -> Unit,
@@ -115,6 +123,7 @@ private fun StopDetailContent(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
     ) {
+        CachedStopHonesty(fromCache, scheduleCacheStale, fetchedAtEpochMs, stop.timeZone)
         Text(stop.name, style = MaterialTheme.typography.headlineSmall)
         Text(
             stop.id,
@@ -240,6 +249,34 @@ private fun RouteRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun CachedStopHonesty(
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
+    timeZone: String?,
+) {
+    if (!fromCache && !scheduleCacheStale) return
+    if (scheduleCacheStale) {
+        OfflineBanner(message = stringResource(R.string.stop_cache_stale))
+    } else {
+        OfflineBanner(message = stringResource(R.string.stop_cache_shown))
+    }
+    val stopFetched = stringResource(R.string.stop_cache_fetched_at)
+    val timestamp =
+        cachedScheduleTimestampLabel(
+            fetchedAtEpochMs,
+            timeZone,
+            scheduleCopy().copy(cacheFetched = { formatted, zone -> stopFetched.format(formatted, zone) }),
+        )
+    Text(
+        timestamp,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
 }
 
 @Composable

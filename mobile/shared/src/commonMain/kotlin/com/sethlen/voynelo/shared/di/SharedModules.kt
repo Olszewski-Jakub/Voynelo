@@ -31,6 +31,8 @@ import com.sethlen.voynelo.shared.domain.GetRouteDetailFetchUseCase // pragma: a
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDetailFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetTripDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
@@ -70,7 +72,9 @@ fun sharedModule(apiConfig: ApiConfig): Module =
         single { GetRouteDeparturesUseCase(get()) }
         single { GetRouteDeparturesFetchUseCase(get()) }
         single { GetTripDetailUseCase(get()) }
+        single { GetTripDetailFetchUseCase(get()) }
         single { GetStopDetailUseCase(get()) }
+        single { GetStopDetailFetchUseCase(get()) }
         single<JourneyRepository> { KtorJourneyRepository(get()) }
         single { PlanJourneyUseCase(get()) }
         single<RealtimeRepository> { KtorRealtimeRepository(get()) }

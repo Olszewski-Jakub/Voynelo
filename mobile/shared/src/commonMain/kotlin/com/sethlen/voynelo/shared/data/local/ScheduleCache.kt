@@ -8,6 +8,8 @@ import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secr
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 
 /**
  * Last-fetched offline cache for nearby stops and stop departures.
@@ -27,6 +29,22 @@ interface ScheduleCache {
     suspend fun putDepartures(
         query: DeparturesQuery,
         response: StopDeparturesResponse,
+        fetchedAtEpochMs: Long,
+    )
+
+    suspend fun getTripDetail(cacheKey: String): ScheduleFetch<TripDetail>?
+
+    suspend fun putTripDetail(
+        cacheKey: String,
+        response: TripDetail,
+        fetchedAtEpochMs: Long,
+    )
+
+    suspend fun getStopDetail(cacheKey: String): ScheduleFetch<StopDetail>?
+
+    suspend fun putStopDetail(
+        cacheKey: String,
+        response: StopDetail,
         fetchedAtEpochMs: Long,
     )
 
@@ -57,6 +75,8 @@ class InMemoryScheduleCache : ScheduleCache {
 
     private val nearby = linkedMapOf<String, Entry<NearbyStopsResponse>>()
     private val departures = linkedMapOf<String, Entry<StopDeparturesResponse>>()
+    private val tripDetails = linkedMapOf<String, Entry<TripDetail>>()
+    private val stopDetails = linkedMapOf<String, Entry<StopDetail>>()
     private val routeDetails = linkedMapOf<String, Entry<RouteDetail>>()
     private val routeDepartures = linkedMapOf<String, Entry<RouteDeparturesResponse>>()
 
@@ -84,6 +104,32 @@ class InMemoryScheduleCache : ScheduleCache {
         fetchedAtEpochMs: Long,
     ) {
         departures[query.cacheKey] = Entry(response, fetchedAtEpochMs)
+    }
+
+    override suspend fun getTripDetail(cacheKey: String): ScheduleFetch<TripDetail>? {
+        val entry = tripDetails[cacheKey] ?: return null
+        return ScheduleFetch(entry.value, ScheduleDataSource.CACHE, entry.fetchedAtEpochMs)
+    }
+
+    override suspend fun putTripDetail(
+        cacheKey: String,
+        response: TripDetail,
+        fetchedAtEpochMs: Long,
+    ) {
+        tripDetails[cacheKey] = Entry(response, fetchedAtEpochMs)
+    }
+
+    override suspend fun getStopDetail(cacheKey: String): ScheduleFetch<StopDetail>? {
+        val entry = stopDetails[cacheKey] ?: return null
+        return ScheduleFetch(entry.value, ScheduleDataSource.CACHE, entry.fetchedAtEpochMs)
+    }
+
+    override suspend fun putStopDetail(
+        cacheKey: String,
+        response: StopDetail,
+        fetchedAtEpochMs: Long,
+    ) {
+        stopDetails[cacheKey] = Entry(response, fetchedAtEpochMs)
     }
 
     override suspend fun getRouteDetail(cacheKey: String): ScheduleFetch<RouteDetail>? {
@@ -115,6 +161,8 @@ class InMemoryScheduleCache : ScheduleCache {
     override suspend fun clear() {
         nearby.clear()
         departures.clear()
+        tripDetails.clear()
+        stopDetails.clear()
         routeDetails.clear()
         routeDepartures.clear()
     }

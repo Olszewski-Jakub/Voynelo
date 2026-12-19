@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — route screens timestamp a cached route and timetable <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — trip and stop screens timestamp a cached detail <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Trip and stop cache timestamps:** Trip detail and stop detail now fall back to the last successful fetch when the network fails. Each cached page is keyed by id, service date where the trip has one, and page offset, so a later stop-time, shape, or serving-route page cannot reuse an earlier page. Android and iOS trip and stop screens show a cache or stale banner and the fetch timestamp when the detail came from cache. A missing fetch time stays unavailable. Live Aurora overnight trip on 2026-12-19 is `SCHEDULED` with 4 stops, and College Green lists B1 and T1. Shared unit tests 86 PASS. Android unit tests 71 PASS. `assembleDebug` PASS. Shared iOS simulator compile PASS. Catalogs 671/671. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Route cache timestamps:** Route detail and route timetables now fall back to the last successful fetch when the network fails. Each cached page is keyed by route, service date, and page offsets, so a later page cannot reuse an earlier page. Android and iOS route screens show a cache or stale banner and the fetch timestamp when the route or timetable came from cache. A missing fetch time stays unavailable and is never invented. A failed fetch with no usable cache still says the timetable could not be loaded. Live Aurora B1 on 2026-12-19 returns 4 patterns and timetable rows cancelled `09:00:00` and Night Owl `23:45:00`. Shared unit tests 84 PASS. Android unit tests 70 PASS. `assembleDebug` PASS. Shared iOS simulator compile PASS. Catalogs 665/665. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Favourite route and destination departures:** Favourite route rows load the published route timetable, keep only remaining departures for the current agency date, and show the next headsign, time, and freshness. A cached timetable shows its fetch timestamp. A failed fetch says the departure is unavailable and does not invent one. A favourite destination with a stop id shows the same remaining-departure caption as a favourite stop. Route timetables now fall back to the last successful fetch when the network fails. Saturday 2026-12-19 15:53 Europe/Dublin B1 timetable is cancelled `09:00:00` and Night Owl `23:45:00`; the remaining row is the Night Owl. Shared unit tests 83 PASS. Android unit tests 69 PASS. `assembleDebug` PASS. Catalogs 662/662. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Route pattern stop paging:** `GET /v1/routes/{id}` accepts `stopOffset` from 0 to 10000 and returns at most 400 stop calls on each pattern. `stopsTruncated` stays true when later stops remain. Android and iOS route screens can load the next page for that pattern and keep the stops and shape already shown. Live Aurora B1 on 2026-12-19 starts the Saturday pattern at College Green, Trinity Gate, and Harbour Terminal. `stopOffset=1` starts at Trinity Gate, sequence 2. `stopOffset=10001` returns 400. `GtfsScheduleIT` 8 PASS. Shared unit tests 81 PASS. Android unit tests 68 PASS. `assembleDebug` PASS. Catalogs 662/662. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
@@ -113,6 +114,13 @@ Updated: 19 December 2026 (Europe/Dublin) — route screens timestamp a cached r
 
 | Gate | Result |
 | --- | --- |
+| `ScheduleRepositoryTest` (trip and stop cache) | PASS — 30 tests, 0 failures; trip and stop detail fall back to cache and a later offset does not reuse the first page |
+| `TripDetailViewModelTest` (trip cache) | PASS — 4 tests, 0 failures; a cached trip keeps fetch time `1700000000000` |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (trip and stop cache) | PASS — shared 86 / Android 71, 0 failures |
+| `:shared:compileKotlinIosSimulatorArm64` (trip and stop cache) | PASS — shared iOS facade compiled |
+| `scripts/check-string-catalogs.sh` (trip and stop cache) | PASS — 671 Android keys and 671 iOS keys |
+| `scripts/check-ios-pbxproj.sh` (trip and stop cache) | PASS — 32 Swift sources registered |
+| iOS `xcodebuild` / Android emulator UI (trip and stop cache) | NOT RUN — Linux agent has no Xcode or Android emulator |
 | `ScheduleRepositoryTest` (route cache) | PASS — 28 tests, 0 failures; route detail falls back to cache and a later offset does not reuse the first page |
 | `RouteDetailViewModelTest` (route cache) | PASS — 3 tests, 0 failures; a cached route and timetable keep fetch time `1700000000000` |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (route cache) | PASS — shared 84 / Android 70, 0 failures |

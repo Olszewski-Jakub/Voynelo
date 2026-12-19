@@ -2,7 +2,8 @@ package com.sethlen.voynelo // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetTripDetailFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
@@ -44,7 +45,7 @@ class TripDetailViewModelTest {
         val repository = FakeTripSchedule()
         val vm =
             TripDetailViewModel(
-                getTripDetail = GetTripDetailUseCase(repository),
+                getTripDetail = GetTripDetailFetchUseCase(repository),
                 tripIdRaw = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
                 serviceDateRaw = "2026-12-18",
             )
@@ -62,7 +63,7 @@ class TripDetailViewModelTest {
         val repository = FakeTripSchedule()
         val vm =
             TripDetailViewModel(
-                getTripDetail = GetTripDetailUseCase(repository),
+                getTripDetail = GetTripDetailFetchUseCase(repository),
                 tripIdRaw = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
                 serviceDateRaw = "2026-12-18",
             )
@@ -81,7 +82,7 @@ class TripDetailViewModelTest {
         repository.truncateFirstPage = true
         val vm =
             TripDetailViewModel(
-                getTripDetail = GetTripDetailUseCase(repository),
+                getTripDetail = GetTripDetailFetchUseCase(repository),
                 tripIdRaw = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
                 serviceDateRaw = "2026-12-19",
             )
@@ -97,9 +98,26 @@ class TripDetailViewModelTest {
         assertTrue(!loaded.trip.stopTimesTruncated)
         assertTrue(!loaded.loadingMoreStops)
     }
+
+    @Test
+    fun cachedTripKeepsTheFetchTimestamp() {
+        val repository = FakeTripSchedule(cached = true)
+        val vm =
+            TripDetailViewModel(
+                getTripDetail = GetTripDetailFetchUseCase(repository),
+                tripIdRaw = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
+                serviceDateRaw = "2026-12-18",
+            )
+        val state = vm.state.value as TripDetailUiState.Content
+        assertTrue(state.fromCache)
+        assertEquals(1_700_000_000_000L, state.fetchedAtEpochMs)
+        assertEquals("2026-12-18", state.trip.serviceDate)
+    }
 }
 
-private class FakeTripSchedule : ScheduleRepository {
+private class FakeTripSchedule(
+    private val cached: Boolean = false, // pragma: allowlist secret
+) : ScheduleRepository {
     var lastServiceDate: String? = null
     var lastStopOffset: Int = 0
     var queryCount: Int = 0
@@ -169,6 +187,22 @@ private class FakeTripSchedule : ScheduleRepository {
             ),
         )
     }
+
+    override suspend fun tripDetailFetch(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+        stopOffset: Int,
+        shapeOffset: Int,
+    ): Result<ScheduleFetch<TripDetail>> =
+        tripDetail(providerId, feedId, externalId, serviceDate, stopOffset, shapeOffset).map { trip ->
+            ScheduleFetch(
+                trip,
+                if (cached) ScheduleDataSource.CACHE else ScheduleDataSource.NETWORK,
+                if (cached) 1_700_000_000_000L else 0L,
+            )
+        }
 
     private fun stop(
         id: String,

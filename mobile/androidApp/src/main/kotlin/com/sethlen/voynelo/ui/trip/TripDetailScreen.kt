@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -105,6 +107,9 @@ fun TripDetailScreen(
                         trip = ui.trip,
                         loadingMoreStops = ui.loadingMoreStops,
                         loadingMoreShape = ui.loadingMoreShape,
+                        fromCache = ui.fromCache,
+                        scheduleCacheStale = ui.scheduleCacheStale,
+                        fetchedAtEpochMs = ui.fetchedAtEpochMs,
                         onOpenStop = onOpenStop,
                         onOpenRoute = onOpenRoute,
                         onLoadMoreStops = viewModel::loadMoreStops,
@@ -113,6 +118,34 @@ fun TripDetailScreen(
             }
         }
     }
+}
+
+@Composable
+private fun CachedTripHonesty(
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
+    timeZone: String?,
+) {
+    if (!fromCache && !scheduleCacheStale) return
+    if (scheduleCacheStale) {
+        OfflineBanner(message = stringResource(R.string.trip_cache_stale))
+    } else {
+        OfflineBanner(message = stringResource(R.string.trip_cache_shown))
+    }
+    val tripFetched = stringResource(R.string.trip_cache_fetched_at)
+    val timestamp =
+        cachedScheduleTimestampLabel(
+            fetchedAtEpochMs,
+            timeZone,
+            scheduleCopy().copy(cacheFetched = { formatted, zone -> tripFetched.format(formatted, zone) }),
+        )
+    Text(
+        timestamp,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
 }
 
 @Composable
@@ -151,6 +184,9 @@ private fun TripDetailContent(
     trip: TripDetail,
     loadingMoreStops: Boolean,
     loadingMoreShape: Boolean,
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     onLoadMoreStops: () -> Unit,
@@ -164,6 +200,7 @@ private fun TripDetailContent(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
     ) {
+        CachedTripHonesty(fromCache, scheduleCacheStale, fetchedAtEpochMs, trip.timeZone)
         Text(
             listOfNotNull(trip.routeShortName, trip.headsign).joinToString(" · ").ifBlank { trip.externalId },
             style = MaterialTheme.typography.headlineSmall,

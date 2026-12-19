@@ -9,6 +9,8 @@ struct TripDetailScreen: View {
     @State private var dateError: String?
     @State private var loadingMoreShape = false // pragma: allowlist secret
     @State private var loadingMoreStops = false // pragma: allowlist secret
+    @State private var tripSource: ScheduleProvenance = .network
+    @State private var tripFetchedAtEpochMs: Int64 = 0
 
     init(tripId: String, serviceDate: String? = nil) {
         self.tripId = tripId
@@ -80,6 +82,12 @@ struct TripDetailScreen: View {
         case .content(let trip):
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    if tripSource.isFromCache {
+                        ScheduleProvenanceBannerView(source: tripSource, surface: .trip)
+                        Text(cachedTripTimestampLabel(fetchedAtEpochMs: tripFetchedAtEpochMs, timeZone: trip.timeZone))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(trip.headsign ?? trip.routeLongName ?? trip.externalId)
                         .font(.title2.weight(.semibold))
                     labeled(L10n.t("label_canonical_id"), trip.id)
@@ -247,16 +255,26 @@ struct TripDetailScreen: View {
             }
         }
         phase = .loading
+        tripSource = .network
+        tripFetchedAtEpochMs = 0
         do {
-            let detail = try await VoyneloApiClient.shared.tripDetail( // pragma: allowlist secret
+            let fetch = try await ScheduleService.shared.tripDetail(
                 tripId: tripId,
                 serviceDate: requested.isEmpty ? nil : requested
             )
-            phase = .content(detail)
+            tripSource = fetch.source
+            tripFetchedAtEpochMs = fetch.fetchedAtEpochMs
+            phase = .content(fetch.data)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
-            phase = .error(error.localizedDescription)
+            let message = error.localizedDescription
+            let offlineHints = ["not connected", "network", "offline", "timed out", "could not connect"]
+            if offlineHints.contains(where: { message.localizedCaseInsensitiveContains($0) }) {
+                phase = .offline(message)
+            } else {
+                phase = .error(message)
+            }
         }
     }
 
@@ -268,17 +286,18 @@ struct TripDetailScreen: View {
         defer { loadingMoreStops = false } // pragma: allowlist secret
         do {
             let requested = tripDate.trimmingCharacters(in: .whitespacesAndNewlines)
-            let page = try await VoyneloApiClient.shared.tripDetail( // pragma: allowlist secret
+            let page = try await ScheduleService.shared.tripDetail(
                 tripId: tripId,
                 serviceDate: requested.isEmpty ? nil : requested,
                 stopOffset: shown.count
             )
+            noteTripPage(page)
             var seen = Set(shown.map(\.stopSequence))
             var merged = shown
-            for stop in page.stopTimes ?? [] where seen.insert(stop.stopSequence).inserted {
+            for stop in page.data.stopTimes ?? [] where seen.insert(stop.stopSequence).inserted {
                 merged.append(stop)
             }
-            let truncated = page.stopTimesTruncated == true && merged.count < 10_000
+            let truncated = page.data.stopTimesTruncated == true && merged.count < 10_000
             phase = .content(current.replacingStopTimes(merged, truncated: truncated))
         } catch {
             // Keep the stops already shown. The truncated note stays so the next page can be retried.
@@ -293,20 +312,34 @@ struct TripDetailScreen: View {
         defer { loadingMoreShape = false } // pragma: allowlist secret
         do {
             let requested = tripDate.trimmingCharacters(in: .whitespacesAndNewlines)
-            let page = try await VoyneloApiClient.shared.tripDetail( // pragma: allowlist secret
+            let page = try await ScheduleService.shared.tripDetail(
                 tripId: tripId,
                 serviceDate: requested.isEmpty ? nil : requested,
                 shapeOffset: shown.count
             )
+            noteTripPage(page)
             var seen = Set(shown.map(\.sequence))
             var merged = shown
-            for point in page.shape ?? [] where seen.insert(point.sequence).inserted {
+            for point in page.data.shape ?? [] where seen.insert(point.sequence).inserted {
                 merged.append(point)
             }
-            let truncated = page.shapeTruncated == true && merged.count < 10_000
+            let truncated = page.data.shapeTruncated == true && merged.count < 10_000
             phase = .content(current.replacingShape(merged, truncated: truncated))
         } catch {
             // Keep the shape points already shown.
+        }
+    }
+
+    @MainActor
+    private func noteTripPage(_ page: ScheduleFetchEnvelope<TripDetailResponse>) {
+        guard page.source.isFromCache else { return }
+        if page.source == .stale {
+            tripSource = .stale
+        } else if tripSource == .network {
+            tripSource = .cache
+        }
+        if tripFetchedAtEpochMs <= 0 {
+            tripFetchedAtEpochMs = page.fetchedAtEpochMs
         }
     }
 }
