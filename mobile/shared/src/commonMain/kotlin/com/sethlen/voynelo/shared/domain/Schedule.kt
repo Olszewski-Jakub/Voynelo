@@ -77,6 +77,7 @@ data class NearbyNextDeparture(
 fun nearbyNextDepartureLabel(
     stop: NearbyStop,
     copy: ScheduleCopy = ScheduleCopy(),
+    nowEpochMs: Long? = null,
 ): String {
     val next = stop.nextDeparture ?: return copy.noRemainingDeparture
     val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
@@ -85,17 +86,33 @@ fun nearbyNextDepartureLabel(
         (next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() })
             ?.let { " · $it" }
             .orEmpty()
-    val countdown =
-        when {
-            next.minutesUntil <= 0 -> copy.due
-            next.minutesUntil == 1 -> copy.inOneMinute
-            else -> copy.inMinutes(next.minutesUntil)
-        }
+    val countdown = departureCountdownLabel(nearbyCountdownMinutes(next, nowEpochMs), copy)
     if (next.freshness.equals("CANCELLED", ignoreCase = true)) {
         return "$route$mode$headsign · ${copy.cancelledWord} · ${next.departureTime} · ${copy.cancelledStatus}"
     }
     val delay = departureDelayLabel(next.delaySeconds, copy)?.let { " · $it" }.orEmpty()
-    return "$route$mode$headsign · $countdown · ${next.departureTime}$delay · ${next.freshness}"
+    val countdownPart = countdown?.let { " · $it" }.orEmpty()
+    return "$route$mode$headsign$countdownPart · ${next.departureTime}$delay · ${next.freshness}"
+}
+
+/** Nearby countdown from the official instant when one is published, otherwise the API minute count. */
+fun nearbyCountdownMinutes(
+    next: NearbyNextDeparture,
+    nowEpochMs: Long?,
+): Int? {
+    val hasInstant =
+        !next.estimatedDepartureAt.isNullOrBlank() || !next.plannedDepartureAt.isNullOrBlank()
+    if (nowEpochMs != null && hasInstant) {
+        return departureCountdownMinutes(
+            freshness = next.freshness,
+            plannedDepartureAt = next.plannedDepartureAt,
+            estimatedDepartureAt = next.estimatedDepartureAt,
+            nowEpochMs = nowEpochMs,
+        )
+    }
+    if (next.freshness.equals("CANCELLED", ignoreCase = true)) return null
+    if (next.minutesUntil > 90) return null
+    return next.minutesUntil.coerceAtLeast(0)
 }
 
 /** Official delay copy. Null or zero delay stays absent; never invented. */

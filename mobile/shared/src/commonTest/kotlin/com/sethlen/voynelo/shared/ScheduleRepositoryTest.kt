@@ -14,6 +14,7 @@ import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowli
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerLegCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.plannerIntermediateCountdownMinutes // pragma: allowlist secret
@@ -166,6 +167,27 @@ class ScheduleRepositoryTest {
         assertEquals(
             "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · SCHEDULED",
             com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(withNext), // pragma: allowlist secret
+        )
+
+        val timed =
+            withNext.copy(
+                nextDeparture =
+                    withNext.nextDeparture?.copy(
+                        plannedDepartureAt = "2026-12-19T23:45:00Z",
+                        minutesUntil = 40,
+                    ),
+            )
+        assertEquals(
+            "B1 · BUS · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · SCHEDULED",
+            nearbyNextDepartureLabel(timed, nowEpochMs = 1797723900000L - 12 * 60_000L),
+        )
+        assertEquals(
+            "B1 · BUS · Harbour Night Owl (>24:00) · 23:45:00 · SCHEDULED",
+            nearbyNextDepartureLabel(timed, nowEpochMs = 1797723900000L - 120 * 60_000L),
+        )
+        assertEquals(
+            "B1 · BUS · Harbour Night Owl (>24:00) · 23:45:00 · SCHEDULED",
+            nearbyNextDepartureLabel(withNext.copy(nextDeparture = withNext.nextDeparture?.copy(minutesUntil = 120))),
         )
         val delayed =
             withNext.copy(

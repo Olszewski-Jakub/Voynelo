@@ -121,19 +121,44 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
     let publishedStopHead = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let head = publishedHead.isEmpty ? publishedStopHead : publishedHead
     let headsign = head.isEmpty ? "" : " · \(head)"
-    let countdown: String
-    if next.minutesUntil <= 0 {
-        countdown = L10n.t("nearby_due")
-    } else if next.minutesUntil == 1 {
-        countdown = L10n.t("nearby_in_one_min")
-    } else {
-        countdown = L10n.format("nearby_in_minutes", next.minutesUntil)
-    }
     if next.freshness.uppercased() == "CANCELLED" {
         return "\(route)\(mode)\(headsign) · \(L10n.t("nearby_cancelled_word")) · \(next.departureTime) · CANCELLED"
     }
+    let countdown = nearbyCountdownLabel(next).map { " · \($0)" } ?? ""
     let delay = departureDelayLabel(next.delaySeconds).map { " · \($0)" } ?? ""
-    return "\(route)\(mode)\(headsign) · \(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
+    return "\(route)\(mode)\(headsign)\(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
+}
+
+func nearbyCountdownLabel(_ next: NearbyNextDeparture, now: Date = Date()) -> String? {
+    let estimated = next.estimatedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let planned = next.plannedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let minutes: Int?
+    if !estimated.isEmpty || !planned.isEmpty {
+        if next.freshness.uppercased() == "CANCELLED" {
+            minutes = nil
+        } else {
+            let raw = !estimated.isEmpty ? estimated : planned
+            if let instant = parsePublishedInstant(raw) {
+                let delta = instant.timeIntervalSince(now)
+                if delta < 0 {
+                    minutes = nil
+                } else {
+                    let value = Int(delta / 60)
+                    minutes = value > 90 ? nil : value
+                }
+            } else {
+                minutes = nil
+            }
+        }
+    } else if next.minutesUntil > 90 {
+        minutes = nil
+    } else {
+        minutes = max(next.minutesUntil, 0)
+    }
+    guard let minutes else { return nil }
+    if minutes <= 0 { return L10n.t("nearby_due") }
+    if minutes == 1 { return L10n.t("nearby_in_one_min") }
+    return L10n.format("nearby_in_minutes", minutes)
 }
 
 func departureDelayLabel(_ delaySeconds: Int?) -> String? {

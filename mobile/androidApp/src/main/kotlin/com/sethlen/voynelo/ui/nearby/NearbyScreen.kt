@@ -845,7 +845,7 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            val nextDepartureLabel = nearbyNextDepartureLabel(stop, scheduleCopy())
+            val nextDepartureLabel = nearbyNextDepartureLabel(stop, scheduleCopy(), System.currentTimeMillis())
             Text(
                 nextDepartureLabel,
                 style = MaterialTheme.typography.bodyMedium,
@@ -987,7 +987,7 @@ private fun NearbyStopRow(
             nearbyBikesLabel(stop, scheduleCopy()),
             nearbyServiceExceptionLabel(stop, scheduleCopy()),
             publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
-            nearbyNextDepartureLabel(stop, scheduleCopy()),
+            nearbyNextDepartureLabel(stop, scheduleCopy(), System.currentTimeMillis()),
         ).joinToString(", ")
     Row(
         modifier =
@@ -1160,7 +1160,7 @@ private fun NearbyStopRow(
                 )
             }
             Text(
-                nearbyNextDepartureLabel(stop, scheduleCopy()),
+                nearbyNextDepartureLabel(stop, scheduleCopy(), System.currentTimeMillis()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
