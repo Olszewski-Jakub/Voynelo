@@ -17,8 +17,8 @@ All published ports bind to loopback only. They are not public internet endpoint
 | Service | Compose file | Host binding | Container port | Notes |
 | --- | --- | --- | --- | --- |
 | PostGIS | `compose.yaml` | `127.0.0.1:${DB_PORT:-5432}` | `5432` | Private local DB; override via `DB_*` env | <!-- pragma: allowlist secret -->
-| OTP (opt-in profile `otp`) | `compose.yaml` | `127.0.0.1:8081` | `8080` | Start only with `--profile otp` after graph build | <!-- pragma: allowlist secret -->
-| API (`make stack`) | `compose.yaml` (`api`) | host network; process binds `127.0.0.1:8080` | `8080` | Preferred local stack with PostGIS | <!-- pragma: allowlist secret -->
+| OTP (profile `otp`) | `compose.yaml` | `127.0.0.1:8081` | `8080` | Started by `make stack` after the Aurora graph exists | <!-- pragma: allowlist secret -->
+| API (`make stack`) | `compose.yaml` (`api`) | host network; process binds `127.0.0.1:8080` | `8080` | Preferred local stack with PostGIS and Aurora OTP | <!-- pragma: allowlist secret -->
 | Backend (legacy optional) | `compose.backend.yaml` | `127.0.0.1:8080` | `8080` | Dev smoke only; prefer `compose.yaml` `api` | <!-- pragma: allowlist secret -->
 
 Confirmation test: `ComposeLocalhostPortsTest` asserts every DB/OTP/backend publish <!-- pragma: allowlist secret -->
@@ -85,11 +85,12 @@ Rules:
 make bootstrap
 make dev          # PostGIS on loopback only; OTP not started
 make test         # backend + shared KMP + Android unit
+make stack        # PostGIS + Aurora OTP + API; synthetic graph, live NTA off
 make smoke        # synthetic Aurora path
 make down
 ```
 
-OTP (optional):
+OTP (manual, if not using `make stack`):
 
 ```bash
 make build-otp-graph-aurora

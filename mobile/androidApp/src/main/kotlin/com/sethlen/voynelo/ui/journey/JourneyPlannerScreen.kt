@@ -52,8 +52,8 @@ fun JourneyPlannerScreen(
                     .fillMaxSize(),
         ) {
             Text(
-                "Plans use POST /v1/journeys/plan against the synthetic OTP graph when available. " +
-                    "Itineraries are never fabricated client-side.",
+                "Plans use POST /v1/journeys/plan against the synthetic Aurora OTP graph when the local stack has it loaded. " +
+                    "This is demo routing, not Ireland or live NTA. Itineraries are never fabricated client-side.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(

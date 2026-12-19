@@ -102,8 +102,9 @@ Idempotence was checked by running `bash .cursor/base-install.sh` twice, `bash .
 ```bash
 cp -n .env.example .env   # set DB_PASSWORD if empty
 make bootstrap
-make stack                # docker compose up -d --build postgis api
+make stack                # PostGIS + Aurora OTP + API; builds the synthetic graph if missing
 # API uses host networking so it can reach PostGIS on 127.0.0.1 without widening DB binds. <!-- pragma: allowlist secret -->
+# OTP stays on loopback 127.0.0.1:8081. The graph is Aurora demo routing, not Ireland.
 curl -fsS http://127.0.0.1:8080/actuator/health <!-- pragma: allowlist secret -->
 ```
 

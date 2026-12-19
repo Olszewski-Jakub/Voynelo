@@ -8,8 +8,8 @@ Pinned image: `opentripplanner/opentripplanner:2.10.0`
 - Aurora tiny-graph configs: `infra/otp/aurora/`
 - Synthetic OSM: `fixtures/synthetic/aurora/osm/aurora-tiny.osm` (~4 KiB, not Geofabrik) <!-- pragma: allowlist secret -->
 - Routine `make dev` / `.cursor/start.sh` does **not** start OTP or download OSM
-- Enable with Compose profile **after** building a graph:
-  `make build-otp-graph-aurora && docker compose --profile otp up otp`
+- `make stack` builds the synthetic Aurora graph if missing, starts Compose profile `otp`, and sets `VOYNELO_OTP_ENABLED=true` on the API <!-- pragma: allowlist secret -->
+- Manual enable remains: `make build-otp-graph-aurora && docker compose --profile otp up otp` with `VOYNELO_OTP_ENABLED=true` on the API <!-- pragma: allowlist secret -->
 
 ## Aurora tiny graph (Phase 3 / T3-OTP)
 

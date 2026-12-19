@@ -2,7 +2,8 @@
 # Credentials below are development-only defaults for the private fixture database. # pragma: allowlist secret
 # They are not production secrets. Override with DB_USER, DB_PASSWORD, DB_NAME, or DB_PORT. # pragma: allowlist secret
 # `api` runs the Spring Boot backend against PostGIS with synthetic fixtures by default. # pragma: allowlist secret
-# The otp profile is opt-in. Starting it does not download OSM or build a graph; run make build-otp-graph-aurora first.
+# `make stack` builds the synthetic Aurora OTP graph if missing, starts the otp profile, and enables the adapter. # pragma: allowlist secret
+# Bare `docker compose up api` leaves OTP disabled. OTP is not an Ireland graph and does not enable live NTA.
 
 name: voynelo # pragma: allowlist secret
 
@@ -54,6 +55,7 @@ services:
       VOYNELO_REGION_CONFIG_DIR: /app/config/regions # pragma: allowlist secret
       VOYNELO_REALTIME_EVALUATION_INSTANT: ${VOYNELO_REALTIME_EVALUATION_INSTANT:-2024-12-16T16:00:30Z} # pragma: allowlist secret
       OTP_BASE_URL: ${OTP_BASE_URL:-http://127.0.0.1:8081} # pragma: allowlist secret
+      VOYNELO_OTP_ENABLED: ${VOYNELO_OTP_ENABLED:-false} # pragma: allowlist secret
       # Ireland GTFS one-shot loads large uncompressed tables; keep heap explicit.
       JAVA_TOOL_OPTIONS: ${API_JAVA_OPTS:--Xmx4G} # pragma: allowlist secret
     volumes:

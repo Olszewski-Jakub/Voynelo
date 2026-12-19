@@ -7,8 +7,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.http.MediaType
 import org.springframework.stereotype.Component
+import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
+import java.net.http.HttpClient
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -26,8 +29,12 @@ class OpenTripPlannerRoutingEngine(
     private val objectMapper: ObjectMapper,
 ) : RoutingEngine {
     private val log = LoggerFactory.getLogger(javaClass)
+    // OTP 2.10 / Grizzly does not complete Java's default h2c upgrade and then
+    // times out while reading the GraphQL POST body. Stay on HTTP/1.1.
     private val client =
         restClientBuilder
+            .clone()
+            .requestFactory(otpHttp11RequestFactory(properties))
             .baseUrl(properties.baseUrl.trimEnd('/'))
             .build()
 
@@ -89,6 +96,17 @@ class OpenTripPlannerRoutingEngine(
             JourneyPlanResult.Unavailable("OTP plan request failed: ${ex.message}")
         }
     }
+}
+
+internal fun otpHttp11RequestFactory(properties: OpenTripPlannerProperties): JdkClientHttpRequestFactory {
+    val httpClient =
+        HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofMillis(properties.connectTimeoutMs))
+            .build()
+    val factory = JdkClientHttpRequestFactory(httpClient)
+    factory.setReadTimeout(Duration.ofMillis(properties.readTimeoutMs))
+    return factory
 }
 
 @Component

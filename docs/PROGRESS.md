@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — mobile vehicle feeds prefer a loaded default-region provider <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — local stack plans journeys on the Aurora OTP graph <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Local journey planning:** `make stack` builds the synthetic Aurora OTP graph if missing, starts Compose profile `otp` on loopback `:8081`, and enables the API adapter. `POST /v1/journeys/plan` returns real OTP itineraries or `NO_ROUTE`. The OTP client stays on HTTP/1.1 because OTP 2.10 times out on Java's default h2c upgrade. This is demo routing, not an Ireland graph. Live NTA polling stays off. `make dev` still starts PostGIS only.
 - **Mobile vehicle feed selection:** Live vehicles prefer a loaded `ie.nta` GTFS-RT feed and otherwise fall back to the labelled Aurora demo. Nearby maps do not overlay Aurora vehicles on operator stops. Ireland still has no configured service-alerts feed; alerts stay labelled Aurora demo.
 - **Mobile schedule honesty:** Nearby/search copy follows published provider ids. Fixed College Green / Harbour pins stay labelled as demo origins, not GPS. Aurora/`xx-*` results keep the synthetic pack caption; `ie.nta` results are published operator schedule, not live NTA.
 - **Default-region nearby/search:** When any published snapshot exists for providers in `VOYNELO_REGION` (default `ie`), nearby and search return only those providers. Otherwise they fall back to other published snapshots, including the labelled Aurora demo. Canonical route/stop lookups stay unscoped. <!-- pragma: allowlist secret -->
@@ -90,6 +91,12 @@ Updated: 19 December 2026 (Europe/Dublin) — mobile vehicle feeds prefer a load
 | Mobile vehicle feed selection unit | PASS — `RealtimeFeedProbeTest` (2), `VehiclesViewModelTest` (4), `NearbyViewModelTest` (10) |
 | Default Compose vehicle feeds | PASS — `ie.nta` vehicle-positions unloaded (`UNKNOWN`); Aurora demo feed `LIVE_OPERATOR` with 1 GPS vehicle |
 | iOS `xcodebuild` (vehicle feed selection) | NOT RUN on Linux — deferred to macOS CI |
+| `:routing:test` HTTP/1.1 OTP client | PASS — `OpenTripPlannerHttp11Test` posts GraphQL without an h2c upgrade |
+| `make stack` + journey plan | PASS — readiness OTP UP; Saturday 09:00Z College Green → Harbour returned WALK and BUS B1; London OD returned `NO_ROUTE`; nearby still `xx-aurora.transit` |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| Android `:androidApp:assembleDebug` (Plan copy) | PASS |
+| iOS `xcodebuild` (Plan copy) | NOT RUN on Linux — deferred to macOS CI |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers
 
@@ -112,4 +119,5 @@ Updated: 19 December 2026 (Europe/Dublin) — mobile vehicle feeds prefer a load
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Hold merge to main / deploy until human approval
+2. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph
+3. Hold merge to main / deploy until human approval

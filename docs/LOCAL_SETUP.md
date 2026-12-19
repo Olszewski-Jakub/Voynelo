@@ -16,13 +16,15 @@ Full toolchain pins: `docs/ENVIRONMENT.md`.
 
 ```bash
 make bootstrap
-make stack          # PostGIS + API (compose.yaml)
+make stack          # PostGIS + Aurora OTP + API (compose.yaml)
 curl -fsS http://127.0.0.1:8080/actuator/health <!-- pragma: allowlist secret -->
 ```
 
 - API listens on loopback `:8080` only (`SERVER_ADDRESS=127.0.0.1` with host networking).
 - On Linux agent VMs the API service uses host networking so it can reach PostGIS published on `127.0.0.1` without widening DB binds. <!-- pragma: allowlist secret -->
-- OTP is optional: `docker compose --profile otp up` after `make build-otp-graph-aurora`.
+- `make stack` builds the synthetic Aurora OTP graph when `data/graphs/aurora/graph.obj` is missing, serves it on loopback `:8081`, and enables `VOYNELO_OTP_ENABLED`. Plans are demo routing, not an Ireland graph. <!-- pragma: allowlist secret -->
+- `make dev` still starts PostGIS only and does not start OTP.
+- Bare `docker compose up api` leaves OTP disabled; journey plan then returns `UNAVAILABLE`.
 
 Stop: `make down`.
 

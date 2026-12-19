@@ -30,7 +30,7 @@ struct JourneyPlannerScreen: View {
             .tint(VoyneloColors.accent) // pragma: allowlist secret
             .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
             .accessibilityHint("Requests itineraries from \(from.label) to \(to.label)")
-            Text("Uses real OTP itineraries when the backend routing engine is available. Never invents legs.")
+            Text("Uses real OTP itineraries from the synthetic Aurora graph when the local stack has it loaded. Not Ireland routing and not live NTA. Never invents legs.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
