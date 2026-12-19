@@ -327,6 +327,7 @@ class ScheduleRepositoryTest {
             assertEquals("BUS", route.mode)
             assertEquals(1, route.directions.size)
             assertEquals("2026-12-18", route.serviceDate)
+            assertEquals("Europe/Dublin", route.timeZone)
             assertEquals("Harbour via Trinity", route.directions.first().headsign)
             assertEquals("08:00:00", route.directions.first().stops.first().departureTime)
             assertEquals("2026-12-18T08:00:00Z", route.directions.first().stops.first().plannedDepartureAt)
@@ -1093,6 +1094,7 @@ class ScheduleRepositoryTest {
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111",
               "serviceDate": "2026-12-18",
+              "timeZone": "Europe/Dublin",
               "directions": [
                 {
                   "directionId": 0,

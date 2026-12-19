@@ -151,6 +151,9 @@ fun RouteDetailScreen(
                     route.serviceDate?.let {
                         Text(stringResource(R.string.service_date_named, it), style = MaterialTheme.typography.bodySmall)
                     }
+                    route.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+                        Text(stringResource(R.string.timezone_value, zone), style = MaterialTheme.typography.bodySmall)
+                    }
                     RouteTimetable(
                         timetable = ui.timetable,
                         serviceDate = route.serviceDate,

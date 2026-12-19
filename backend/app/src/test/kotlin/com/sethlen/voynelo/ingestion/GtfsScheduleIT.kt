@@ -169,6 +169,7 @@ class GtfsScheduleIT {
                 jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1") }
                 jsonPath("$.routeType") { value(3) }
                 jsonPath("$.mode") { value("BUS") }
+                jsonPath("$.timeZone") { value("Europe/Dublin") }
                 jsonPath("$.directions.length()") { value(greaterThan(0)) }
                 jsonPath("$.directions[0].stops.length()") { value(greaterThan(0)) }
                 jsonPath("$.directions[0].shape.length()") { value(greaterThan(1)) }

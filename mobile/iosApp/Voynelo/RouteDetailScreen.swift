@@ -118,6 +118,9 @@ struct RouteDetailScreen: View {
                     if let serviceDate = route.serviceDate, !serviceDate.isEmpty {
                         labeled(L10n.t("label_service_date"), serviceDate)
                     }
+                    if let timeZone = route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                        labeled(L10n.t("label_timezone"), timeZone)
+                    }
 
                     if routeSource.isFromCache {
                         ScheduleProvenanceBannerView(source: routeSource, surface: .route)
