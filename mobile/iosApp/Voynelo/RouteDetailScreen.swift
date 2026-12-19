@@ -197,6 +197,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
+                            if let provenance = publishedProvenanceLabel(row.provenance) {
+                                Text(provenance)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let platform = publishedPlatformLabel(row.platformCode) {
                                 Text(platform)
                                     .font(.caption2)

@@ -210,6 +210,11 @@ struct StopDeparturesScreen: View {
                     .foregroundStyle(.secondary)
                     .accessibilityLabel(caption)
             }
+            if let provenance = publishedProvenanceLabel(row.provenance) {
+                Text(provenance)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

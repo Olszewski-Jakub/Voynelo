@@ -41,6 +41,7 @@ import com.sethlen.voynelo.shared.domain.FavouriteStopBoard // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
@@ -322,6 +323,13 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface,
     )
+    publishedProvenanceLabel(board.next?.provenance, scheduleCopy())?.let { provenance ->
+        Text(
+            provenance,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedPlatformLabel(board.platformCode, scheduleCopy())?.let { platform ->
         Text(
             platform,
@@ -371,6 +379,13 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface,
     )
+    publishedProvenanceLabel(board.next?.provenance, scheduleCopy())?.let { provenance ->
+        Text(
+            provenance,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedPlatformLabel(board.platformCode, scheduleCopy())?.let { platform ->
         Text(
             platform,

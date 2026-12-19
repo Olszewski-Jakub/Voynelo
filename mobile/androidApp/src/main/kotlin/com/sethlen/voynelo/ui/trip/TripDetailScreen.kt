@@ -30,6 +30,7 @@ import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -336,6 +337,14 @@ private fun TripDetailContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 16.dp),
         )
+        publishedProvenanceLabel(trip.provenance, scheduleCopy())?.let { provenance ->
+            Text(
+                provenance,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         trip.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
             Text(
                 stringResource(

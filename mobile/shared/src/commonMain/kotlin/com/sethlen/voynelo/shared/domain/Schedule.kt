@@ -140,6 +140,12 @@ fun publishedPlatformLabel(
     copy: ScheduleCopy = ScheduleCopy(),
 ): String? = platformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.platform(it) }
 
+/** Published data-origin token. Blank or missing provenance stays absent. */
+fun publishedProvenanceLabel(
+    provenance: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = provenance?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.provenance(it) }
+
 @Serializable
 data class StopDetail(
     val id: String,

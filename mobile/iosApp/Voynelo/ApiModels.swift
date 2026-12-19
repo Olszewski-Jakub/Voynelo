@@ -146,6 +146,11 @@ func publishedPlatformLabel(_ platformCode: String?) -> String? {
     return platform.isEmpty ? nil : L10n.format("platform_named", platform)
 }
 
+func publishedProvenanceLabel(_ provenance: String?) -> String? {
+    let token = provenance?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return token.isEmpty ? nil : L10n.format("provenance_named", token)
+}
+
 /// Current-day boards hide departures already past in the agency timezone.
 /// A board for another service date stays a full-day timetable.
 func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date()) -> StopDeparturesResponse {

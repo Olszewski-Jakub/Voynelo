@@ -23,6 +23,7 @@ data class ScheduleCopy(
         "Planned $planned · estimated $estimated"
     },
     val platform: (String) -> String = { code -> "Platform $code" },
+    val provenance: (String) -> String = { token -> "Source $token" },
     val cacheUnavailable: String = "Cache timestamp unavailable",
     val cacheFetched: (String, String) -> String = { formatted, zone ->
         "Cached departures fetched at $formatted $zone"

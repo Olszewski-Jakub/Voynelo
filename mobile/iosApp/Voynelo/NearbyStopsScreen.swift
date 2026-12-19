@@ -394,6 +394,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
+                    if let provenance = publishedProvenanceLabel(stop.nextDeparture?.provenance) {
+                        Text(provenance)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                     if let platform = nearbyPlatformLabel(stop) {
                         Text(platform)
                             .font(.caption)
@@ -456,6 +461,11 @@ struct NearbyStopsScreen: View {
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
+                        if let provenance = publishedProvenanceLabel(stop.nextDeparture?.provenance) {
+                            Text(provenance)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                         if let platform = nearbyPlatformLabel(stop) {
                             Text(platform)
                                 .font(.caption)
@@ -468,7 +478,7 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(
-                [stop.name, L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyPlatformLabel(stop), nearbyNextDepartureLabel(stop)]
+                [stop.name, L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyPlatformLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )

@@ -66,6 +66,11 @@ class ScheduleRepositoryTest {
             "Platform CG1",
             com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(stop.copy(platformCode = "CG1")), // pragma: allowlist secret
         )
+        assertEquals(null, com.sethlen.voynelo.shared.domain.publishedProvenanceLabel("  ")) // pragma: allowlist secret
+        assertEquals(
+            "Source gtfs-schedule",
+            com.sethlen.voynelo.shared.domain.publishedProvenanceLabel("gtfs-schedule"), // pragma: allowlist secret
+        )
         val withNext =
             stop.copy(
                 nextDeparture =

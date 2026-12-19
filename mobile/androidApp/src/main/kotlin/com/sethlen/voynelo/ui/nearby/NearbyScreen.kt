@@ -62,6 +62,7 @@ import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -648,6 +649,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy())?.let { provenance ->
+                Text(
+                    provenance,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             nearbyPlatformLabel(stop, scheduleCopy())?.let { platform ->
                 Text(
                     platform,
@@ -732,6 +740,7 @@ private fun NearbyStopRow(
             stop.name,
             metresAway,
             nearbyPlatformLabel(stop, scheduleCopy()),
+            publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
             nearbyNextDepartureLabel(stop, scheduleCopy()),
         ).joinToString(", ")
     Row(
@@ -772,6 +781,13 @@ private fun NearbyStopRow(
                         stop.nextDeparture?.receivedAt?.takeIf { it.isNotBlank() }
                             ?: stringResource(R.string.freshness_unknown).lowercase(),
                     ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy())?.let { provenance ->
+                Text(
+                    provenance,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

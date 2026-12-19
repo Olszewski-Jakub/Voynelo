@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
@@ -346,12 +347,13 @@ private fun DepartureRow(
     val openTripLabel = stringResource(R.string.open_trip_timetable_action)
     val departsLabel = stringResource(R.string.departs_label, timeLabel)
     val freshnessLabel = freshness.catalogLabel()
+    val provenanceLabel = publishedProvenanceLabel(departure.provenance, scheduleCopy())
     val rowDescription =
         if (freshness == FreshnessKind.CANCELLED) {
             stringResource(R.string.departures_row_cancelled_a11y, title, timeLabel)
         } else {
             stringResource(R.string.departures_row_a11y, title, departsLabel, freshnessLabel)
-        }
+        }.let { base -> provenanceLabel?.let { "$base · $it" } ?: base }
     Row(
         modifier =
             Modifier
@@ -377,6 +379,14 @@ private fun DepartureRow(
             departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt, scheduleCopy())?.let { caption ->
                 Text(
                     caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            provenanceLabel?.let { provenance ->
+                Text(
+                    provenance,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp),

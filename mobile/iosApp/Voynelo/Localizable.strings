@@ -578,6 +578,7 @@
 "estimated_named" = "Estimated %@";
 "planned_estimated" = "Planned %@ · estimated %@";
 "platform_named" = "Platform %@";
+"provenance_named" = "Source %@";
 "plan_board_platform" = "Board platform %@";
 "plan_alight_platform" = "Alight platform %@";
 "cache_timestamp_unavailable" = "Cache timestamp unavailable";

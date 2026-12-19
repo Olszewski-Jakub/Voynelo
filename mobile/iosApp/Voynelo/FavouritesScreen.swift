@@ -306,6 +306,11 @@ struct FavouritesScreen: View {
                 ?? next.routeId
             Text(L10n.format("favourite_next_departure", headsign, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
+            if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
+                Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let platform = publishedPlatformLabel(board?.platformCode) {
                 Text(platform)
                     .font(.caption)
@@ -320,6 +325,11 @@ struct FavouritesScreen: View {
             Text(L10n.t("nearby_no_remaining"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
+                Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let platform = publishedPlatformLabel(board?.platformCode) {
                 Text(platform)
                     .font(.caption)
@@ -350,6 +360,11 @@ struct FavouritesScreen: View {
                 ?? next.routeId
             Text(L10n.format("favourite_next_departure", route, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
+            if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
+                Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let platform = publishedPlatformLabel(board?.platformCode) {
                 Text(platform)
                     .font(.caption)
@@ -364,6 +379,11 @@ struct FavouritesScreen: View {
             Text(L10n.t("nearby_no_remaining"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
+                Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let platform = publishedPlatformLabel(board?.platformCode) {
                 Text(platform)
                     .font(.caption)
