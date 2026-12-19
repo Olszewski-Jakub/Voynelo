@@ -261,8 +261,8 @@ struct RouteDeparturesResponse: Decodable, Sendable {
     let timeZone: String
     let freshness: String
     let departures: [ScheduledDeparture]
-    let sourceTimestamp: String?
-    let receivedAt: String?
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
 }
 
 // MARK: - Search
