@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — labelled demo delay and cancellation on current boards <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — catalogued network, HTTP, and parse error details <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Network, HTTP, and parse error details:** Android and iOS now show catalog copy for known client fallbacks such as network failure, unknown error, and unreadable payloads. HTTP error bodies that publish a `message` field show that message instead of the raw JSON. Long or unreadable bodies become a catalog sentence. Platform network messages that are not a known fallback stay visible. ViewModel tests still assert the English source errors.
 - **Labelled demo delay and cancellation on current boards:** Aurora trip-update packs omit `start_date`, so the labelled +180s delay on `aurora:bus1:wd:out` and the cancellation of `aurora:bus1:sa:out` apply on the service dates those trips run. Vehicle-position `start_date` values stay unchanged. A current Friday Trinity board now shows the weekday trip as `LIVE_OPERATOR` with delay 180 and an estimated departure. A current Saturday Trinity board shows the Saturday trip as `CANCELLED` and keeps the later Night Owl `SCHEDULED`. Nearby next departure after the morning Saturday trip has passed remains the Night Owl. March 2026 boards still merge the same labelled states. Live NTA polling stays off.
 - **Settings privacy, capability warnings, and invalid ids:** Android Settings now maps the local-favourites privacy sentence and capability-unavailable warnings onto English catalog strings. Not-found and unknown screen errors also pass through the catalog mapper, including invalid stop, trip, and route ids. ViewModel tests still assert the English source strings.
 - **Coverage, capability, and fallback notes:** Android Settings now maps the live coverage and Ireland capability notes onto English catalog strings, and maps the empty-coverage message. Favourites load errors use the same mapping. Android and iOS also map the unloaded GTFS-RT polling, missing-GPS, and disruptions-unavailable notes. ViewModel tests still assert the English source strings. Provider attribution and licence-status tokens stay as published config metadata.
@@ -73,6 +74,16 @@ Updated: 19 December 2026 (Europe/Dublin) — labelled demo delay and cancellati
 
 | Gate | Result |
 | --- | --- |
+| `scripts/check-string-catalogs.sh` (error details) | PASS — 613 Android keys and 613 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (error details) | PASS — shared 59 / Android 54, 0 failures |
+| `PublishedErrorMessageTest` (error details) | PASS — API JSON `message` extracted; plain text and invalid JSON unchanged |
+| APK resource dump (error details) | PASS — debug APK contains `error_detail_server`, `error_detail_parse`, `invalid_canonical_id`, and `plan_unexpected_status` |
+| Live API 404 body (error details) | PASS — missing Aurora stop returned JSON with `message` `Stop 'xx-aurora.transit/schedules/aurora:missing-stop' not found` |
+| `scripts/check-ios-pbxproj.sh` (error details) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (error details) | PASS — no leaks |
+| iOS `xcodebuild` (error details) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (error details) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `make pack-aurora-gtfsrt` + `make validate-aurora-gtfsrt` (current-board demo RT) | PASS — trip-update entities omit `start_date`; stale header still old |
 | `:realtime:test` `GtfsRtFeedParserTest` `DeparturesMergeServiceTest` (current-board demo RT) | PASS — parsed start dates null; weekday delay 180; Saturday cancel leaves the overnight row `SCHEDULED`; stale pack still rejected |
 | `:app:test` `GtfsRtDeparturesIT` (current-board demo RT) | PASS — March 2026 delay and cancellation still merge; stale rejection and vehicle/alert checks unchanged |

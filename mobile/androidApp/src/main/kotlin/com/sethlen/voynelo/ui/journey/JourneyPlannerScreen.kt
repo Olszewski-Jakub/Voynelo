@@ -326,7 +326,7 @@ private fun JourneyResult(
         else ->
             ErrorView(
                 title = stringResource(R.string.plan_unexpected),
-                message = "status=${ui.response.status} reason=${ui.response.reason}",
+                message = stringResource(R.string.plan_unexpected_status, ui.response.status, ui.response.reason.orEmpty()),
                 onRetry = null,
                 modifier = modifier,
             )

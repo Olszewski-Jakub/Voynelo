@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.sethlen.voynelo.R // pragma: allowlist secret
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -115,7 +116,7 @@ private fun StateMessage(
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            body,
+            localizedKnownCopy(body),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),

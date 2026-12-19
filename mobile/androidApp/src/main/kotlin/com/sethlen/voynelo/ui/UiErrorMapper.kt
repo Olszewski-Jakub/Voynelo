@@ -8,12 +8,12 @@ import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 @Composable
 fun AppError.toUserMessage(): String =
     when (this) {
-        is AppError.Network -> stringResource(R.string.error_offline_unreachable, message)
-        is AppError.Offline -> stringResource(R.string.error_offline, message)
-        is AppError.Http -> stringResource(R.string.error_http, status, message)
-        is AppError.NotFound -> localizedKnownCopy(message)
-        is AppError.Serialization -> stringResource(R.string.error_parse, message)
-        is AppError.Unknown -> localizedKnownCopy(message)
+        is AppError.Network -> stringResource(R.string.error_offline_unreachable, displayNetworkDetail(message))
+        is AppError.Offline -> stringResource(R.string.error_offline, displayNetworkDetail(message))
+        is AppError.Http -> stringResource(R.string.error_http, status, displayHttpDetail(message))
+        is AppError.NotFound -> displayHttpDetail(message)
+        is AppError.Serialization -> stringResource(R.string.error_parse, displayParseDetail(message))
+        is AppError.Unknown -> localizedKnownCopy(extractPublishedErrorMessage(message))
     }
 
 fun AppError.isOffline(): Boolean = this is AppError.Network || this is AppError.Offline

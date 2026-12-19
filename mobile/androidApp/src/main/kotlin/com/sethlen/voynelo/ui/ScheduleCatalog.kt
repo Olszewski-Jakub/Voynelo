@@ -217,6 +217,85 @@ fun localizedKnownCopy(raw: String): String {
             stringResource(R.string.invalid_trip_id, trimmed.removePrefix("Invalid trip id: "))
         trimmed.startsWith("Invalid route id: ") ->
             stringResource(R.string.invalid_route_id, trimmed.removePrefix("Invalid route id: "))
+        trimmed.startsWith("Invalid canonical id: ") ->
+            stringResource(R.string.invalid_canonical_id, trimmed.removePrefix("Invalid canonical id: "))
+        trimmed == "Network failure" -> stringResource(R.string.error_detail_network_failure)
+        trimmed == "Unknown error" -> stringResource(R.string.error_detail_unknown)
+        trimmed == "Not found" || trimmed == "Not Found" -> stringResource(R.string.error_detail_not_found)
+        trimmed == "Resource not found" -> stringResource(R.string.error_detail_resource_not_found)
+        trimmed == "Invalid request" || trimmed == "Bad Request" -> stringResource(R.string.error_detail_invalid_request)
+        trimmed == "Unexpected server error" || trimmed == "Internal Server Error" ->
+            stringResource(R.string.error_detail_unexpected_server)
+        trimmed == "Invalid server response" -> stringResource(R.string.error_invalid_response)
+        trimmed == "The server returned an error." -> stringResource(R.string.error_detail_server)
+        trimmed == "The response could not be read." -> stringResource(R.string.error_detail_parse)
+        trimmed.startsWith("Bad ") && trimmed.endsWith(" payload") -> stringResource(R.string.error_detail_parse)
+        trimmed.startsWith("{") -> {
+            val extracted = extractPublishedErrorMessage(trimmed)
+            if (extracted != trimmed) localizedKnownCopy(extracted) else stringResource(R.string.error_detail_server)
+        }
         else -> raw
     }
+}
+
+fun extractPublishedErrorMessage(raw: String): String {
+    val trimmed = raw.trim()
+    if (!trimmed.startsWith("{")) return trimmed
+    val key = "\"message\""
+    val keyAt = trimmed.indexOf(key)
+    if (keyAt < 0) return trimmed
+    var index = keyAt + key.length
+    while (index < trimmed.length && trimmed[index].isWhitespace()) index++
+    if (index >= trimmed.length || trimmed[index] != ':') return trimmed
+    index++
+    while (index < trimmed.length && trimmed[index].isWhitespace()) index++
+    if (index >= trimmed.length || trimmed[index] != '"') return trimmed
+    index++
+    val message = StringBuilder()
+    while (index < trimmed.length) {
+        val char = trimmed[index]
+        if (char == '\\' && index + 1 < trimmed.length) {
+            message.append(trimmed[index + 1])
+            index += 2
+            continue
+        }
+        if (char == '"') {
+            val extracted = message.toString().trim()
+            return extracted.ifEmpty { trimmed }
+        }
+        message.append(char)
+        index++
+    }
+    return trimmed
+}
+
+@Composable
+fun displayNetworkDetail(raw: String): String {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty() || trimmed == "Network failure") {
+        return stringResource(R.string.error_detail_network_failure)
+    }
+    return localizedKnownCopy(trimmed)
+}
+
+@Composable
+fun displayHttpDetail(raw: String): String {
+    val extracted = extractPublishedErrorMessage(raw)
+    if (extracted.isEmpty() || extracted.startsWith("{") || extracted.length > 180) {
+        return stringResource(R.string.error_detail_server)
+    }
+    return localizedKnownCopy(extracted)
+}
+
+@Composable
+fun displayParseDetail(raw: String): String {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty() ||
+        (trimmed.startsWith("Bad ") && trimmed.endsWith(" payload")) ||
+        trimmed.length > 160 ||
+        trimmed.startsWith("{")
+    ) {
+        return stringResource(R.string.error_detail_parse)
+    }
+    return localizedKnownCopy(trimmed)
 }

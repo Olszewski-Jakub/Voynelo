@@ -604,4 +604,15 @@
     <string name="invalid_stop_id">Invalid stop id: %1$s</string>
     <string name="invalid_trip_id">Invalid trip id: %1$s</string>
     <string name="invalid_route_id">Invalid route id: %1$s</string>
+    <string name="invalid_canonical_id">Invalid canonical id: %1$s</string>
+    <string name="error_detail_network_failure">Network failure</string>
+    <string name="error_detail_unknown">Unknown error</string>
+    <string name="error_detail_not_found">Not found</string>
+    <string name="error_detail_resource_not_found">Resource not found</string>
+    <string name="error_detail_invalid_request">Invalid request</string>
+    <string name="error_detail_unexpected_server">Unexpected server error</string>
+    <string name="error_detail_server">The server returned an error.</string>
+    <string name="error_detail_parse">The response could not be read.</string>
+    <string name="error_invalid_response">Invalid server response</string>
+    <string name="plan_unexpected_status">status=%1$s %2$s</string>
 </resources>

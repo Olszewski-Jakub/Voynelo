@@ -237,18 +237,18 @@ enum ApiClientError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidCanonicalId(let id):
-            return "Invalid canonical id: \(id)"
+            return L10n.format("invalid_canonical_id", id)
         case .invalidResponse:
-            return "Invalid server response"
+            return L10n.t("error_invalid_response")
         case .httpStatus(let code, let message):
             if let message, !message.isEmpty {
-                return "HTTP \(code): \(message)"
+                return L10n.format("error_http", code, displayHttpDetail(message))
             }
-            return "HTTP \(code)"
-        case .decoding(let error):
-            return "Could not decode response (\(error.localizedDescription))"
+            return L10n.format("error_http", code, L10n.t("error_detail_server"))
+        case .decoding:
+            return L10n.format("error_parse", L10n.t("error_detail_parse"))
         case .transport(let error):
-            return error.localizedDescription
+            return L10n.format("error_offline_unreachable", displayNetworkDetail(error.localizedDescription))
         }
     }
 

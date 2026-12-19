@@ -210,7 +210,7 @@ struct NearbyStopsScreen: View {
                 }
             }
         case .failed(let message):
-            Text(L10n.format("nearby_location_failed_detail", message))
+            Text(L10n.format("nearby_location_failed_detail", localizedKnownCopy(message)))
                 .font(.caption2)
                 .foregroundStyle(.orange)
         }

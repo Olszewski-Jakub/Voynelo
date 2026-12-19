@@ -356,7 +356,7 @@ struct JourneyPlannerScreen: View {
         default:
             ErrorStateView(
                 title: L10n.t("plan_unexpected"),
-                message: "status=\(response.status) \(response.reason ?? "")",
+                message: L10n.format("plan_unexpected_status", response.status, response.reason ?? ""),
                 retry: { Task { await plan() } }
             )
         }

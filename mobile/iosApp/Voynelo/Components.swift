@@ -200,7 +200,73 @@ func localizedKnownCopy(_ raw: String) -> String {
     if trimmed.hasPrefix("Invalid route id: ") {
         return L10n.format("invalid_route_id", String(trimmed.dropFirst("Invalid route id: ".count)))
     }
+    if trimmed.hasPrefix("Invalid canonical id: ") {
+        return L10n.format("invalid_canonical_id", String(trimmed.dropFirst("Invalid canonical id: ".count)))
+    }
+    if trimmed == "Network failure" { return L10n.t("error_detail_network_failure") }
+    if trimmed == "Unknown error" { return L10n.t("error_detail_unknown") }
+    if trimmed == "Not found" || trimmed == "Not Found" { return L10n.t("error_detail_not_found") }
+    if trimmed == "Resource not found" { return L10n.t("error_detail_resource_not_found") }
+    if trimmed == "Invalid request" || trimmed == "Bad Request" { return L10n.t("error_detail_invalid_request") }
+    if trimmed == "Unexpected server error" || trimmed == "Internal Server Error" {
+        return L10n.t("error_detail_unexpected_server")
+    }
+    if trimmed == "Invalid server response" { return L10n.t("error_invalid_response") }
+    if trimmed == "The server returned an error." { return L10n.t("error_detail_server") }
+    if trimmed == "The response could not be read." { return L10n.t("error_detail_parse") }
+    if trimmed.hasPrefix("Bad "), trimmed.hasSuffix(" payload") { return L10n.t("error_detail_parse") }
+    if trimmed.hasPrefix("{") {
+        let extracted = extractPublishedErrorMessage(trimmed)
+        if extracted != trimmed {
+            return localizedKnownCopy(extracted)
+        }
+        return L10n.t("error_detail_server")
+    }
     return raw
+}
+
+func extractPublishedErrorMessage(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard trimmed.hasPrefix("{"),
+          let data = trimmed.data(using: .utf8),
+          let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let message = object["message"] as? String
+    else {
+        return trimmed
+    }
+    let cleaned = message.trimmingCharacters(in: .whitespacesAndNewlines)
+    return cleaned.isEmpty ? trimmed : cleaned
+}
+
+func displayNetworkDetail(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty || trimmed == "Network failure" {
+        return L10n.t("error_detail_network_failure")
+    }
+    return localizedKnownCopy(trimmed)
+}
+
+func displayHttpDetail(_ raw: String) -> String {
+    let extracted = extractPublishedErrorMessage(raw)
+    if extracted.isEmpty || extracted.hasPrefix("{") || extracted.count > 180 {
+        return L10n.t("error_detail_server")
+    }
+    return localizedKnownCopy(extracted)
+}
+
+func localizedErrorMessage(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.hasPrefix("HTTP "), let separator = trimmed.range(of: ": ") {
+        let statusText = String(trimmed[trimmed.index(trimmed.startIndex, offsetBy: 5)..<separator.lowerBound])
+        if let status = Int(statusText) {
+            let detail = String(trimmed[separator.upperBound...])
+            return L10n.format("error_http", status, displayHttpDetail(detail))
+        }
+    }
+    if trimmed.hasPrefix("Could not decode response") || trimmed.hasPrefix("Could not parse response") {
+        return L10n.format("error_parse", L10n.t("error_detail_parse"))
+    }
+    return localizedKnownCopy(trimmed)
 }
 
 struct LoadingView: View {
@@ -249,7 +315,7 @@ struct ErrorStateView: View {
                     .font(.title3.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                Text(message)
+                Text(localizedErrorMessage(message))
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
