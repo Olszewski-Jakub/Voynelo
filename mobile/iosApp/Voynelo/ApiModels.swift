@@ -58,6 +58,7 @@ struct StopRouteHit: Decodable, Identifiable, Sendable {
     var textColor: String? = nil
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
 }
 
 struct NearbyNextDeparture: Decodable, Sendable, Hashable {
@@ -627,6 +628,7 @@ struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
     var textColor: String? = nil
     var agencyName: String? = nil
     var agencyUrl: String? = nil
+    var agencyLang: String? = nil
 }
 
 // MARK: - Route detail

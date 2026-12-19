@@ -273,6 +273,8 @@ class ScheduleRepositoryTest {
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", search.routes.first().agencyName)
             assertEquals("https://example.invalid/aurora", search.routes.first().agencyUrl)
             assertEquals("https://example.invalid/aurora", publishedAgencyUrl(search.routes.first().agencyUrl))
+            assertEquals("en", search.routes.first().agencyLang)
+            assertEquals("en", publishedAgencyLang(search.routes.first().agencyLang))
             assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
@@ -667,6 +669,8 @@ class ScheduleRepositoryTest {
             assertEquals("FFFFFF", stop.routes.first().textColor)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", stop.routes.first().agencyName)
             assertEquals("https://example.invalid/aurora", stop.routes.first().agencyUrl)
+            assertEquals("en", stop.routes.first().agencyLang)
+            assertEquals("en", publishedAgencyLang(stop.routes.first().agencyLang))
             assertEquals(false, stop.routesTruncated) // pragma: allowlist secret
         }
 
@@ -1242,7 +1246,8 @@ class ScheduleRepositoryTest {
                   "color": "1F6FEB",
                   "textColor": "FFFFFF",
                   "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
-                  "agencyUrl": "https://example.invalid/aurora"
+                  "agencyUrl": "https://example.invalid/aurora",
+                  "agencyLang": "en"
                 }
               ]
             }
@@ -1369,7 +1374,8 @@ class ScheduleRepositoryTest {
                   "color": "1F6FEB",
                   "textColor": "FFFFFF",
                   "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
-                  "agencyUrl": "https://example.invalid/aurora"
+                  "agencyUrl": "https://example.invalid/aurora",
+                  "agencyLang": "en"
                 }
               ]
             }

@@ -78,6 +78,7 @@ class RouteAgencyTimezoneIT {
         assertThat(westStop.translatedStopName).isNull()
         assertThat(westStop.routes.single().timeZone).isEqualTo("Europe/Dublin")
         assertThat(westStop.routes.single().agencyUrl).isEqualTo("https://example.invalid/west")
+        assertThat(westStop.routes.single().agencyLang).isNull()
         assertThat(shared.timeZone).isNull()
         assertThat(shared.routes.map { it.timeZone }).containsExactlyInAnyOrder("Europe/Dublin", "Europe/London")
         assertThat(shared.routes.single { it.timeZone == "Europe/Dublin" }.agencyUrl).isEqualTo("https://example.invalid/west")
@@ -85,6 +86,7 @@ class RouteAgencyTimezoneIT {
         val searched = scheduleQueryService.search("west", 10)
         assertThat(searched.routes.single { it.id.endsWith("west-route") }.agencyUrl)
             .isEqualTo("https://example.invalid/west")
+        assertThat(searched.routes.single { it.id.endsWith("west-route") }.agencyLang).isNull()
         val searchedEast = scheduleQueryService.search("east", 10)
         assertThat(searchedEast.routes.single { it.id.endsWith("east-route") }.agencyUrl).isNull()
 

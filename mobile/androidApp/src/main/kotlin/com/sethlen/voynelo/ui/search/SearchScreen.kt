@@ -41,6 +41,7 @@ import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
@@ -252,6 +253,13 @@ fun SearchScreen(
                                     publishedAgencyUrl(route.agencyUrl)?.let { agencyUrl ->
                                         Text(
                                             stringResource(R.string.agency_url_value, agencyUrl),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    publishedAgencyLang(route.agencyLang)?.let { agencyLang ->
+                                        Text(
+                                            stringResource(R.string.agency_lang_value, agencyLang),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

@@ -181,6 +181,11 @@ struct SearchScreen: View {
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let agencyLang = publishedAgencyLang(route.agencyLang) {
+                                        Text(L10n.format("agency_lang_value", agencyLang))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let timeZone = route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
                                         Text(L10n.format("timezone_value", timeZone))
                                             .font(.caption2)

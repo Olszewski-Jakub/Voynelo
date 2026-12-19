@@ -416,6 +416,7 @@ data class StopRouteHit(
     val textColor: String? = null,
     val agencyName: String? = null,
     val agencyUrl: String? = null,
+    val agencyLang: String? = null,
 )
 
 @Serializable
@@ -470,6 +471,7 @@ data class SearchRouteHit(
     val textColor: String? = null,
     val agencyName: String? = null,
     val agencyUrl: String? = null,
+    val agencyLang: String? = null,
 )
 
 @Serializable

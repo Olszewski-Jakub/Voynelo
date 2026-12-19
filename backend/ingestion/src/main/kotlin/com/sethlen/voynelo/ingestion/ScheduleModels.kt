@@ -135,6 +135,8 @@ data class StopRouteHit(
     val agencyName: String? = null,
     /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
     val agencyUrl: String? = null,
+    /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
+    val agencyLang: String? = null,
 )
 
 data class SearchResponse(
@@ -183,6 +185,8 @@ data class SearchRouteHit(
     val agencyName: String? = null,
     /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
     val agencyUrl: String? = null,
+    /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
+    val agencyLang: String? = null,
 )
 
 data class RouteDetailResponse(
