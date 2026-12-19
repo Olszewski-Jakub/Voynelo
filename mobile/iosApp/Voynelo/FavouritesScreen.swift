@@ -185,6 +185,7 @@ struct FavouritesScreen: View {
             }
             .accessibilityLabel(L10n.format("favourite_stop_a11y", stop.name))
             .accessibilityHint(L10n.t("favourite_stop_hint"))
+            favouriteNextDepartureLinks(board: stopBoards[stop.id], includeRoute: true)
 
             reorderControls(
                 canMoveUp: index > 0,
@@ -212,7 +213,14 @@ struct FavouritesScreen: View {
     private func routeRow(route: DeviceFavouritesStore.FavouriteRoute, index: Int) -> some View {
         HStack(spacing: 8) {
             NavigationLink {
-                RouteDetailScreen(routeId: route.id, titleHint: route.displayName)
+                RouteDetailScreen(
+                    routeId: route.id,
+                    titleHint: route.displayName,
+                    serviceDate: {
+                        let date = routeBoards[route.id]?.next?.serviceDate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                        return date.isEmpty ? nil : date
+                    }()
+                )
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(route.displayName).font(.headline)
@@ -230,6 +238,7 @@ struct FavouritesScreen: View {
             }
             .accessibilityLabel(L10n.format("favourite_route_a11y", route.displayName))
             .accessibilityHint(L10n.t("favourite_route_hint"))
+            favouriteNextDepartureLinks(board: routeBoards[route.id], includeRoute: false) // pragma: allowlist secret
 
             reorderControls(
                 canMoveUp: index > 0,
@@ -276,6 +285,7 @@ struct FavouritesScreen: View {
                 }
                 .accessibilityLabel(L10n.format("favourite_destination_a11y", destination.name))
                 .accessibilityHint(L10n.t("favourite_stop_hint"))
+                favouriteNextDepartureLinks(board: destinationBoards[destination.id], includeRoute: true)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(destination.name).font(.headline)
@@ -667,6 +677,31 @@ struct FavouritesScreen: View {
                 Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+
+    @ViewBuilder
+    private func favouriteNextDepartureLinks(board: FavouriteStopBoard?, includeRoute: Bool) -> some View {
+        if let next = board?.next {
+            let tripId = next.tripId.trimmingCharacters(in: .whitespacesAndNewlines)
+            let routeId = next.routeId.trimmingCharacters(in: .whitespacesAndNewlines)
+            let serviceDate = next.serviceDate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !tripId.isEmpty {
+                NavigationLink {
+                    TripDetailScreen(tripId: tripId, serviceDate: serviceDate.isEmpty ? nil : serviceDate)
+                } label: {
+                    Text(L10n.t("plan_open_trip"))
+                }
+            }
+            if includeRoute, !routeId.isEmpty {
+                let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                NavigationLink {
+                    RouteDetailScreen(routeId: routeId, titleHint: next.routeShortName, serviceDate: serviceDate.isEmpty ? nil : serviceDate)
+                } label: {
+                    Text(L10n.format("trip_open_route_named", shortName.isEmpty ? routeId : shortName))
+                }
             }
         }
     }

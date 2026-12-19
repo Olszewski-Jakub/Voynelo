@@ -104,6 +104,12 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                             launchSingleTop = true
                         }
                     },
+                    onOpenTrip = { tripId, serviceDate ->
+                        navController.navigate(tripDetailRoute(tripId, serviceDate))
+                    },
+                    onOpenRoute = { routeId, serviceDate ->
+                        navController.navigate(routeDetailRoute(routeId, serviceDate))
+                    },
                 )
             }
             composable(TopDest.Favourites.route) {
@@ -111,8 +117,11 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     onOpenStop = { stopId, stopName ->
                         navController.navigate(stopDetailRoute(stopId, stopName))
                     },
-                    onOpenRoute = { routeId ->
-                        navController.navigate(routeDetailRoute(routeId))
+                    onOpenRoute = { routeId, serviceDate ->
+                        navController.navigate(routeDetailRoute(routeId, serviceDate))
+                    },
+                    onOpenTrip = { tripId, serviceDate ->
+                        navController.navigate(tripDetailRoute(tripId, serviceDate))
                     },
                     onOpenDestination = { stopId, stopName ->
                         navController.navigate(stopDetailRoute(stopId, stopName))

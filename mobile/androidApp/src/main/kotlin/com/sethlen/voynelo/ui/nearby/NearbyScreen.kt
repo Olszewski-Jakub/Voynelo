@@ -102,6 +102,8 @@ import org.koin.androidx.compose.koinViewModel
 fun NearbyScreen(
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     onOpenSearch: () -> Unit = {},
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit = { _, _ -> },
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     viewModel: NearbyViewModel = koinViewModel(),
 ) {
@@ -186,6 +188,8 @@ fun NearbyScreen(
                         mapConfig = mapConfig,
                         onSelectMode = viewModel::setMode,
                         onOpenStop = onOpenStop,
+                        onOpenTrip = onOpenTrip,
+                        onOpenRoute = onOpenRoute,
                         onToggleFavourite = { stop -> viewModel.toggleFavourite(stop.id, stop.name) },
                         onVisibleBounds = viewModel::onMapViewport,
                     )
@@ -286,6 +290,8 @@ private fun NearbyContent(
     mapConfig: MapStyleConfig?,
     onSelectMode: (NearbyViewMode) -> Unit,
     onOpenStop: (String, String) -> Unit,
+    onOpenTrip: (String, String?) -> Unit,
+    onOpenRoute: (String, String?) -> Unit,
     onToggleFavourite: (NearbyStop) -> Unit,
     onVisibleBounds: (Double, Double, Double, Double) -> Unit,
     modifier: Modifier = Modifier,
@@ -371,6 +377,8 @@ private fun NearbyContent(
                             isFavourite = stop.id in ui.favouriteIds,
                             onOpen = { onOpenStop(stop.id, stop.name) },
                             onToggleFavourite = { onToggleFavourite(stop) },
+                            onOpenTrip = onOpenTrip,
+                            onOpenRoute = onOpenRoute,
                         )
                     }
                 }
@@ -393,6 +401,8 @@ stringResource(R.string.nearby_maps_key_body, ui.stops.size),
                             ui = ui,
                             mapConfig = mapConfig,
                             onOpenStop = onOpenStop,
+                            onOpenTrip = onOpenTrip,
+                            onOpenRoute = onOpenRoute,
                             onToggleFavourite = onToggleFavourite,
                             onVisibleBounds = onVisibleBounds,
                             modifier = Modifier.fillMaxSize(),
@@ -407,6 +417,8 @@ private fun NearbyMapPanel(
     ui: NearbyUiState.Content,
     mapConfig: MapStyleConfig,
     onOpenStop: (String, String) -> Unit,
+    onOpenTrip: (String, String?) -> Unit,
+    onOpenRoute: (String, String?) -> Unit,
     onToggleFavourite: (NearbyStop) -> Unit,
     onVisibleBounds: (Double, Double, Double, Double) -> Unit,
     modifier: Modifier = Modifier,
@@ -498,6 +510,8 @@ stringResource(R.string.nearby_map_load_failed),
                     onOpen = { onOpenStop(selectedStop.id, selectedStop.name) },
                     onToggleFavourite = { onToggleFavourite(selectedStop) },
                     onDismiss = { selectedStopId = null },
+                    onOpenTrip = onOpenTrip,
+                    onOpenRoute = onOpenRoute,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp),
                 )
             }
@@ -628,6 +642,8 @@ private fun SelectedStopCard(
     onOpen: () -> Unit,
     onToggleFavourite: () -> Unit,
     onDismiss: () -> Unit,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -863,6 +879,7 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            NearbyNextDepartureActions(stop, onOpenTrip, onOpenRoute)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = 8.dp),
@@ -927,6 +944,8 @@ private fun NearbyStopRow(
     isFavourite: Boolean,
     onOpen: () -> Unit,
     onToggleFavourite: () -> Unit,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
 ) {
     val metresAway = stringResource(R.string.nearby_metres_away, stop.distanceM.toInt())
     val rowFavouriteDescription =
@@ -1170,6 +1189,7 @@ private fun NearbyStopRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            NearbyNextDepartureActions(stop, onOpenTrip, onOpenRoute)
         }
         IconButton(
             onClick = onToggleFavourite,
@@ -1183,6 +1203,29 @@ private fun NearbyStopRow(
                 contentDescription = if (isFavourite) stringResource(R.string.favourited) else stringResource(R.string.add_favourite),
                 tint = MaterialTheme.colorScheme.primary,
             )
+        }
+    }
+}
+
+@Composable
+private fun NearbyNextDepartureActions(
+    stop: NearbyStop,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
+) {
+    val next = stop.nextDeparture ?: return
+    val serviceDate = next.serviceDate.trim().takeIf { it.isNotEmpty() }
+    val tripId = next.tripId.trim()
+    val routeId = next.routeId.trim()
+    if (tripId.isNotEmpty()) {
+        TextButton(onClick = { onOpenTrip(tripId, serviceDate) }) {
+            Text(stringResource(R.string.plan_open_trip))
+        }
+    }
+    if (routeId.isNotEmpty()) {
+        val routeLabel = next.routeShortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId
+        TextButton(onClick = { onOpenRoute(routeId, serviceDate) }) {
+            Text(stringResource(R.string.trip_open_route_named, routeLabel))
         }
     }
 }

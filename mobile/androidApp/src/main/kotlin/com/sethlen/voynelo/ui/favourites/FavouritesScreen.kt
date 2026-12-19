@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,7 +76,8 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun FavouritesScreen(
     onOpenStop: (stopId: String, stopName: String) -> Unit,
-    onOpenRoute: (routeId: String) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
+    onOpenTrip: (tripId: String, serviceDate: String?) -> Unit = { _, _ -> },
     onOpenDestination: (stopId: String, stopName: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavouritesViewModel = koinViewModel(),
@@ -113,6 +115,7 @@ fun FavouritesScreen(
                     ui = ui,
                     onOpenStop = onOpenStop,
                     onOpenRoute = onOpenRoute,
+                    onOpenTrip = onOpenTrip,
                     onOpenDestination = onOpenDestination,
                     onRemoveStop = viewModel::removeStop,
                     onRemoveRoute = viewModel::removeRoute,
@@ -130,7 +133,8 @@ fun FavouritesScreen(
 private fun FavouritesContent(
     ui: FavouritesUiState.Content,
     onOpenStop: (String, String) -> Unit,
-    onOpenRoute: (String) -> Unit,
+    onOpenRoute: (String, String?) -> Unit,
+    onOpenTrip: (String, String?) -> Unit,
     onOpenDestination: (String, String) -> Unit,
     onRemoveStop: (String) -> Unit,
     onRemoveRoute: (String) -> Unit,
@@ -169,6 +173,8 @@ private fun FavouritesContent(
                     canMoveUp = index > 0,
                     canMoveDown = index < ui.stops.lastIndex,
                     onOpen = { onOpenStop(stop.stopId, stop.name) },
+                    onOpenTrip = onOpenTrip,
+                    onOpenRoute = onOpenRoute,
                     onRemove = { onRemoveStop(stop.stopId) },
                     onMoveUp = { onMoveStop(stop.stopId, -1) },
                     onMoveDown = { onMoveStop(stop.stopId, 1) },
@@ -189,7 +195,13 @@ private fun FavouritesContent(
                     board = ui.routeBoards[route.routeId],
                     canMoveUp = index > 0,
                     canMoveDown = index < ui.routes.lastIndex,
-                    onOpen = { onOpenRoute(route.routeId) },
+                    onOpen = {
+                        onOpenRoute(
+                            route.routeId,
+                            ui.routeBoards[route.routeId]?.next?.serviceDate?.trim()?.takeIf { it.isNotEmpty() },
+                        )
+                    },
+                    onOpenTrip = onOpenTrip,
                     onRemove = { onRemoveRoute(route.routeId) },
                     onMoveUp = { onMoveRoute(route.routeId, -1) },
                     onMoveDown = { onMoveRoute(route.routeId, 1) },
@@ -216,6 +228,8 @@ private fun FavouritesContent(
                             onOpenDestination(stopId, destination.name)
                         }
                     },
+                    onOpenTrip = onOpenTrip,
+                    onOpenRoute = onOpenRoute,
                     onRemove = { onRemoveDestination(destination.destinationId) },
                     onMoveUp = { onMoveDestination(destination.destinationId, -1) },
                     onMoveDown = { onMoveDestination(destination.destinationId, 1) },
@@ -232,6 +246,8 @@ private fun FavouriteStopRow(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onOpen: () -> Unit,
+    onOpenTrip: (String, String?) -> Unit,
+    onOpenRoute: (String, String?) -> Unit,
     onRemove: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -272,6 +288,7 @@ private fun FavouriteStopRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 FavouriteStopDepartureCaption(board)
+                FavouriteNextDepartureActions(board, onOpenTrip, onOpenRoute)
             }
             if (canMoveUp) {
                 IconButton(
@@ -768,6 +785,8 @@ private fun FavouriteDestinationRow(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onOpen: () -> Unit,
+    onOpenTrip: (String, String?) -> Unit,
+    onOpenRoute: (String, String?) -> Unit,
     onRemove: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -809,6 +828,7 @@ private fun FavouriteDestinationRow(
                 )
                 if (!destination.stopId.isNullOrBlank()) {
                     FavouriteStopDepartureCaption(board)
+                    FavouriteNextDepartureActions(board, onOpenTrip, onOpenRoute)
                 }
             }
             if (canMoveUp) {
@@ -857,6 +877,7 @@ private fun FavouriteRouteRow(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onOpen: () -> Unit,
+    onOpenTrip: (String, String?) -> Unit,
     onRemove: () -> Unit,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
@@ -903,6 +924,7 @@ private fun FavouriteRouteRow(
                     )
                 }
                 FavouriteRouteDepartureCaption(board)
+                FavouriteNextDepartureActions(board, onOpenTrip, null)
             }
             if (canMoveUp) {
                 IconButton(
@@ -942,3 +964,27 @@ private fun FavouriteRouteRow(
         }
     }
 }
+
+@Composable
+private fun FavouriteNextDepartureActions(
+    board: FavouriteStopBoard?,
+    onOpenTrip: (String, String?) -> Unit,
+    onOpenRoute: ((String, String?) -> Unit)?,
+) {
+    val next = board?.next ?: return
+    val serviceDate = next.serviceDate?.trim()?.takeIf { it.isNotEmpty() }
+    val tripId = next.tripId.trim()
+    val routeId = next.routeId.trim()
+    if (tripId.isNotEmpty()) {
+        TextButton(onClick = { onOpenTrip(tripId, serviceDate) }) {
+            Text(stringResource(R.string.plan_open_trip))
+        }
+    }
+    if (onOpenRoute != null && routeId.isNotEmpty()) {
+        val routeLabel = next.routeShortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId
+        TextButton(onClick = { onOpenRoute(routeId, serviceDate) }) {
+            Text(stringResource(R.string.trip_open_route_named, routeLabel))
+        }
+    }
+}
+

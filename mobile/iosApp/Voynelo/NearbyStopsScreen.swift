@@ -549,6 +549,7 @@ struct NearbyStopsScreen: View {
             .buttonStyle(.borderedProminent)
             .tint(VoyneloColors.accent) // pragma: allowlist secret
             .accessibilityLabel(L10n.format("departures_for", stop.name))
+            nextDepartureLinks(stop.nextDeparture)
         }
         .padding()
         .voyneloGlass( // pragma: allowlist secret
@@ -560,6 +561,7 @@ struct NearbyStopsScreen: View {
 
     private func stopList(_ stops: [NearbyStop]) -> some View {
         List(stops) { stop in
+            VStack(alignment: .leading, spacing: 4) {
             NavigationLink(value: stop) {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -728,8 +730,34 @@ struct NearbyStopsScreen: View {
             ) {
                 favourites.toggle(id: stop.id, name: stop.name)
             }
+            nextDepartureLinks(stop.nextDeparture)
+            }
         }
         .listStyle(.plain)
+    }
+
+    @ViewBuilder
+    private func nextDepartureLinks(_ next: NearbyNextDeparture?) -> some View {
+        if let next {
+            let tripId = next.tripId.trimmingCharacters(in: .whitespacesAndNewlines)
+            let routeId = next.routeId.trimmingCharacters(in: .whitespacesAndNewlines)
+            let serviceDate = next.serviceDate.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !tripId.isEmpty {
+                NavigationLink {
+                    TripDetailScreen(tripId: tripId, serviceDate: serviceDate.isEmpty ? nil : serviceDate)
+                } label: {
+                    Text(L10n.t("plan_open_trip"))
+                }
+            }
+            if !routeId.isEmpty {
+                let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                NavigationLink {
+                    RouteDetailScreen(routeId: routeId, titleHint: next.routeShortName, serviceDate: serviceDate.isEmpty ? nil : serviceDate)
+                } label: {
+                    Text(L10n.format("trip_open_route_named", shortName.isEmpty ? routeId : shortName))
+                }
+            }
+        }
     }
 
     private func favouriteButton(_ stop: NearbyStop) -> some View {
