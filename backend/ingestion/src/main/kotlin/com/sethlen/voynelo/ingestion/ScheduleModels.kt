@@ -277,6 +277,12 @@ data class TripStopTime(
     val sourceTimestamp: Instant? = null,
     /** Receipt time of the trip-update feed when this stop was updated. Null when schedule-only. */
     val receivedAt: Instant? = null,
+    /** Published GTFS stop_headsign. Blank or missing stays null. */
+    val stopHeadsign: String? = null,
+    /** Published GTFS pickup_type 0-3. Missing or unknown stays null. */
+    val pickupType: Int? = null,
+    /** Published GTFS drop_off_type 0-3. Missing or unknown stays null. */
+    val dropOffType: Int? = null,
 )
 
 data class RouteStopCall(
@@ -314,6 +320,12 @@ data class RouteStopCall(
     val sourceTimestamp: Instant? = null,
     /** Receipt time of the trip-update feed when this stop was updated. Null when schedule-only. */
     val receivedAt: Instant? = null,
+    /** Published GTFS stop_headsign. Blank or missing stays null. */
+    val stopHeadsign: String? = null,
+    /** Published GTFS pickup_type 0-3. Missing or unknown stays null. */
+    val pickupType: Int? = null,
+    /** Published GTFS drop_off_type 0-3. Missing or unknown stays null. */
+    val dropOffType: Int? = null,
 )
 
 data class RouteShapePoint(

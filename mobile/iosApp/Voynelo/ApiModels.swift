@@ -198,6 +198,29 @@ func publishedPlatformLabel(_ platformCode: String?) -> String? {
     return platform.isEmpty ? nil : L10n.format("platform_named", platform)
 }
 
+func publishedStopHeadsignLabel(_ stopHeadsign: String?) -> String? {
+    let value = stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return value.isEmpty ? nil : L10n.format("stop_headsign_value", value)
+}
+
+func publishedPickupLabel(_ pickupType: Int?) -> String? {
+    switch pickupType {
+    case 1: return L10n.t("pickup_none")
+    case 2: return L10n.t("pickup_phone")
+    case 3: return L10n.t("pickup_coordinate")
+    default: return nil
+    }
+}
+
+func publishedDropOffLabel(_ dropOffType: Int?) -> String? {
+    switch dropOffType {
+    case 1: return L10n.t("drop_off_none")
+    case 2: return L10n.t("drop_off_phone")
+    case 3: return L10n.t("drop_off_coordinate")
+    default: return nil
+    }
+}
+
 func publishedProvenanceLabel(_ provenance: String?) -> String? {
     let token = provenance?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return token.isEmpty ? nil : L10n.format("provenance_named", token)
@@ -655,6 +678,9 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     var timeZone: String? = nil
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var stopHeadsign: String? = nil
+    var pickupType: Int? = nil
+    var dropOffType: Int? = nil
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {
@@ -680,6 +706,9 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     var estimatedDepartureAt: String? = nil
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var stopHeadsign: String? = nil
+    var pickupType: Int? = nil
+    var dropOffType: Int? = nil
 }
 
 struct RouteShapePoint: Decodable, Sendable {

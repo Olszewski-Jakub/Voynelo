@@ -168,6 +168,42 @@ fun publishedAgencyName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotE
 /** Published GTFS trip short name. Blank or missing stays absent. */
 fun publishedTripShortName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
 
+/** Published stop headsign. Blank or missing stays absent. */
+fun publishedStopHeadsignLabel(
+    stopHeadsign: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = stopHeadsign?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.stopHeadsign(it) }
+
+/**
+ * Restricted GTFS pickup. Regular pickup 0 and missing or unknown values stay absent
+ * so a stop sequence does not invent a boarding rule.
+ */
+fun publishedPickupLabel(
+    pickupType: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? =
+    when (pickupType) {
+        1 -> copy.pickupNone
+        2 -> copy.pickupPhone
+        3 -> copy.pickupCoordinate
+        else -> null
+    }
+
+/**
+ * Restricted GTFS drop-off. Regular drop-off 0 and missing or unknown values stay absent
+ * so a stop sequence does not invent an alighting rule.
+ */
+fun publishedDropOffLabel(
+    dropOffType: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? =
+    when (dropOffType) {
+        1 -> copy.dropOffNone
+        2 -> copy.dropOffPhone
+        3 -> copy.dropOffCoordinate
+        else -> null
+    }
+
 /** Published nearby next-departure trip short name. Blank or missing stays absent. */
 fun nearbyTripShortNameLabel(stop: NearbyStop): String? =
     publishedTripShortName(stop.nextDeparture?.tripShortName)
@@ -372,6 +408,9 @@ data class TripStopTime(
     val timeZone: String? = null,
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    val stopHeadsign: String? = null,
+    val pickupType: Int? = null,
+    val dropOffType: Int? = null,
 )
 
 @Serializable
@@ -398,6 +437,9 @@ data class RouteStopCall(
     val estimatedDepartureAt: String? = null,
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    val stopHeadsign: String? = null,
+    val pickupType: Int? = null,
+    val dropOffType: Int? = null,
 )
 
 @Serializable

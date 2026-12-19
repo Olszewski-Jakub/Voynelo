@@ -21,6 +21,9 @@ import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allow
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.DeparturesUiState // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.NearbyUiState // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.loadDeparturesState // pragma: allowlist secret
@@ -374,6 +377,18 @@ class ScheduleRepositoryTest {
             assertEquals("08:00:00", route.directions.first().stops.first().departureTime)
             assertEquals("2026-12-18T08:00:00Z", route.directions.first().stops.first().plannedDepartureAt)
             assertEquals("Europe/Dublin", route.directions.first().stops.first().timeZone)
+            assertEquals("Harbour via Trinity (SYNTHETIC STOP)", route.directions.first().stops.first().stopHeadsign)
+            assertEquals(0, route.directions.first().stops.first().pickupType)
+            assertEquals(1, route.directions.first().stops.first().dropOffType)
+            assertEquals(
+                "Stop headsign: Harbour via Trinity (SYNTHETIC STOP)",
+                publishedStopHeadsignLabel(route.directions.first().stops.first().stopHeadsign),
+            )
+            assertEquals(null, publishedPickupLabel(route.directions.first().stops.first().pickupType))
+            assertEquals("No drop-off", publishedDropOffLabel(route.directions.first().stops.first().dropOffType))
+            assertEquals("No pickup", publishedPickupLabel(1))
+            assertEquals(null, publishedDropOffLabel(0))
+            assertEquals(null, publishedStopHeadsignLabel("  "))
             assertEquals("SCHEDULED", route.directions.first().stops.first().freshness)
             assertEquals("gtfs-schedule", route.directions.first().stops.first().provenance)
             assertEquals(true, route.directions.first().operatesOnServiceDate)
@@ -540,6 +555,9 @@ class ScheduleRepositoryTest {
             assertEquals("2026-12-20T01:15:00Z", trip.stopTimes.last().plannedDepartureAt)
             assertEquals("gtfs-schedule", trip.stopTimes.first().provenance)
             assertEquals("Europe/Dublin", trip.stopTimes.first().timeZone)
+            assertEquals(0, trip.stopTimes.first().pickupType)
+            assertEquals(1, trip.stopTimes.last().pickupType)
+            assertEquals("No pickup", publishedPickupLabel(trip.stopTimes.last().pickupType))
             assertEquals(null, trip.stopTimes.first().sourceTimestamp)
             assertEquals(
                 "Source gtfs-schedule",
@@ -1197,7 +1215,10 @@ class ScheduleRepositoryTest {
                       "plannedDepartureAt": "2026-12-18T08:00:00Z",
                       "timeZone": "Europe/Dublin",
                       "freshness": "SCHEDULED",
-                      "provenance": "gtfs-schedule"
+                      "provenance": "gtfs-schedule",
+                      "stopHeadsign": "Harbour via Trinity (SYNTHETIC STOP)",
+                      "pickupType": 0,
+                      "dropOffType": 1
                     }
                   ],
                   "shape": [
@@ -1282,7 +1303,9 @@ class ScheduleRepositoryTest {
                   "plannedDepartureAt": "2026-12-19T23:45:00Z",
                   "freshness": "SCHEDULED",
                   "provenance": "gtfs-schedule",
-                  "timeZone": "Europe/Dublin"
+                  "timeZone": "Europe/Dublin",
+                  "pickupType": 0,
+                  "dropOffType": 0
                 },
                 {
                   "id": "xx-aurora/transit/aurora:harbour",
@@ -1296,7 +1319,9 @@ class ScheduleRepositoryTest {
                   "departureTime": "25:15:00",
                   "departureTimeSeconds": 90900,
                   "plannedArrivalAt": "2026-12-20T01:15:00Z",
-                  "plannedDepartureAt": "2026-12-20T01:15:00Z"
+                  "plannedDepartureAt": "2026-12-20T01:15:00Z",
+                  "pickupType": 1,
+                  "dropOffType": 0
                 }
               ],
               "shape": [

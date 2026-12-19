@@ -293,6 +293,13 @@
 "route_pattern_not_operating" = "This pattern does not operate on this service date.";
 "route_maps_key" = "Published shape has %d points.";
 "stop_code_value" = "Stop code: %@";
+"stop_headsign_value" = "Stop headsign: %@";
+"pickup_none" = "No pickup";
+"pickup_phone" = "Pickup by phone";
+"pickup_coordinate" = "Coordinate pickup with driver";
+"drop_off_none" = "No drop-off";
+"drop_off_phone" = "Drop-off by phone";
+"drop_off_coordinate" = "Coordinate drop-off with driver";
 "location_type_value" = "Location type: %@";
 "parent_station_value" = "Parent station: %@";
 "coordinates_value" = "Coordinates: %@, %@";

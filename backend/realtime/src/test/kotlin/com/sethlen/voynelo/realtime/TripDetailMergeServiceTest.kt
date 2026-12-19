@@ -82,6 +82,8 @@ class TripDetailMergeServiceTest {
                             departureTimeSeconds = 8 * 3600,
                             plannedArrivalAt = Instant.parse("2026-12-18T08:00:00Z"),
                             plannedDepartureAt = Instant.parse("2026-12-18T08:00:00Z"),
+                            pickupType = 0,
+                            dropOffType = 1,
                         ),
                         TripStopTime(
                             id = "xx-aurora.transit/schedules/aurora:trinity",
@@ -119,6 +121,8 @@ class TripDetailMergeServiceTest {
         val college = delayed.stopTimes.single { it.externalId == "aurora:college-green" }
         assertThat(college.delaySeconds).isEqualTo(180)
         assertThat(college.estimatedDepartureAt).isEqualTo(Instant.parse("2026-12-18T08:03:00Z"))
+        assertThat(college.pickupType).isEqualTo(0)
+        assertThat(college.dropOffType).isEqualTo(1)
         assertThat(college.sourceTimestamp).isEqualTo(delayed.sourceTimestamp)
         assertThat(college.receivedAt).isEqualTo(delayed.receivedAt)
         assertThat(college.sourceTimestamp).isNotNull()

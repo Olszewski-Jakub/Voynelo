@@ -214,6 +214,10 @@ class GtfsScheduleIT {
                 jsonPath("$.directions[0].stops[0].name") { value("Aurora College Green") }
                 jsonPath("$.directions[0].stops[0].platformCode") { value("CG1") }
                 jsonPath("$.directions[0].stops[0].stopCode") { value("SYN-CG") }
+                jsonPath("$.directions[0].stops[0].pickupType") { value(0) }
+                jsonPath("$.directions[0].stops[0].dropOffType") { value(1) }
+                jsonPath("$.directions[0].stops[0].stopHeadsign") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.directions[0].stops[1].stopHeadsign") { value("Harbour via Trinity (SYNTHETIC STOP)") }
                 jsonPath("$.directions[0].tripId") { value("aurora:bus1:sa:out") }
                 jsonPath("$.directions[0].tripShortName") { value("SYN-SA-OUT") }
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
@@ -411,9 +415,14 @@ class GtfsScheduleIT {
                 jsonPath("$.stopTimes[0].plannedDepartureAt") { value("2026-12-19T23:45:00Z") }
                 jsonPath("$.stopTimes[0].platformCode") { value("CG1") }
                 jsonPath("$.stopTimes[0].stopCode") { value("SYN-CG") }
+                jsonPath("$.stopTimes[0].pickupType") { value(0) }
+                jsonPath("$.stopTimes[0].dropOffType") { value(0) }
+                jsonPath("$.stopTimes[0].stopHeadsign") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.stopTimes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stopTimes[0].sourceTimestamp") { doesNotExist() }
                 jsonPath("$.stopTimes[3].departureTime") { value("25:15:00") }
+                jsonPath("$.stopTimes[3].pickupType") { value(1) }
+                jsonPath("$.stopTimes[3].dropOffType") { value(0) }
                 jsonPath("$.stopTimes[3].plannedDepartureAt") { value("2026-12-20T01:15:00Z") }
                 jsonPath("$.shapeId") { value("aurora:shape:bus1:owl") }
                 jsonPath("$.shape.length()") { value(greaterThan(1)) }

@@ -31,6 +31,9 @@ import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
@@ -344,6 +347,27 @@ private fun TripDetailContent(
                 publishedPlatformLabel(stop.platformCode, scheduleCopy())?.let { platform ->
                     Text(
                         platform,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedStopHeadsignLabel(stop.stopHeadsign, scheduleCopy())?.let { headsign ->
+                    Text(
+                        headsign,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedPickupLabel(stop.pickupType, scheduleCopy())?.let { pickup ->
+                    Text(
+                        pickup,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedDropOffLabel(stop.dropOffType, scheduleCopy())?.let { dropOff ->
+                    Text(
+                        dropOff,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

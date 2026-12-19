@@ -177,6 +177,21 @@ struct TripDetailScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let headsign = publishedStopHeadsignLabel(stop.stopHeadsign) {
+                                        Text(headsign)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let pickup = publishedPickupLabel(stop.pickupType) {
+                                        Text(pickup)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let dropOff = publishedDropOffLabel(stop.dropOffType) {
+                                        Text(dropOff)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let freshness = stop.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
                                         FreshnessBadge(freshness: ObservationFreshness(raw: freshness))
                                     }

@@ -172,6 +172,8 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.operatesOnServiceDate") { value(true) }
                 jsonPath("$.stopTimes[0].estimatedDepartureAt") { doesNotExist() }
                 jsonPath("$.stopTimes[0].sourceTimestamp") { exists() }
+                jsonPath("$.stopTimes[0].pickupType") { value(0) }
+                jsonPath("$.stopTimes[0].dropOffType") { value(1) }
             }
 
         mockMvc
@@ -213,6 +215,9 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
                 jsonPath("$.directions[0].stops[0].estimatedDepartureAt") { doesNotExist() }
                 jsonPath("$.directions[0].stops[0].sourceTimestamp") { exists() }
+                jsonPath("$.directions[0].stops[0].pickupType") { value(0) }
+                jsonPath("$.directions[0].stops[0].dropOffType") { value(1) }
+                jsonPath("$.directions[0].stops[1].stopHeadsign") { value("Harbour via Trinity (SYNTHETIC STOP)") }
             }
     }
 

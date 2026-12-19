@@ -257,6 +257,13 @@
     <string name="open_trip_timetable">Open trip timetable</string>
     <string name="route_maps_key">Published shape has %1$d points. Google Maps key required to draw it; the stop list below still uses published coordinates.</string>
     <string name="stop_code_value">Stop code: %1$s</string>
+    <string name="stop_headsign_value">Stop headsign: %1$s</string>
+    <string name="pickup_none">No pickup</string>
+    <string name="pickup_phone">Pickup by phone</string>
+    <string name="pickup_coordinate">Coordinate pickup with driver</string>
+    <string name="drop_off_none">No drop-off</string>
+    <string name="drop_off_phone">Drop-off by phone</string>
+    <string name="drop_off_coordinate">Coordinate drop-off with driver</string>
     <string name="location_type_value">Location type: %1$s</string>
     <string name="parent_station_value">Parent station: %1$s</string>
     <string name="coordinates_value">Coordinates: %1$s, %2$s</string>

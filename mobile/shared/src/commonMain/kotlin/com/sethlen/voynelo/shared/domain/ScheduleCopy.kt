@@ -24,6 +24,13 @@ data class ScheduleCopy(
     },
     val platform: (String) -> String = { code -> "Platform $code" },
     val stopCode: (String) -> String = { code -> "Stop code: $code" },
+    val stopHeadsign: (String) -> String = { value -> "Stop headsign: $value" },
+    val pickupNone: String = "No pickup",
+    val pickupPhone: String = "Pickup by phone",
+    val pickupCoordinate: String = "Coordinate pickup with driver",
+    val dropOffNone: String = "No drop-off",
+    val dropOffPhone: String = "Drop-off by phone",
+    val dropOffCoordinate: String = "Coordinate drop-off with driver",
     val provenance: (String) -> String = { token -> "Source $token" },
     val cacheUnavailable: String = "Cache timestamp unavailable",
     val cacheFetched: (String, String) -> String = { formatted, zone ->

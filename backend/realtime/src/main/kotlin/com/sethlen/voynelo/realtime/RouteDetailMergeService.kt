@@ -150,7 +150,11 @@ class RouteDetailMergeService(
             estimatedArrivalAt = estimatedArrivalAt,
             estimatedDepartureAt = estimatedDepartureAt,
             platformCode = platformCode,
+            stopCode = stopCode,
             timeZone = timeZone,
+            stopHeadsign = stopHeadsign,
+            pickupType = pickupType,
+            dropOffType = dropOffType,
         )
 
     private fun RouteStopCall.fromTripStop(merged: TripStopTime): RouteStopCall =

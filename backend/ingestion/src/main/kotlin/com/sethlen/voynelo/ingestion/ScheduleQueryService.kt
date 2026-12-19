@@ -919,7 +919,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       s.platform_code, s.stop_code,
+                       s.platform_code, s.stop_code, st.stop_headsign, st.pickup_type, st.drop_off_type,
                        st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
@@ -943,6 +943,9 @@ class ScheduleQueryService(
                         arrivalTimeSeconds = rs.getObject("arrival_time_seconds")?.let { (it as Number).toInt() },
                         departureTime = rs.getString("departure_time"),
                         departureTimeSeconds = rs.getObject("departure_time_seconds")?.let { (it as Number).toInt() },
+                        stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
+                        pickupType = publishedBoardType(rs.getObject("pickup_type")),
+                        dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
                     ).withPlannedInstants(serviceDate, timeZone)
                 },
                 route.snapshotId,
@@ -965,7 +968,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       s.platform_code, s.stop_code,
+                       s.platform_code, s.stop_code, st.stop_headsign, st.pickup_type, st.drop_off_type,
                        st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
@@ -989,6 +992,9 @@ class ScheduleQueryService(
                         departureTimeSeconds = rs.getObject("departure_time_seconds")?.let { (it as Number).toInt() },
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
+                        stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
+                        pickupType = publishedBoardType(rs.getObject("pickup_type")),
+                        dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
                     ).withPlannedInstants(serviceDate, timeZone)
                 },
                 snapshotId,
@@ -1124,6 +1130,12 @@ class ScheduleQueryService(
     )
 
     private fun publishedPlatform(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** GTFS pickup and drop-off types are 0 regular, 1 none, 2 phone, 3 coordinate. Other values stay unpublished. */
+    private fun publishedBoardType(raw: Any?): Int? {
+        val value = (raw as? Number)?.toInt() ?: return null
+        return value.takeIf { it in 0..3 }
+    }
 
     /** GTFS colours are six hex digits. Blank, hashed-only, or invalid values stay unpublished. */
     private fun publishedRouteColor(raw: String?): String? {

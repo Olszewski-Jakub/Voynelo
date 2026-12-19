@@ -77,6 +77,8 @@ class RouteDetailMergeServiceTest {
         assertThat(cancelled.stops).allMatch { it.freshness == "CANCELLED" }
         assertThat(cancelled.stops).allMatch { it.estimatedDepartureAt == null }
         assertThat(cancelled.stops.single().departureTime).isEqualTo("09:00:00")
+        assertThat(cancelled.stops.single().dropOffType).isEqualTo(1)
+        assertThat(cancelled.stops.single().stopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
         val weekdayOnSaturday = saturday.directions.single { it.tripId == "aurora:bus1:wd:out" }
         assertThat(weekdayOnSaturday.operatesOnServiceDate).isEqualTo(false) // pragma: allowlist secret
         assertThat(weekdayOnSaturday.stops.single().freshness).isEqualTo("SCHEDULED")
@@ -161,6 +163,9 @@ class RouteDetailMergeServiceTest {
                     lon = -6.2597,
                     stopSequence = 1,
                     platformCode = "CG1",
+                    pickupType = 0,
+                    dropOffType = 1,
+                    stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)",
                     departureTime = departure,
                     departureTimeSeconds = seconds,
                     plannedDepartureAt = planned,
