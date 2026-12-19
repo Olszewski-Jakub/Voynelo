@@ -18,6 +18,10 @@ import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.sethlen.voynelo.shared.domain.remainingDepartures // pragma: allowlist secret
+import java.time.Clock
+import java.time.ZoneId
+import java.time.ZoneOffset
 import kotlinx.coroutines.launch
 import com.sethlen.voynelo.ui.departures.publishedInitialServiceDate // pragma: allowlist secret
 
@@ -47,8 +51,10 @@ class StopDetailViewModel(
     private val stopIdRaw: String,
     private val getStopDepartures: GetStopDeparturesUseCase,
     initialServiceDate: String? = null,
+    private val clock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
     private val boardServiceDate = publishedInitialServiceDate(initialServiceDate)
+    private var openedDateIsCurrent = false // pragma: allowlist secret
     private val stopId = CanonicalId.parse(stopIdRaw)
 
     private val _state = MutableStateFlow<StopDetailUiState>(StopDetailUiState.Loading)
@@ -138,8 +144,28 @@ class StopDetailViewModel(
                     ),
                 ).fold(
                     onSuccess = { fetch ->
+                        val zone =
+                            runCatching { ZoneId.of(fetch.data.timeZone) }
+                                .getOrDefault(ZoneOffset.UTC)
+                        val localNow = clock.instant().atZone(zone)
+                        val currentDate = localNow.toLocalDate().toString()
+                        val openedToday = boardServiceDate != null && fetch.data.serviceDate == currentDate
+                        val rows =
+                            if (openedToday) {
+                                remainingDepartures(
+                                    departures = fetch.data.departures,
+                                    boardServiceDate = fetch.data.serviceDate,
+                                    currentServiceDate = currentDate,
+                                    afterSeconds = localNow.toLocalTime().toSecondOfDay(),
+                                )
+                            } else {
+                                fetch.data.departures
+                            }
+                        if (openedToday) {
+                            openedDateIsCurrent = true
+                        }
                         SearchStopNext.Ready(
-                            next = fetch.data.departures.firstOrNull(),
+                            next = rows.firstOrNull(),
                             fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
                             scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
                             fetchedAtEpochMs = fetch.fetchedAtEpochMs,
@@ -150,7 +176,11 @@ class StopDetailViewModel(
                 )
             val latest = _state.value as? StopDetailUiState.Content ?: return@launch
             if (latest.stop.id != stopIdRaw && latest.stop.id != id.path) return@launch
-            _state.value = latest.copy(nextDeparture = loaded)
+            _state.value =
+                latest.copy(
+                    nextDeparture = loaded,
+                    departureServiceDate = if (openedDateIsCurrent) null else latest.departureServiceDate,
+                )
         }
     }
 

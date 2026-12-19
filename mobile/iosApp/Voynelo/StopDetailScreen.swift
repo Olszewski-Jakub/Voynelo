@@ -11,6 +11,7 @@ struct StopDetailScreen: View {
     @State private var stopSource: ScheduleProvenance = .network
     @State private var stopFetchedAtEpochMs: Int64 = 0
     @State private var nextDeparture: SearchStopNext? = nil
+    @State private var nextDepartureDate: String? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -112,7 +113,7 @@ struct StopDetailScreen: View {
                                 : L10n.format("save_destination_named", stop.name)
                         )
                     }
-                    if let nextLine = stopDepartureLine(nextDeparture, serviceDate: serviceDate) {
+                    if let nextLine = stopDepartureLine(nextDeparture, serviceDate: nextDepartureDate) {
                         Text(nextLine)
                             .font(.subheadline)
                     }
@@ -232,6 +233,7 @@ struct StopDetailScreen: View {
         stopSource = .network
         stopFetchedAtEpochMs = 0
         nextDeparture = .loading
+        nextDepartureDate = serviceDate.flatMap { isAgencyServiceDate($0) ? $0 : nil }
         do {
             let fetch = try await ScheduleService.shared.stopDetail(stopId: stopId)
             loadingMoreRoutes = false // pragma: allowlist secret
@@ -256,9 +258,19 @@ struct StopDetailScreen: View {
     private func loadNextDeparture() async {
         do {
             let dated = serviceDate.flatMap { isAgencyServiceDate($0) ? $0 : nil }
+            nextDepartureDate = dated
             let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId, serviceDate: dated)
+            let board = fetch.data
+            let zone = TimeZone(identifier: board.timeZone ?? "") ?? TimeZone(secondsFromGMT: 0)!
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = zone
+            let parts = calendar.dateComponents([.year, .month, .day], from: Date())
+            let today = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+            let openedToday = dated != nil && board.serviceDate == today
+            let rows = openedToday ? remainingDeparturesBoard(board).departures : board.departures
+            nextDepartureDate = openedToday ? nil : dated
             nextDeparture = .ready(
-                fetch.data.departures.first,
+                rows.first,
                 fromCache: fetch.source == .cache || fetch.source == .stale,
                 fetchedAtEpochMs: fetch.fetchedAtEpochMs,
                 timeZone: fetch.data.timeZone

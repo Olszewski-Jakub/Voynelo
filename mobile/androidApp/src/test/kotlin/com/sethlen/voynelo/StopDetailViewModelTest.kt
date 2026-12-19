@@ -19,6 +19,9 @@ import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import com.sethlen.voynelo.ui.stop.StopDetailUiState // pragma: allowlist secret
 import com.sethlen.voynelo.ui.stop.StopDetailViewModel // pragma: allowlist secret
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -35,6 +38,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class StopDetailViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
+    private val stopClock = Clock.fixed(Instant.parse("2026-12-19T23:14:00Z"), ZoneOffset.UTC)
 
     @Before
     fun setUp() {
@@ -56,6 +60,7 @@ class StopDetailViewModelTest {
                     favouritesRepository = InMemoryFavouritesRepository(),
                     stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
                     getStopDepartures = GetStopDeparturesUseCase(repo),
+                    clock = stopClock,
                 )
             runCurrent()
             val state = vm.state.value as StopDetailUiState.Content
@@ -74,6 +79,7 @@ class StopDetailViewModelTest {
                     favouritesRepository = InMemoryFavouritesRepository(),
                     stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
                     getStopDepartures = GetStopDeparturesUseCase(repo),
+                    clock = stopClock,
                 )
             runCurrent()
             val state = vm.state.value as StopDetailUiState.Content
@@ -91,6 +97,7 @@ class StopDetailViewModelTest {
                     stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
                     getStopDepartures = GetStopDeparturesUseCase(repo),
                     initialServiceDate = "2026-12-18",
+                    clock = stopClock,
                 )
             runCurrent()
             val state = vm.state.value as StopDetailUiState.Content
@@ -112,6 +119,7 @@ class StopDetailViewModelTest {
                     stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
                     getStopDepartures = GetStopDeparturesUseCase(repo),
                     initialServiceDate = "not-a-date",
+                    clock = stopClock,
                 )
             runCurrent()
             val state = vm.state.value as StopDetailUiState.Content
@@ -119,6 +127,28 @@ class StopDetailViewModelTest {
             assertEquals(null, repo.lastServiceDate)
             assertEquals(null, state.departureServiceDate)
             assertEquals("23:45:00", next.next?.departureTime)
+        }
+
+    @Test
+    fun stopDetailOpenedTodayShowsTheRemainingDeparture() =
+        runTest {
+            val repo = FakeStopDetailSchedule()
+            val vm =
+                StopDetailViewModel(
+                    getStopDetail = GetStopDetailFetchUseCase(repo),
+                    favouritesRepository = InMemoryFavouritesRepository(),
+                    stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
+                    getStopDepartures = GetStopDeparturesUseCase(repo),
+                    initialServiceDate = "2026-12-19",
+                    clock = stopClock,
+                )
+            runCurrent()
+            val state = vm.state.value as StopDetailUiState.Content
+            val next = state.nextDeparture as SearchStopNext.Ready
+            assertEquals("2026-12-19", repo.lastServiceDate)
+            assertEquals(null, state.departureServiceDate)
+            assertEquals("23:45:00", next.next?.departureTime)
+            assertEquals("SCHEDULED", next.next?.freshness)
         }
 }
 
@@ -176,7 +206,36 @@ private class FakeStopDetailSchedule(
                         timeZone = "Europe/Dublin",
                         freshness = "SCHEDULED",
                         departures =
-                            if (query.serviceDate == "2026-12-18") {
+                            if (query.serviceDate == "2026-12-19") {
+                                listOf(
+                                    ScheduledDeparture(
+                                        tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                                        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                                        routeShortName = "B1",
+                                        headsign = "Harbour",
+                                        departureTime = "09:00:00",
+                                        departureTimeSeconds = 9 * 3600,
+                                        stopSequence = 1,
+                                        serviceId = "aurora:saturday",
+                                        freshness = "CANCELLED",
+                                        plannedDepartureAt = "2026-12-19T09:00:00Z",
+                                        serviceDate = "2026-12-19",
+                                    ),
+                                    ScheduledDeparture(
+                                        tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                                        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                                        routeShortName = "B1",
+                                        headsign = "Harbour",
+                                        departureTime = "23:45:00",
+                                        departureTimeSeconds = 23 * 3600 + 45 * 60,
+                                        stopSequence = 1,
+                                        serviceId = "aurora:overnight",
+                                        freshness = "SCHEDULED",
+                                        plannedDepartureAt = "2026-12-19T23:45:00Z",
+                                        serviceDate = "2026-12-19",
+                                    ),
+                                )
+                            } else if (query.serviceDate == "2026-12-18") {
                                 listOf(
                                     ScheduledDeparture(
                                         tripId = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
