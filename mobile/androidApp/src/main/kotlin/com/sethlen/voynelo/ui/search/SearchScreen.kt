@@ -2,6 +2,7 @@ package com.sethlen.voynelo.ui.search // pragma: allowlist secret
 
 import com.sethlen.voynelo.ui.searchNextDepartureLine // pragma: allowlist secret
 import com.sethlen.voynelo.ui.searchRouteNextDepartureLine // pragma: allowlist secret
+import com.sethlen.voynelo.ui.searchNextOvernightPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 
 import androidx.compose.foundation.clickable
@@ -249,6 +250,13 @@ fun SearchScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
+                                    searchNextOvernightPlanned(nextState)?.let { planned ->
+                                        Text(
+                                            stringResource(R.string.planned_named, planned),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                     val ready = nextState as? SearchStopNext.Ready
                                     if (ready?.fromCache == true && ready.fetchedAtEpochMs > 0L) {
                                         cachedScheduleTimestampLabel(ready.fetchedAtEpochMs, ready.timeZone, scheduleCopy()).let { stamp ->
@@ -325,6 +333,13 @@ fun SearchScreen(
                                     if (nextLine != null) {
                                         Text(
                                             nextLine,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    searchNextOvernightPlanned(nextState)?.let { planned ->
+                                        Text(
+                                            stringResource(R.string.planned_named, planned),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

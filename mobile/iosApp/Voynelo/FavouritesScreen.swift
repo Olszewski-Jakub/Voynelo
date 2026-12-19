@@ -389,6 +389,11 @@ struct FavouritesScreen: View {
             }
             Text(L10n.format("favourite_next_departure", headsign, favouriteDepartureTimeLabel(next), next.freshness))
                 .font(.caption)
+            if let planned = publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt) {
+                Text(L10n.format("planned_named", planned))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let longName = publishedRouteLongName(next.routeLongName) {
                 Text(longName)
                     .font(.caption)
@@ -571,6 +576,11 @@ struct FavouritesScreen: View {
             }
             Text(L10n.format("favourite_next_departure", routeLabel, favouriteDepartureTimeLabel(next), next.freshness))
                 .font(.caption)
+            if let planned = publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt) {
+                Text(L10n.format("planned_named", planned))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let longName = publishedRouteLongName(next.routeLongName) {
                 Text(longName)
                     .font(.caption)

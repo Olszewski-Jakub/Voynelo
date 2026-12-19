@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.ui.journey // pragma: allowlist secret
 
 import com.sethlen.voynelo.ui.searchNextDepartureLine // pragma: allowlist secret
+import com.sethlen.voynelo.ui.searchNextOvernightPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 
 import androidx.compose.foundation.clickable
@@ -435,6 +436,13 @@ fun JourneyPlannerScreen(
                                         searchNextDepartureLine(result.nextDepartures[stop.id])?.let { nextLine ->
                                             Text(
                                                 nextLine,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        searchNextOvernightPlanned(result.nextDepartures[stop.id])?.let { planned ->
+                                            Text(
+                                                stringResource(R.string.planned_named, planned),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )

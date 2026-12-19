@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedOvernightPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
@@ -181,3 +182,10 @@ fun stopRouteDepartureLine(
         }
     }
 }
+
+fun departureOvernightPlanned(departure: ScheduledDeparture?): String? =
+    publishedOvernightPlanned(departure?.departureTime, departure?.plannedDepartureAt)
+
+fun searchNextOvernightPlanned(state: SearchStopNext?): String? =
+    departureOvernightPlanned((state as? SearchStopNext.Ready)?.next)
+

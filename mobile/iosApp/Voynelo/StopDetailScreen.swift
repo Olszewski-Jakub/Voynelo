@@ -119,6 +119,11 @@ struct StopDetailScreen: View {
                         Text(nextLine)
                             .font(.subheadline)
                     }
+                    if let planned = searchNextOvernightPlanned(nextDeparture) {
+                        Text(L10n.format("planned_named", planned))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     NavigationLink {
                         StopDeparturesScreen(stopId: stop.id, stopName: stop.name, serviceDate: serviceDate)
                     } label: {
@@ -147,14 +152,20 @@ struct StopDetailScreen: View {
                                     RouteBadge(label: route.shortName ?? route.longName ?? route.id, color: route.color, textColor: route.textColor)
                                     Text(routeTitle(route))
                                         .font(.body.weight(.semibold))
+                                    let routeDeparture = boardDepartures.first { $0.routeId == route.id }
                                     if let nextLine = stopRouteDepartureLine(
                                         nextDeparture,
-                                        departure: boardDepartures.first { $0.routeId == route.id },
+                                        departure: routeDeparture,
                                         serviceDate: nextDepartureDate,
                                         boardComplete: boardComplete
                                     ) {
                                         Text(nextLine)
                                             .font(.subheadline)
+                                    }
+                                    if let planned = publishedOvernightPlanned(routeDeparture?.departureTime, routeDeparture?.plannedDepartureAt) {
+                                        Text(L10n.format("planned_named", planned))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
                                     }
                                     Text(route.mode ?? L10n.t("mode_unknown"))
                                         .font(.caption)

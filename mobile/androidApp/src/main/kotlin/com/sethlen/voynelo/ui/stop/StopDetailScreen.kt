@@ -2,6 +2,8 @@ package com.sethlen.voynelo.ui.stop // pragma: allowlist secret
 
 import com.sethlen.voynelo.ui.stopDepartureLine // pragma: allowlist secret
 import com.sethlen.voynelo.ui.stopRouteDepartureLine // pragma: allowlist secret
+import com.sethlen.voynelo.ui.searchNextOvernightPlanned // pragma: allowlist secret
+import com.sethlen.voynelo.ui.departureOvernightPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -226,6 +228,13 @@ private fun StopDetailContent(
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
+        searchNextOvernightPlanned(nextDeparture)?.let { planned ->
+            Text(
+                stringResource(R.string.planned_named, planned),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         val boardA11y = stringResource(R.string.open_departure_board, stop.name)
         TextButton(
             onClick = { onOpenDepartures(stop.id, stop.name) },
@@ -252,15 +261,17 @@ private fun StopDetailContent(
             )
         } else {
             stop.routes.forEach { route ->
+                val routeDeparture = boardDepartures.firstOrNull { it.routeId == route.id }
                 RouteRow(
                     route = route,
                     nextLine =
                         stopRouteDepartureLine(
                             state = nextDeparture,
-                            departure = boardDepartures.firstOrNull { it.routeId == route.id },
+                            departure = routeDeparture,
                             serviceDate = serviceDate,
                             boardComplete = boardComplete,
                         ),
+                    overnightPlanned = departureOvernightPlanned(routeDeparture),
                     onOpenRoute = onOpenRoute,
                 )
             }
@@ -292,6 +303,7 @@ private fun StopDetailContent(
 private fun RouteRow(
     route: StopRouteHit,
     nextLine: String?,
+    overnightPlanned: String?,
     onOpenRoute: (routeId: String) -> Unit,
 ) {
     val title =
@@ -299,7 +311,9 @@ private fun RouteRow(
             .joinToString(" — ")
             .ifBlank { route.id }
     val routeA11y = stringResource(R.string.search_route_mode_a11y, title, route.mode ?: stringResource(R.string.mode_unknown_lower))
-    val spoken = if (nextLine == null) routeA11y else "$routeA11y. $nextLine"
+    val spoken =
+        listOfNotNull(routeA11y, nextLine, overnightPlanned?.let { stringResource(R.string.planned_named, it) })
+            .joinToString(". ")
     Column(
         modifier =
             Modifier
@@ -317,6 +331,13 @@ private fun RouteRow(
         nextLine?.let { line ->
             Text(
                 line,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        overnightPlanned?.let { planned ->
+            Text(
+                stringResource(R.string.planned_named, planned),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

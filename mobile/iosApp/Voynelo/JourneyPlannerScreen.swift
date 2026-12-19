@@ -83,6 +83,11 @@ private struct PlannerStopPicker: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                if let planned = searchNextOvernightPlanned(pickerNext[stop.id]) {
+                                    Text(L10n.format("planned_named", planned))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
                                     Text(translated)
                                         .font(.caption)

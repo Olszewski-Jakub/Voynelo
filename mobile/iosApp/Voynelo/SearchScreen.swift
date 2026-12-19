@@ -166,6 +166,11 @@ struct SearchScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let planned = searchNextOvernightPlanned(searchNext[stop.id]) {
+                                        Text(L10n.format("planned_named", planned))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if case .ready(_, let fromCache, let fetchedAt, let timeZone) = searchNext[stop.id],
                                        fromCache, fetchedAt > 0 {
                                         Text(L10n.format("search_next_cached", cachedDeparturesTimestampLabel(fetchedAtEpochMs: fetchedAt, timeZone: timeZone)))
@@ -212,6 +217,11 @@ struct SearchScreen: View {
                                     Text(routeTitle(route)).font(.headline)
                                     if let nextLine = searchRouteNextDepartureLine(searchRouteNext[route.id]) {
                                         Text(nextLine)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let planned = searchNextOvernightPlanned(searchRouteNext[route.id]) {
+                                        Text(L10n.format("planned_named", planned))
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
@@ -537,4 +547,9 @@ func searchNextDepartureLine(_ state: SearchStopNext?) -> String? {
         let routeLabel = (!(headsign?.isEmpty ?? true)) ? "\(routeLabelBase) · \(headsign!)" : routeLabelBase
         return L10n.format("search_next_departure", routeLabel, favouriteDepartureTimeLabel(next), next.freshness)
     }
+}
+
+func searchNextOvernightPlanned(_ state: SearchStopNext?) -> String? {
+    guard case .ready(let next, _, _, _) = state else { return nil }
+    return publishedOvernightPlanned(next?.departureTime, next?.plannedDepartureAt)
 }

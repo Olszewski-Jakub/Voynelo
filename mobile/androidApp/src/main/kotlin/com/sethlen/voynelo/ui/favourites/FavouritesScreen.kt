@@ -66,6 +66,7 @@ import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allo
 import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedOvernightPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
@@ -431,6 +432,13 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface,
     )
+    publishedOvernightPlanned(board.next?.departureTime, board.next?.plannedDepartureAt)?.let { planned ->
+        Text(
+            stringResource(R.string.planned_named, planned),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedRouteLongName(board.next?.routeLongName)?.let { longName ->
         Text(
             longName,
@@ -659,6 +667,13 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface,
     )
+    publishedOvernightPlanned(board.next?.departureTime, board.next?.plannedDepartureAt)?.let { planned ->
+        Text(
+            stringResource(R.string.planned_named, planned),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedRouteLongName(board.next?.routeLongName)?.let { longName ->
         Text(
             longName,
