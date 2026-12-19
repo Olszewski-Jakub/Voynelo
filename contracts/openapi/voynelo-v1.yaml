@@ -283,6 +283,9 @@ paths:
             Each leg includes geometry as lat/lon points decoded from the OTP encoded polyline.
             Missing or unusable geometry stays an empty list. Geometry is never inferred from endpoints.
             Responses are bounded at 2000 geometry points per leg.
+            A matched published trip also returns serviceDate, freshness, official delaySeconds,
+            estimated start and end times, and operatesOnServiceDate from the same trip-detail merge.
+            A cancelled trip stays in the itinerary and is marked CANCELLED. Missing updates stay schedule-only.
         "400":
           description: Invalid coordinates or conflicting departAt/arriveBy
         "503":

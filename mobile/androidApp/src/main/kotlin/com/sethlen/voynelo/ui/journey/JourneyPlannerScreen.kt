@@ -449,6 +449,14 @@ private fun ItineraryCard(
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
+        if (itinerary.legs.any { it.freshness == "CANCELLED" }) {
+            Text(
+                stringResource(R.string.plan_itinerary_cancelled),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
         itinerary.legs.forEach { leg ->
             val route = leg.routeShortName?.let { " $it" }.orEmpty()
             val times =
@@ -469,11 +477,30 @@ private fun ItineraryCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            if (leg.freshness == "CANCELLED") {
+                Text(
+                    stringResource(R.string.plan_leg_cancelled, times.trim().ifBlank { leg.startTime ?: "" }),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            } else {
+                val estimated =
+                    listOfNotNull(formatClock(leg.estimatedStartTime), formatClock(leg.estimatedEndTime))
+                        .takeIf { it.size == 2 }
+                        ?.let { "${it[0]}–${it[1]}" }
+                val delayMinutes = leg.delaySeconds?.takeIf { it > 0 }?.let { (it + 59) / 60 }
+                if (estimated != null && delayMinutes != null) {
+                    Text(
+                        stringResource(R.string.plan_leg_delayed, estimated, delayMinutes),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
         }
     }
-        val serviceDate = itineraryServiceDate(itinerary.startTime)
         itinerary.legs.forEach { leg ->
             val canonicalTripId = leg.canonicalTripId?.takeIf { it.isNotBlank() } ?: return@forEach
+            val serviceDate = leg.serviceDate ?: itineraryServiceDate(leg.startTime ?: itinerary.startTime)
             OutlinedButton(
                 onClick = { onOpenTrip(canonicalTripId, serviceDate) },
                 modifier = Modifier.padding(top = 4.dp),

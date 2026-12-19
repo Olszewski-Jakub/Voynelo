@@ -521,6 +521,9 @@
 "map_route_shape_a11y" = "Published route shape and stop sequence";
 "plan_leg_a11y" = "%@ from %@ to %@, %@";
 "plan_open_trip" = "Open trip";
+"plan_leg_cancelled" = "Cancelled · scheduled %@";
+"plan_leg_delayed" = "%@ · +%d min";
+"plan_itinerary_cancelled" = "This itinerary includes a cancelled trip.";
 "plan_leg_line" = "%@%@: %@ → %@ · %@%@";
 "settings_verified" = "verified";
 "settings_provider_a11y" = "%@, licence %@, live feeds %@. %@";

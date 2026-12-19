@@ -1,0 +1,163 @@
+package com.sethlen.voynelo.realtime // pragma: allowlist secret
+
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.TripDetailResponse // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.TripStopTime // pragma: allowlist secret
+import io.mockk.every
+import io.mockk.mockk
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+class JourneyLegObservationServiceTest {
+    private val schedule = mockk<ScheduleQueryService>()
+    private val merge = mockk<TripDetailMergeService>()
+    private val service = JourneyLegObservationService(schedule, merge)
+
+    @Test
+    fun `cancelled saturday trip marks the planner leg`() {
+        val tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out"
+        every { schedule.tripById(tripId, null) } returns trip(serviceDate = LocalDate.parse("2026-12-19"), freshness = "SCHEDULED")
+        every { merge.tripById(tripId, LocalDate.parse("2026-12-19")) } returns
+            trip(
+                serviceDate = LocalDate.parse("2026-12-19"),
+                freshness = "CANCELLED",
+                operates = true,
+                stops =
+                    listOf(
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null),
+                    ),
+            )
+
+        val observation =
+            service.observe(
+                canonicalTripId = tripId,
+                startTime = "2026-12-19T09:00:00Z",
+                fromStopId = "aurora:aurora:college-green",
+                toStopId = "aurora:aurora:harbour",
+            )
+
+        assertThat(observation?.freshness).isEqualTo("CANCELLED")
+        assertThat(observation?.serviceDate).isEqualTo("2026-12-19")
+        assertThat(observation?.delaySeconds).isNull()
+        assertThat(observation?.estimatedStartTime).isNull()
+    }
+
+    @Test
+    fun `weekday delay copies official estimates onto the leg`() {
+        val tripId = "xx-aurora.transit/schedules/aurora:bus1:wd:out"
+        every { schedule.tripById(tripId, null) } returns trip(serviceDate = LocalDate.parse("2026-12-18"), freshness = "SCHEDULED")
+        every { merge.tripById(tripId, LocalDate.parse("2026-12-18")) } returns
+            trip(
+                serviceDate = LocalDate.parse("2026-12-18"),
+                freshness = "LIVE_OPERATOR",
+                operates = true,
+                stops =
+                    listOf(
+                        stop(
+                            "aurora:college-green",
+                            1,
+                            delay = 180,
+                            estimatedDeparture = Instant.parse("2026-12-18T08:09:00Z"),
+                        ),
+                        stop(
+                            "aurora:harbour",
+                            3,
+                            delay = 180,
+                            estimatedArrival = Instant.parse("2026-12-18T08:23:00Z"),
+                        ),
+                    ),
+            )
+
+        val observation =
+            service.observe(
+                canonicalTripId = tripId,
+                startTime = "2026-12-18T08:06:00Z",
+                fromStopId = "aurora:aurora:college-green",
+                toStopId = "aurora:aurora:harbour",
+            )
+
+        assertThat(observation?.freshness).isEqualTo("LIVE_OPERATOR")
+        assertThat(observation?.delaySeconds).isEqualTo(180)
+        assertThat(observation?.estimatedStartTime).isEqualTo(Instant.parse("2026-12-18T08:09:00Z"))
+        assertThat(observation?.estimatedEndTime).isEqualTo(Instant.parse("2026-12-18T08:23:00Z"))
+    }
+
+    @Test
+    fun `overnight leg after midnight uses the previous service date`() {
+        val tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out"
+        every { schedule.tripById(tripId, null) } returns trip(serviceDate = LocalDate.parse("2026-12-19"), freshness = "SCHEDULED")
+        every { merge.tripById(tripId, LocalDate.parse("2026-12-20")) } returns
+            trip(serviceDate = LocalDate.parse("2026-12-20"), freshness = "SCHEDULED", operates = false) // pragma: allowlist secret
+        every { merge.tripById(tripId, LocalDate.parse("2026-12-19")) } returns
+            trip(serviceDate = LocalDate.parse("2026-12-19"), freshness = "SCHEDULED", operates = true)
+
+        val observation =
+            service.observe(
+                canonicalTripId = tripId,
+                startTime = "2026-12-20T00:05:00Z",
+                fromStopId = "aurora:aurora:trinity",
+                toStopId = "aurora:aurora:harbour",
+            )
+
+        assertThat(observation?.serviceDate).isEqualTo("2026-12-19")
+        assertThat(observation?.operatesOnServiceDate).isEqualTo(true)
+    }
+
+    @Test
+    fun `missing trip match leaves the observation absent`() {
+        assertThat(service.observe(null, "2026-12-19T09:00:00Z", null, null)).isNull()
+    }
+
+    private fun trip(
+        serviceDate: LocalDate,
+        freshness: String,
+        operates: Boolean? = true,
+        stops: List<TripStopTime> = emptyList(),
+    ) = TripDetailResponse(
+        id = "xx-aurora.transit/schedules/aurora:bus1",
+        externalId = "aurora:bus1",
+        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+        routeShortName = "B1",
+        routeLongName = "Harbour",
+        headsign = "Harbour",
+        tripShortName = null,
+        directionId = 0,
+        serviceId = "aurora:saturday",
+        shapeId = null,
+        providerId = "xx-aurora.transit",
+        feedId = "schedules",
+        snapshotId = UUID.fromString("11111111-1111-1111-1111-111111111111"),
+        timeZone = "Europe/Dublin",
+        serviceDate = serviceDate,
+        operatesOnServiceDate = operates,
+        freshness = freshness,
+        stopTimes = stops,
+        shape = emptyList(),
+    )
+
+    private fun stop(
+        externalId: String,
+        sequence: Int,
+        delay: Int?,
+        estimatedDeparture: Instant? = null,
+        estimatedArrival: Instant? = null,
+    ) = TripStopTime(
+        id = "xx-aurora.transit/schedules/$externalId",
+        externalId = externalId,
+        name = externalId,
+        lat = null,
+        lon = null,
+        stopSequence = sequence,
+        arrivalTime = null,
+        arrivalTimeSeconds = null,
+        departureTime = null,
+        departureTimeSeconds = null,
+        delaySeconds = delay,
+        estimatedArrivalAt = estimatedArrival,
+        estimatedDepartureAt = estimatedDeparture,
+    )
+}

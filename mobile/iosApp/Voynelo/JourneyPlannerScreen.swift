@@ -314,6 +314,11 @@ struct JourneyPlannerScreen: View {
                                     .foregroundStyle(.secondary)
                             }
                             itineraryGeometry(itinerary)
+                            if itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }) {
+                                Text(L10n.t("plan_itinerary_cancelled"))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.red)
+                            }
                             ForEach(itinerary.legs) { leg in
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(legTitle(leg))
@@ -324,6 +329,15 @@ struct JourneyPlannerScreen: View {
                                     Text(legDetail(leg))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                    if leg.freshness == "CANCELLED" {
+                                        Text(L10n.format("plan_leg_cancelled", legDetail(leg)))
+                                            .font(.caption)
+                                            .foregroundStyle(.red)
+                                    } else if let estimated = estimatedWindow(leg), let delay = leg.delaySeconds, delay > 0 {
+                                        Text(L10n.format("plan_leg_delayed", estimated, (delay + 59) / 60))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                                 .accessibilityElement(children: .combine)
                                 .accessibilityLabel(
@@ -339,7 +353,7 @@ struct JourneyPlannerScreen: View {
                                     NavigationLink {
                                         TripDetailScreen(
                                             tripId: canonicalTripId,
-                                            serviceDate: planServiceDate(itineraryStart: itinerary.startTime)
+                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime)
                                         )
                                     } label: {
                                         Text(L10n.t("plan_open_trip"))
@@ -405,6 +419,10 @@ struct JourneyPlannerScreen: View {
             return "\(duration) · \(window)"
         }
         return duration
+    }
+
+    private func estimatedWindow(_ leg: JourneyLeg) -> String? {
+        clockWindow(start: leg.estimatedStartTime, end: leg.estimatedEndTime)
     }
 
     @ViewBuilder

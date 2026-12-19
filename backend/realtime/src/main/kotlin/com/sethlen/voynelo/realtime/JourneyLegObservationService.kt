@@ -1,0 +1,93 @@
+package com.sethlen.voynelo.realtime // pragma: allowlist secret
+
+import com.sethlen.voynelo.ingestion.ScheduleNotFoundException // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.TripDetailResponse // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.TripStopTime // pragma: allowlist secret
+import org.springframework.stereotype.Service
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * Attaches published trip-update state to a planner leg.
+ * Missing trip matches stay absent. Delay and cancellation come only from the
+ * same trip-detail merge used by departure boards. Uncertainty is not invented.
+ */
+@Service
+class JourneyLegObservationService(
+    private val scheduleQueryService: ScheduleQueryService,
+    private val tripDetailMergeService: TripDetailMergeService,
+) {
+    fun observe(
+        canonicalTripId: String?,
+        startTime: String?,
+        fromStopId: String?,
+        toStopId: String?,
+    ): JourneyLegObservation? {
+        val tripId = canonicalTripId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val instant = startTime?.trim()?.takeIf { it.isNotEmpty() }?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            ?: return null
+        val zoneName =
+            runCatching { scheduleQueryService.tripById(tripId, null).timeZone }
+                .getOrElse { return null }
+        val zone = runCatching { ZoneId.of(zoneName) }.getOrDefault(ZoneId.of("UTC"))
+        val localDate = instant.atZone(zone).toLocalDate()
+        val detail = tripForLeg(tripId, localDate) ?: return null
+        val fromStop = matchStop(detail.stopTimes, fromStopId)
+        val toStop = matchStop(detail.stopTimes, toStopId)
+        return JourneyLegObservation(
+            serviceDate = detail.serviceDate?.toString(),
+            freshness = detail.freshness,
+            delaySeconds = fromStop?.delaySeconds ?: toStop?.delaySeconds,
+            estimatedStartTime = fromStop?.estimatedDepartureAt ?: fromStop?.estimatedArrivalAt,
+            estimatedEndTime = toStop?.estimatedArrivalAt ?: toStop?.estimatedDepartureAt,
+            operatesOnServiceDate = detail.operatesOnServiceDate,
+        )
+    }
+
+    private fun tripForLeg(
+        tripId: String,
+        localDate: LocalDate,
+    ): TripDetailResponse? {
+        val sameDay = loadTrip(tripId, localDate) ?: return null
+        if (sameDay.operatesOnServiceDate != false) { // pragma: allowlist secret
+            return sameDay
+        }
+        val previous = loadTrip(tripId, localDate.minusDays(1))
+        return if (previous?.operatesOnServiceDate == true) previous else sameDay
+    }
+
+    private fun loadTrip(
+        tripId: String,
+        serviceDate: LocalDate,
+    ): TripDetailResponse? =
+        try {
+            tripDetailMergeService.tripById(tripId, serviceDate)
+        } catch (_: ScheduleNotFoundException) {
+            null
+        }
+
+    private fun matchStop(
+        stops: List<TripStopTime>,
+        otpStopId: String?,
+    ): TripStopTime? {
+        val raw = otpStopId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val matches =
+            stops.filter { stop ->
+                raw == stop.externalId ||
+                    raw == stop.id ||
+                    raw.endsWith(":" + stop.externalId)
+            }
+        return matches.singleOrNull()
+    }
+}
+
+data class JourneyLegObservation(
+    val serviceDate: String?,
+    val freshness: String?,
+    val delaySeconds: Int?,
+    val estimatedStartTime: Instant?,
+    val estimatedEndTime: Instant?,
+    val operatesOnServiceDate: Boolean?,
+)

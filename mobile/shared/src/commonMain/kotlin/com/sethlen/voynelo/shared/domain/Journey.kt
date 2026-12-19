@@ -51,6 +51,12 @@ data class JourneyLeg(
     val toStopId: String? = null,
     val geometry: List<JourneyGeometryPoint> = emptyList(),
     val geometryTruncated: Boolean = false, // pragma: allowlist secret
+    val serviceDate: String? = null,
+    val freshness: String? = null,
+    val delaySeconds: Int? = null,
+    val estimatedStartTime: String? = null,
+    val estimatedEndTime: String? = null,
+    val operatesOnServiceDate: Boolean? = null,
 )
 
 @Serializable

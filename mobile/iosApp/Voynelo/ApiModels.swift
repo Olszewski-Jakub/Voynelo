@@ -421,6 +421,12 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     let toStopId: String?
     let geometry: [JourneyGeometryPoint]?
     let geometryTruncated: Bool?
+    let serviceDate: String?
+    let freshness: String?
+    let delaySeconds: Int?
+    let estimatedStartTime: String?
+    let estimatedEndTime: String?
+    let operatesOnServiceDate: Bool?
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

@@ -6,6 +6,7 @@ import com.sethlen.voynelo.routing.JourneyLeg // pragma: allowlist secret
 import com.sethlen.voynelo.routing.JourneyPlanRequest // pragma: allowlist secret
 import com.sethlen.voynelo.routing.JourneyPlanResult // pragma: allowlist secret
 import com.sethlen.voynelo.api.ops.JourneyPlanMetrics // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.JourneyLegObservationService // pragma: allowlist secret
 import com.sethlen.voynelo.routing.RoutingEngine // pragma: allowlist secret
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -28,6 +29,7 @@ class JourneyController(
     private val routingEngine: RoutingEngine,
     private val journeyPlanMetrics: JourneyPlanMetrics,
     private val scheduleQueryService: ScheduleQueryService,
+    private val journeyLegObservationService: JourneyLegObservationService,
 ) {
     @PostMapping("/journeys/plan")
     @Operation(
@@ -36,7 +38,9 @@ class JourneyController(
             "Returns real OTP itinerary legs when the routing engine is enabled and reachable. " +
                 "Never fabricates itineraries: empty OTP results become NO_ROUTE; disabled/down OTP becomes UNAVAILABLE. " +
                 "Legs include OTP trip gtfsIds when OTP returns them. A published schedule match adds canonicalTripId. " +
-                "Legs include OTP walking and transit geometry when OTP returns an encoded polyline. Missing geometry stays empty.",
+                "Legs include OTP walking and transit geometry when OTP returns an encoded polyline. Missing geometry stays empty. " +
+                "A matched published trip also carries the trip-detail freshness, service date, official delay, and estimated times. " +
+                "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
     )
     fun plan(
         @Valid @RequestBody body: JourneyPlanHttpRequest,
@@ -92,8 +96,16 @@ class JourneyController(
             numberOfTransfers = numberOfTransfers,
         )
 
-    private fun JourneyLeg.toHttp() =
-        JourneyLegHttp(
+    private fun JourneyLeg.toHttp(): JourneyLegHttp {
+        val canonicalTripId = scheduleQueryService.canonicalTripIdForOtpTrip(tripId)
+        val observation =
+            journeyLegObservationService.observe(
+                canonicalTripId = canonicalTripId,
+                startTime = startTime,
+                fromStopId = fromStopId,
+                toStopId = toStopId,
+            )
+        return JourneyLegHttp(
             mode = mode,
             fromName = fromName,
             toName = toName,
@@ -103,12 +115,19 @@ class JourneyController(
             endTime = endTime,
             routeId = routeId,
             tripId = tripId,
-            canonicalTripId = scheduleQueryService.canonicalTripIdForOtpTrip(tripId),
+            canonicalTripId = canonicalTripId,
             fromStopId = fromStopId,
             toStopId = toStopId,
             geometry = geometry.map { JourneyGeometryPointHttp(it.lat, it.lon) },
             geometryTruncated = geometryTruncated,
+            serviceDate = observation?.serviceDate,
+            freshness = observation?.freshness,
+            delaySeconds = observation?.delaySeconds,
+            estimatedStartTime = observation?.estimatedStartTime?.toString(),
+            estimatedEndTime = observation?.estimatedEndTime?.toString(),
+            operatesOnServiceDate = observation?.operatesOnServiceDate,
         )
+    }
 }
 
 data class JourneyPlanHttpRequest(
@@ -161,6 +180,12 @@ data class JourneyLegHttp(
     val toStopId: String? = null,
     val geometry: List<JourneyGeometryPointHttp> = emptyList(),
     val geometryTruncated: Boolean = false, // pragma: allowlist secret
+    val serviceDate: String? = null,
+    val freshness: String? = null,
+    val delaySeconds: Int? = null,
+    val estimatedStartTime: String? = null,
+    val estimatedEndTime: String? = null,
+    val operatesOnServiceDate: Boolean? = null,
 )
 
 data class JourneyGeometryPointHttp(
