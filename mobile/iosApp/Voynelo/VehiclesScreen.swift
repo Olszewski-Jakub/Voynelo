@@ -241,7 +241,10 @@ struct VehiclesScreen: View {
                     .foregroundStyle(.secondary)
                 } else {
                     ForEach(visibleVehicles) { vehicle in
-                        VehicleRow(vehicle: vehicle)
+                        VStack(alignment: .leading, spacing: 4) {
+                            VehicleRow(vehicle: vehicle)
+                            vehicleLinks(vehicle)
+                        }
                     }
                 }
             } header: {
@@ -411,6 +414,27 @@ private struct VehiclesLiveMapView: View {
             span: MKCoordinateSpan(latitudeDelta: 0.04, longitudeDelta: 0.04)
         )
         position = .region(region)
+    }
+}
+
+@ViewBuilder
+private func vehicleLinks(_ vehicle: VehiclePosition) -> some View {
+    let tripId = vehicle.tripId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let routeId = vehicle.routeId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if !tripId.isEmpty {
+        NavigationLink {
+            TripDetailScreen(tripId: tripId)
+        } label: {
+            Text(L10n.t("plan_open_trip"))
+        }
+    }
+    if !routeId.isEmpty {
+        let shortName = vehicle.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        NavigationLink {
+            RouteDetailScreen(routeId: routeId, titleHint: vehicle.routeShortName)
+        } label: {
+            Text(L10n.format("trip_open_route_named", shortName.isEmpty ? routeId : shortName))
+        }
     }
 }
 

@@ -66,6 +66,8 @@ import org.koin.androidx.compose.koinViewModel
 fun VehiclesScreen(
     modifier: Modifier = Modifier,
     viewModel: VehiclesViewModel = koinViewModel(),
+    onOpenTrip: (tripId: String) -> Unit = {},
+    onOpenRoute: (routeId: String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
     val mapConfig = remember { MapStyleConfig.fromBuildConfig() }
@@ -117,6 +119,8 @@ fun VehiclesScreen(
                     showMap = showMap,
                     onShowMap = { showMap = it },
                     onVisibleBounds = viewModel::onMapViewport,
+                    onOpenTrip = onOpenTrip,
+                    onOpenRoute = onOpenRoute,
                     modifier = Modifier.padding(padding),
                 )
         }
@@ -172,6 +176,8 @@ private fun VehiclesContent(
     showMap: Boolean,
     onShowMap: (Boolean) -> Unit,
     onVisibleBounds: (Double, Double, Double, Double) -> Unit,
+    onOpenTrip: (tripId: String) -> Unit,
+    onOpenRoute: (routeId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val feedDescription = stringResource(R.string.synthetic_feed, localizedKnownCopy(ui.feedLabel))
@@ -266,7 +272,7 @@ private fun VehiclesContent(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(visibleVehicles, key = { it.entityId }) { vehicle ->
-                    VehicleRow(vehicle)
+                    VehicleRow(vehicle, onOpenTrip, onOpenRoute)
                 }
                 if (ui.notes.isNotEmpty()) {
                     item {
@@ -364,7 +370,11 @@ private fun VehiclesMapPanel(
 }
 
 @Composable
-private fun VehicleRow(vehicle: VehiclePosition) {
+private fun VehicleRow(
+    vehicle: VehiclePosition,
+    onOpenTrip: (tripId: String) -> Unit,
+    onOpenRoute: (routeId: String) -> Unit,
+) {
     val freshness = parseFreshness(vehicle.freshness)
     val title =
         vehicle.vehicleLabel?.takeIf { it.isNotBlank() }
@@ -496,6 +506,17 @@ private fun VehicleRow(vehicle: VehiclePosition) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        vehicle.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+            TextButton(onClick = { onOpenTrip(tripId) }) {
+                Text(stringResource(R.string.plan_open_trip))
+            }
+        }
+        vehicle.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+            val routeLabel = vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId
+            TextButton(onClick = { onOpenRoute(routeId) }) {
+                Text(stringResource(R.string.trip_open_route_named, routeLabel))
+            }
         }
     }
 }
