@@ -40,6 +40,14 @@ enum ApiEnvironment {
         ProcessInfo.processInfo.environment["RT_PROVIDER_ID"] ?? "xx-aurora.transit"
     }
 
+    /// Default-region operator vehicle feed. Used only when that feed is actually loaded.
+    static let preferredRealtimeProviderId = "ie.nta"
+
+    static var realtimeProviderOverride: String? {
+        let raw = ProcessInfo.processInfo.environment["RT_PROVIDER_ID"]?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (raw?.isEmpty == false) ? raw : nil // pragma: allowlist secret
+    }
+
     static var demoVehicleFeedId: String {
         ProcessInfo.processInfo.environment["RT_VEHICLE_FEED_ID"] ?? "vehicle-positions"
     }

@@ -35,7 +35,7 @@ struct ServiceAlertsScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
-            Text("Structured alerts from trusted local packs only. Live NTA polling is off.")
+            Text("Labelled Aurora demo alerts. The default Ireland provider has no configured service-alerts feed. Live NTA polling is off.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

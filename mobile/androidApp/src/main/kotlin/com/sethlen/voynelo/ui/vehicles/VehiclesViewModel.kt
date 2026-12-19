@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.DemoRealtimeFeeds // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
+import com.sethlen.voynelo.data.RealtimeFeedResolver // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
@@ -50,7 +51,7 @@ sealed interface VehiclesUiState {
 class VehiclesViewModel(
     private val getVehiclePositions: GetVehiclePositionsUseCase,
 ) : ViewModel() {
-    private val feed = DemoRealtimeFeeds.vehicles
+    private val resolver = RealtimeFeedResolver(getVehiclePositions)
 
     private val _state = MutableStateFlow<VehiclesUiState>(VehiclesUiState.Loading)
     val state: StateFlow<VehiclesUiState> = _state.asStateFlow()
@@ -62,8 +63,10 @@ class VehiclesViewModel(
     fun refresh() {
         viewModelScope.launch {
             _state.value = VehiclesUiState.Loading
-            getVehiclePositions(feed.providerId, feed.feedId).fold(
-                onSuccess = { response ->
+            resolver.resolveLiveVehicles().fold(
+                onSuccess = { resolved ->
+                    val feed = resolved.feed
+                    val response = resolved.response
                     // Defence in depth: SharedSdk already drops non-GPS rows; never invent coords.
                     val withGps =
                         response.vehicles.filter { vehicle ->
@@ -104,7 +107,7 @@ class VehiclesViewModel(
                         VehiclesUiState.Error(
                             error = error,
                             offline = error.isOffline(),
-                            feedLabel = feed.label,
+                            feedLabel = DemoRealtimeFeeds.vehicles.label,
                         )
                 },
             )

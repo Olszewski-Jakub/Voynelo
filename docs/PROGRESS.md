@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — mobile nearby/search labels follow published providers <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — mobile vehicle feeds prefer a loaded default-region provider <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Mobile vehicle feed selection:** Live vehicles prefer a loaded `ie.nta` GTFS-RT feed and otherwise fall back to the labelled Aurora demo. Nearby maps do not overlay Aurora vehicles on operator stops. Ireland still has no configured service-alerts feed; alerts stay labelled Aurora demo.
 - **Mobile schedule honesty:** Nearby/search copy follows published provider ids. Fixed College Green / Harbour pins stay labelled as demo origins, not GPS. Aurora/`xx-*` results keep the synthetic pack caption; `ie.nta` results are published operator schedule, not live NTA.
 - **Default-region nearby/search:** When any published snapshot exists for providers in `VOYNELO_REGION` (default `ie`), nearby and search return only those providers. Otherwise they fall back to other published snapshots, including the labelled Aurora demo. Canonical route/stop lookups stay unscoped. <!-- pragma: allowlist secret -->
 - **Import stats before stop_times:** `GtfsSnapshotImporter` runs `ANALYZE` on `gtfs_stops` and `gtfs_trips` before inserting stop times so a later large pack does not crawl after a small published snapshot.
@@ -86,6 +87,9 @@ Updated: 19 December 2026 (Europe/Dublin) — mobile nearby/search labels follow
 | iOS `xcodebuild` (honesty copy) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| Mobile vehicle feed selection unit | PASS — `RealtimeFeedProbeTest` (2), `VehiclesViewModelTest` (4), `NearbyViewModelTest` (10) |
+| Default Compose vehicle feeds | PASS — `ie.nta` vehicle-positions unloaded (`UNKNOWN`); Aurora demo feed `LIVE_OPERATOR` with 1 GPS vehicle |
+| iOS `xcodebuild` (vehicle feed selection) | NOT RUN on Linux — deferred to macOS CI |
 
 ## Human blockers
 

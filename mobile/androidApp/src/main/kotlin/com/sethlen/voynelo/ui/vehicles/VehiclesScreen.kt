@@ -63,7 +63,7 @@ fun VehiclesScreen(
         when (val ui = state) {
             VehiclesUiState.Loading ->
                 LoadingView(
-                    message = "Loading synthetic vehicle positions…",
+                    message = "Loading vehicle positions…",
                     modifier = Modifier.padding(padding),
                 )
             is VehiclesUiState.Empty ->

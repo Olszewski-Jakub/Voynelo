@@ -16,6 +16,34 @@ struct RealtimeServiceBackend {
         return decoder
     }()
 
+    func resolvedVehiclePositions() async throws -> VehiclePositionsResponse {
+        if let override = ApiEnvironment.realtimeProviderOverride {
+            return try await vehiclePositions(
+                providerId: override,
+                feedId: ApiEnvironment.demoVehicleFeedId
+            )
+        }
+        do {
+            let preferred = try await vehiclePositions(
+                providerId: ApiEnvironment.preferredRealtimeProviderId,
+                feedId: ApiEnvironment.demoVehicleFeedId
+            )
+            if !RealtimeFeedProbe.isUnloaded(
+                freshness: preferred.freshness,
+                sourceTimestamp: preferred.sourceTimestamp,
+                notes: preferred.notes
+            ) {
+                return preferred
+            }
+        } catch {
+            // Preferred feed unreachable: fall back to the labelled demo feed.
+        }
+        return try await vehiclePositions(
+            providerId: ApiEnvironment.demoRealtimeProviderId,
+            feedId: ApiEnvironment.demoVehicleFeedId
+        )
+    }
+
     func vehiclePositions(
         providerId: String = ApiEnvironment.demoRealtimeProviderId,
         feedId: String = ApiEnvironment.demoVehicleFeedId
@@ -118,5 +146,14 @@ struct RealtimeServiceBackend {
             return
         }
         continuation.resume(returning: payload)
+    }
+}
+
+enum RealtimeFeedProbe {
+    static func isUnloaded(freshness: String, sourceTimestamp: String?, notes: [String]?) -> Bool {
+        let unknown = freshness.uppercased() == "UNKNOWN"
+        let noSource = (sourceTimestamp ?? "").isEmpty
+        let missing = (notes ?? []).contains { $0.hasPrefix("No GTFS-RT") }
+        return unknown && noSource && missing
     }
 }

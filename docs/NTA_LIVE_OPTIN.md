@@ -46,6 +46,10 @@ configured OTP graph; publishing an Ireland schedule snapshot does not by itself
 Mobile nearby/search copy follows the providers in the returned rows: Aurora/`xx-*` stays
 labelled synthetic; `ie.nta` rows are described as published operator schedule, not live GPS
 and not a live NTA feed.
+Live vehicle screens prefer a loaded `ie.nta` vehicle-positions feed when one-shot import
+has stored it. If that feed is unloaded, they fall back to the labelled Aurora demo.
+Nearby maps never overlay Aurora demo vehicles on operator stops. Ireland still has no
+configured service-alerts feed.
 The importer refreshes planner statistics on stops and trips before loading stop times so a
 later large pack can follow the labelled Aurora snapshot without stalling.
 

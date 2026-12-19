@@ -9,15 +9,15 @@ struct LiveHubScreen: View {
                 DemoBannerView()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text("Synthetic / local GTFS-RT only. Live NTA polling is disabled.")
+                        Text("Local GTFS-RT only. A loaded operator vehicle feed is preferred; otherwise the labelled Aurora demo is used. Live NTA polling is disabled.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                            .accessibilityLabel("Synthetic local realtime only; live NTA polling disabled")
+                            .accessibilityLabel("Local realtime only; live NTA polling disabled")
 
                         VStack(spacing: 12) {
                             LiveHubDestinationCard(
                                 title: "Live vehicles",
-                                subtitle: "GPS positions from the demo vehicle feed",
+                                subtitle: "GPS positions from the loaded vehicle feed",
                                 systemImage: "bus.fill",
                                 symbolColor: VoyneloColors.accent // pragma: allowlist secret
                             ) {
@@ -26,7 +26,7 @@ struct LiveHubScreen: View {
 
                             LiveHubDestinationCard(
                                 title: "Service alerts",
-                                subtitle: "Operator disruptions from the demo alerts feed",
+                                subtitle: "Labelled Aurora demo alerts; Ireland alerts feed is not configured",
                                 systemImage: "exclamationmark.triangle.fill",
                                 symbolColor: .orange
                             ) {

@@ -86,8 +86,8 @@ fun LiveHubScreen(
             item {
                 Text(
                     text =
-                        "Synthetic / local GTFS-RT by default. Live NTA polling stays off " +
-                            "until explicitly enabled with a key.",
+                        "Local GTFS-RT only. A loaded operator vehicle feed is preferred; " +
+                            "otherwise the labelled Aurora demo is used. Live NTA polling stays off.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),

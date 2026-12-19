@@ -72,7 +72,41 @@ class VehiclesViewModelTest {
         assertEquals("aurora:vehicle:1001", state.vehicles.single().vehicleId)
         assertEquals(FreshnessKind.LIVE_OPERATOR, state.freshness)
         assertTrue(state.feedNote.contains("SYNTHETIC"))
+        assertEquals(listOf("ie.nta", "xx-aurora.transit"), repository.requestedProviders)
         assertEquals(53.3450, state.vehicles.single().lat, 0.0)
+    }
+
+    @Test
+    fun loadedOperatorFeedIsPreferredOverAuroraDemo() {
+        val repository =
+            FakeRealtimeRepository(
+                vehiclesByProvider =
+                    mapOf(
+                        "ie.nta" to
+                            VehiclePositionsResponse(
+                                providerId = "ie.nta",
+                                feedId = "vehicle-positions",
+                                freshness = "LIVE_OPERATOR",
+                                sourceTimestamp = "2026-03-16T12:00:00Z",
+                                vehicles =
+                                    listOf(
+                                        VehiclePosition(
+                                            entityId = "nta-bus",
+                                            vehicleId = "nta:1001",
+                                            lat = 53.3499,
+                                            lon = -6.2603,
+                                            freshness = "LIVE_OPERATOR",
+                                        ),
+                                    ),
+                            ),
+                    ),
+            )
+        val vm = VehiclesViewModel(GetVehiclePositionsUseCase(repository))
+        val state = vm.state.value as VehiclesUiState.Content
+        assertEquals("ie.nta", state.providerId)
+        assertEquals("nta:1001", state.vehicles.single().vehicleId)
+        assertTrue(state.feedNote.contains("ie.nta"))
+        assertEquals(listOf("ie.nta"), repository.requestedProviders)
     }
 
     @Test
@@ -109,19 +143,38 @@ class VehiclesViewModelTest {
 
 private class FakeRealtimeRepository(
     private val vehicles: VehiclePositionsResponse? = null, // pragma: allowlist secret
+    private val vehiclesByProvider: Map<String, VehiclePositionsResponse> = emptyMap(),
     private val vehiclesError: Throwable? = null, // pragma: allowlist secret
     private val alerts: ServiceAlertsResponse? = null, // pragma: allowlist secret
     private val alertsError: Throwable? = null, // pragma: allowlist secret
 ) : RealtimeRepository {
+    val requestedProviders = mutableListOf<String>()
+
     override suspend fun vehiclePositions(
         providerId: String,
         feedId: String,
-    ): Result<VehiclePositionsResponse> =
-        when {
+    ): Result<VehiclePositionsResponse> {
+        requestedProviders += providerId
+        return when {
             vehiclesError != null -> Result.failure(vehiclesError)
+            vehiclesByProvider.containsKey(providerId) -> Result.success(vehiclesByProvider.getValue(providerId))
+            providerId == "ie.nta" ->
+                Result.success(
+                    VehiclePositionsResponse(
+                        providerId = providerId,
+                        feedId = feedId,
+                        freshness = "UNKNOWN",
+                        notes =
+                            listOf(
+                                "No GTFS-RT vehicle-positions feed loaded for this provider/feed.",
+                                "Live NTA polling is disabled; synthetic local packs only.",
+                            ),
+                    ),
+                )
             vehicles != null -> Result.success(vehicles)
             else -> Result.failure(RepositoryException(AppError.Unknown("no vehicles stub"))) // pragma: allowlist secret
         }
+    }
 
     override suspend fun serviceAlerts(
         providerId: String,

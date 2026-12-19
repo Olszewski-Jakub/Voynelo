@@ -25,6 +25,26 @@ struct VehiclesScreen: View {
         .task { await refresh() }
     }
 
+    private var loadedVehicleResponse: VehiclePositionsResponse? {
+        if case .content(let response) = phase { return response }
+        return nil
+    }
+
+    private var vehicleFeedTitle: String {
+        guard let response = loadedVehicleResponse else { return "Vehicle feed" }
+        if response.providerId.hasPrefix("xx-") {
+            return "Synthetic realtime feed"
+        }
+        return "Loaded vehicle feed"
+    }
+
+    private var vehicleFeedCaption: String {
+        if let response = loadedVehicleResponse {
+            return "\(response.providerId) / \(response.feedId)"
+        }
+        return "\(ApiEnvironment.preferredRealtimeProviderId) / \(ApiEnvironment.demoVehicleFeedId)"
+    }
+
     private var feedCaption: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "bus.fill")
@@ -33,10 +53,10 @@ struct VehiclesScreen: View {
                 .symbolRenderingMode(.hierarchical)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Synthetic realtime feed")
+                Text(vehicleFeedTitle)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                Text("\(ApiEnvironment.demoRealtimeProviderId) / \(ApiEnvironment.demoVehicleFeedId)")
+                Text(vehicleFeedCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
@@ -50,7 +70,7 @@ struct VehiclesScreen: View {
         .padding(.vertical, 10)
         .voyneloBarMaterial() // pragma: allowlist secret
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Demo vehicle feed \(ApiEnvironment.demoRealtimeProviderId)")
+        .accessibilityLabel(vehicleFeedTitle)
     }
 
     @ViewBuilder
@@ -139,7 +159,7 @@ struct VehiclesScreen: View {
     private func refresh() async {
         phase = .loading
         do {
-            let response = try await RealtimeService.shared.vehiclePositions()
+            let response = try await RealtimeService.shared.resolvedVehiclePositions()
             let gpsOnly = response.vehicles.filter(\.hasGps)
             let freshness = ObservationFreshness(raw: response.freshness)
             if gpsOnly.isEmpty, freshness != .stale, (response.notes ?? []).isEmpty {
