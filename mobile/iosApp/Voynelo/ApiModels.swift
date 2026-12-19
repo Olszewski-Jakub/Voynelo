@@ -54,6 +54,7 @@ struct StopRouteHit: Decodable, Identifiable, Sendable {
     var timeZone: String? = nil
     var color: String? = nil
     var textColor: String? = nil
+    var agencyName: String? = nil
 }
 
 struct NearbyNextDeparture: Decodable, Sendable, Hashable {
@@ -165,6 +166,11 @@ func nearbyRouteLongNameLabel(_ stop: NearbyStop) -> String? {
 func favouriteTimeZoneLabel(_ timeZone: String?) -> String? {
     let zone = timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return zone.isEmpty ? nil : L10n.format("timezone_value", zone)
+}
+
+func publishedAgencyName(_ raw: String?) -> String? {
+    let name = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return name.isEmpty ? nil : name
 }
 
 func publishedStopCodeLabel(_ stopCode: String?) -> String? {
@@ -385,6 +391,7 @@ struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
     var timeZone: String? = nil
     var color: String? = nil
     var textColor: String? = nil
+    var agencyName: String? = nil
 }
 
 // MARK: - Route detail
@@ -400,6 +407,7 @@ struct RouteDetailResponse: Decodable, Sendable {
     let color: String?
     let textColor: String?
     let agencyId: String?
+    var agencyName: String? = nil
     let providerId: String
     let feedId: String
     let snapshotId: String
@@ -420,6 +428,7 @@ struct RouteDetailResponse: Decodable, Sendable {
             color: color,
             textColor: textColor,
             agencyId: agencyId,
+            agencyName: agencyName,
             providerId: providerId,
             feedId: feedId,
             snapshotId: snapshotId,

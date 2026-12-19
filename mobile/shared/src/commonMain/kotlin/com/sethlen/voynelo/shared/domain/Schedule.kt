@@ -156,6 +156,9 @@ fun publishedStopCodeLabel(
     copy: ScheduleCopy = ScheduleCopy(),
 ): String? = stopCode?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.stopCode(it) }
 
+/** Published agency name. Blank or missing stays absent. */
+fun publishedAgencyName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
 /** Published platform label. Blank or missing platform stays absent. */
 fun publishedPlatformLabel(
     platformCode: String?,
@@ -197,6 +200,7 @@ data class StopRouteHit(
     val timeZone: String? = null,
     val color: String? = null,
     val textColor: String? = null,
+    val agencyName: String? = null,
 )
 
 @Serializable
@@ -248,6 +252,7 @@ data class SearchRouteHit(
     val timeZone: String? = null,
     val color: String? = null,
     val textColor: String? = null,
+    val agencyName: String? = null,
 )
 
 @Serializable
@@ -262,6 +267,7 @@ data class RouteDetail(
     val color: String? = null,
     val textColor: String? = null,
     val agencyId: String? = null,
+    val agencyName: String? = null,
     val providerId: String,
     val feedId: String,
     /** UUID string from the published snapshot. */

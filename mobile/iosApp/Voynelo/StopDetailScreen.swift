@@ -130,6 +130,11 @@ struct StopDetailScreen: View {
                                     Text(route.mode ?? L10n.t("mode_unknown"))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                    if let agencyName = publishedAgencyName(route.agencyName) {
+                                        Text(agencyName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let timeZone = route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
                                         Text(L10n.format("timezone_value", timeZone))
                                             .font(.caption)

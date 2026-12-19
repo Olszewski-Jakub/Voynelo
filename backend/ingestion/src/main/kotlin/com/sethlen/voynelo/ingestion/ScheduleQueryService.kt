@@ -203,6 +203,9 @@ class ScheduleQueryService(
                 """
                 SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
                        r.route_color, r.route_text_color,
+                       (SELECT a.agency_name FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_name,
                        snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
@@ -234,6 +237,7 @@ class ScheduleQueryService(
                         timeZone = rs.getString("time_zone"),
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
+                        agencyName = publishedPlatform(rs.getString("agency_name")),
                     )
                 },
                 *routeArgs.toTypedArray(),
@@ -276,6 +280,9 @@ class ScheduleQueryService(
                 """
                 SELECT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_desc,
                        r.route_type, r.route_color, r.route_text_color, r.agency_id,
+                       (SELECT a.agency_name FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_name,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
@@ -578,7 +585,10 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT DISTINCT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
-                       r.route_color, r.route_text_color
+                       r.route_color, r.route_text_color,
+                       (SELECT a.agency_name FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_name
                 FROM gtfs_stop_times st
                 JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
@@ -598,6 +608,7 @@ class ScheduleQueryService(
                         timeZone = stop.timeZone,
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
+                        agencyName = publishedPlatform(rs.getString("agency_name")),
                     )
                 },
                 snapshotId,
@@ -1073,6 +1084,7 @@ class ScheduleQueryService(
                 color = publishedRouteColor(rs.getString("route_color")),
                 textColor = publishedRouteColor(rs.getString("route_text_color")),
                 agencyId = rs.getString("agency_id"),
+                agencyName = publishedPlatform(rs.getString("agency_name")),
                 providerId = rs.getString("provider_id"),
                 feedId = rs.getString("feed_id"),
                 snapshotId = rs.getObject("snapshot_id", UUID::class.java),

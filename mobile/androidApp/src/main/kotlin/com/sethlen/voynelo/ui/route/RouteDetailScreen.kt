@@ -38,6 +38,7 @@ import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
@@ -154,6 +155,9 @@ fun RouteDetailScreen(
                             ?: stringResource(R.string.route_mode_unknown_type, route.routeType),
                         modifier = Modifier.padding(top = 12.dp),
                     )
+                    publishedAgencyName(route.agencyName)?.let { agencyName ->
+                        Text(agencyName)
+                    }
                     Text(stringResource(R.string.label_agency_value, route.agencyId ?: "—"))
                     Text(stringResource(R.string.label_snapshot_value, route.snapshotId))
                     route.serviceDate?.let {

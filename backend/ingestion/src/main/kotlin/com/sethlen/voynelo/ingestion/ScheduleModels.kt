@@ -99,6 +99,8 @@ data class StopRouteHit(
     val color: String? = null,
     /** Published GTFS route_text_color. Blank or invalid stays null. */
     val textColor: String? = null,
+    /** Published agency name for this route. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 data class SearchResponse(
@@ -141,6 +143,8 @@ data class SearchRouteHit(
     val color: String? = null,
     /** Published GTFS route_text_color. Blank or invalid stays null. */
     val textColor: String? = null,
+    /** Published agency name for this route. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 data class RouteDetailResponse(
@@ -155,6 +159,8 @@ data class RouteDetailResponse(
     val color: String?,
     val textColor: String?,
     val agencyId: String?,
+    /** Published agency name. Blank or missing stays null. */
+    val agencyName: String? = null,
     val providerId: String,
     val feedId: String,
     val snapshotId: UUID,

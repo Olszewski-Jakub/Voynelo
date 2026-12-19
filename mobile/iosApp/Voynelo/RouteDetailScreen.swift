@@ -105,7 +105,9 @@ struct RouteDetailScreen: View {
                     labeled(L10n.t("label_external_id"), route.externalId)
                     labeled(L10n.t("label_provider"), route.providerId)
                     labeled(L10n.t("label_feed"), route.feedId)
-                    if let agency = route.agencyId {
+                    if let agencyName = publishedAgencyName(route.agencyName) {
+                        labeled(L10n.t("label_agency"), agencyName)
+                    } else if let agency = route.agencyId {
                         labeled(L10n.t("label_agency"), agency)
                     }
                     labeled(L10n.t("label_snapshot"), route.snapshotId)

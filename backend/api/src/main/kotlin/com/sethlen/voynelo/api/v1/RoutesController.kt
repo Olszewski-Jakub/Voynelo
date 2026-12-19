@@ -29,6 +29,7 @@ class RoutesController(
             "Canonical route id is providerId/feedId/externalId. Representative trips are chosen " +
                 "from patterns that operate on the requested service date when one exists. " +
                 "serviceDate defaults to the agency local date. " +
+                "agencyName is the published operator name when the route agency is in the snapshot. Missing name stays null. " +
                 "Directions are returned 12 at a time. directionOffset skips earlier patterns. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points on each returned pattern. " +
                 "Stop calls are returned 400 at a time. stopOffset skips earlier stops on each returned pattern. " +

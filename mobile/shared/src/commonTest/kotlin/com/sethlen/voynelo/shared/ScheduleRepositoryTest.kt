@@ -16,6 +16,7 @@ import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.DeparturesUiState // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.NearbyUiState // pragma: allowlist secret
@@ -232,6 +233,7 @@ class ScheduleRepositoryTest {
             assertEquals("Europe/Dublin", search.routes.first().timeZone)
             assertEquals("1F6FEB", search.routes.first().color)
             assertEquals("FFFFFF", search.routes.first().textColor)
+            assertEquals("Aurora Transit (SYNTHETIC DEMO)", search.routes.first().agencyName)
             assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
@@ -342,6 +344,8 @@ class ScheduleRepositoryTest {
             assertEquals("aurora:bus1", route.externalId)
             assertEquals("11111111-1111-1111-1111-111111111111", route.snapshotId)
             assertEquals(0, route.directions.size)
+            assertEquals("Aurora Transit (SYNTHETIC DEMO)", route.agencyName)
+            assertEquals(null, publishedAgencyName("  "))
         }
 
     @Test
@@ -551,6 +555,7 @@ class ScheduleRepositoryTest {
             assertEquals("Europe/Dublin", stop.routes.first().timeZone)
             assertEquals("1F6FEB", stop.routes.first().color)
             assertEquals("FFFFFF", stop.routes.first().textColor)
+            assertEquals("Aurora Transit (SYNTHETIC DEMO)", stop.routes.first().agencyName)
             assertEquals(false, stop.routesTruncated) // pragma: allowlist secret
         }
 
@@ -1102,7 +1107,8 @@ class ScheduleRepositoryTest {
                   "mode": "BUS",
                   "timeZone": "Europe/Dublin",
                   "color": "1F6FEB",
-                  "textColor": "FFFFFF"
+                  "textColor": "FFFFFF",
+                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)"
                 }
               ]
             }
@@ -1132,6 +1138,7 @@ class ScheduleRepositoryTest {
               "color": "0B6E4F",
               "textColor": "FFFFFF",
               "agencyId": "aurora",
+              "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
               "providerId": "xx-aurora",
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111"
@@ -1151,6 +1158,7 @@ class ScheduleRepositoryTest {
               "color": "0B6E4F",
               "textColor": "FFFFFF",
               "agencyId": "aurora",
+              "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
               "providerId": "xx-aurora",
               "feedId": "transit",
               "snapshotId": "11111111-1111-1111-1111-111111111111",
@@ -1211,7 +1219,8 @@ class ScheduleRepositoryTest {
                   "mode": "BUS",
                   "timeZone": "Europe/Dublin",
                   "color": "1F6FEB",
-                  "textColor": "FFFFFF"
+                  "textColor": "FFFFFF",
+                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)"
                 }
               ]
             }

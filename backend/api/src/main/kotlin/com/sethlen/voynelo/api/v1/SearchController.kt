@@ -26,7 +26,8 @@ class SearchController(
                 "stopsTruncated and routesTruncated are true when more matches exist past that page. " +
                 "Each stop includes the published platform when the snapshot has one. Missing platform stays null. " +
                 "Each stop and route includes the published agency timezone. " +
-                "Each route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null.",
+                "Each route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null. " +
+                "Each route includes the published agency name when the route agency is in the snapshot. Missing name stays null.",
     )
     fun search(
         @RequestParam q: String,

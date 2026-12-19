@@ -54,7 +54,8 @@ class StopsController(
                 "Serving routes are ordered by short name and capped at 40. routeOffset skips earlier routes. " +
                 "routesTruncated is true when more serving routes exist past this page. " +
                 "Each serving route includes the published agency timezone. " +
-                "Each serving route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null.",
+                "Each serving route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null. " +
+                "Each serving route includes the published agency name when the route agency is in the snapshot. Missing name stays null.",
     )
     fun stop(
         @PathVariable providerId: String,
