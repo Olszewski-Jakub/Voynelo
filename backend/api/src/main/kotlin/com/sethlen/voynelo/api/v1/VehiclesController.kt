@@ -26,6 +26,7 @@ class VehiclesController(
                 "agency service date is omitted. A trip that does not operate that day is omitted. " +
                 "Mode, headsign, and route short name are copied only from a published schedule match. " +
                 "Trip short name is copied only from a published trip match. " +
+                "Agency name is copied from the matched trip or route when the snapshot publishes one. Missing name stays null. " +
                 "Published route colour is copied only from that schedule match when it is six hex digits. " +
                 "Live NTA polling is disabled.",
     )
@@ -43,6 +44,7 @@ class VehiclesController(
                 "match the agency service date is omitted. A trip that does not operate that day is omitted. " +
                 "Mode, headsign, and route short name are copied only from a published schedule match. " +
                 "Trip short name is copied only from a published trip match. " +
+                "Agency name is copied from the matched trip or route when the snapshot publishes one. Missing name stays null. " +
                 "Published route colour is copied only from that schedule match when it is six hex digits. " +
                 "Prefers loaded default-region vehicle feeds and otherwise falls back to other loaded feeds, " +
                 "including the labelled Aurora demo.",

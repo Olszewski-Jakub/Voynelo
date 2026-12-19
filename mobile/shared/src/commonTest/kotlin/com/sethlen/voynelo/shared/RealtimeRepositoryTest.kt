@@ -40,6 +40,7 @@ class RealtimeRepositoryTest {
             assertEquals("BUS", response.vehicles.single().mode)
             assertEquals("Harbour via Trinity", response.vehicles.single().headsign)
             assertEquals("SYN-WD-OUT", response.vehicles.single().tripShortName)
+            assertEquals("Aurora Transit (SYNTHETIC DEMO)", response.vehicles.single().agencyName)
             assertEquals("Europe/Dublin", response.vehicles.single().timeZone)
             assertEquals("gtfs-rt-vehicle-position", response.vehicles.single().provenance)
             assertEquals("LIVE_OPERATOR", response.freshness)
@@ -176,6 +177,7 @@ class RealtimeRepositoryTest {
                   "mode":"BUS",
                   "headsign":"Harbour via Trinity",
                   "tripShortName":"SYN-WD-OUT",
+                  "agencyName":"Aurora Transit (SYNTHETIC DEMO)",
                   "timeZone":"Europe/Dublin",
                   "provenance":"gtfs-rt-vehicle-position"
                 }

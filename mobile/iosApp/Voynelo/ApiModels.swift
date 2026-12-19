@@ -843,6 +843,7 @@ struct VehiclePosition: Decodable, Identifiable, Sendable {
     var color: String? = nil
     var textColor: String? = nil
     var tripShortName: String? = nil
+    var agencyName: String? = nil
 
     var id: String { entityId }
 
@@ -977,6 +978,7 @@ struct BboxVehiclePosition: Decodable, Sendable {
     var color: String? = nil
     var textColor: String? = nil
     var tripShortName: String? = nil
+    var agencyName: String? = nil
 
     var asVehiclePosition: VehiclePosition {
         VehiclePosition(
@@ -1001,7 +1003,8 @@ struct BboxVehiclePosition: Decodable, Sendable {
             provenance: provenance,
             color: color,
             textColor: textColor,
-            tripShortName: tripShortName
+            tripShortName: tripShortName,
+            agencyName: agencyName
         )
     }
 }

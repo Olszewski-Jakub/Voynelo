@@ -119,6 +119,8 @@ data class VehiclePositionDto(
     val textColor: String? = null,
     /** Published GTFS trip short name when the trip match exists. Blank or missing stays null. */
     val tripShortName: String? = null,
+    /** Published agency name when the schedule match exists. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 data class ServiceAlertsResponse(
@@ -195,6 +197,8 @@ data class BboxVehiclePositionDto(
     val textColor: String? = null,
     /** Published GTFS trip short name when the trip match exists. Blank or missing stays null. */
     val tripShortName: String? = null,
+    /** Published agency name when the schedule match exists. Blank or missing stays null. */
+    val agencyName: String? = null,
 )
 
 data class BboxVehiclePositionsResponse(

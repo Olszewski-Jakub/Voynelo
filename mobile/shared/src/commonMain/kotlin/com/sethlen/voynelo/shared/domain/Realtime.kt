@@ -42,6 +42,7 @@ data class VehiclePosition(
     val color: String? = null,
     val textColor: String? = null,
     val tripShortName: String? = null,
+    val agencyName: String? = null,
 )
 
 /**
