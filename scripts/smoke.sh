@@ -195,4 +195,35 @@ assert len(data["alerts"]) >= 1, data
 print("alerts ok:", len(data["alerts"]), "freshness", data.get("freshness"))
 PYA
 
+echo "==> Vehicles bbox alias"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/vehicles?bbox=53.34000,-6.27000,53.35000,-6.24000" \
+  | tee /tmp/voynelo-smoke-vehicles-bbox.json >/dev/null # pragma: allowlist secret
+python3 - <<'PYB'
+import json
+data=json.load(open("/tmp/voynelo-smoke-vehicles-bbox.json")) # pragma: allowlist secret
+assert data.get("freshness") == "LIVE_OPERATOR", data
+assert len(data.get("vehicles") or []) >= 1, data
+for v in data["vehicles"]:
+    assert v.get("lat") is not None and v.get("lon") is not None, v
+print("vehicles bbox ok:", len(data["vehicles"]), "freshness", data.get("freshness"))
+PYB
+code=$(curl -sS -o /tmp/voynelo-smoke-vehicles-bbox-missing.json -w "%{http_code}" "http://127.0.0.1:${SERVER_PORT}/v1/vehicles") # pragma: allowlist secret
+python3 - <<PYM
+code=int("$code")
+assert code == 400, code
+print("vehicles bbox missing ok: http", code)
+PYM
+
+echo "==> Disruptions alias"
+curl -fsS "http://127.0.0.1:${SERVER_PORT}/v1/disruptions" \
+  | tee /tmp/voynelo-smoke-disruptions.json >/dev/null # pragma: allowlist secret
+python3 - <<'PYD'
+import json
+data=json.load(open("/tmp/voynelo-smoke-disruptions.json")) # pragma: allowlist secret
+assert "alerts" in data, data
+assert data.get("freshness") == "LIVE_OPERATOR", data
+assert len(data["alerts"]) >= 1, data
+print("disruptions ok:", len(data["alerts"]), "freshness", data.get("freshness"))
+PYD
+
 echo "Smoke passed."

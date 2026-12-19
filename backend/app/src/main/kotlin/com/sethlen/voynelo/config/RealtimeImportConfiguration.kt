@@ -1,9 +1,11 @@
 package com.sethlen.voynelo.config // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.FeedType // pragma: allowlist secret
+import com.sethlen.voynelo.domain.RegionId // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.RealtimeImportRuntimeProperties // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.RealtimeImportSource // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.LiveRtHttpFetcher // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.RealtimeProviderScope // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.TrustedRtFeedSource // pragma: allowlist secret
 import com.sethlen.voynelo.registry.ProviderRegistry // pragma: allowlist secret
 import org.springframework.context.annotation.Bean
@@ -21,6 +23,20 @@ class RealtimeImportConfiguration {
     fun trustedRtFeedSource(): TrustedRtFeedSource {
         val repoRoot = resolveRepoRoot()
         return TrustedRtFeedSource(TrustedRtFeedSource.defaultTrustedRoots(repoRoot))
+    }
+
+    @Bean
+    fun realtimeProviderScope(
+        properties: VoyneloProperties, // pragma: allowlist secret
+        providerRegistry: ProviderRegistry,
+    ): RealtimeProviderScope {
+        val preferred =
+            providerRegistry
+                .findRegion(RegionId(properties.defaultRegion))
+                ?.providers
+                ?.map { it.id.value }
+                .orEmpty()
+        return RealtimeProviderScope { preferred }
     }
 
     /** One-shot live HTTP fetcher; continuous polling is not started by this bean. */

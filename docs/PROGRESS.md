@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — trip detail shows published stop times and GTFS shapes <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — viewport vehicles and disruptions aliases <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Viewport vehicles and disruptions:** `GET /v1/vehicles?bbox=` returns GPS markers inside `minLat,minLon,maxLat,maxLon`. Missing or invalid bbox is 400. Missing GPS means no marker. `GET /v1/disruptions` aggregates loaded service-alerts feeds and can filter by `routeId` or `stopId`. Both prefer loaded default-region feeds and otherwise fall back to the labelled Aurora demo. An unloaded alerts feed is `UNKNOWN` and unavailable, not all-clear. STALE feeds withhold markers and alerts. Feed-scoped `/v1/vehicles/{providerId}/{feedId}` and `/v1/alerts/{providerId}/{feedId}` stay in place.
 - **Trip detail timetable:** `GET /v1/trips/{providerId}/{feedId}/{externalId}` returns the published trip, ordered stop times including GTFS hours beyond 24:00, and published shape points. Missing trips stay 404. Missing shapes stay empty. Freshness is `SCHEDULED`; live trip updates are not merged. Responses are bounded at 400 stop times and 4000 shape points. Route directions now include `canonicalTripId`. Android and iOS open trip detail from a departure row or a route pattern, list the published stop times, and draw the published shape when a map surface is available. Aurora Night Owl `aurora:bus1:owl:out` returns College Green 23:45 through Harbour 25:15.
 - **Route stop sequence and geometry:** `GET /v1/routes/{id}` now returns representative published trip patterns with ordered stop calls and GTFS shape points. Missing shapes stay empty; geometry is not inferred from stop coordinates. Responses are bounded at 12 directions and 4000 shape points. Android and iOS route screens list the published stops and draw the published shape on Google Maps / Apple Maps when a map surface is available. Aurora B1 currently returns four patterns, including the overnight owl sequence.
 - **Planner disruptions:** Plan results load the relevant service-alerts feed and show alerts whose route or stop local GTFS ids match the itinerary or the selected stops. Journey legs now include OTP graph `routeId` / `fromStopId` / `toStopId` when OTP returns them. An unloaded Ireland alerts feed is shown as unavailable, not as all-clear. Default plans still use labelled Aurora demo alerts.
@@ -143,6 +144,15 @@ Updated: 19 December 2026 (Europe/Dublin) — trip detail shows published stop t
 | iOS `xcodebuild` (trip detail) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (trip detail) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `RealtimeAliasQueryTest` | PASS — bbox parse, GPS-in-box, preferred-region feed scope, disruptions unavailable vs filtered |
+| `GtfsRtDeparturesIT` bbox/disruptions aliases | PASS — College Green bbox returns `aurora:vehicle:1001`; far bbox empty; missing bbox 400; disruptions return harbour `STOP_MOVED`; unmatched tram route returns 0 alerts with `LIVE_OPERATOR` |
+| Backend `./gradlew check` (aliases) | PASS — 114 tests, 0 skipped, 0 failures |
+| Compose bbox + disruptions | PASS — bbox returned 1 GPS vehicle and omitted 1 no-GPS entity; far bbox empty; missing bbox 400; disruptions returned 1 `STOP_MOVED` alert; live polling off; OTP restored after smoke |
+| `make smoke` (aliases) | PASS — bbox vehicles, missing bbox 400, disruptions overnight stack still synthetic Aurora |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| iOS `xcodebuild` (aliases) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (aliases) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers
 
@@ -165,6 +175,5 @@ Updated: 19 December 2026 (Europe/Dublin) — trip detail shows published stop t
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Spec aliases `GET /v1/vehicles?bbox=` and `GET /v1/disruptions` still 404; implemented paths remain feed-scoped `/v1/vehicles/{providerId}/{feedId}` and `/v1/alerts/{providerId}/{feedId}`
-3. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph
-4. Hold merge to main / deploy until human approval
+2. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph
+3. Hold merge to main / deploy until human approval

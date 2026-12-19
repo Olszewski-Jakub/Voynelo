@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service
 @Service
 class AlertQueryService(
     private val store: RealtimeFeedStore,
+    private val providerScope: RealtimeProviderScope = RealtimeProviderScope { emptyList() },
 ) {
     fun alerts(
         providerId: String,
@@ -79,5 +80,91 @@ class AlertQueryService(
             alerts = alerts,
             notes = notes,
         )
+    }
+
+    fun disruptions(
+        routeId: String? = null,
+        stopId: String? = null,
+    ): DisruptionsResponse {
+        val feeds = scopedAlertFeeds()
+        if (feeds.isEmpty()) {
+            return DisruptionsResponse(
+                freshness = FreshnessState.UNKNOWN.name,
+                alerts = emptyList(),
+                feeds = emptyList(),
+                notes =
+                    listOf(
+                        "No GTFS-RT service-alerts feed loaded.",
+                        "Disruptions are unavailable, not all-clear.",
+                        "Live NTA polling is disabled; synthetic local packs only.",
+                    ),
+            )
+        }
+
+        val routeFilter = routeId?.trim()?.takeIf { it.isNotEmpty() }
+        val stopFilter = stopId?.trim()?.takeIf { it.isNotEmpty() }
+        val alerts = mutableListOf<DisruptionAlertDto>()
+        var withheldStale = 0
+        for (feed in feeds) {
+            if (feed.freshness == FreshnessState.STALE) {
+                withheldStale += 1
+                continue
+            }
+            val mapped = alerts(feed.providerId, feed.feedId)
+            for (alert in mapped.alerts) {
+                if (routeFilter != null && alert.routeIds.none { idMatches(routeFilter, it, it.substringAfterLast('/')) }) {
+                    continue
+                }
+                if (stopFilter != null && alert.stopIds.none { idMatches(stopFilter, it, it.substringAfterLast('/')) }) {
+                    continue
+                }
+                alerts +=
+                    DisruptionAlertDto(
+                        providerId = feed.providerId,
+                        feedId = feed.feedId,
+                        entityId = alert.entityId,
+                        cause = alert.cause,
+                        effect = alert.effect,
+                        headerText = alert.headerText,
+                        descriptionText = alert.descriptionText,
+                        routeIds = alert.routeIds,
+                        stopIds = alert.stopIds,
+                        activeStart = alert.activeStart,
+                        activeEnd = alert.activeEnd,
+                        freshness = alert.freshness,
+                    )
+            }
+        }
+
+        val truncated = alerts.size > MAX_DISRUPTIONS
+        val notes =
+            buildList {
+                add("Alerts come from trusted local GTFS-RT protobuf only; live coverage is not claimed.")
+                if (withheldStale > 0) {
+                    add("$withheldStale alerts feed(s) marked STALE; those alerts were withheld.")
+                }
+                if (truncated) {
+                    add("Alert list truncated at $MAX_DISRUPTIONS.")
+                }
+            }
+        return DisruptionsResponse(
+            freshness = aggregateQueryFreshness(feeds),
+            alerts = alerts.take(MAX_DISRUPTIONS),
+            feeds = feeds.map { it.toSummary() },
+            truncated = truncated,
+            notes = notes,
+        )
+    }
+
+    private fun scopedAlertFeeds(): List<ParsedRtFeed> {
+        val all = store.alertFeeds()
+        val preferred = providerScope.preferredProviderIds().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        if (preferred.isEmpty()) return all
+        val preferredLoaded = all.filter { it.providerId in preferred }
+        return preferredLoaded.ifEmpty { all }
+    }
+
+    companion object {
+        const val MAX_DISRUPTIONS = 200
     }
 }

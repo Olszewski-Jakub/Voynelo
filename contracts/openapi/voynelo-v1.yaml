@@ -213,6 +213,30 @@ paths:
           description: Invalid coordinates or conflicting departAt/arriveBy
         "503":
           description: Routing engine UNAVAILABLE
+  /v1/vehicles:
+    get:
+      summary: Viewport vehicle positions from trusted local GTFS-RT
+      operationId: getVehiclePositionsInBbox
+      description: >
+        bbox is required as minLat,minLon,maxLat,maxLon. Returns only GPS markers
+        inside the box. Missing GPS means no marker. STALE feeds withhold markers.
+        Prefers loaded default-region vehicle feeds; otherwise falls back to other
+        loaded feeds, including the labelled Aurora demo. Live coverage is not claimed.
+      parameters:
+        - name: bbox
+          in: query
+          required: true
+          schema: { type: string }
+          description: minLat,minLon,maxLat,maxLon
+        - name: routeId
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string }
+      responses:
+        "200":
+          description: GPS vehicle markers inside the bbox with freshness and notes
+        "400":
+          description: Missing or invalid bbox
   /v1/vehicles/{providerId}/{feedId}:
     get:
       summary: Vehicle positions from trusted local GTFS-RT
@@ -233,6 +257,27 @@ paths:
       responses:
         "200":
           description: Vehicle positions with freshness and notes
+  /v1/disruptions:
+    get:
+      summary: Service disruptions from trusted local GTFS-RT alerts
+      operationId: getDisruptions
+      description: >
+        Aggregates loaded service-alerts feeds. Prefers loaded default-region alert
+        feeds; otherwise falls back to other loaded feeds, including the labelled
+        Aurora demo. An unloaded feed is UNKNOWN and unavailable, not all-clear.
+        STALE feeds withhold alerts. Optional routeId and stopId filter informed entities.
+      parameters:
+        - name: routeId
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string }
+        - name: stopId
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string }
+      responses:
+        "200":
+          description: Disruptions with freshness, feed summaries, and notes
   /v1/alerts/{providerId}/{feedId}:
     get:
       summary: Service alerts from trusted local GTFS-RT

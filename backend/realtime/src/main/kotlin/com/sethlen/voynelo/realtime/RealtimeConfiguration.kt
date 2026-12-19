@@ -10,4 +10,8 @@ class RealtimeConfiguration {
     @Bean
     @ConditionalOnMissingBean(GtfsRtFeedParser::class)
     fun gtfsRtFeedParser(clock: Clock): GtfsRtFeedParser = GtfsRtFeedParser(clock)
+
+    @Bean
+    @ConditionalOnMissingBean(RealtimeProviderScope::class)
+    fun realtimeProviderScope(): RealtimeProviderScope = RealtimeProviderScope { emptyList() }
 }

@@ -1,5 +1,6 @@
 package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
 
+import com.sethlen.voynelo.realtime.BboxVehiclePositionsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.VehiclePositionsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.VehicleQueryService // pragma: allowlist secret
 import io.swagger.v3.oas.annotations.Operation
@@ -7,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -26,4 +28,17 @@ class VehiclesController(
         @PathVariable providerId: String,
         @PathVariable feedId: String,
     ): VehiclePositionsResponse = vehicleQueryService.positions(providerId, feedId)
+
+    @GetMapping("/vehicles")
+    @Operation(
+        summary = "Viewport vehicle positions from trusted local GTFS-RT",
+        description =
+            "bbox is required as minLat,minLon,maxLat,maxLon. Returns only GPS markers inside the box. " +
+                "Missing GPS means no marker. STALE feeds withhold markers. Prefers loaded default-region " +
+                "vehicle feeds and otherwise falls back to other loaded feeds, including the labelled Aurora demo.",
+    )
+    fun vehiclesInBbox(
+        @RequestParam bbox: String,
+        @RequestParam(required = false) routeId: String?, // pragma: allowlist secret
+    ): BboxVehiclePositionsResponse = vehicleQueryService.positionsInBbox(bbox, routeId)
 }

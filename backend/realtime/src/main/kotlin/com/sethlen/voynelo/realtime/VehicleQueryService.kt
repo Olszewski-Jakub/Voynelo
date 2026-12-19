@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service
 @Service
 class VehicleQueryService(
     private val store: RealtimeFeedStore,
+    private val providerScope: RealtimeProviderScope = RealtimeProviderScope { emptyList() },
 ) {
     fun positions(
         providerId: String,
@@ -88,4 +89,152 @@ class VehicleQueryService(
             notes = notes,
         )
     }
+
+    fun positionsInBbox(
+        bboxRaw: String?,
+        routeId: String? = null,
+    ): BboxVehiclePositionsResponse {
+        val bbox = GeoBbox.parse(bboxRaw)
+        val feeds = scopedVehicleFeeds()
+        if (feeds.isEmpty()) {
+            return BboxVehiclePositionsResponse(
+                bbox = bbox.asQueryValue(),
+                freshness = FreshnessState.UNKNOWN.name,
+                vehicles = emptyList(),
+                feeds = emptyList(),
+                notes =
+                    listOf(
+                        "No GTFS-RT vehicle-positions feed loaded.",
+                        "Live NTA polling is disabled; synthetic local packs only.",
+                        "Missing GPS means no vehicle marker.",
+                    ),
+            )
+        }
+
+        val routeFilter = routeId?.trim()?.takeIf { it.isNotEmpty() }
+        val markers = mutableListOf<BboxVehiclePositionDto>()
+        var omittedWithoutGps = 0
+        var omittedOutsideBbox = 0
+        var omittedStale = 0
+        for (feed in feeds) {
+            if (feed.freshness == FreshnessState.STALE) {
+                omittedStale += 1
+                continue
+            }
+            val staticFeed = feed.staticFeedRef ?: "schedules"
+            for (vehicle in feed.vehicles) {
+                val pos = vehicle.position
+                if (pos == null) {
+                    omittedWithoutGps += 1
+                    continue
+                }
+                if (!bbox.contains(pos.latitude, pos.longitude)) {
+                    omittedOutsideBbox += 1
+                    continue
+                }
+                val canonicalRoute =
+                    vehicle.routeExternalId?.let {
+                        CanonicalId.of(feed.providerId, staticFeed, it).value
+                    }
+                if (routeFilter != null && !idMatches(routeFilter, canonicalRoute, vehicle.routeExternalId)) {
+                    continue
+                }
+                markers +=
+                    BboxVehiclePositionDto(
+                        providerId = feed.providerId,
+                        feedId = feed.feedId,
+                        entityId = vehicle.entityId,
+                        tripId =
+                            vehicle.tripExternalId?.let {
+                                CanonicalId.of(feed.providerId, staticFeed, it).value
+                            },
+                        routeId = canonicalRoute,
+                        vehicleId = vehicle.vehicleId,
+                        vehicleLabel = vehicle.vehicleLabel,
+                        lat = pos.latitude,
+                        lon = pos.longitude,
+                        bearing = vehicle.bearing,
+                        currentStopSequence = vehicle.currentStopSequence,
+                        stopId =
+                            vehicle.stopExternalId?.let {
+                                CanonicalId.of(feed.providerId, staticFeed, it).value
+                            },
+                        currentStatus = vehicle.currentStatus,
+                        freshness = feed.freshness.name,
+                        sourceTimestamp = vehicle.entityTimestamp ?: feed.headerTimestamp,
+                    )
+            }
+        }
+
+        val truncated = markers.size > MAX_BBOX_VEHICLES
+        val bounded = markers.take(MAX_BBOX_VEHICLES)
+        val notes =
+            buildList {
+                add("Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed.")
+                add("bbox uses lat/lon order: minLat,minLon,maxLat,maxLon.")
+                if (omittedStale > 0) {
+                    add("$omittedStale vehicle feed(s) marked STALE; those markers were withheld.")
+                }
+                if (omittedWithoutGps > 0) {
+                    add("$omittedWithoutGps vehicle entit(y/ies) omitted because GPS position was absent.")
+                }
+                if (omittedOutsideBbox > 0) {
+                    add("$omittedOutsideBbox GPS vehicle(s) omitted because they were outside the bbox.")
+                }
+                if (truncated) {
+                    add("Vehicle list truncated at $MAX_BBOX_VEHICLES markers.")
+                }
+            }
+        return BboxVehiclePositionsResponse(
+            bbox = bbox.asQueryValue(),
+            freshness = aggregateQueryFreshness(feeds),
+            vehicles = bounded,
+            feeds = feeds.map { it.toSummary() },
+            truncated = truncated,
+            notes = notes,
+        )
+    }
+
+    private fun scopedVehicleFeeds(): List<ParsedRtFeed> {
+        val all = store.vehicleFeeds()
+        val preferred = providerScope.preferredProviderIds().map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+        if (preferred.isEmpty()) return all
+        val preferredLoaded = all.filter { it.providerId in preferred }
+        return preferredLoaded.ifEmpty { all }
+    }
+
+    companion object {
+        const val MAX_BBOX_VEHICLES = 200
+    }
+}
+
+internal fun ParsedRtFeed.toSummary(): RealtimeFeedSummary =
+    RealtimeFeedSummary(
+        providerId = providerId,
+        feedId = feedId,
+        freshness = freshness.name,
+        sourceTimestamp = headerTimestamp,
+        receivedAt = receivedAt,
+    )
+
+internal fun aggregateQueryFreshness(feeds: List<ParsedRtFeed>): String {
+    if (feeds.isEmpty()) return FreshnessState.UNKNOWN.name
+    if (feeds.all { it.freshness == FreshnessState.STALE }) return FreshnessState.STALE.name
+    if (feeds.any { it.freshness == FreshnessState.LIVE_OPERATOR }) return FreshnessState.LIVE_OPERATOR.name // pragma: allowlist secret
+    if (feeds.any { it.freshness == FreshnessState.UNKNOWN }) return FreshnessState.UNKNOWN.name
+    return feeds.first().freshness.name
+}
+
+internal fun idMatches(
+    requested: String,
+    canonical: String?,
+    external: String?,
+): Boolean {
+    if (canonical != null && (canonical == requested || canonical.endsWith("/$requested") || canonical.endsWith(requested))) {
+        return true
+    }
+    if (external != null && (external == requested || requested.endsWith("/$external") || requested.endsWith(external))) {
+        return true
+    }
+    return false // pragma: allowlist secret
 }

@@ -120,6 +120,64 @@ data class ServiceAlertDto(
     val freshness: String,
 )
 
+data class RealtimeFeedSummary(
+    val providerId: String,
+    val feedId: String,
+    val freshness: String,
+    val sourceTimestamp: Instant?,
+    val receivedAt: Instant?,
+)
+
+data class BboxVehiclePositionDto(
+    val providerId: String,
+    val feedId: String,
+    val entityId: String,
+    val tripId: String?,
+    val routeId: String?,
+    val vehicleId: String?,
+    val vehicleLabel: String?,
+    val lat: Double,
+    val lon: Double,
+    val bearing: Float?,
+    val currentStopSequence: Int?,
+    val stopId: String?,
+    val currentStatus: String?,
+    val freshness: String,
+    val sourceTimestamp: Instant?,
+)
+
+data class BboxVehiclePositionsResponse(
+    val bbox: String,
+    val freshness: String,
+    val vehicles: List<BboxVehiclePositionDto>,
+    val feeds: List<RealtimeFeedSummary>,
+    val truncated: Boolean = false, // pragma: allowlist secret
+    val notes: List<String>,
+)
+
+data class DisruptionAlertDto(
+    val providerId: String,
+    val feedId: String,
+    val entityId: String,
+    val cause: String?,
+    val effect: String?,
+    val headerText: String?,
+    val descriptionText: String?,
+    val routeIds: List<String>,
+    val stopIds: List<String>,
+    val activeStart: Instant?,
+    val activeEnd: Instant?,
+    val freshness: String,
+)
+
+data class DisruptionsResponse(
+    val freshness: String,
+    val alerts: List<DisruptionAlertDto>,
+    val feeds: List<RealtimeFeedSummary>,
+    val truncated: Boolean = false, // pragma: allowlist secret
+    val notes: List<String>,
+)
+
 fun ParsedRtFeed.toHistorySamples(): List<PublicVehicleHistorySample> {
     if (vehicles.isEmpty()) return emptyList()
     return vehicles.map { v ->

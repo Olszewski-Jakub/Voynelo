@@ -180,6 +180,64 @@ class GtfsRtDeparturesIT {
     }
 
     @Test
+    fun `bbox vehicles and disruptions aliases stay honest`() {
+        mockMvc
+            .get("/v1/vehicles") {
+                param("bbox", "53.34000,-6.27000,53.35000,-6.24000")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.vehicles.length()") { value(1) }
+                jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
+                jsonPath("$.freshness") { value("LIVE_OPERATOR") }
+            }
+
+        mockMvc
+            .get("/v1/vehicles") {
+                param("bbox", "51.00000,-10.00000,51.10000,-9.90000")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.vehicles.length()") { value(0) }
+            }
+
+        mockMvc
+            .get("/v1/vehicles") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isBadRequest() }
+            }
+
+        mockMvc
+            .get("/v1/vehicles") {
+                param("bbox", "not-a-box")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isBadRequest() }
+            }
+
+        mockMvc
+            .get("/v1/disruptions") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.alerts.length()") { value(1) }
+                jsonPath("$.alerts[0].effect") { value("STOP_MOVED") }
+                jsonPath("$.freshness") { value("LIVE_OPERATOR") }
+            }
+
+        mockMvc
+            .get("/v1/disruptions") {
+                param("routeId", "aurora:tram1")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.alerts.length()") { value(0) }
+                jsonPath("$.freshness") { value("LIVE_OPERATOR") }
+            }
+    }
+
+    @Test
     fun `capabilities list live vehicles and disruptions without claiming live NTA`() {
         mockMvc
             .get("/v1/capabilities") {
