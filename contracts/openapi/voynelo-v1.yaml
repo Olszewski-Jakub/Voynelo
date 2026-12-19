@@ -380,5 +380,15 @@ components:
           type: integer
           nullable: true
           description: Official GTFS-RT delay in seconds. Null when no trusted delay is applied.
+        plannedDepartureAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Planned schedule instant. GTFS hours beyond 24:00 roll to the next local day.
+        estimatedDepartureAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Official estimated instant when a trusted delay applies. Null when no estimate exists.
         freshness: { type: string }
         provenance: { type: string, nullable: true }

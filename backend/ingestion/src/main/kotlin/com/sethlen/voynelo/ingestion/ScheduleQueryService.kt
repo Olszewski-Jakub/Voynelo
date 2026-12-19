@@ -430,7 +430,7 @@ class ScheduleQueryService(
             timeZone = stop.timeZone,
             freshness = "SCHEDULED",
             departures = departures,
-        )
+        ).withDepartureInstants()
     }
 
     fun activeServiceIds(

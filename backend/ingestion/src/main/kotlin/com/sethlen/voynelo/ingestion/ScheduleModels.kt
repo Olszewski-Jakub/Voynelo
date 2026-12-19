@@ -48,6 +48,10 @@ data class NearbyNextDeparture(
     val minutesUntil: Int,
     val delaySeconds: Int? = null,
     val provenance: String? = null,
+    /** Planned schedule instant in UTC. Null only when the board could not interpret the time. */
+    val plannedDepartureAt: Instant? = null,
+    /** Official estimated instant when a trusted delay applies. Null when no estimate exists. */
+    val estimatedDepartureAt: Instant? = null,
 )
 
 data class StopDetailResponse(
@@ -221,4 +225,11 @@ data class ScheduledDeparture(
     val receivedAt: Instant? = null,
     /** `gtfs-schedule` or `gtfs-rt-trip-update`. */
     val provenance: String? = "gtfs-schedule",
+    /** Planned schedule instant. GTFS hours beyond 24:00 roll to the next local day. */
+    val plannedDepartureAt: Instant? = null,
+    /**
+     * Official estimated instant when a trusted delay is applied.
+     * Null for schedule-only, cancelled, or delay-free live rows. Never invented.
+     */
+    val estimatedDepartureAt: Instant? = null,
 )

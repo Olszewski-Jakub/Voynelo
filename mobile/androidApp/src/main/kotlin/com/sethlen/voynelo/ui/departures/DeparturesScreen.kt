@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
@@ -258,6 +259,14 @@ private fun DepartureRow(
                     "trip ${departure.tripId}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt)?.let { caption ->
+                Text(
+                    caption,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
         }

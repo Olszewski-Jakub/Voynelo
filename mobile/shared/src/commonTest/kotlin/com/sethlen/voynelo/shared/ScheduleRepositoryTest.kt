@@ -288,7 +288,9 @@ class ScheduleRepositoryTest {
                       "delaySeconds": 180,
                       "scheduledDepartureTime": "08:00:00",
                       "scheduledDepartureTimeSeconds": 28800,
-                      "provenance": "gtfs-rt-trip-update"
+                      "provenance": "gtfs-rt-trip-update",
+                      "plannedDepartureAt": "2026-03-16T08:00:00Z",
+                      "estimatedDepartureAt": "2026-03-16T08:03:00Z"
                     }
                   ]
                 }
@@ -301,6 +303,19 @@ class ScheduleRepositoryTest {
             assertEquals(180, row.delaySeconds)
             assertEquals("08:00:00", row.scheduledDepartureTime)
             assertEquals("gtfs-rt-trip-update", row.provenance)
+            assertEquals("2026-03-16T08:00:00Z", row.plannedDepartureAt)
+            assertEquals("2026-03-16T08:03:00Z", row.estimatedDepartureAt)
+            assertEquals(
+                "Planned 2026-03-16T08:00:00Z · estimated 2026-03-16T08:03:00Z",
+                com.sethlen.voynelo.shared.domain.departureInstantCaption( // pragma: allowlist secret
+                    row.plannedDepartureAt,
+                    row.estimatedDepartureAt,
+                ),
+            )
+            assertEquals(
+                null,
+                com.sethlen.voynelo.shared.domain.departureInstantCaption(null, null), // pragma: allowlist secret
+            )
             assertEquals(
                 "08:03:00 · scheduled 08:00:00 · +3 min",
                 com.sethlen.voynelo.shared.domain.departureBoardTimeLabel( // pragma: allowlist secret

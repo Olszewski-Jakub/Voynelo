@@ -65,6 +65,8 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     let minutesUntil: Int
     let delaySeconds: Int?
     let provenance: String?
+    let plannedDepartureAt: String?
+    let estimatedDepartureAt: String?
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -134,6 +136,21 @@ func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
     return platform.isEmpty ? nil : "Platform \(platform)"
 }
 
+func departureInstantCaption(plannedDepartureAt: String?, estimatedDepartureAt: String?) -> String? {
+    let planned = plannedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let estimated = estimatedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if !planned.isEmpty && !estimated.isEmpty {
+        return "Planned \(planned) · estimated \(estimated)"
+    }
+    if !planned.isEmpty {
+        return "Planned \(planned)"
+    }
+    if !estimated.isEmpty {
+        return "Estimated \(estimated)"
+    }
+    return nil
+}
+
 // MARK: - Departures
 
 struct StopDeparturesResponse: Decodable, Sendable {
@@ -162,6 +179,8 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     let scheduledDepartureTime: String?
     let scheduledDepartureTimeSeconds: Int?
     let provenance: String?
+    let plannedDepartureAt: String?
+    let estimatedDepartureAt: String?
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }

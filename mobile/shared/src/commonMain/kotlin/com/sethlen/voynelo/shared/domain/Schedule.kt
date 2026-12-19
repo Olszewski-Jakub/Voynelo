@@ -40,6 +40,8 @@ data class NearbyNextDeparture(
     val minutesUntil: Int,
     val delaySeconds: Int? = null,
     val provenance: String? = null,
+    val plannedDepartureAt: String? = null,
+    val estimatedDepartureAt: String? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -96,6 +98,21 @@ fun departureBoardTimeLabel(
             "$departureTime · scheduled $scheduled"
         delay != null -> "$departureTime · $delay"
         else -> departureTime
+    }
+}
+
+/** Planned and estimated ISO instants when the API reports them. Missing estimates stay absent. */
+fun departureInstantCaption(
+    plannedDepartureAt: String?,
+    estimatedDepartureAt: String?,
+): String? {
+    val planned = plannedDepartureAt?.trim()?.takeIf { it.isNotEmpty() }
+    val estimated = estimatedDepartureAt?.trim()?.takeIf { it.isNotEmpty() }
+    return when {
+        planned != null && estimated != null -> "Planned $planned · estimated $estimated"
+        planned != null -> "Planned $planned"
+        estimated != null -> "Estimated $estimated"
+        else -> null
     }
 }
 
@@ -272,6 +289,8 @@ data class ScheduledDeparture(
     val scheduledDepartureTime: String? = null,
     val scheduledDepartureTimeSeconds: Int? = null,
     val provenance: String? = null,
+    val plannedDepartureAt: String? = null,
+    val estimatedDepartureAt: String? = null,
 )
 
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */

@@ -6,6 +6,7 @@ import com.sethlen.voynelo.ingestion.GtfsTime // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.withDepartureInstants // pragma: allowlist secret
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -40,7 +41,7 @@ class DeparturesMergeService(
                 staticFeedId = stopCanonical.feedId,
             )
         if (rtFeeds.isEmpty()) {
-            return scheduled
+            return scheduled.withDepartureInstants()
         }
 
         val liveFeeds = rtFeeds.filter { it.freshness == FreshnessState.LIVE_OPERATOR } // pragma: allowlist secret
@@ -76,7 +77,7 @@ class DeparturesMergeService(
             realtimeApplied = liveFeeds.isNotEmpty(),
             realtimeStaleRejected = anyStale && liveFeeds.isEmpty(),
             departures = merged,
-        )
+        ).withDepartureInstants()
     }
 
     private fun buildTripIndex(

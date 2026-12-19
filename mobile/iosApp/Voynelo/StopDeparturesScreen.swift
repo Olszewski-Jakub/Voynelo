@@ -160,6 +160,15 @@ struct StopDeparturesScreen: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            if let caption = departureInstantCaption(
+                plannedDepartureAt: row.plannedDepartureAt,
+                estimatedDepartureAt: row.estimatedDepartureAt
+            ) {
+                Text(caption)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(caption)
+            }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

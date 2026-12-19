@@ -106,6 +106,8 @@ class GtfsRtDeparturesIT {
         assertThat(delayed.freshness).isEqualTo("LIVE_OPERATOR")
         assertThat(delayed.departureTimeSeconds)
             .isEqualTo(delayed.scheduledDepartureTimeSeconds!! + 180)
+        assertThat(delayed.plannedDepartureAt).isEqualTo(java.time.Instant.parse("2026-03-16T08:06:00Z"))
+        assertThat(delayed.estimatedDepartureAt).isEqualTo(java.time.Instant.parse("2026-03-16T08:09:00Z"))
 
         val saturday =
             mergeService.stopDepartures(
@@ -115,6 +117,7 @@ class GtfsRtDeparturesIT {
         val cancelled =
             saturday.departures.single { it.tripId.endsWith("aurora:bus1:sa:out") }
         assertThat(cancelled.freshness).isEqualTo("CANCELLED")
+        assertThat(cancelled.estimatedDepartureAt).isNull()
         assertThat(saturday.freshness).isEqualTo("SCHEDULED")
         assertThat(saturday.departures.any { it.freshness != "CANCELLED" }).isTrue()
 

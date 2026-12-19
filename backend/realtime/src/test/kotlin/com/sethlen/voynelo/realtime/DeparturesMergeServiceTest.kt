@@ -110,6 +110,8 @@ class DeparturesMergeServiceTest {
         assertThat(delayed.freshness).isEqualTo("LIVE_OPERATOR") // pragma: allowlist secret
         assertThat(delayed.provenance).isEqualTo("gtfs-rt-trip-update")
         assertThat(delayed.scheduledDepartureTime).isEqualTo("08:05:00")
+        assertThat(delayed.plannedDepartureAt).isEqualTo(java.time.Instant.parse("2026-03-16T08:05:00Z"))
+        assertThat(delayed.estimatedDepartureAt).isEqualTo(java.time.Instant.parse("2026-03-16T08:08:00Z"))
 
         val saturday =
             merge.stopDepartures(
@@ -118,6 +120,8 @@ class DeparturesMergeServiceTest {
             )
         val cancelled = saturday.departures.single { it.tripId.endsWith("aurora:bus1:sa:out") }
         assertThat(cancelled.freshness).isEqualTo("CANCELLED")
+        assertThat(cancelled.plannedDepartureAt).isEqualTo(java.time.Instant.parse("2026-03-21T09:00:00Z"))
+        assertThat(cancelled.estimatedDepartureAt).isNull()
         assertThat(saturday.freshness).isEqualTo("SCHEDULED")
         assertThat(saturday.departures.any { it.freshness != "CANCELLED" }).isTrue()
 
@@ -139,5 +143,7 @@ class DeparturesMergeServiceTest {
         assertThat(scheduleOnly.delaySeconds).isNull()
         assertThat(scheduleOnly.departureTime).isEqualTo("08:05:00")
         assertThat(scheduleOnly.freshness).isEqualTo("SCHEDULED")
+        assertThat(scheduleOnly.plannedDepartureAt).isEqualTo(java.time.Instant.parse("2026-03-16T08:05:00Z"))
+        assertThat(scheduleOnly.estimatedDepartureAt).isNull()
     }
 }

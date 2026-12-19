@@ -1,0 +1,47 @@
+package com.sethlen.voynelo.ingestion // pragma: allowlist secret
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+/**
+ * Converts a GTFS service-day time to an Instant in the agency timezone.
+ * Seconds beyond 24:00 roll onto the following local calendar day.
+ * The interpretation is local midnight plus GTFS seconds.
+ */
+object GtfsServiceInstant {
+    fun at(
+        serviceDate: LocalDate,
+        timeZone: String,
+        seconds: Int,
+    ): Instant {
+        val zone =
+            runCatching { ZoneId.of(timeZone) }
+                .getOrDefault(ZoneOffset.UTC)
+        return serviceDate.atStartOfDay(zone).plusSeconds(seconds.toLong()).toInstant()
+    }
+}
+
+fun ScheduledDeparture.withDepartureInstants(
+    serviceDate: LocalDate,
+    timeZone: String,
+): ScheduledDeparture {
+    val plannedSeconds = scheduledDepartureTimeSeconds ?: departureTimeSeconds
+    val planned = GtfsServiceInstant.at(serviceDate, timeZone, plannedSeconds)
+    val estimated =
+        when {
+            freshness == "CANCELLED" -> null
+            delaySeconds != null -> GtfsServiceInstant.at(serviceDate, timeZone, departureTimeSeconds)
+            else -> null
+        }
+    return copy(
+        plannedDepartureAt = planned,
+        estimatedDepartureAt = estimated,
+    )
+}
+
+fun StopDeparturesResponse.withDepartureInstants(): StopDeparturesResponse =
+    copy(
+        departures = departures.map { it.withDepartureInstants(serviceDate, timeZone) },
+    )
