@@ -37,6 +37,6 @@ fresh, reject STALE feeds, never invent GPS or ETAs, and keep live NTA polling o
   merged departures semantics.
 - Capabilities advertise `live_vehicles` and `disruptions` as local-pack only;
   notes still state live feeds are unverified.
-- Aurora RT pack `start_date` values align with the 2026 static calendar
-  (`20260316` weekday, `20260321` saturday).
+- Aurora trip-update fixtures omit `start_date`, so the labelled delay and <!-- pragma: allowlist secret -->
+  cancellation apply on the service dates those demo trips run.
 - Live NTA remains disabled; enabling it is a separate opt-in milestone.

@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — catalogued settings privacy and invalid-id copy <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — labelled demo delay and cancellation on current boards <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Labelled demo delay and cancellation on current boards:** Aurora trip-update packs omit `start_date`, so the labelled +180s delay on `aurora:bus1:wd:out` and the cancellation of `aurora:bus1:sa:out` apply on the service dates those trips run. Vehicle-position `start_date` values stay unchanged. A current Friday Trinity board now shows the weekday trip as `LIVE_OPERATOR` with delay 180 and an estimated departure. A current Saturday Trinity board shows the Saturday trip as `CANCELLED` and keeps the later Night Owl `SCHEDULED`. Nearby next departure after the morning Saturday trip has passed remains the Night Owl. March 2026 boards still merge the same labelled states. Live NTA polling stays off.
 - **Settings privacy, capability warnings, and invalid ids:** Android Settings now maps the local-favourites privacy sentence and capability-unavailable warnings onto English catalog strings. Not-found and unknown screen errors also pass through the catalog mapper, including invalid stop, trip, and route ids. ViewModel tests still assert the English source strings.
 - **Coverage, capability, and fallback notes:** Android Settings now maps the live coverage and Ireland capability notes onto English catalog strings, and maps the empty-coverage message. Favourites load errors use the same mapping. Android and iOS also map the unloaded GTFS-RT polling, missing-GPS, and disruptions-unavailable notes. ViewModel tests still assert the English source strings. Provider attribution and licence-status tokens stay as published config metadata.
 - **Local GTFS-RT honesty notes:** Android and iOS vehicle and alert screens now map the API notes for trusted local protobuf, bbox order, omitted GPS, stale withheld feeds, out-of-bbox vehicles, and truncated lists onto English catalog strings. The API still returns the original English notes, and ViewModel tests still assert those source strings. Freshness tokens stay as published.
@@ -72,6 +73,14 @@ Updated: 19 December 2026 (Europe/Dublin) — catalogued settings privacy and in
 
 | Gate | Result |
 | --- | --- |
+| `make pack-aurora-gtfsrt` + `make validate-aurora-gtfsrt` (current-board demo RT) | PASS — trip-update entities omit `start_date`; stale header still old |
+| `:realtime:test` `GtfsRtFeedParserTest` `DeparturesMergeServiceTest` (current-board demo RT) | PASS — parsed start dates null; weekday delay 180; Saturday cancel leaves the overnight row `SCHEDULED`; stale pack still rejected |
+| `:app:test` `GtfsRtDeparturesIT` (current-board demo RT) | PASS — March 2026 delay and cancellation still merge; stale rejection and vehicle/alert checks unchanged |
+| Compose current boards (current-board demo RT) | PASS — Friday 2026-12-18 Trinity `aurora:bus1:wd:out` `LIVE_OPERATOR` delay 180 estimated `2026-12-18T08:09:00Z`; Saturday 2026-12-19 Trinity and College Green `aurora:bus1:sa:out` `CANCELLED`; default Trinity board uses Saturday 2026-12-19; nearby next remains Night Owl `SCHEDULED`; live polling off; realtime note remains trusted local GTFS-RT, not live NTA |
+| `gitleaks detect --no-git` (current-board demo RT) | PASS — no leaks |
+| iOS `xcodebuild` (current-board demo RT) | NOT RUN on Linux — no mobile code change |
+| Android emulator UI (current-board demo RT) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `scripts/check-string-catalogs.sh` (privacy and invalid ids) | PASS — 602 Android keys and 602 iOS keys; identical key sets |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (privacy and invalid ids) | PASS — shared 59 / Android 53, 0 failures |
 | APK resource dump (privacy and invalid ids) | PASS — debug APK contains `settings_privacy_device`, `settings_capabilities_unavailable`, and `invalid_stop_id` |

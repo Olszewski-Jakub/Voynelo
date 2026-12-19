@@ -38,8 +38,8 @@ def trip_updates() -> rt.FeedMessage:
     tu.trip.trip_id = "aurora:bus1:wd:out"
     tu.trip.route_id = "aurora:bus1"
     tu.trip.direction_id = 0
-    # Align with Aurora static calendar (2026 service year); 2026-03-16 is a Monday.
-    tu.trip.start_date = "20260316"
+    # Omit start_date so the labelled delay applies on each weekday this trip runs.
+    # A fixed March date would hide the demo delay from the default board after that day.
     tu.trip.schedule_relationship = rt.TripDescriptor.SCHEDULED
     tu.timestamp = HEADER_TS
     for stop_id, seq, delay in (
@@ -59,8 +59,7 @@ def trip_updates() -> rt.FeedMessage:
     ctu = cancelled.trip_update
     ctu.trip.trip_id = "aurora:bus1:sa:out"
     ctu.trip.route_id = "aurora:bus1"
-    # 2026-03-21 is a Saturday in the Aurora calendar window.
-    ctu.trip.start_date = "20260321"
+    # Omit start_date so the labelled cancellation applies on each Saturday this trip runs.
     ctu.trip.schedule_relationship = rt.TripDescriptor.CANCELED
     ctu.timestamp = HEADER_TS
 

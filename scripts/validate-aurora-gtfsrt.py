@@ -47,11 +47,17 @@ def main() -> int:
     cancelled = next(e for e in tu.entity if e.id.endswith(":cancel"))
     if cancelled.trip_update.trip.schedule_relationship != rt.TripDescriptor.CANCELED:
         fail("cancel entity not CANCELED")
+    for entity in tu.entity:
+        if entity.trip_update.trip.HasField("start_date"):
+            fail(f"{entity.id} still pins start_date {entity.trip_update.trip.start_date}")
     ok(f"trip_updates.pb entities={len(tu.entity)}")
 
     stale = load("trip_updates_stale.pb")
     if stale.header.timestamp != STALE_TS:
         fail("stale pack header timestamp incorrect")
+    for entity in stale.entity:
+        if entity.trip_update.trip.HasField("start_date"):
+            fail(f"stale {entity.id} still pins start_date {entity.trip_update.trip.start_date}")
     ok("trip_updates_stale.pb stale header")
 
     vp = load("vehicle_positions.pb")

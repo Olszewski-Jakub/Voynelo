@@ -92,14 +92,14 @@ class GtfsRtFeedParserTest {
         assertThat(feed.tripUpdates).hasSize(2)
 
         val delayed = feed.tripUpdates.single { it.tripExternalId == "aurora:bus1:wd:out" }
-        assertThat(delayed.startDate).isEqualTo(LocalDate.of(2026, 3, 16))
+        assertThat(delayed.startDate).isNull()
         assertThat(delayed.scheduleRelationship).isEqualTo("SCHEDULED")
         assertThat(delayed.stopTimeUpdates).hasSize(2)
         assertThat(delayed.stopTimeUpdates.map { it.departureDelaySeconds }).containsOnly(180)
 
         val cancelled = feed.tripUpdates.single { it.tripExternalId == "aurora:bus1:sa:out" }
         assertThat(cancelled.scheduleRelationship).isEqualTo("CANCELED")
-        assertThat(cancelled.startDate).isEqualTo(LocalDate.of(2026, 3, 21))
+        assertThat(cancelled.startDate).isNull()
     }
 
     @Test

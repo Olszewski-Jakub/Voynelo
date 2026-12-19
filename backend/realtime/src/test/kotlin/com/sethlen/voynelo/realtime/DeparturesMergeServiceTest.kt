@@ -58,13 +58,39 @@ class DeparturesMergeServiceTest {
             schedule.stopDepartures(any(), any(), any(), any())
         } answers {
             val date = secondArg<LocalDate?>() ?: LocalDate.of(2026, 3, 16)
-            StopDeparturesResponse(
-                stopId = "xx-aurora.transit/schedules/aurora:trinity",
-                stopName = "Aurora Trinity",
-                serviceDate = date,
-                timeZone = "Europe/Dublin",
-                freshness = "SCHEDULED",
-                departures =
+            // Undated demo trip updates match any queried service date.
+            // Return only the trips the Aurora calendar publishes for that date.
+            val departures =
+                if (date.dayOfWeek == java.time.DayOfWeek.SATURDAY) {
+                    listOf(
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            routeLongName = "Loop",
+                            headsign = "Harbour",
+                            departureTime = "09:00:00",
+                            departureTimeSeconds = 9 * 3600,
+                            arrivalTime = "09:00:00",
+                            arrivalTimeSeconds = 9 * 3600,
+                            stopSequence = 2,
+                            serviceId = "saturday",
+                        ),
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            routeLongName = "Loop",
+                            headsign = "Harbour",
+                            departureTime = "24:05:00",
+                            departureTimeSeconds = 24 * 3600 + 5 * 60,
+                            arrivalTime = "24:05:00",
+                            arrivalTimeSeconds = 24 * 3600 + 5 * 60,
+                            stopSequence = 3,
+                            serviceId = "overnight",
+                        ),
+                    )
+                } else {
                     listOf(
                         ScheduledDeparture(
                             tripId = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
@@ -79,20 +105,15 @@ class DeparturesMergeServiceTest {
                             stopSequence = 2,
                             serviceId = "weekday",
                         ),
-                        ScheduledDeparture(
-                            tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
-                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
-                            routeShortName = "B1",
-                            routeLongName = "Loop",
-                            headsign = "Harbour",
-                            departureTime = "09:00:00",
-                            departureTimeSeconds = 9 * 3600,
-                            arrivalTime = "09:00:00",
-                            arrivalTimeSeconds = 9 * 3600,
-                            stopSequence = 2,
-                            serviceId = "saturday",
-                        ),
-                    ),
+                    )
+                }
+            StopDeparturesResponse(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                stopName = "Aurora Trinity",
+                serviceDate = date,
+                timeZone = "Europe/Dublin",
+                freshness = "SCHEDULED",
+                departures = departures,
             )
         }
 
