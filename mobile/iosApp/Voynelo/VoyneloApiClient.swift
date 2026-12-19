@@ -123,6 +123,37 @@ actor VoyneloApiClient { // pragma: allowlist secret
         return try await get(apiURL(path))
     }
 
+    func vehiclePositionsInBbox(
+        bbox: String,
+        routeId: String? = nil
+    ) async throws -> BboxVehiclePositionsResponse {
+        var components = URLComponents(url: apiURL("v1/vehicles"), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        var items = [URLQueryItem(name: "bbox", value: bbox)]
+        if let routeId, !routeId.isEmpty {
+            items.append(URLQueryItem(name: "routeId", value: routeId))
+        }
+        components.queryItems = items
+        return try await get(components.url!)
+    }
+
+    func disruptions(
+        routeId: String? = nil,
+        stopId: String? = nil
+    ) async throws -> DisruptionsResponse {
+        var components = URLComponents(url: apiURL("v1/disruptions"), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
+        var items: [URLQueryItem] = []
+        if let routeId, !routeId.isEmpty {
+            items.append(URLQueryItem(name: "routeId", value: routeId))
+        }
+        if let stopId, !stopId.isEmpty {
+            items.append(URLQueryItem(name: "stopId", value: stopId))
+        }
+        if !items.isEmpty {
+            components.queryItems = items
+        }
+        return try await get(components.url!)
+    }
+
     func planJourney(_ body: JourneyPlanRequestBody) async throws -> JourneyPlanResponse {
         var request = URLRequest(url: apiURL("v1/journeys/plan"))
         request.httpMethod = "POST"

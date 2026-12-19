@@ -1,5 +1,6 @@
 package com.sethlen.voynelo.shared // pragma: allowlist secret
 
+import com.sethlen.voynelo.shared.domain.DisruptionsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RealtimeFeedProbe // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: allowlist secret
 import kotlin.test.Test
@@ -35,5 +36,15 @@ class RealtimeFeedProbeTest {
                 notes = listOf("Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed."),
             )
         assertFalse(RealtimeFeedProbe.isUnloaded(response)) // pragma: allowlist secret
+    }
+
+    @Test
+    fun `unloaded disruptions stay unavailable rather than all-clear`() {
+        val response =
+            DisruptionsResponse(
+                freshness = "UNKNOWN",
+                notes = listOf("No GTFS-RT service-alerts feed loaded. Disruptions are unavailable, not all-clear."),
+            )
+        assertTrue(RealtimeFeedProbe.isUnloaded(response))
     }
 }

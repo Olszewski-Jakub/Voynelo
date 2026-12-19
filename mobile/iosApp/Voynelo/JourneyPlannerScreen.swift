@@ -423,15 +423,14 @@ struct JourneyPlannerScreen: View {
             ? "Alerts requested for \(providerId). An unloaded feed is shown as unavailable, not as all-clear."
             : "Labelled Aurora demo alerts. The default Ireland provider has no configured service-alerts feed."
         do {
-            let alerts = try await RealtimeService.shared.serviceAlerts(
-                providerId: providerId,
-                feedId: ApiEnvironment.demoAlertsFeedId
+            let disruptions = try await RealtimeService.shared.disruptions()
+            let operatorOnly = operators.count == 1
+            let operatorLoaded =
+                !operatorOnly || disruptions.feeds.contains { $0.providerId == providerId }
+            let alerts = disruptions.asServiceAlertsResponse(
+                providerIds: operatorOnly ? [providerId] : nil
             )
-            let unloaded =
-                alerts.freshness.uppercased() == "UNKNOWN" &&
-                (alerts.sourceTimestamp == nil || alerts.sourceTimestamp?.isEmpty == true) &&
-                (alerts.notes ?? []).contains { $0.hasPrefix("No GTFS-RT") }
-            if unloaded {
+            if disruptions.isUnloaded || !operatorLoaded {
                 disruptionNote = "No service-alerts feed is loaded for \(providerId). This is not an all-clear."
                 matchedAlerts = []
                 return

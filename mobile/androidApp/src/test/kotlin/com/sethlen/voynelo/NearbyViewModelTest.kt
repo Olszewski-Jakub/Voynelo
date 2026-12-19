@@ -8,7 +8,7 @@ import com.sethlen.voynelo.shared.data.local.InMemoryFavouritesRepository // pra
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
@@ -140,13 +140,13 @@ class NearbyViewModelTest {
             NearbyViewModel(
                 getNearbyStops = GetNearbyStopsUseCase(FakeSchedule(ScheduleDataSource.NETWORK, operatorStops = true)),
                 favouritesRepository = InMemoryFavouritesRepository(),
-                getVehiclePositions = GetVehiclePositionsUseCase(realtime),
+                getViewportVehicles = GetViewportVehiclesUseCase(realtime),
             )
 
         vm.setMode(NearbyViewMode.MAP)
 
         val state = vm.state.value as NearbyUiState.Content
-        assertEquals(listOf("ie.nta"), realtime.requestedProviders)
+        assertEquals(1, realtime.calls)
         assertTrue(state.vehicles is NearbyVehiclesState.Withheld)
         assertTrue((state.vehicles as NearbyVehiclesState.Withheld).reason.contains("not overlaid"))
     }
@@ -166,7 +166,7 @@ class NearbyViewModelTest {
             NearbyViewModel(
                 getNearbyStops = GetNearbyStopsUseCase(FakeSchedule(ScheduleDataSource.NETWORK, operatorStops = true)),
                 favouritesRepository = InMemoryFavouritesRepository(),
-                getVehiclePositions = GetVehiclePositionsUseCase(FakeRealtime(Result.success(liveVehicles()))),
+                getViewportVehicles = GetViewportVehiclesUseCase(FakeRealtime(Result.success(liveVehicles()))),
             )
         val state = vm.state.value as NearbyUiState.Content
         assertEquals("College Green (demo origin)", state.pinLabel)
@@ -193,7 +193,7 @@ class NearbyViewModelTest {
     ) = NearbyViewModel(
         getNearbyStops = GetNearbyStopsUseCase(FakeSchedule(source, operatorStops = false)), // pragma: allowlist secret
         favouritesRepository = InMemoryFavouritesRepository(),
-        getVehiclePositions = GetVehiclePositionsUseCase(realtime),
+        getViewportVehicles = GetViewportVehiclesUseCase(realtime),
     )
 
     private fun liveVehicles() =
@@ -279,33 +279,65 @@ private class FakeRealtime(
     private val unloadedProviders: Set<String> = emptySet(),
 ) : RealtimeRepository {
     var calls = 0
-    val requestedProviders = mutableListOf<String>()
+    val requestedBboxes = mutableListOf<String>()
 
     override suspend fun vehiclePositions(
         providerId: String,
         feedId: String,
-    ): Result<VehiclePositionsResponse> {
-        calls++
-        requestedProviders += providerId
-        if (providerId in unloadedProviders) {
-            return Result.success(
-                VehiclePositionsResponse(
-                    providerId = providerId,
-                    feedId = feedId,
-                    freshness = "UNKNOWN",
-                    notes =
-                        listOf(
-                            "No GTFS-RT vehicle-positions feed loaded for this provider/feed.",
-                            "Live NTA polling is disabled; synthetic local packs only.",
-                        ),
-                ),
-            )
-        }
-        return vehicles
-    }
+    ): Result<VehiclePositionsResponse> = Result.failure(UnsupportedOperationException())
 
     override suspend fun serviceAlerts(
         providerId: String,
         feedId: String,
     ): Result<ServiceAlertsResponse> = Result.failure(UnsupportedOperationException())
+
+    override suspend fun vehiclePositionsInBbox(
+        bbox: String,
+        routeId: String?,
+    ): Result<com.sethlen.voynelo.shared.domain.BboxVehiclePositionsResponse> { // pragma: allowlist secret
+        calls++
+        requestedBboxes += bbox
+        return vehicles.map { response ->
+            val feeds =
+                if ("ie.nta" in unloadedProviders) {
+                    listOf(
+                        com.sethlen.voynelo.shared.domain.RealtimeFeedSummary( // pragma: allowlist secret
+                            providerId = "xx-aurora.transit",
+                            feedId = "vehicle-positions",
+                            freshness = response.freshness,
+                            sourceTimestamp = response.sourceTimestamp,
+                            receivedAt = response.receivedAt,
+                        ),
+                    )
+                } else {
+                    listOf(
+                        com.sethlen.voynelo.shared.domain.RealtimeFeedSummary( // pragma: allowlist secret
+                            providerId = response.providerId,
+                            feedId = response.feedId,
+                            freshness = response.freshness,
+                            sourceTimestamp = response.sourceTimestamp,
+                            receivedAt = response.receivedAt,
+                        ),
+                    )
+                }
+            com.sethlen.voynelo.shared.domain.BboxVehiclePositionsResponse( // pragma: allowlist secret
+                bbox = bbox,
+                freshness = response.freshness,
+                vehicles =
+                    response.vehicles.map { vehicle ->
+                        com.sethlen.voynelo.shared.domain.BboxVehiclePosition( // pragma: allowlist secret
+                            providerId = if ("ie.nta" in unloadedProviders) "xx-aurora.transit" else response.providerId,
+                            feedId = response.feedId,
+                            entityId = vehicle.entityId,
+                            lat = vehicle.lat,
+                            lon = vehicle.lon,
+                            freshness = vehicle.freshness,
+                            sourceTimestamp = vehicle.sourceTimestamp,
+                        )
+                    },
+                feeds = feeds,
+                notes = response.notes,
+            )
+        }
+    }
 }

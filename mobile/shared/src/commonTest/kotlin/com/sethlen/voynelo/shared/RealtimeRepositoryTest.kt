@@ -1,8 +1,11 @@
 package com.sethlen.voynelo.shared // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.KtorRealtimeRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ViewportBbox // pragma: allowlist secret
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -58,6 +61,34 @@ class RealtimeRepositoryTest {
             assertEquals("STOP_MOVED", response.alerts.single().effect)
             assertEquals("CONSTRUCTION", response.alerts.single().cause)
             assertEquals("LIVE_OPERATOR", response.freshness)
+        }
+
+    @Test
+    fun `bbox vehicles keep published GPS coordinates`() =
+        runTest {
+            val bbox = ViewportBbox.around(53.34440, -6.25970, 1500)
+            val response =
+                GetViewportVehiclesUseCase(repository(HttpStatusCode.OK, BBOX_VEHICLES_JSON))(bbox)
+                    .getOrThrow()
+            assertEquals(1, response.vehicles.size)
+            assertEquals("aurora:vehicle:1001", response.vehicles.single().vehicleId)
+            assertEquals(53.3450, response.vehicles.single().lat)
+            assertEquals("LIVE_OPERATOR", response.freshness)
+            assertTrue(bbox.split(',').size == 4)
+        }
+
+    @Test
+    fun `disruptions map loaded alerts and keep unavailable notes`() =
+        runTest {
+            val response =
+                GetDisruptionsUseCase(repository(HttpStatusCode.OK, DISRUPTIONS_JSON))().getOrThrow()
+            assertEquals(1, response.alerts.size)
+            assertEquals("STOP_MOVED", response.alerts.single().effect)
+            assertEquals("LIVE_OPERATOR", response.freshness)
+            val unloaded =
+                GetDisruptionsUseCase(repository(HttpStatusCode.OK, DISRUPTIONS_UNLOADED_JSON))().getOrThrow()
+            assertTrue(unloaded.alerts.isEmpty())
+            assertTrue(unloaded.notes.any { it.contains("unavailable, not all-clear") })
         }
 
     private fun repository(
@@ -153,6 +184,72 @@ class RealtimeRepositoryTest {
                 }
               ],
               "notes":["Synthetic/local protobuf only."]
+            }
+            """.trimIndent()
+
+        private val BBOX_VEHICLES_JSON =
+            """
+            {
+              "bbox":"53.33,-6.28,53.36,-6.24",
+              "freshness":"LIVE_OPERATOR",
+              "vehicles":[
+                {
+                  "providerId":"xx-aurora.transit",
+                  "feedId":"vehicle-positions",
+                  "entityId":"bus1",
+                  "vehicleId":"aurora:vehicle:1001",
+                  "lat":53.3450,
+                  "lon":-6.2580,
+                  "freshness":"LIVE_OPERATOR"
+                }
+              ],
+              "feeds":[
+                {
+                  "providerId":"xx-aurora.transit",
+                  "feedId":"vehicle-positions",
+                  "freshness":"LIVE_OPERATOR",
+                  "sourceTimestamp":"2026-03-16T12:00:00Z"
+                }
+              ],
+              "notes":["Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed."]
+            }
+            """.trimIndent()
+
+        private val DISRUPTIONS_JSON =
+            """
+            {
+              "freshness":"LIVE_OPERATOR",
+              "alerts":[
+                {
+                  "providerId":"xx-aurora.transit",
+                  "feedId":"service-alerts",
+                  "entityId":"alert1",
+                  "cause":"CONSTRUCTION",
+                  "effect":"STOP_MOVED",
+                  "headerText":"Harbour works",
+                  "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
+                  "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
+                  "freshness":"LIVE_OPERATOR"
+                }
+              ],
+              "feeds":[
+                {
+                  "providerId":"xx-aurora.transit",
+                  "feedId":"service-alerts",
+                  "freshness":"LIVE_OPERATOR"
+                }
+              ],
+              "notes":["Synthetic/local protobuf only."]
+            }
+            """.trimIndent()
+
+        private val DISRUPTIONS_UNLOADED_JSON =
+            """
+            {
+              "freshness":"UNKNOWN",
+              "alerts":[],
+              "feeds":[],
+              "notes":["No GTFS-RT service-alerts feed loaded. Disruptions are unavailable, not all-clear."]
             }
             """.trimIndent()
     }

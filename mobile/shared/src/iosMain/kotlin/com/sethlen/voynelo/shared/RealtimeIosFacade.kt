@@ -2,8 +2,12 @@ package com.sethlen.voynelo.shared // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.BboxVehiclePositionsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.DisruptionsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlertsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: allowlist secret
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +55,38 @@ class RealtimeIosFacade {
             useCase(providerId, feedId)
                 .onSuccess { response ->
                     callback(json.encodeToString(ServiceAlertsResponse.serializer(), response), null)
+                }.onFailure { throwable ->
+                    callback(null, Exception(throwable.toRealtimeUserMessage()))
+                }
+        }
+    }
+
+    fun vehiclePositionsInBbox(
+        useCase: GetViewportVehiclesUseCase,
+        bbox: String,
+        routeId: String,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(bbox, routeId.ifBlank { null })
+                .onSuccess { response ->
+                    callback(json.encodeToString(BboxVehiclePositionsResponse.serializer(), response), null)
+                }.onFailure { throwable ->
+                    callback(null, Exception(throwable.toRealtimeUserMessage()))
+                }
+        }
+    }
+
+    fun disruptions(
+        useCase: GetDisruptionsUseCase,
+        routeId: String,
+        stopId: String,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(routeId.ifBlank { null }, stopId.ifBlank { null })
+                .onSuccess { response ->
+                    callback(json.encodeToString(DisruptionsResponse.serializer(), response), null)
                 }.onFailure { throwable ->
                     callback(null, Exception(throwable.toRealtimeUserMessage()))
                 }

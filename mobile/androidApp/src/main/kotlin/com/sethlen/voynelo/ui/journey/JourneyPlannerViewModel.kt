@@ -6,7 +6,7 @@ import com.sethlen.voynelo.data.DemoRealtimeFeeds // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyDisruptionMatch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyPlanRequest // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyPlanResponse // pragma: allowlist secret
@@ -16,6 +16,7 @@ import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist se
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.toServiceAlerts // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -98,7 +99,7 @@ sealed interface PlannerSearchState {
 class JourneyPlannerViewModel(
     private val planJourney: PlanJourneyUseCase,
     private val searchSchedule: SearchScheduleUseCase,
-    private val getServiceAlerts: GetServiceAlertsUseCase,
+    private val getDisruptions: GetDisruptionsUseCase,
 ) : ViewModel() {
     private val _form = MutableStateFlow(JourneyPlannerForm())
     val form: StateFlow<JourneyPlannerForm> = _form.asStateFlow()
@@ -216,9 +217,18 @@ class JourneyPlannerViewModel(
     private suspend fun loadDisruptions(response: JourneyPlanResponse) {
         _disruptions.value = PlannerDisruptionState.Loading
         val feed = alertsFeed()
-        getServiceAlerts(feed.providerId, feed.feedId).fold(
-            onSuccess = { alerts ->
-                if (RealtimeFeedProbe.isUnloaded(alerts)) {
+        val operatorOnly = feed.providerId != DemoRealtimeFeeds.alerts.providerId
+        getDisruptions().fold(
+            onSuccess = { disruptions ->
+                val operatorLoaded =
+                    !operatorOnly || disruptions.feeds.any { it.providerId == feed.providerId }
+                val alerts =
+                    if (operatorOnly) {
+                        disruptions.toServiceAlerts(listOf(feed.providerId))
+                    } else {
+                        disruptions.toServiceAlerts()
+                    }
+                if (!operatorLoaded || RealtimeFeedProbe.isUnloaded(disruptions) || RealtimeFeedProbe.isUnloaded(alerts)) {
                     _disruptions.value =
                         PlannerDisruptionState.Unavailable(
                             "No service-alerts feed is loaded for ${feed.providerId}. " +

@@ -3,9 +3,11 @@ package com.sethlen.voynelo.shared // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.favouritesDatabaseBuilder // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
 import org.koin.core.Koin
 import org.koin.dsl.KoinAppDeclaration
@@ -43,6 +45,12 @@ object SharedSdkIos { // pragma: allowlist secret
 
     fun serviceAlertsUseCase(apiBaseUrl: String): GetServiceAlertsUseCase =
         SharedSdk.getServiceAlertsUseCase(start(apiBaseUrl))
+
+    fun viewportVehiclesUseCase(apiBaseUrl: String): GetViewportVehiclesUseCase =
+        SharedSdk.getViewportVehiclesUseCase(start(apiBaseUrl))
+
+    fun disruptionsUseCase(apiBaseUrl: String): GetDisruptionsUseCase =
+        SharedSdk.getDisruptionsUseCase(start(apiBaseUrl))
 
     fun nearbyStopsUseCase(apiBaseUrl: String): GetNearbyStopsUseCase =
         SharedSdk.getNearbyStopsUseCase(start(apiBaseUrl))

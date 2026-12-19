@@ -29,9 +29,11 @@ import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import org.koin.core.module.Module
@@ -66,6 +68,8 @@ fun sharedModule(apiConfig: ApiConfig): Module =
         single<RealtimeRepository> { KtorRealtimeRepository(get()) }
         single { GetVehiclePositionsUseCase(get()) }
         single { GetServiceAlertsUseCase(get()) }
+        single { GetViewportVehiclesUseCase(get()) }
+        single { GetDisruptionsUseCase(get()) }
         single<FavouritesRepository> {
             val db = getOrNull<VoyneloDatabase>() // pragma: allowlist secret
             if (db != null) {

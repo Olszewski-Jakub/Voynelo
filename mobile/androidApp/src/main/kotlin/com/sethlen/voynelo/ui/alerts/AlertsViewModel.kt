@@ -6,8 +6,11 @@ import com.sethlen.voynelo.data.DemoRealtimeFeeds // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RealtimeFeedProbe // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.toServiceAlerts // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,9 +51,8 @@ sealed interface AlertsUiState {
 }
 
 class AlertsViewModel(
-    private val getServiceAlerts: GetServiceAlertsUseCase,
+    private val getDisruptions: GetDisruptionsUseCase,
 ) : ViewModel() {
-    private val feed = DemoRealtimeFeeds.alerts
 
     private val _state = MutableStateFlow<AlertsUiState>(AlertsUiState.Loading)
     val state: StateFlow<AlertsUiState> = _state.asStateFlow()
@@ -62,16 +64,29 @@ class AlertsViewModel(
     fun refresh() {
         viewModelScope.launch {
             _state.value = AlertsUiState.Loading
-            getServiceAlerts(feed.providerId, feed.feedId).fold(
-                onSuccess = { response ->
+            getDisruptions().fold(
+                onSuccess = { disruptions ->
+                    val response = disruptions.toServiceAlerts()
+                    val feed = feedFromDisruptions(disruptions)
                     val freshness = parseFreshness(response.freshness)
+                    val notes =
+                        if (RealtimeFeedProbe.isUnloaded(disruptions)) {
+                            response.notes.ifEmpty {
+                                listOf(
+                                    "No GTFS-RT service-alerts feed loaded. " +
+                                        "This is unavailable, not all-clear.",
+                                )
+                            }
+                        } else {
+                            response.notes
+                        }
                     if (response.alerts.isEmpty()) {
                         _state.value =
                             AlertsUiState.Empty(
                                 feedLabel = feed.label,
                                 feedNote = feed.note,
                                 freshness = freshness,
-                                notes = response.notes,
+                                notes = notes,
                                 sourceTimestamp = response.sourceTimestamp,
                                 receivedAt = response.receivedAt,
                             )
@@ -88,7 +103,7 @@ class AlertsViewModel(
                                 feedId = response.feedId,
                                 freshness = freshness,
                                 alerts = response.alerts,
-                                notes = response.notes,
+                                notes = notes,
                                 sourceTimestamp = response.sourceTimestamp,
                                 receivedAt = response.receivedAt,
                                 showStaleBanner = freshness == FreshnessKind.STALE || rowStale,
@@ -101,10 +116,39 @@ class AlertsViewModel(
                         AlertsUiState.Error(
                             error = error,
                             offline = error.isOffline(),
-                            feedLabel = feed.label,
+                            feedLabel = DemoRealtimeFeeds.alerts.label,
                         )
                 },
             )
+        }
+    }
+
+    private fun feedFromDisruptions(
+        disruptions: com.sethlen.voynelo.shared.domain.DisruptionsResponse, // pragma: allowlist secret
+    ): DemoRealtimeFeeds.FeedRef {
+        val operatorFeed =
+            disruptions.feeds.firstOrNull { !ScheduleHonesty.looksSyntheticProvider(it.providerId) }
+        val lead = operatorFeed ?: disruptions.feeds.firstOrNull()
+        return when {
+            lead == null ->
+                DemoRealtimeFeeds.FeedRef(
+                    providerId = "disruptions",
+                    feedId = "service-alerts",
+                    label = "Disruptions",
+                    note =
+                        "No GTFS-RT service-alerts feed loaded. " +
+                            "This is unavailable, not all-clear.",
+                )
+            ScheduleHonesty.looksSyntheticProvider(lead.providerId) -> DemoRealtimeFeeds.alerts
+            else ->
+                DemoRealtimeFeeds.FeedRef(
+                    providerId = lead.providerId,
+                    feedId = lead.feedId,
+                    label = "${lead.providerId} service alerts",
+                    note =
+                        "Alerts from the loaded ${lead.providerId} GTFS-RT feed. " +
+                            "An empty list is not an all-clear for unloaded providers.",
+                )
         }
     }
 }

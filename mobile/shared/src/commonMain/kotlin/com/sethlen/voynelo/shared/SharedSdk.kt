@@ -14,9 +14,11 @@ import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.CoverageAction // pragma: allowlist secret
@@ -106,6 +108,10 @@ object SharedSdk {
     fun getVehiclePositionsUseCase(koin: Koin): GetVehiclePositionsUseCase = koin.get()
 
     fun getServiceAlertsUseCase(koin: Koin): GetServiceAlertsUseCase = koin.get()
+
+    fun getViewportVehiclesUseCase(koin: Koin): GetViewportVehiclesUseCase = koin.get()
+
+    fun getDisruptionsUseCase(koin: Koin): GetDisruptionsUseCase = koin.get()
 
     fun favouritesRepository(koin: Koin): FavouritesRepository = koin.get()
 

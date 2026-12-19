@@ -26,16 +26,39 @@ struct ServiceAlertsScreen: View {
         .task { await refresh() }
     }
 
+    private var loadedAlertsResponse: ServiceAlertsResponse? {
+        if case .content(let response) = phase { return response }
+        return nil
+    }
+
+    private var feedTitle: String {
+        guard let response = loadedAlertsResponse else { return "Disruptions" }
+        if response.providerId.hasPrefix("xx-") {
+            return "Synthetic disruptions feed"
+        }
+        if response.providerId == "disruptions" {
+            return "Disruptions unavailable"
+        }
+        return "Loaded disruptions feed"
+    }
+
+    private var feedCaptionText: String {
+        if let response = loadedAlertsResponse {
+            return "\(response.providerId) / \(response.feedId)"
+        }
+        return "GET /v1/disruptions"
+    }
+
     private var feedCaption: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Synthetic disruptions feed")
+            Text(feedTitle)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text("\(ApiEnvironment.demoRealtimeProviderId) / \(ApiEnvironment.demoAlertsFeedId)")
+            Text(feedCaptionText)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
-            Text("Labelled Aurora demo alerts. The default Ireland provider has no configured service-alerts feed. Live NTA polling is off.")
+            Text("GET /v1/disruptions. An unloaded feed is unavailable, not all-clear. Live NTA polling is off.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -131,7 +154,7 @@ struct ServiceAlertsScreen: View {
     private func refresh() async {
         phase = .loading
         do {
-            let response = try await RealtimeService.shared.serviceAlerts()
+            let response = try await RealtimeService.shared.resolvedServiceAlerts()
             // Always show content shell so freshness/notes remain honest when the list is empty.
             phase = .content(response)
         } catch let error as ApiClientError where error.isOffline {

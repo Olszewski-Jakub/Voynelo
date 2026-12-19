@@ -4,7 +4,7 @@ import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RealtimeRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlertsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: allowlist secret
@@ -66,13 +66,14 @@ class VehiclesViewModelTest {
                         notes = listOf("Synthetic/demo protobuf only."), // pragma: allowlist secret
                     ),
             )
-        val vm = VehiclesViewModel(GetVehiclePositionsUseCase(repository))
+        val vm = VehiclesViewModel(GetViewportVehiclesUseCase(repository))
         val state = vm.state.value as VehiclesUiState.Content
         assertEquals(1, state.vehicles.size)
         assertEquals("aurora:vehicle:1001", state.vehicles.single().vehicleId)
         assertEquals(FreshnessKind.LIVE_OPERATOR, state.freshness)
         assertTrue(state.feedNote.contains("SYNTHETIC"))
-        assertEquals(listOf("ie.nta", "xx-aurora.transit"), repository.requestedProviders)
+        assertEquals(1, repository.requestedBboxes.size)
+        assertTrue(repository.requestedBboxes.single().split(',').size == 4)
         assertEquals(53.3450, state.vehicles.single().lat, 0.0)
     }
 
@@ -101,12 +102,12 @@ class VehiclesViewModelTest {
                             ),
                     ),
             )
-        val vm = VehiclesViewModel(GetVehiclePositionsUseCase(repository))
+        val vm = VehiclesViewModel(GetViewportVehiclesUseCase(repository))
         val state = vm.state.value as VehiclesUiState.Content
         assertEquals("ie.nta", state.providerId)
         assertEquals("nta:1001", state.vehicles.single().vehicleId)
         assertTrue(state.feedNote.contains("ie.nta"))
-        assertEquals(listOf("ie.nta"), repository.requestedProviders)
+        assertEquals(1, repository.requestedBboxes.size)
     }
 
     @Test
@@ -122,7 +123,7 @@ class VehiclesViewModelTest {
                         notes = listOf("Feed marked STALE; vehicle markers withheld."),
                     ),
             )
-        val vm = VehiclesViewModel(GetVehiclePositionsUseCase(repository))
+        val vm = VehiclesViewModel(GetViewportVehiclesUseCase(repository))
         val state = vm.state.value as VehiclesUiState.Empty
         assertEquals(FreshnessKind.STALE, state.freshness)
         assertTrue(state.notes.any { it.contains("STALE") })
@@ -134,7 +135,7 @@ class VehiclesViewModelTest {
             FakeRealtimeRepository(
                 vehiclesError = RepositoryException(AppError.Network("unreachable")),
             )
-        val vm = VehiclesViewModel(GetVehiclePositionsUseCase(repository))
+        val vm = VehiclesViewModel(GetViewportVehiclesUseCase(repository))
         val state = vm.state.value as VehiclesUiState.Error
         assertTrue(state.offline)
         assertTrue(state.error is AppError.Network)
@@ -145,44 +146,67 @@ private class FakeRealtimeRepository(
     private val vehicles: VehiclePositionsResponse? = null, // pragma: allowlist secret
     private val vehiclesByProvider: Map<String, VehiclePositionsResponse> = emptyMap(),
     private val vehiclesError: Throwable? = null, // pragma: allowlist secret
-    private val alerts: ServiceAlertsResponse? = null, // pragma: allowlist secret
-    private val alertsError: Throwable? = null, // pragma: allowlist secret
 ) : RealtimeRepository {
-    val requestedProviders = mutableListOf<String>()
+    val requestedBboxes = mutableListOf<String>()
 
     override suspend fun vehiclePositions(
         providerId: String,
         feedId: String,
-    ): Result<VehiclePositionsResponse> {
-        requestedProviders += providerId
-        return when {
-            vehiclesError != null -> Result.failure(vehiclesError)
-            vehiclesByProvider.containsKey(providerId) -> Result.success(vehiclesByProvider.getValue(providerId))
-            providerId == "ie.nta" ->
-                Result.success(
-                    VehiclePositionsResponse(
-                        providerId = providerId,
-                        feedId = feedId,
-                        freshness = "UNKNOWN",
-                        notes =
-                            listOf(
-                                "No GTFS-RT vehicle-positions feed loaded for this provider/feed.",
-                                "Live NTA polling is disabled; synthetic local packs only.",
-                            ),
-                    ),
-                )
-            vehicles != null -> Result.success(vehicles)
-            else -> Result.failure(RepositoryException(AppError.Unknown("no vehicles stub"))) // pragma: allowlist secret
-        }
-    }
+    ): Result<VehiclePositionsResponse> = Result.failure(RepositoryException(AppError.Unknown("feed vehicles unused")))
 
     override suspend fun serviceAlerts(
         providerId: String,
         feedId: String,
-    ): Result<ServiceAlertsResponse> =
-        when {
-            alertsError != null -> Result.failure(alertsError)
-            alerts != null -> Result.success(alerts)
-            else -> Result.failure(RepositoryException(AppError.Unknown("no alerts stub"))) // pragma: allowlist secret
-        }
+    ): Result<ServiceAlertsResponse> = Result.failure(RepositoryException(AppError.Unknown("alerts unused")))
+
+    override suspend fun vehiclePositionsInBbox(
+        bbox: String,
+        routeId: String?,
+    ): Result<com.sethlen.voynelo.shared.domain.BboxVehiclePositionsResponse> { // pragma: allowlist secret
+        requestedBboxes += bbox
+        if (vehiclesError != null) return Result.failure(vehiclesError)
+        val preferred = vehiclesByProvider["ie.nta"]
+        val source = preferred ?: vehicles
+            ?: return Result.failure(RepositoryException(AppError.Unknown("no vehicles stub"))) // pragma: allowlist secret
+        return Result.success(source.toBbox(bbox))
+    }
 }
+
+private fun VehiclePositionsResponse.toBbox(
+    bbox: String,
+): com.sethlen.voynelo.shared.domain.BboxVehiclePositionsResponse = // pragma: allowlist secret
+    com.sethlen.voynelo.shared.domain.BboxVehiclePositionsResponse( // pragma: allowlist secret
+        bbox = bbox,
+        freshness = freshness,
+        vehicles =
+            vehicles.map { vehicle ->
+                com.sethlen.voynelo.shared.domain.BboxVehiclePosition( // pragma: allowlist secret
+                    providerId = providerId,
+                    feedId = feedId,
+                    entityId = vehicle.entityId,
+                    tripId = vehicle.tripId,
+                    routeId = vehicle.routeId,
+                    vehicleId = vehicle.vehicleId,
+                    vehicleLabel = vehicle.vehicleLabel,
+                    lat = vehicle.lat,
+                    lon = vehicle.lon,
+                    bearing = vehicle.bearing,
+                    currentStopSequence = vehicle.currentStopSequence,
+                    stopId = vehicle.stopId,
+                    currentStatus = vehicle.currentStatus,
+                    freshness = vehicle.freshness,
+                    sourceTimestamp = vehicle.sourceTimestamp,
+                )
+            },
+        feeds =
+            listOf(
+                com.sethlen.voynelo.shared.domain.RealtimeFeedSummary( // pragma: allowlist secret
+                    providerId = providerId,
+                    feedId = feedId,
+                    freshness = freshness,
+                    sourceTimestamp = sourceTimestamp,
+                    receivedAt = receivedAt,
+                ),
+            ),
+        notes = notes,
+    )

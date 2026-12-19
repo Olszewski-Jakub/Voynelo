@@ -6,8 +6,9 @@ import com.sethlen.voynelo.data.DemoRealtimeFeeds // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
 import com.sethlen.voynelo.data.RealtimeFeedResolver // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
+import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
@@ -49,9 +50,9 @@ sealed interface VehiclesUiState {
 }
 
 class VehiclesViewModel(
-    private val getVehiclePositions: GetVehiclePositionsUseCase,
+    private val getViewportVehicles: GetViewportVehiclesUseCase,
 ) : ViewModel() {
-    private val resolver = RealtimeFeedResolver(getVehiclePositions)
+    private val resolver = RealtimeFeedResolver(getViewportVehicles)
 
     private val _state = MutableStateFlow<VehiclesUiState>(VehiclesUiState.Loading)
     val state: StateFlow<VehiclesUiState> = _state.asStateFlow()
@@ -63,7 +64,12 @@ class VehiclesViewModel(
     fun refresh() {
         viewModelScope.launch {
             _state.value = VehiclesUiState.Loading
-            resolver.resolveLiveVehicles().fold(
+            resolver
+                .resolveLiveVehicles(
+                    lat = DemoPins.CollegeGreen.lat,
+                    lon = DemoPins.CollegeGreen.lon,
+                    radiusM = VIEWPORT_RADIUS_M,
+                ).fold(
                 onSuccess = { resolved ->
                     val feed = resolved.feed
                     val response = resolved.response
@@ -112,5 +118,9 @@ class VehiclesViewModel(
                 },
             )
         }
+    }
+
+    companion object {
+        const val VIEWPORT_RADIUS_M: Int = 4000
     }
 }

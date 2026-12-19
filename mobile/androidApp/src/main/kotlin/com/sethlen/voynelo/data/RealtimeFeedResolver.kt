@@ -1,44 +1,55 @@
 package com.sethlen.voynelo.data // pragma: allowlist secret
 
-import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.BboxVehiclePositionsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RealtimeFeedProbe // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ViewportBbox // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.toVehiclePositions // pragma: allowlist secret
 
 /**
  * Android realtime feed choice for the Ireland MVP shell.
- * Prefer a loaded default-region operator feed; otherwise keep the labelled Aurora demo.
- * Nearby maps never overlay a synthetic feed on operator stops.
+ * Viewport queries use GET /v1/vehicles?bbox=. Prefer a loaded default-region
+ * operator feed; otherwise keep the labelled Aurora demo. Nearby maps never
+ * overlay a synthetic feed on operator stops.
  */
 class RealtimeFeedResolver(
-    private val getVehiclePositions: GetVehiclePositionsUseCase,
+    private val getViewportVehicles: GetViewportVehiclesUseCase,
 ) {
     data class ResolvedVehicles(
         val feed: DemoRealtimeFeeds.FeedRef,
         val response: VehiclePositionsResponse,
     )
 
-    suspend fun resolveLiveVehicles(): Result<ResolvedVehicles> {
-        val preferred = DemoRealtimeFeeds.preferredVehicles
-        val preferredResult = getVehiclePositions(preferred.providerId, preferred.feedId)
-        preferredResult.getOrNull()?.let { response ->
-            if (!RealtimeFeedProbe.isUnloaded(response)) {
-                return Result.success(ResolvedVehicles(preferred, response))
-            }
+    suspend fun resolveLiveVehicles(
+        lat: Double,
+        lon: Double,
+        radiusM: Int,
+    ): Result<ResolvedVehicles> {
+        val bbox = ViewportBbox.around(lat, lon, radiusM)
+        return getViewportVehicles(bbox).map { response ->
+            val mapped = response.toVehiclePositions()
+            ResolvedVehicles(feedFromBbox(response), mapped)
         }
-        val demo = DemoRealtimeFeeds.vehicles
-        return getVehiclePositions(demo.providerId, demo.feedId).map { ResolvedVehicles(demo, it) }
     }
 
-    suspend fun resolveNearbyVehicles(stopProviderIds: Collection<String>): Result<ResolvedVehicles> {
+    suspend fun resolveNearbyVehicles(
+        stopProviderIds: Collection<String>,
+        lat: Double,
+        lon: Double,
+        radiusM: Int,
+    ): Result<ResolvedVehicles> {
+        val bbox = ViewportBbox.around(lat, lon, radiusM)
+        val bboxResult = getViewportVehicles(bbox)
+        val bboxResponse = bboxResult.getOrElse { return Result.failure(it) }
         val operatorProviders =
             stopProviderIds.filterNot(ScheduleHonesty::looksSyntheticProvider).distinct()
         if (operatorProviders.size == 1) {
             val providerId = operatorProviders.single()
             val feed = DemoRealtimeFeeds.operatorVehicles(providerId)
-            val result = getVehiclePositions(feed.providerId, feed.feedId)
-            val response = result.getOrElse { return Result.failure(it) }
-            if (RealtimeFeedProbe.isUnloaded(response)) {
+            val operatorLoaded = bboxResponse.feeds.any { it.providerId == providerId }
+            if (!operatorLoaded) {
                 return Result.success(
                     ResolvedVehicles(
                         feed =
@@ -47,13 +58,54 @@ class RealtimeFeedResolver(
                                     "No GTFS-RT vehicle feed is loaded for $providerId. " +
                                         "Aurora demo vehicles are not overlaid on operator stops.",
                             ),
-                        response = response,
+                        response =
+                            VehiclePositionsResponse(
+                                providerId = providerId,
+                                feedId = feed.feedId,
+                                freshness = "UNKNOWN",
+                                notes =
+                                    listOf(
+                                        "No GTFS-RT vehicle-positions feed loaded for this provider/feed.",
+                                        "Aurora demo vehicles are not overlaid on operator stops.",
+                                    ),
+                            ),
                     ),
                 )
             }
-            return Result.success(ResolvedVehicles(feed, response))
+            return Result.success(
+                ResolvedVehicles(feed, bboxResponse.toVehiclePositions(listOf(providerId))),
+            )
         }
-        val demo = DemoRealtimeFeeds.vehicles
-        return getVehiclePositions(demo.providerId, demo.feedId).map { ResolvedVehicles(demo, it) }
+        return Result.success(
+            ResolvedVehicles(feedFromBbox(bboxResponse), bboxResponse.toVehiclePositions()),
+        )
+    }
+
+    private fun feedFromBbox(response: BboxVehiclePositionsResponse): DemoRealtimeFeeds.FeedRef {
+        val operatorFeeds = response.feeds.filterNot { ScheduleHonesty.looksSyntheticProvider(it.providerId) }
+        val lead = operatorFeeds.firstOrNull() ?: response.feeds.firstOrNull()
+        return when {
+            lead == null && RealtimeFeedProbe.isUnloaded(response) ->
+                DemoRealtimeFeeds.FeedRef(
+                    providerId = "viewport",
+                    feedId = "vehicle-positions",
+                    label = "Viewport vehicles",
+                    note =
+                        "No GTFS-RT vehicle-positions feed loaded for this viewport. " +
+                            "Missing GPS means no marker.",
+                )
+            lead != null && !ScheduleHonesty.looksSyntheticProvider(lead.providerId) ->
+                DemoRealtimeFeeds.operatorVehicles(lead.providerId).copy(
+                    note =
+                        DemoRealtimeFeeds.operatorVehicles(lead.providerId).note +
+                            " Viewport ${response.bbox}.",
+                )
+            else ->
+                DemoRealtimeFeeds.vehicles.copy(
+                    note =
+                        DemoRealtimeFeeds.vehicles.note +
+                            " Viewport around the College Green demo pin (${response.bbox}).",
+                )
+        }
     }
 }

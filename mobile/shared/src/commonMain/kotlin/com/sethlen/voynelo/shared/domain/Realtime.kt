@@ -63,3 +63,117 @@ data class ServiceAlert(
     val activeEnd: String? = null,
     val freshness: String,
 )
+
+@Serializable
+data class RealtimeFeedSummary(
+    val providerId: String,
+    val feedId: String,
+    val freshness: String,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+)
+
+/** Viewport vehicles from GET /v1/vehicles?bbox=minLat,minLon,maxLat,maxLon. */
+@Serializable
+data class BboxVehiclePositionsResponse(
+    val bbox: String,
+    val freshness: String,
+    val vehicles: List<BboxVehiclePosition> = emptyList(),
+    val feeds: List<RealtimeFeedSummary> = emptyList(),
+    val truncated: Boolean = false, // pragma: allowlist secret
+    val notes: List<String> = emptyList(),
+)
+
+@Serializable
+data class BboxVehiclePosition(
+    val providerId: String,
+    val feedId: String,
+    val entityId: String,
+    val tripId: String? = null,
+    val routeId: String? = null,
+    val vehicleId: String? = null,
+    val vehicleLabel: String? = null,
+    val lat: Double,
+    val lon: Double,
+    val bearing: Float? = null,
+    val currentStopSequence: Int? = null,
+    val stopId: String? = null,
+    val currentStatus: String? = null,
+    val freshness: String,
+    val sourceTimestamp: String? = null,
+) {
+    fun toVehiclePosition(): VehiclePosition =
+        VehiclePosition(
+            entityId = entityId,
+            tripId = tripId,
+            routeId = routeId,
+            vehicleId = vehicleId,
+            vehicleLabel = vehicleLabel,
+            lat = lat,
+            lon = lon,
+            bearing = bearing,
+            currentStopSequence = currentStopSequence,
+            stopId = stopId,
+            currentStatus = currentStatus,
+            freshness = freshness,
+            sourceTimestamp = sourceTimestamp,
+        )
+}
+
+/** Disruptions from GET /v1/disruptions. Empty UNKNOWN with no loaded feed is unavailable, not all-clear. */
+@Serializable
+data class DisruptionsResponse(
+    val freshness: String,
+    val alerts: List<DisruptionAlert> = emptyList(),
+    val feeds: List<RealtimeFeedSummary> = emptyList(),
+    val truncated: Boolean = false, // pragma: allowlist secret
+    val notes: List<String> = emptyList(),
+)
+
+@Serializable
+data class DisruptionAlert(
+    val providerId: String,
+    val feedId: String,
+    val entityId: String,
+    val cause: String? = null,
+    val effect: String? = null,
+    val headerText: String? = null,
+    val descriptionText: String? = null,
+    val routeIds: List<String> = emptyList(),
+    val stopIds: List<String> = emptyList(),
+    val activeStart: String? = null,
+    val activeEnd: String? = null,
+    val freshness: String,
+) {
+    fun toServiceAlert(): ServiceAlert =
+        ServiceAlert(
+            entityId = entityId,
+            cause = cause,
+            effect = effect,
+            headerText = headerText,
+            descriptionText = descriptionText,
+            routeIds = routeIds,
+            stopIds = stopIds,
+            activeStart = activeStart,
+            activeEnd = activeEnd,
+            freshness = freshness,
+        )
+}
+
+object ViewportBbox {
+    fun around(
+        lat: Double,
+        lon: Double,
+        radiusM: Int,
+    ): String {
+        val safeRadius = radiusM.coerceIn(1, 50_000)
+        val latDelta = safeRadius / 111_320.0
+        val lonScale = kotlin.math.cos(lat * kotlin.math.PI / 180.0).coerceAtLeast(0.01)
+        val lonDelta = safeRadius / (111_320.0 * lonScale)
+        val minLat = (lat - latDelta).coerceIn(-90.0, 90.0)
+        val maxLat = (lat + latDelta).coerceIn(-90.0, 90.0)
+        val minLon = (lon - lonDelta).coerceIn(-180.0, 180.0)
+        val maxLon = (lon + lonDelta).coerceIn(-180.0, 180.0)
+        return "$minLat,$minLon,$maxLat,$maxLon"
+    }
+}

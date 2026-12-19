@@ -17,31 +17,76 @@ struct RealtimeServiceBackend {
     }()
 
     func resolvedVehiclePositions() async throws -> VehiclePositionsResponse {
-        if let override = ApiEnvironment.realtimeProviderOverride {
-            return try await vehiclePositions(
-                providerId: override,
-                feedId: ApiEnvironment.demoVehicleFeedId
-            )
-        }
-        do {
-            let preferred = try await vehiclePositions(
-                providerId: ApiEnvironment.preferredRealtimeProviderId,
-                feedId: ApiEnvironment.demoVehicleFeedId
-            )
-            if !RealtimeFeedProbe.isUnloaded(
-                freshness: preferred.freshness,
-                sourceTimestamp: preferred.sourceTimestamp,
-                notes: preferred.notes
-            ) {
-                return preferred
-            }
-        } catch {
-            // Preferred feed unreachable: fall back to the labelled demo feed.
-        }
-        return try await vehiclePositions(
-            providerId: ApiEnvironment.demoRealtimeProviderId,
-            feedId: ApiEnvironment.demoVehicleFeedId
+        let bbox = ViewportBbox.around(
+            lat: ApiEnvironment.demoOrigin.lat,
+            lon: ApiEnvironment.demoOrigin.lon,
+            radiusM: 4000
         )
+        let viewport = try await vehiclePositionsInBbox(bbox: bbox)
+        return viewport.asVehiclePositionsResponse()
+    }
+
+    func vehiclePositionsInBbox(
+        bbox: String,
+        routeId: String? = nil
+    ) async throws -> BboxVehiclePositionsResponse {
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        let useCase = SharedSdkHost.viewportVehiclesUseCase()
+        let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
+            RealtimeIosFacade().vehiclePositionsInBbox(
+                useCase: useCase,
+                bbox: bbox,
+                routeId: routeId ?? ""
+            ) { payload, error in
+                Self.resumeJSON(
+                    continuation: continuation,
+                    payload: payload,
+                    error: error,
+                    emptyMessage: "Empty bbox vehicles response"
+                )
+            }
+        }
+        return try decode(BboxVehiclePositionsResponse.self, from: jsonPayload)
+        #else
+        return try await VoyneloApiClient.shared.vehiclePositionsInBbox( // pragma: allowlist secret
+            bbox: bbox,
+            routeId: routeId
+        )
+        #endif
+    }
+
+    func disruptions(
+        routeId: String? = nil,
+        stopId: String? = nil
+    ) async throws -> DisruptionsResponse {
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        let useCase = SharedSdkHost.disruptionsUseCase()
+        let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
+            RealtimeIosFacade().disruptions(
+                useCase: useCase,
+                routeId: routeId ?? "",
+                stopId: stopId ?? ""
+            ) { payload, error in
+                Self.resumeJSON(
+                    continuation: continuation,
+                    payload: payload,
+                    error: error,
+                    emptyMessage: "Empty disruptions response"
+                )
+            }
+        }
+        return try decode(DisruptionsResponse.self, from: jsonPayload)
+        #else
+        return try await VoyneloApiClient.shared.disruptions( // pragma: allowlist secret
+            routeId: routeId,
+            stopId: stopId
+        )
+        #endif
+    }
+
+    func resolvedServiceAlerts() async throws -> ServiceAlertsResponse {
+        let disruptions = try await disruptions()
+        return disruptions.asServiceAlertsResponse()
     }
 
     func vehiclePositions(

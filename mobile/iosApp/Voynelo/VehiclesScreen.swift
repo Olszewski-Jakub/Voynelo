@@ -60,7 +60,7 @@ struct VehiclesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
-                Text("Only vehicles with finite GPS are listed. No invented map markers.")
+                Text("Viewport around the College Green demo pin. Only vehicles with finite GPS are listed. No invented map markers.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

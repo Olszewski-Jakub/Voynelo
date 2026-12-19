@@ -8,7 +8,7 @@ import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist 
 import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
@@ -62,11 +62,11 @@ sealed interface NearbyUiState {
 class NearbyViewModel(
     private val getNearbyStops: GetNearbyStopsUseCase,
     private val favouritesRepository: FavouritesRepository,
-    private val getVehiclePositions: GetVehiclePositionsUseCase,
+    private val getViewportVehicles: GetViewportVehiclesUseCase,
 ) : ViewModel() {
     private var pin: DemoPins.Pin = DemoPins.CollegeGreen
     private var usingDeviceOrigin: Boolean = false // pragma: allowlist secret
-    private val vehicleResolver = RealtimeFeedResolver(getVehiclePositions)
+    private val vehicleResolver = RealtimeFeedResolver(getViewportVehicles)
 
     private val _state = MutableStateFlow<NearbyUiState>(NearbyUiState.Loading)
     val state: StateFlow<NearbyUiState> = _state.asStateFlow()
@@ -171,7 +171,13 @@ class NearbyViewModel(
         vehiclesJob =
             viewModelScope.launch {
                 val result =
-                    vehicleResolver.resolveNearbyVehicles(content.stops.map { it.providerId }).fold(
+                    vehicleResolver
+                        .resolveNearbyVehicles(
+                            stopProviderIds = content.stops.map { it.providerId },
+                            lat = content.pinLat,
+                            lon = content.pinLon,
+                            radiusM = content.radiusM,
+                        ).fold(
                         onSuccess = { resolved ->
                             if (RealtimeFeedProbe.isUnloaded(resolved.response)) {
                                 NearbyVehiclesState.Withheld(resolved.feed.note)

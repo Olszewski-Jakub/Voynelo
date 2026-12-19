@@ -21,4 +21,18 @@ object RealtimeFeedProbe {
 
     fun isUnloaded(response: ServiceAlertsResponse): Boolean =
         isUnloaded(response.freshness, response.sourceTimestamp, response.notes)
+
+    fun isUnloaded(response: DisruptionsResponse): Boolean {
+        val unknown = response.freshness.equals("UNKNOWN", ignoreCase = true)
+        val noFeeds = response.feeds.isEmpty()
+        val missing = response.notes.any { it.startsWith("No GTFS-RT") || it.contains("unavailable, not all-clear") }
+        return unknown && noFeeds && missing
+    }
+
+    fun isUnloaded(response: BboxVehiclePositionsResponse): Boolean {
+        val unknown = response.freshness.equals("UNKNOWN", ignoreCase = true)
+        val noFeeds = response.feeds.isEmpty()
+        val missing = response.notes.any { it.startsWith("No GTFS-RT") }
+        return unknown && noFeeds && missing
+    }
 }

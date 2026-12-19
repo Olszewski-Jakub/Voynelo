@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(Darwin)
+import Darwin
+#endif
 
 // MARK: - Nearby
 
@@ -256,6 +259,155 @@ struct ServiceAlert: Decodable, Identifiable, Sendable {
     let freshness: String
 
     var id: String { entityId }
+}
+
+struct RealtimeFeedSummary: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let freshness: String
+    let sourceTimestamp: String?
+    let receivedAt: String?
+}
+
+struct BboxVehiclePositionsResponse: Decodable, Sendable {
+    let bbox: String
+    let freshness: String
+    let vehicles: [BboxVehiclePosition]
+    let feeds: [RealtimeFeedSummary]
+    let truncated: Bool?
+    let notes: [String]?
+
+    func asVehiclePositionsResponse() -> VehiclePositionsResponse {
+        let lead = feeds.first
+        return VehiclePositionsResponse(
+            providerId: lead?.providerId ?? "viewport",
+            feedId: lead?.feedId ?? "vehicle-positions",
+            freshness: freshness,
+            sourceTimestamp: lead?.sourceTimestamp,
+            receivedAt: lead?.receivedAt,
+            vehicles: vehicles.map(\.asVehiclePosition),
+            notes: notes
+        )
+    }
+}
+
+struct BboxVehiclePosition: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let entityId: String
+    let tripId: String?
+    let routeId: String?
+    let vehicleId: String?
+    let vehicleLabel: String?
+    let lat: Double
+    let lon: Double
+    let bearing: Float?
+    let currentStopSequence: Int?
+    let stopId: String?
+    let currentStatus: String?
+    let freshness: String
+    let sourceTimestamp: String?
+
+    var asVehiclePosition: VehiclePosition {
+        VehiclePosition(
+            entityId: entityId,
+            tripId: tripId,
+            routeId: routeId,
+            vehicleId: vehicleId,
+            vehicleLabel: vehicleLabel,
+            lat: lat,
+            lon: lon,
+            bearing: bearing,
+            currentStopSequence: currentStopSequence,
+            stopId: stopId,
+            currentStatus: currentStatus,
+            freshness: freshness,
+            sourceTimestamp: sourceTimestamp
+        )
+    }
+}
+
+struct DisruptionsResponse: Decodable, Sendable {
+    let freshness: String
+    let alerts: [DisruptionAlert]
+    let feeds: [RealtimeFeedSummary]
+    let truncated: Bool?
+    let notes: [String]?
+
+    func asServiceAlertsResponse(providerIds: [String]? = nil) -> ServiceAlertsResponse {
+        let scopedAlerts: [DisruptionAlert]
+        let scopedFeeds: [RealtimeFeedSummary]
+        if let providerIds {
+            let allowed = Set(providerIds)
+            scopedAlerts = alerts.filter { allowed.contains($0.providerId) }
+            scopedFeeds = feeds.filter { allowed.contains($0.providerId) }
+        } else {
+            scopedAlerts = alerts
+            scopedFeeds = feeds
+        }
+        let lead = scopedFeeds.first
+        return ServiceAlertsResponse(
+            providerId: lead?.providerId ?? "disruptions",
+            feedId: lead?.feedId ?? "service-alerts",
+            freshness: freshness,
+            sourceTimestamp: lead?.sourceTimestamp,
+            receivedAt: lead?.receivedAt,
+            alerts: scopedAlerts.map(\.asServiceAlert),
+            notes: notes
+        )
+    }
+
+    var isUnloaded: Bool {
+        let unknown = freshness.uppercased() == "UNKNOWN"
+        let missing = (notes ?? []).contains {
+            $0.hasPrefix("No GTFS-RT") || $0.contains("unavailable, not all-clear")
+        }
+        return unknown && feeds.isEmpty && missing
+    }
+}
+
+struct DisruptionAlert: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let entityId: String
+    let cause: String?
+    let effect: String?
+    let headerText: String?
+    let descriptionText: String?
+    let routeIds: [String]?
+    let stopIds: [String]?
+    let activeStart: String?
+    let activeEnd: String?
+    let freshness: String
+
+    var asServiceAlert: ServiceAlert {
+        ServiceAlert(
+            entityId: entityId,
+            cause: cause,
+            effect: effect,
+            headerText: headerText,
+            descriptionText: descriptionText,
+            routeIds: routeIds,
+            stopIds: stopIds,
+            activeStart: activeStart,
+            activeEnd: activeEnd,
+            freshness: freshness
+        )
+    }
+}
+
+enum ViewportBbox {
+    static func around(lat: Double, lon: Double, radiusM: Int) -> String {
+        let safeRadius = min(max(radiusM, 1), 50_000)
+        let latDelta = Double(safeRadius) / 111_320.0
+        let lonScale = max(cos(lat * .pi / 180.0), 0.01)
+        let lonDelta = Double(safeRadius) / (111_320.0 * lonScale)
+        let minLat = min(max(lat - latDelta, -90.0), 90.0)
+        let maxLat = min(max(lat + latDelta, -90.0), 90.0)
+        let minLon = min(max(lon - lonDelta, -180.0), 180.0)
+        let maxLon = min(max(lon + lonDelta, -180.0), 180.0)
+        return "\(minLat),\(minLon),\(maxLat),\(maxLon)"
+    }
 }
 
 // MARK: - Schedule provenance (SharedSdk ScheduleDataSource)
