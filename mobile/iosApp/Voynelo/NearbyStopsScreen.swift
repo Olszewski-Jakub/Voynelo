@@ -141,7 +141,7 @@ struct NearbyStopsScreen: View {
             Text(L10n.t("nearby_query_origin"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text(origin.label)
+            Text(localizedKnownCopy(origin.label))
                 .font(.subheadline)
             Text(String(format: "%.5f, %.5f · radius %d m", origin.lat, origin.lon, Self.radiusM))
                 .font(.caption)
@@ -164,7 +164,7 @@ struct NearbyStopsScreen: View {
     private var publishedSourceNote: some View {
         if case .content(let board) = phase,
            let note = ScheduleHonesty.scheduleSourceNote(board.stops.map(\.providerId)) {
-            Text(note)
+            Text(localizedKnownCopy(note))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -305,9 +305,9 @@ struct NearbyStopsScreen: View {
         case .shown(let markers, let feedLabel, let sourceTimestamp):
             let visible = NearbyVehicleHonesty.filter(markers, routeId: selectedRouteId).count
             text =
-                L10n.format("nearby_vehicle_markers", visible, feedLabel, sourceTimestamp ?? L10n.t("time_not_reported"))
+                L10n.format("nearby_vehicle_markers", visible, localizedKnownCopy(feedLabel), sourceTimestamp ?? L10n.t("time_not_reported"))
         case .withheld(let reason):
-            text = reason
+            text = localizedKnownCopy(reason)
         case .unavailable(let offline):
             text =
                 offline

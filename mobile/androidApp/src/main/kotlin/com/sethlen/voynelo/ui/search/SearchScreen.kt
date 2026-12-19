@@ -1,5 +1,7 @@
 package com.sethlen.voynelo.ui.search // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -97,7 +99,7 @@ fun SearchScreen(
                         ScheduleHonesty.scheduleSourceNote(providerIds)?.let { note ->
                             item {
                                 Text(
-                                    note,
+                                    localizedKnownCopy(note),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

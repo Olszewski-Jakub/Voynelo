@@ -21,7 +21,7 @@ enum ApiEnvironment {
     static let demoOrigin = DemoCoordinate(
         lat: 53.34440,
         lon: -6.25970,
-        label: "College Green (demo origin)",
+        label: L10n.t("demo_origin_label"),
         stopId: "xx-aurora.transit/schedules/aurora:college-green",
         providerId: "xx-aurora.transit"
     )
@@ -30,13 +30,12 @@ enum ApiEnvironment {
     static let demoDestination = DemoCoordinate(
         lat: 53.34750,
         lon: -6.25000,
-        label: "Harbour Terminal (demo pin)",
+        label: L10n.t("demo_destination_label"),
         stopId: "xx-aurora.transit/schedules/aurora:harbour",
         providerId: "xx-aurora.transit"
     )
 
-    static let demoBanner =
-        "Published schedule snapshot. Live NTA polling stays off. No invented GPS or ETAs."
+    static var demoBanner: String { L10n.t("demo_banner") }
 
     /// Demo realtime provider/feed ids from `config/regions/xx-aurora.yaml` (synthetic only).
     /// Not Ireland/NTA — live polling stays disabled. Override via process env when needed.
@@ -106,11 +105,11 @@ enum ScheduleHonesty {
         guard !providerIds.isEmpty else { return nil }
         let synthetic = providerIds.filter(looksSyntheticProvider)
         if synthetic.count == providerIds.count {
-            return "Labelled synthetic demo pack. Not a live operator feed."
+            return L10n.t("schedule_source_synthetic")
         }
         if !synthetic.isEmpty {
-            return "Mixed published sources. Synthetic demo rows stay labelled; operator rows are schedule only."
+            return L10n.t("schedule_source_mixed")
         }
-        return "Published operator schedule. Not live GPS and not a live NTA feed."
+        return L10n.t("schedule_source_operator")
     }
 }

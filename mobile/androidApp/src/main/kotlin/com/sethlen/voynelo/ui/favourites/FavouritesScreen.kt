@@ -66,7 +66,7 @@ fun FavouritesScreen(
             is FavouritesUiState.Empty ->
                 EmptyView(
                     title = stringResource(R.string.no_favourites),
-                    body = ui.message,
+                    body = stringResource(R.string.favourites_empty_body),
                     modifier = Modifier.padding(padding),
                 )
             is FavouritesUiState.Error ->

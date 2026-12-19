@@ -49,7 +49,7 @@ final class LocationPermissionModel: NSObject, ObservableObject, CLLocationManag
         case .restricted:
             status = .restricted
         @unknown default:
-            status = .failed("Unknown location authorisation state.")
+            status = .failed(L10n.t("location_unknown_auth"))
         }
     }
 
@@ -73,7 +73,7 @@ final class LocationPermissionModel: NSObject, ObservableObject, CLLocationManag
         case .notDetermined:
             break
         @unknown default:
-            status = .failed("Unknown location authorisation state.")
+            status = .failed(L10n.t("location_unknown_auth"))
         }
     }
 
@@ -85,7 +85,7 @@ final class LocationPermissionModel: NSObject, ObservableObject, CLLocationManag
               coordinate.longitude.isFinite,
               fix.horizontalAccuracy >= 0
         else {
-            status = .failed("The device returned no valid location fix.")
+            status = .failed(L10n.t("location_invalid_fix"))
             return
         }
         let accuracy = fix.horizontalAccuracy
@@ -93,7 +93,7 @@ final class LocationPermissionModel: NSObject, ObservableObject, CLLocationManag
             DemoCoordinate(
                 lat: coordinate.latitude,
                 lon: coordinate.longitude,
-                label: String(format: "Your location (device, ±%.0f m)", accuracy)
+                label: L10n.format("location_device_accuracy", Int(accuracy.rounded()))
             ),
             horizontalAccuracyM: accuracy
         )

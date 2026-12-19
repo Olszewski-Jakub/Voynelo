@@ -1,5 +1,8 @@
 package com.sethlen.voynelo.ui.nearby // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -142,7 +145,7 @@ fun NearbyScreen(
                 is NearbyUiState.Empty ->
                     EmptyView(
                         title = stringResource(R.string.no_stops_nearby),
-                        body = stringResource(R.string.nearby_empty_body, ui.pinLabel),
+                        body = stringResource(R.string.nearby_empty_body, localizedKnownCopy(ui.pinLabel)),
                     )
                 is NearbyUiState.Error ->
                     ErrorView(
@@ -176,7 +179,7 @@ private fun LocationOriginBanner(
     val useDemoA11y = stringResource(R.string.nearby_use_demo_origin)
     val openSearchA11y = stringResource(R.string.nearby_open_search)
     val failedDetail =
-        location.failureMessage?.let { stringResource(R.string.nearby_failed_detail, it) }
+        location.failureMessage?.let { stringResource(R.string.nearby_failed_detail, localizedKnownCopy(it)) }
             ?: stringResource(R.string.nearby_location_failed_fallback)
     Column(
         modifier =
@@ -262,9 +265,9 @@ private fun NearbyContent(
 ) {
     val originDescription =
         if (ui.usingDeviceOrigin) {
-            stringResource(R.string.nearby_device_origin, ui.pinLabel)
+            stringResource(R.string.nearby_device_origin, localizedKnownCopy(ui.pinLabel))
         } else {
-            stringResource(R.string.nearby_demo_pin, ui.pinLabel)
+            stringResource(R.string.nearby_demo_pin, localizedKnownCopy(ui.pinLabel))
         }
     val showListA11y = stringResource(R.string.nearby_show_list)
     val showMapA11y = stringResource(R.string.nearby_show_map)
@@ -279,7 +282,7 @@ private fun NearbyContent(
             )
         }
         Text(
-            text = ui.pinLabel,
+            text = localizedKnownCopy(ui.pinLabel),
             style = MaterialTheme.typography.titleMedium,
             modifier =
                 Modifier
@@ -287,7 +290,7 @@ private fun NearbyContent(
                     .semantics { contentDescription = originDescription },
         )
         Text(
-            text = ui.pinNote,
+            text = localizedKnownCopy(ui.pinNote),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -393,7 +396,7 @@ private fun NearbyMapPanel(
     var selectedStopId by remember { mutableStateOf<String?>(null) }
     var mapLoadFailed by remember { mutableStateOf(false) } // pragma: allowlist secret
     val selectedStop = ui.stops.firstOrNull { it.id == selectedStopId }
-    val mapA11y = stringResource(R.string.nearby_map_a11y, stopMarkers.size, ui.pinLabel, visibleVehicles.size)
+    val mapA11y = stringResource(R.string.nearby_map_a11y, stopMarkers.size, localizedKnownCopy(ui.pinLabel), visibleVehicles.size)
     val mapAttributionDescription = stringResource(R.string.map_attribution, mapConfig.attribution)
 
     Column(modifier = modifier) {
@@ -521,10 +524,10 @@ private fun VehicleStatusLine(
 stringResource(
                     R.string.nearby_vehicle_markers_full,
                     visibleCount,
-                    vehicles.feedLabel,
+                    localizedKnownCopy(vehicles.feedLabel),
                     vehicles.sourceTimestamp ?: stringResource(R.string.time_not_reported),
                 )
-            is NearbyVehiclesState.Withheld -> vehicles.reason
+            is NearbyVehiclesState.Withheld -> localizedKnownCopy(vehicles.reason)
             is NearbyVehiclesState.Unavailable ->
                 if (vehicles.offline) {
                     stringResource(R.string.nearby_vehicles_offline)
@@ -614,15 +617,16 @@ private fun SelectedStopCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val nextDepartureLabel = nearbyNextDepartureLabel(stop, scheduleCopy())
             Text(
-                nearbyNextDepartureLabel(stop),
+                nextDepartureLabel,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier =
                     Modifier.semantics {
-                        contentDescription = nearbyNextDepartureLabel(stop)
+                        contentDescription = nextDepartureLabel
                     },
             )
-            nearbyPlatformLabel(stop)?.let { platform ->
+            nearbyPlatformLabel(stop, scheduleCopy())?.let { platform ->
                 Text(
                     platform,
                     style = MaterialTheme.typography.bodySmall,
@@ -705,8 +709,8 @@ private fun NearbyStopRow(
         listOfNotNull(
             stop.name,
             metresAway,
-            nearbyPlatformLabel(stop),
-            nearbyNextDepartureLabel(stop),
+            nearbyPlatformLabel(stop, scheduleCopy()),
+            nearbyNextDepartureLabel(stop, scheduleCopy()),
         ).joinToString(", ")
     Row(
         modifier =
@@ -725,11 +729,11 @@ private fun NearbyStopRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                nearbyNextDepartureLabel(stop),
+                nearbyNextDepartureLabel(stop, scheduleCopy()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            nearbyPlatformLabel(stop)?.let { platform ->
+            nearbyPlatformLabel(stop, scheduleCopy())?.let { platform ->
                 Text(
                     platform,
                     style = MaterialTheme.typography.bodySmall,

@@ -11,6 +11,91 @@ enum L10n {
     }
 }
 
+func localizedKnownCopy(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed == L10n.t("vehicles_zoom_in") || trimmed.contains("5 degrees") {
+        return L10n.t("vehicles_zoom_in")
+    }
+    if trimmed.contains("markers withheld") {
+        return L10n.t("vehicles_stale_withheld")
+    }
+    if trimmed.contains("visible map area") {
+        return L10n.t("vehicles_none_viewport")
+    }
+    if trimmed.hasPrefix("No fresh vehicle GPS within"),
+       let radius = trimmed.split(separator: " ").compactMap({ Int($0) }).first {
+        return L10n.format("vehicles_none_radius", radius)
+    }
+    if trimmed.hasPrefix("No GTFS-RT vehicle feed is loaded for ") {
+        let operatorId = String(trimmed.dropFirst("No GTFS-RT vehicle feed is loaded for ".count).prefix { $0 != "." })
+        return L10n.format("vehicles_operator_withheld", operatorId)
+    }
+    if trimmed == "Aurora vehicles (synthetic)" { return L10n.t("vehicles_synthetic_label") }
+    if trimmed == "Aurora alerts (synthetic)" { return L10n.t("alerts_synthetic_label") }
+    if trimmed == "NTA vehicle positions" { return L10n.t("vehicles_nta_label") }
+    if trimmed == "Viewport vehicles" { return L10n.t("vehicles_viewport_label") }
+    if trimmed.hasSuffix(" vehicle positions") {
+        return L10n.format("vehicles_provider_positions", String(trimmed.dropLast(" vehicle positions".count)))
+    }
+    if trimmed.hasPrefix("SYNTHETIC / DEMO GTFS-RT vehicle-positions") { return L10n.t("vehicles_synthetic_note") }
+    if trimmed.hasPrefix("SYNTHETIC / DEMO GTFS-RT service-alerts") { return L10n.t("alerts_synthetic_note") }
+    if trimmed.hasPrefix("Positions from the loaded ie.nta") { return L10n.t("vehicles_nta_note") }
+    if trimmed.hasPrefix("Positions from the loaded ") {
+        let provider = String(trimmed.dropFirst("Positions from the loaded ".count).prefix { $0 != " " })
+        return L10n.format("vehicles_operator_note", provider)
+    }
+    if trimmed.hasPrefix("No GTFS-RT vehicle-positions feed loaded") { return L10n.t("vehicles_unloaded_viewport") }
+    if trimmed == "Labelled synthetic demo pack. Not a live operator feed." { return L10n.t("schedule_source_synthetic") }
+    if trimmed.hasPrefix("Mixed published sources.") { return L10n.t("schedule_source_mixed") }
+    if trimmed.hasPrefix("Published operator schedule.") { return L10n.t("schedule_source_operator") }
+    if trimmed == "College Green (demo origin)" { return L10n.t("demo_origin_label") }
+    if trimmed == "Harbour Terminal (demo pin)" { return L10n.t("demo_destination_label") }
+    if trimmed == "Fixed demo pin — not live GPS." { return L10n.t("nearby_demo_pin_note") }
+    if trimmed.hasPrefix("Fixed demo pin — not live GPS.") {
+        let rest = trimmed.dropFirst("Fixed demo pin — not live GPS.".count).trimmingCharacters(in: .whitespacesAndNewlines)
+        return rest.isEmpty ? L10n.t("nearby_demo_pin_note") : "\(L10n.t("nearby_demo_pin_note")) \(localizedKnownCopy(String(rest)))"
+    }
+    if trimmed.hasPrefix("No GTFS-RT service-alerts feed loaded") { return L10n.t("alerts_unloaded_unavailable") }
+    if trimmed.hasPrefix("Alerts from the loaded ") {
+        let provider = String(trimmed.dropFirst("Alerts from the loaded ".count).prefix { $0 != " " })
+        return L10n.format("alerts_loaded_note", provider)
+    }
+    if trimmed == "No location fix available yet." { return L10n.t("location_no_fix") }
+    if trimmed == "Device location (one-shot)" { return L10n.t("location_device_oneshot") }
+    if trimmed == "One-shot device fix for this plan only. Not stored as travel history." {
+        return L10n.t("plan_oneshot_note")
+    }
+    if trimmed.hasPrefix("One-shot device fix"),
+       let match = trimmed.range(of: #"Accuracy about (\d+) m"#, options: .regularExpression),
+       let accuracy = Int(trimmed[match].filter(\.isNumber)) {
+        return L10n.format("location_oneshot_accuracy", accuracy)
+    }
+    if trimmed == "Published stop coordinates." { return L10n.t("published_stop_coords") }
+    if trimmed.hasPrefix("Stop coordinates from the published schedule. ") {
+        let rest = String(trimmed.dropFirst("Stop coordinates from the published schedule. ".count))
+        return L10n.format("plan_stop_coords", localizedKnownCopy(rest))
+    }
+    if trimmed == "Enter a Europe/Dublin time as HH:mm." { return L10n.t("plan_clock_invalid") }
+    if trimmed.hasPrefix("No service-alerts feed is loaded for ") {
+        let provider = String(trimmed.dropFirst("No service-alerts feed is loaded for ".count).prefix { $0 != "." })
+        return L10n.format("plan_alerts_unloaded_provider", provider)
+    }
+    if trimmed.hasPrefix("Alerts requested for ") {
+        let provider = String(trimmed.dropFirst("Alerts requested for ".count).prefix { $0 != "." })
+        return L10n.format("plan_alerts_requested", provider)
+    }
+    if trimmed == "Search failed" { return L10n.t("search_failed") }
+    if trimmed == "Could not load disruptions" { return L10n.t("disruptions_load_failed") }
+    if trimmed == "Unknown failure" { return L10n.t("unknown_failure") }
+    if trimmed.hasPrefix("Your location (device, ±"),
+       let accuracy = trimmed.split(separator: "±").last.flatMap({ Int($0.prefix { $0.isNumber }) }) {
+        return L10n.format("location_device_accuracy", accuracy)
+    }
+    if trimmed == "Unknown location authorisation state." { return L10n.t("location_unknown_auth") }
+    if trimmed == "The device returned no valid location fix." { return L10n.t("location_invalid_fix") }
+    return raw
+}
+
 struct LoadingView: View {
     let message: String
     var body: some View {

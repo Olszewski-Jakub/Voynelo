@@ -2,6 +2,8 @@ package com.sethlen.voynelo.ui.nearby // pragma: allowlist secret
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +69,7 @@ fun NearbyMap(
                 mapStyleOptions = if (dark) MapStyleOptions(DARK_MAP_STYLE_JSON) else null, // pragma: allowlist secret
             )
         }
+    val cameraFailedFallback = stringResource(R.string.map_camera_failed)
     val uiSettings =
         remember {
             MapUiSettings(
@@ -99,7 +102,7 @@ fun NearbyMap(
             }
             cameraFitted = true
         } catch (e: Exception) {
-            currentOnFailure(e.message ?: "Google Maps camera update failed")
+            currentOnFailure(e.message ?: cameraFailedFallback)
         }
     }
 
@@ -123,8 +126,8 @@ fun NearbyMap(
     ) {
         Marker(
             state = MarkerState(position = LatLng(pinLat, pinLon)),
-            title = "Origin",
-            snippet = "Search origin",
+            title = stringResource(R.string.map_origin_title),
+            snippet = stringResource(R.string.map_search_origin),
         )
         stops.forEach { stop ->
             Marker(
@@ -140,7 +143,7 @@ fun NearbyMap(
             Marker(
                 state = MarkerState(position = LatLng(vehicle.lat, vehicle.lon)),
                 title = vehicle.label,
-                snippet = "Live vehicle",
+                snippet = stringResource(R.string.map_live_vehicle),
             )
         }
     }

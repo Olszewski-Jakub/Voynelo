@@ -76,7 +76,7 @@ struct SearchScreen: View {
             List {
                 let providerIds = response.stops.map(\.providerId) + response.routes.map(\.providerId)
                 if let note = ScheduleHonesty.scheduleSourceNote(providerIds) {
-                    Text(note)
+                    Text(localizedKnownCopy(note))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)

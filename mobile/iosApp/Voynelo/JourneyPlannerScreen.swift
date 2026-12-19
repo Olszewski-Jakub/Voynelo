@@ -173,7 +173,7 @@ struct JourneyPlannerScreen: View {
                     .foregroundStyle(.secondary)
             }
             if case .failed(let message) = location.status {
-                Text(message)
+                Text(localizedKnownCopy(message))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -240,12 +240,12 @@ struct JourneyPlannerScreen: View {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text(coordinate.label)
+            Text(localizedKnownCopy(coordinate.label))
                 .font(.subheadline.weight(.medium))
             Text(String(format: "%.5f, %.5f", coordinate.lat, coordinate.lon))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
-            Text(note)
+            Text(localizedKnownCopy(note))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -253,7 +253,7 @@ struct JourneyPlannerScreen: View {
         .padding(12)
         .voyneloGlass(in: RoundedRectangle(cornerRadius: 10, style: .continuous)) // pragma: allowlist secret
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(coordinate.label)")
+            .accessibilityLabel("\(title): \(localizedKnownCopy(coordinate.label))")
     }
 
     @ViewBuilder
@@ -273,7 +273,7 @@ struct JourneyPlannerScreen: View {
                 Task { await plan() }
             }
         case .error(let message):
-            ErrorStateView(title: L10n.t("plan_failed"), message: message) {
+            ErrorStateView(title: L10n.t("plan_failed"), message: localizedKnownCopy(message)) {
                 Task { await plan() }
             }
         case .content(let response):

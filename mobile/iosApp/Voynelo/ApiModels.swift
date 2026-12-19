@@ -73,7 +73,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
     guard let next = stop.nextDeparture else {
-        return "No remaining departure reported"
+        return L10n.t("nearby_no_remaining")
     }
     let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let route =
@@ -86,14 +86,14 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
     let headsign = head.isEmpty ? "" : " · \(head)"
     let countdown: String
     if next.minutesUntil <= 0 {
-        countdown = "due"
+        countdown = L10n.t("nearby_due")
     } else if next.minutesUntil == 1 {
-        countdown = "in 1 min"
+        countdown = L10n.t("nearby_in_one_min")
     } else {
-        countdown = "in \(next.minutesUntil) min"
+        countdown = L10n.format("nearby_in_minutes", next.minutesUntil)
     }
     if next.freshness.uppercased() == "CANCELLED" {
-        return "\(route)\(mode)\(headsign) · cancelled · \(next.departureTime) · CANCELLED"
+        return "\(route)\(mode)\(headsign) · \(L10n.t("nearby_cancelled_word")) · \(next.departureTime) · CANCELLED"
     }
     let delay = departureDelayLabel(next.delaySeconds).map { " · \($0)" } ?? ""
     return "\(route)\(mode)\(headsign) · \(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
@@ -106,11 +106,11 @@ func departureDelayLabel(_ delaySeconds: Int?) -> String? {
     let seconds = absDelay % 60
     let magnitude: String
     if minutes > 0 && seconds == 0 {
-        magnitude = minutes == 1 ? "1 min" : "\(minutes) min"
+        magnitude = minutes == 1 ? L10n.t("delay_one_minute") : L10n.format("delay_minutes", minutes)
     } else if minutes > 0 {
-        magnitude = "\(minutes) min \(seconds)s"
+        magnitude = L10n.format("delay_minutes_seconds", minutes, seconds)
     } else {
-        magnitude = "\(seconds)s"
+        magnitude = L10n.format("delay_seconds", seconds)
     }
     return delay > 0 ? "+\(magnitude)" : "-\(magnitude)"
 }
@@ -119,15 +119,15 @@ func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
     if row.freshness.uppercased() == "CANCELLED" {
         let scheduled = row.scheduledDepartureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let time = scheduled.isEmpty ? row.departureTime : scheduled
-        return "Cancelled · scheduled \(time)"
+        return L10n.format("departure_cancelled_scheduled", time)
     }
     let scheduled = row.scheduledDepartureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let delay = departureDelayLabel(row.delaySeconds)
     if !scheduled.isEmpty && scheduled != row.departureTime, let delay {
-        return "\(row.departureTime) · scheduled \(scheduled) · \(delay)"
+        return "\(row.departureTime) · \(L10n.format("departure_scheduled", scheduled)) · \(delay)"
     }
     if !scheduled.isEmpty && scheduled != row.departureTime {
-        return "\(row.departureTime) · scheduled \(scheduled)"
+        return "\(row.departureTime) · \(L10n.format("departure_scheduled", scheduled))"
     }
     if let delay {
         return "\(row.departureTime) · \(delay)"
@@ -137,20 +137,20 @@ func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
 
 func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
     let platform = stop.platformCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    return platform.isEmpty ? nil : "Platform \(platform)"
+    return platform.isEmpty ? nil : L10n.format("platform_named", platform)
 }
 
 func departureInstantCaption(plannedDepartureAt: String?, estimatedDepartureAt: String?) -> String? {
     let planned = plannedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let estimated = estimatedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     if !planned.isEmpty && !estimated.isEmpty {
-        return "Planned \(planned) · estimated \(estimated)"
+        return L10n.format("planned_estimated", planned, estimated)
     }
     if !planned.isEmpty {
-        return "Planned \(planned)"
+        return L10n.format("planned_named", planned)
     }
     if !estimated.isEmpty {
-        return "Estimated \(estimated)"
+        return L10n.format("estimated_named", estimated)
     }
     return nil
 }
@@ -602,7 +602,7 @@ enum ScheduleProvenance: String, Decodable, Sendable {
 /// Visible timestamp for cached departure boards. A missing fetch time is never invented.
 func cachedDeparturesTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
     guard fetchedAtEpochMs > 0 else {
-        return "Cache timestamp unavailable"
+        return L10n.t("cache_timestamp_unavailable")
     }
     let zoneName = {
         let trimmed = timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -614,7 +614,7 @@ func cachedDeparturesTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) 
     formatter.timeZone = TimeZone(identifier: zoneName) ?? TimeZone(secondsFromGMT: 0)
     let date = Date(timeIntervalSince1970: TimeInterval(fetchedAtEpochMs) / 1000)
     let zoneLabel = formatter.timeZone?.identifier ?? "UTC"
-    return "Cached departures fetched at \(formatter.string(from: date)) \(zoneLabel)"
+    return L10n.format("cache_fetched_at", formatter.string(from: date), zoneLabel)
 }
 
 /// Envelope returned by `ScheduleService` / `ScheduleIosFacade` JSON.

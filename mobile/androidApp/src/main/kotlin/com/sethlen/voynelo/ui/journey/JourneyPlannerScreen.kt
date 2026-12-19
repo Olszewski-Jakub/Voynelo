@@ -1,5 +1,7 @@
 package com.sethlen.voynelo.ui.journey // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -100,11 +102,11 @@ fun JourneyPlannerScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                stringResource(R.string.plan_from, form.fromPin.label),
+                stringResource(R.string.plan_from, localizedKnownCopy(form.fromPin.label)),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 16.dp),
             )
-            Text(form.fromPin.note, style = MaterialTheme.typography.bodySmall)
+            Text(localizedKnownCopy(form.fromPin.note), style = MaterialTheme.typography.bodySmall)
             OutlinedButton(
                 onClick = {
                     stopQuery = ""
@@ -118,14 +120,14 @@ fun JourneyPlannerScreen(
                 modifier = Modifier.padding(top = 4.dp),
             ) { Text(stringResource(R.string.plan_use_location_origin)) }
             if (location.state.failureMessage != null) {
-                Text(location.state.failureMessage ?: "", style = MaterialTheme.typography.bodySmall)
+                Text(localizedKnownCopy(location.state.failureMessage ?: ""), style = MaterialTheme.typography.bodySmall)
             }
             Text(
-                stringResource(R.string.plan_to, form.toPin.label),
+                stringResource(R.string.plan_to, localizedKnownCopy(form.toPin.label)),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 12.dp),
             )
-            Text(form.toPin.note, style = MaterialTheme.typography.bodySmall)
+            Text(localizedKnownCopy(form.toPin.note), style = MaterialTheme.typography.bodySmall)
             OutlinedButton(
                 onClick = {
                     stopQuery = ""
@@ -137,9 +139,9 @@ fun JourneyPlannerScreen(
             if (!form.toPin.stopId.isNullOrBlank()) {
                 val destinationA11y =
                     if (destinationFavourite) {
-                        stringResource(R.string.remove_destination_named, form.toPin.label)
+                        stringResource(R.string.remove_destination_named, localizedKnownCopy(form.toPin.label))
                     } else {
-                        stringResource(R.string.save_destination_named, form.toPin.label)
+                        stringResource(R.string.save_destination_named, localizedKnownCopy(form.toPin.label))
                     }
                 OutlinedButton(
                     onClick = viewModel::toggleDestinationFavourite,
@@ -170,13 +172,13 @@ fun JourneyPlannerScreen(
                     label = { Text(stringResource(R.string.plan_clock_label)) },
                     isError = form.clockError != null,
                     supportingText = {
-                        Text(form.clockError ?: stringResource(R.string.plan_clock_help))
+                        Text(form.clockError?.let { localizedKnownCopy(it) } ?: stringResource(R.string.plan_clock_help))
                     },
                     singleLine = true,
                 )
             }
 
-            val planA11y = stringResource(R.string.plan_journey_a11y, form.fromPin.label, form.toPin.label)
+            val planA11y = stringResource(R.string.plan_journey_a11y, localizedKnownCopy(form.fromPin.label), localizedKnownCopy(form.toPin.label))
             Button(
                 onClick = viewModel::plan,
                 modifier =
@@ -247,7 +249,7 @@ fun JourneyPlannerScreen(
                             modifier = Modifier.padding(top = 12.dp),
                         )
                     is PlannerSearchState.Error ->
-                        Text(result.message, modifier = Modifier.padding(top = 12.dp))
+                        Text(localizedKnownCopy(result.message), modifier = Modifier.padding(top = 12.dp))
                     is PlannerSearchState.Results ->
                         LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
                             items(result.stops, key = { it.id }) { stop ->
@@ -338,12 +340,12 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
         PlannerDisruptionState.Loading ->
             Text(stringResource(R.string.plan_loading_disruptions), style = MaterialTheme.typography.bodySmall)
         is PlannerDisruptionState.Unavailable ->
-            Text(disruptions.message, style = MaterialTheme.typography.bodySmall)
+            Text(localizedKnownCopy(disruptions.message), style = MaterialTheme.typography.bodySmall)
         is PlannerDisruptionState.Ready ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.plan_disruptions), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(R.string.plan_feed_freshness, disruptions.feedNote, disruptions.freshness),
+                    stringResource(R.string.plan_feed_freshness, localizedKnownCopy(disruptions.feedNote), disruptions.freshness),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (disruptions.matched.isEmpty()) {

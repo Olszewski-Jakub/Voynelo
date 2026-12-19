@@ -1,5 +1,7 @@
 package com.sethlen.voynelo.ui.departures // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -217,7 +219,7 @@ private fun CachedDeparturesHonesty(
             message = stringResource(R.string.departures_cache_shown),
         )
     }
-    val timestamp = cachedScheduleTimestampLabel(fetchedAtEpochMs, timeZone)
+    val timestamp = cachedScheduleTimestampLabel(fetchedAtEpochMs, timeZone, scheduleCopy())
     Text(
         timestamp,
         style = MaterialTheme.typography.bodySmall,
@@ -246,6 +248,7 @@ private fun DepartureRow(
             scheduledDepartureTime = departure.scheduledDepartureTime,
             delaySeconds = departure.delaySeconds,
             freshness = departure.freshness,
+            copy = scheduleCopy(),
         )
     val openTripLabel = stringResource(R.string.open_trip_timetable_action)
     val departsLabel = stringResource(R.string.departs_label, timeLabel)
@@ -278,7 +281,7 @@ private fun DepartureRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt)?.let { caption ->
+            departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt, scheduleCopy())?.let { caption ->
                 Text(
                     caption,
                     style = MaterialTheme.typography.bodySmall,

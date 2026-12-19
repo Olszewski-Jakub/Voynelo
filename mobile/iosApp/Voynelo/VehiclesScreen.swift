@@ -220,7 +220,7 @@ struct VehiclesScreen: View {
             if let notes = response.notes, !notes.isEmpty {
                 Section(L10n.t("notes")) {
                     ForEach(notes, id: \.self) { note in
-                        Text(note)
+                        Text(localizedKnownCopy(note))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

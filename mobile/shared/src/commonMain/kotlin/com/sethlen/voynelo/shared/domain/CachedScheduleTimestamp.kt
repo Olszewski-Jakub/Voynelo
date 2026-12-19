@@ -7,17 +7,18 @@ package com.sethlen.voynelo.shared.domain // pragma: allowlist secret
 fun cachedScheduleTimestampLabel(
     fetchedAtEpochMs: Long,
     timeZone: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
 ): String {
     if (fetchedAtEpochMs <= 0L) {
-        return "Cache timestamp unavailable"
+        return copy.cacheUnavailable
     }
     val zoneId = timeZone?.trim().orEmpty().ifBlank { "UTC" }
     return try {
         val formatted = formatEpochMs(fetchedAtEpochMs, zoneId)
-        "Cached departures fetched at $formatted $zoneId"
+        copy.cacheFetched(formatted, zoneId)
     } catch (_: Throwable) {
         val formatted = formatEpochMs(fetchedAtEpochMs, "UTC")
-        "Cached departures fetched at $formatted UTC"
+        copy.cacheFetched(formatted, "UTC")
     }
 }
 

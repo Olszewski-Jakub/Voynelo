@@ -1,14 +1,18 @@
 package com.sethlen.voynelo.ui // pragma: allowlist secret
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 
+@Composable
 fun AppError.toUserMessage(): String =
     when (this) {
-        is AppError.Network -> "Offline or unreachable: $message"
-        is AppError.Offline -> "Offline: $message"
-        is AppError.Http -> "HTTP $status: $message"
+        is AppError.Network -> stringResource(R.string.error_offline_unreachable, message)
+        is AppError.Offline -> stringResource(R.string.error_offline, message)
+        is AppError.Http -> stringResource(R.string.error_http, status, message)
         is AppError.NotFound -> message
-        is AppError.Serialization -> "Could not parse response: $message"
+        is AppError.Serialization -> stringResource(R.string.error_parse, message)
         is AppError.Unknown -> message
     }
 

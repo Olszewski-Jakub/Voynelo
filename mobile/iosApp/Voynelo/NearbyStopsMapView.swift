@@ -50,13 +50,11 @@ enum NearbyVehicleHonesty {
         if operators.count == 1 {
             let operatorId = operators[0]
             if !response.feeds.contains(where: { $0.providerId == operatorId }) {
-                return .withheld(
-                    "No GTFS-RT vehicle feed is loaded for \(operatorId). Aurora demo vehicles are not overlaid on operator stops."
-                )
+                return .withheld(L10n.format("vehicles_operator_withheld", operatorId))
             }
         }
         if response.freshness.uppercased() == "STALE" {
-            return .withheld("Vehicle feed is stale — markers withheld.")
+            return .withheld(L10n.t("vehicles_stale_withheld"))
         }
         let scoped: [BboxVehiclePosition]
         if operators.count == 1 {
@@ -91,16 +89,16 @@ enum NearbyVehicleHonesty {
         if markers.isEmpty {
             let reason =
                 viewport == nil
-                    ? "No fresh vehicle GPS within \(radiusM) m — no vehicle markers shown."
-                    : "No fresh vehicle GPS in the visible map area — no vehicle markers shown."
+                    ? L10n.format("vehicles_none_radius", radiusM)
+                    : L10n.t("vehicles_none_viewport")
             return .withheld(reason)
         }
         let lead = response.feeds.first
         let synthetic = lead.map { ScheduleHonesty.looksSyntheticProvider($0.providerId) } ?? false // pragma: allowlist secret
         let feedLabel =
             synthetic
-            ? "Aurora vehicles (synthetic)"
-            : (lead.map { "\($0.providerId) vehicle positions" } ?? "Viewport vehicles")
+            ? L10n.t("vehicles_synthetic_label")
+            : (lead.map { L10n.format("vehicles_provider_positions", $0.providerId) } ?? L10n.t("vehicles_viewport_label"))
         return .shown(
             markers: markers,
             feedLabel: feedLabel,
@@ -173,7 +171,7 @@ struct NearbyStopsMapView: View {
     var body: some View {
         Map(position: $position, selection: $selectedStopId) {
             Annotation(
-                originIsDevice ? "Your location" : "Query origin",
+                originIsDevice ? L10n.t("map_your_location") : L10n.t("map_query_origin"),
                 coordinate: originCoordinate,
                 anchor: .center
             ) {

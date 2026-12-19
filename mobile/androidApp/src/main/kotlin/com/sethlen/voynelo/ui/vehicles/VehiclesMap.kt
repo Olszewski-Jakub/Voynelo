@@ -2,6 +2,8 @@ package com.sethlen.voynelo.ui.vehicles // pragma: allowlist secret
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -97,7 +99,7 @@ fun VehiclesMap(
             Marker(
                 state = MarkerState(position = LatLng(vehicle.lat, vehicle.lon)),
                 title = vehicle.label,
-                snippet = "Live vehicle",
+                snippet = stringResource(R.string.map_live_vehicle),
             )
         }
     }

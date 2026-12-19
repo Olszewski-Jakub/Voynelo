@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — English string catalogs for journey screens <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — catalogued departure phrases and known feed notes <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Departure phrases and known feed notes:** Shared schedule formatters now take English-default `ScheduleCopy`, and Android/iOS screens supply catalog phrases for nearby countdowns, delays, platforms, planned/estimated instants, and cached departure timestamps. Known demo pin labels, location notes, schedule-source captions, and labelled realtime feed notes are mapped to catalog strings at display time. ViewModel tests still assert the English source strings. Freshness tokens such as `SCHEDULED` and `LIVE_OPERATOR` stay as published. Unmapped API notes and raw error details stay in the language the API or device returned.
 - **Journey screen English catalogs:** Android `strings.xml` and iOS `Localizable.strings` now share 506 English keys. Search, nearby, favourites, live, plan, stop, route, trip, departure, vehicle, alert, coverage, and settings screens read those catalogs. Freshness labels shown on boards and rows use the same catalog keys as the badges. Duration units, planner windows, and map accessibility labels are catalogued. Additional languages can be added without renaming keys. `scripts/check-string-catalogs.sh` requires identical key sets and that every Android/iOS catalog lookup exists. Remaining English is mainly ViewModel messages, shared KMP formatters, map marker snippets, and a few technical captions.
 - **English string catalogs (first slice):** Android `strings.xml` and iOS `Localizable.strings` now hold English copy for tabs, settings preferences, nearby location explanation, freshness badges, retry, and shared loading/offline banners. Additional languages can be added to those catalogs. `scripts/check-string-catalogs.sh` fails if the shared keys drift or iOS `Localizable.strings` is missing from the Xcode resources phase.
 - **Published GTFS mode and trip planned ISO times:** Search, stop serving routes, route detail, trip detail, departure boards, and nearby next departures now include `mode` derived from the published GTFS `route_type`. Unknown types stay null; the API never invents a mode such as DART from a rail type. Trip detail accepts optional `serviceDate` and defaults to the agency local date. Stop times include `plannedArrivalAt` and `plannedDepartureAt`. Estimated trip times stay null because live trip updates are not merged. GTFS hours beyond 24:00 roll to the next local day. Android and iOS show the published mode, or `mode unknown` when it is absent, and trip screens show planned ISO times.
@@ -67,6 +68,14 @@ Updated: 19 December 2026 (Europe/Dublin) — English string catalogs for journe
 
 | Gate | Result |
 | --- | --- |
+| `scripts/check-string-catalogs.sh` (departure phrases) | PASS — 567 Android keys and 567 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (departure phrases) | PASS — shared 59 / Android 53, 0 failures; `ScheduleCopyTest` custom copy replaces English nearby phrases |
+| APK resource dump (departure phrases) | PASS — debug APK contains `nearby_no_remaining`, `cache_fetched_at`, `vehicles_synthetic_note`, `demo_origin_label`, `error_offline` |
+| `scripts/check-ios-pbxproj.sh` (departure phrases) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (departure phrases) | PASS — no leaks |
+| iOS `xcodebuild` (departure phrases) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (departure phrases) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `scripts/check-string-catalogs.sh` (journey screens) | PASS — 506 Android keys and 506 iOS keys; identical key sets; required journey keys present |
 | `scripts/check-ios-pbxproj.sh` (journey screens) | PASS — 32 Swift sources; `Localizable.strings` registered in Resources |
 | `:shared:testDebugUnitTest` (journey screens) | PASS — 58 tests / 0 failures |
@@ -332,6 +341,6 @@ Updated: 19 December 2026 (Europe/Dublin) — English string catalogs for journe
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Move remaining ViewModel messages, shared KMP formatters, and map marker snippets into the English catalogs
+2. Catalog any remaining unmapped ViewModel or API notes that screens still show verbatim; freshness tokens stay as published
 3. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph
 4. Hold merge to main / deploy until human approval

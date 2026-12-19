@@ -1,5 +1,7 @@
 package com.sethlen.voynelo.ui.alerts // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,25 +71,28 @@ fun AlertsScreen(
                     message = stringResource(R.string.loading_alerts),
                     modifier = Modifier.padding(padding),
                 )
-            is AlertsUiState.Empty ->
+            is AlertsUiState.Empty -> {
+                val localizedNotes = ui.notes.map { localizedKnownCopy(it) }
+                val emptyBody =
+                    buildString {
+                        append(localizedKnownCopy(ui.feedNote))
+                        append(" ")
+                        append(stringResource(R.string.freshness_named, ui.freshness.catalogLabel()))
+                        if (localizedNotes.isNotEmpty()) {
+                            append(' ')
+                            append(localizedNotes.joinToString(" "))
+                        }
+                    }
                 EmptyView(
                     title = stringResource(R.string.alerts_none),
-                    body =
-                        buildString {
-                            append(ui.feedNote)
-                            append(" ")
-                            append(stringResource(R.string.freshness_named, ui.freshness.catalogLabel()))
-                            if (ui.notes.isNotEmpty()) {
-                                append(' ')
-                                append(ui.notes.joinToString(" "))
-                            }
-                        },
+                    body = emptyBody,
                     modifier = Modifier.padding(padding),
                 )
+            }
             is AlertsUiState.Error ->
                 ErrorView(
                     title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_alerts),
-                    message = "${ui.feedLabel}: ${ui.error.toUserMessage()}",
+                    message = "${localizedKnownCopy(ui.feedLabel)}: ${ui.error.toUserMessage()}",
                     onRetry = viewModel::refresh,
                     modifier = Modifier.padding(padding),
                 )
@@ -105,7 +110,7 @@ private fun AlertsContent(
     ui: AlertsUiState.Content,
     modifier: Modifier = Modifier,
 ) {
-    val feedDescription = stringResource(R.string.synthetic_feed, ui.feedLabel)
+    val feedDescription = stringResource(R.string.synthetic_feed, localizedKnownCopy(ui.feedLabel))
     Column(modifier = modifier.fillMaxSize()) {
         if (ui.showStaleBanner) {
             StaleBanner(
@@ -114,7 +119,7 @@ private fun AlertsContent(
             )
         }
         Text(
-            text = ui.feedLabel,
+            text = localizedKnownCopy(ui.feedLabel),
             style = MaterialTheme.typography.titleMedium,
             modifier =
                 Modifier
@@ -122,7 +127,7 @@ private fun AlertsContent(
                     .semantics { contentDescription = feedDescription },
         )
         Text(
-            text = ui.feedNote,
+            text = localizedKnownCopy(ui.feedNote),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -162,7 +167,7 @@ private fun AlertsContent(
             if (ui.notes.isNotEmpty()) {
                 item {
                     Text(
-                        text = ui.notes.joinToString("\n"),
+                        text = ui.notes.map { localizedKnownCopy(it) }.joinToString("\n"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

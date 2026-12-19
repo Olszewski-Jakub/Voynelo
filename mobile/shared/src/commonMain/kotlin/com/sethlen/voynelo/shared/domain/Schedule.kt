@@ -46,26 +46,32 @@ data class NearbyNextDeparture(
 )
 
 /** Honest nearby-row copy for the next published departure. */
-fun nearbyNextDepartureLabel(stop: NearbyStop): String {
-    val next = stop.nextDeparture ?: return "No remaining departure reported"
+fun nearbyNextDepartureLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String {
+    val next = stop.nextDeparture ?: return copy.noRemainingDeparture
     val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
     val mode = next.mode?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
     val headsign = next.headsign?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
     val countdown =
         when {
-            next.minutesUntil <= 0 -> "due"
-            next.minutesUntil == 1 -> "in 1 min"
-            else -> "in ${next.minutesUntil} min"
+            next.minutesUntil <= 0 -> copy.due
+            next.minutesUntil == 1 -> copy.inOneMinute
+            else -> copy.inMinutes(next.minutesUntil)
         }
     if (next.freshness.equals("CANCELLED", ignoreCase = true)) {
-        return "$route$mode$headsign · cancelled · ${next.departureTime} · CANCELLED"
+        return "$route$mode$headsign · ${copy.cancelledWord} · ${next.departureTime} · ${copy.cancelledStatus}"
     }
-    val delay = departureDelayLabel(next.delaySeconds)?.let { " · $it" }.orEmpty()
+    val delay = departureDelayLabel(next.delaySeconds, copy)?.let { " · $it" }.orEmpty()
     return "$route$mode$headsign · $countdown · ${next.departureTime}$delay · ${next.freshness}"
 }
 
 /** Official delay copy. Null or zero delay stays absent; never invented. */
-fun departureDelayLabel(delaySeconds: Int?): String? {
+fun departureDelayLabel(
+    delaySeconds: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? {
     val delay = delaySeconds ?: return null
     if (delay == 0) return null
     val abs = kotlin.math.abs(delay)
@@ -73,9 +79,9 @@ fun departureDelayLabel(delaySeconds: Int?): String? {
     val seconds = abs % 60
     val magnitude =
         when {
-            minutes > 0 && seconds == 0 -> if (minutes == 1) "1 min" else "$minutes min"
-            minutes > 0 -> "$minutes min ${seconds}s"
-            else -> "${seconds}s"
+            minutes > 0 && seconds == 0 -> if (minutes == 1) copy.delayOneMinute else copy.delayMinutes(minutes)
+            minutes > 0 -> copy.delayMinutesSeconds(minutes, seconds)
+            else -> copy.delaySeconds(seconds)
         }
     return if (delay > 0) "+$magnitude" else "-$magnitude"
 }
@@ -86,18 +92,19 @@ fun departureBoardTimeLabel(
     scheduledDepartureTime: String?,
     delaySeconds: Int?,
     freshness: String? = null,
+    copy: ScheduleCopy = ScheduleCopy(),
 ): String {
     if (freshness.equals("CANCELLED", ignoreCase = true)) {
         val scheduled = scheduledDepartureTime?.trim()?.takeIf { it.isNotEmpty() } ?: departureTime
-        return "Cancelled · scheduled $scheduled"
+        return copy.cancelledScheduled(scheduled)
     }
     val scheduled = scheduledDepartureTime?.trim()?.takeIf { it.isNotEmpty() }
-    val delay = departureDelayLabel(delaySeconds)
+    val delay = departureDelayLabel(delaySeconds, copy)
     return when {
         scheduled != null && scheduled != departureTime && delay != null ->
-            "$departureTime · scheduled $scheduled · $delay"
+            "$departureTime · ${copy.scheduled(scheduled)} · $delay"
         scheduled != null && scheduled != departureTime ->
-            "$departureTime · scheduled $scheduled"
+            "$departureTime · ${copy.scheduled(scheduled)}"
         delay != null -> "$departureTime · $delay"
         else -> departureTime
     }
@@ -107,20 +114,23 @@ fun departureBoardTimeLabel(
 fun departureInstantCaption(
     plannedDepartureAt: String?,
     estimatedDepartureAt: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
 ): String? {
     val planned = plannedDepartureAt?.trim()?.takeIf { it.isNotEmpty() }
     val estimated = estimatedDepartureAt?.trim()?.takeIf { it.isNotEmpty() }
     return when {
-        planned != null && estimated != null -> "Planned $planned · estimated $estimated"
-        planned != null -> "Planned $planned"
-        estimated != null -> "Estimated $estimated"
+        planned != null && estimated != null -> copy.plannedEstimated(planned, estimated)
+        planned != null -> copy.planned(planned)
+        estimated != null -> copy.estimated(estimated)
         else -> null
     }
 }
 
 /** Published platform label. Blank or missing platform stays absent. */
-fun nearbyPlatformLabel(stop: NearbyStop): String? =
-    stop.platformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { "Platform $it" }
+fun nearbyPlatformLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = stop.platformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.platform(it) }
 
 @Serializable
 data class StopDetail(
