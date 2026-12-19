@@ -10,6 +10,7 @@ struct StopDetailScreen: View {
     @State private var loadingMoreRoutes = false // pragma: allowlist secret
     @State private var stopSource: ScheduleProvenance = .network
     @State private var stopFetchedAtEpochMs: Int64 = 0
+    @State private var nextDeparture: SearchStopNext? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -110,6 +111,10 @@ struct StopDetailScreen: View {
                                 ? L10n.format("remove_destination_named", stop.name)
                                 : L10n.format("save_destination_named", stop.name)
                         )
+                    }
+                    if let nextLine = searchNextDepartureLine(nextDeparture) {
+                        Text(nextLine)
+                            .font(.subheadline)
                     }
                     NavigationLink {
                         StopDeparturesScreen(stopId: stop.id, stopName: stop.name, serviceDate: serviceDate)
@@ -226,12 +231,14 @@ struct StopDetailScreen: View {
         phase = .loading
         stopSource = .network
         stopFetchedAtEpochMs = 0
+        nextDeparture = .loading
         do {
             let fetch = try await ScheduleService.shared.stopDetail(stopId: stopId)
             loadingMoreRoutes = false // pragma: allowlist secret
             stopSource = fetch.source
             stopFetchedAtEpochMs = fetch.fetchedAtEpochMs
             phase = .content(fetch.data)
+            await loadNextDeparture()
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
@@ -242,6 +249,21 @@ struct StopDetailScreen: View {
             } else {
                 phase = .error(message)
             }
+        }
+    }
+
+    @MainActor
+    private func loadNextDeparture() async {
+        do {
+            let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId)
+            nextDeparture = .ready(
+                fetch.data.departures.first,
+                fromCache: fetch.source == .cache || fetch.source == .stale,
+                fetchedAtEpochMs: fetch.fetchedAtEpochMs,
+                timeZone: fetch.data.timeZone
+            )
+        } catch {
+            nextDeparture = .unavailable
         }
     }
 

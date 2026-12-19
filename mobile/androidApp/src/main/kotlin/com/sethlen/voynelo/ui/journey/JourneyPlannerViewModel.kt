@@ -1,5 +1,9 @@
 package com.sethlen.voynelo.ui.journey // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.DemoRealtimeFeeds // pragma: allowlist secret
@@ -100,6 +104,7 @@ sealed interface PlannerSearchState {
         val fromCache: Boolean = false, // pragma: allowlist secret
         val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
         val fetchedAtEpochMs: Long = 0L,
+        val nextDepartures: Map<String, SearchStopNext> = emptyMap(),
     ) : PlannerSearchState
 
     data class Error(val message: String) : PlannerSearchState
@@ -112,6 +117,7 @@ sealed interface PlannerSearchState {
         val fromCache: Boolean = false, // pragma: allowlist secret
         val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
         val fetchedAtEpochMs: Long = 0L,
+        val nextDepartures: Map<String, SearchStopNext> = emptyMap(),
     ) : PlannerSearchState
 }
 
@@ -120,6 +126,7 @@ class JourneyPlannerViewModel(
     private val searchSchedule: SearchScheduleFetchUseCase,
     private val getDisruptions: GetDisruptionsUseCase,
     private val favouritesRepository: FavouritesRepository,
+    private val getStopDepartures: GetStopDeparturesUseCase,
 ) : ViewModel() {
     private val _destinationFavourite = MutableStateFlow(false) // pragma: allowlist secret
     val destinationFavourite: StateFlow<Boolean> = _destinationFavourite.asStateFlow()
@@ -132,6 +139,8 @@ class JourneyPlannerViewModel(
     private val _search = MutableStateFlow<PlannerSearchState>(PlannerSearchState.Idle)
     val search: StateFlow<PlannerSearchState> = _search.asStateFlow()
     private var searchJob: Job? = null
+    private var departureJob: Job? = null
+    private var departureGeneration = 0
     private var plannerSearchQuery = ""
 
     private val _disruptions = MutableStateFlow<PlannerDisruptionState>(PlannerDisruptionState.Idle)
@@ -194,6 +203,8 @@ class JourneyPlannerViewModel(
         val trimmed = query.trim()
         plannerSearchQuery = trimmed
         searchJob?.cancel()
+        departureJob?.cancel()
+        departureGeneration += 1
         if (trimmed.length < 2) {
             _search.value = PlannerSearchState.Idle
             return
@@ -224,8 +235,12 @@ class JourneyPlannerViewModel(
                                     fromCache = fromCache,
                                     scheduleCacheStale = stale,
                                     fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                                    nextDepartures = stops.take(MAX_PLANNER_NEXT_DEPARTURES).associate { it.id to SearchStopNext.Loading },
                                 )
                             }
+                        if (stops.isNotEmpty()) {
+                            loadNextDepartures(stops)
+                        }
                     },
                     onFailure = { throwable ->
                         val message =
@@ -263,6 +278,12 @@ class JourneyPlannerViewModel(
                         val merged =
                             (latest.stops + response.stops.filter { publishedStopCoordinate(it.lat, it.lon) != null })
                                 .distinctBy { it.id }
+                        val nextDepartures = latest.nextDepartures.toMutableMap()
+                        for (stop in merged.take(MAX_PLANNER_NEXT_DEPARTURES)) {
+                            if (stop.id !in nextDepartures) {
+                                nextDepartures[stop.id] = SearchStopNext.Loading
+                            }
+                        }
                         _search.value =
                             PlannerSearchState.Results(
                                 stops = merged,
@@ -277,7 +298,9 @@ class JourneyPlannerViewModel(
                                     } else {
                                         fetch.fetchedAtEpochMs
                                     },
+                                nextDepartures = nextDepartures,
                             )
+                        loadNextDepartures(merged)
                     },
                     onFailure = {
                         val latest = _search.value as? PlannerSearchState.Results ?: return@fold
@@ -408,6 +431,50 @@ class JourneyPlannerViewModel(
         } else {
             DemoRealtimeFeeds.alerts
         }
+    }
+
+    private fun loadNextDepartures(stops: List<SearchStopHit>) {
+        departureJob?.cancel()
+        val generation = departureGeneration
+        departureJob =
+            viewModelScope.launch {
+                for (stop in stops.take(MAX_PLANNER_NEXT_DEPARTURES)) {
+                    if (generation != departureGeneration) return@launch
+                    val current = _search.value as? PlannerSearchState.Results ?: return@launch
+                    if (current.nextDepartures[stop.id] is SearchStopNext.Ready ||
+                        current.nextDepartures[stop.id] is SearchStopNext.Unavailable
+                    ) {
+                        continue
+                    }
+                    val loaded = loadStopNext(stop.id)
+                    if (generation != departureGeneration) return@launch
+                    val latest = _search.value as? PlannerSearchState.Results ?: return@launch
+                    _search.value = latest.copy(nextDepartures = latest.nextDepartures + (stop.id to loaded))
+                }
+            }
+    }
+
+    private suspend fun loadStopNext(stopId: String): SearchStopNext {
+        val id = CanonicalId.parse(stopId) ?: return SearchStopNext.Unavailable
+        val fetch =
+            getStopDepartures(
+                DeparturesQuery(
+                    providerId = id.providerId,
+                    feedId = id.feedId,
+                    externalId = id.externalId,
+                ),
+            ).getOrElse { return SearchStopNext.Unavailable }
+        return SearchStopNext.Ready(
+            next = fetch.data.departures.firstOrNull(),
+            fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
+            scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+            fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+            timeZone = fetch.data.timeZone,
+        )
+    }
+
+    companion object {
+        const val MAX_PLANNER_NEXT_DEPARTURES = 20
     }
 }
 

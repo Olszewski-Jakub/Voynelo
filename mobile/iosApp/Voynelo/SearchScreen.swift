@@ -384,13 +384,13 @@ struct SearchScreen: View {
     }
 }
 
-private enum SearchStopNext {
+enum SearchStopNext {
     case loading
     case ready(ScheduledDeparture?, fromCache: Bool, fetchedAtEpochMs: Int64, timeZone: String?)
     case unavailable
 }
 
-private func searchNextDepartureLine(_ state: SearchStopNext?) -> String? {
+func searchNextDepartureLine(_ state: SearchStopNext?) -> String? {
     switch state {
     case nil:
         return nil

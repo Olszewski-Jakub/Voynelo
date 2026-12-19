@@ -22,6 +22,7 @@ private struct PlannerStopPicker: View {
     @State private var searchFetchedAtEpochMs: Int64 = 0
     @State private var searchTimeZone: String?
     @State private var selectedStopId: String?
+    @State private var pickerNext: [String: SearchStopNext] = [:]
 
     var body: some View {
         NavigationStack {
@@ -77,6 +78,11 @@ private struct PlannerStopPicker: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(stop.name)
+                                if let nextLine = searchNextDepartureLine(pickerNext[stop.id]) {
+                                    Text(nextLine)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
                                     Text(translated)
                                         .font(.caption)
@@ -120,6 +126,7 @@ private struct PlannerStopPicker: View {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else {
             stops = []
+            pickerNext = [:]
             stopsTruncated = false // pragma: allowlist secret
             fetchedStopCount = 0
             searchSource = .network
@@ -140,11 +147,14 @@ private struct PlannerStopPicker: View {
             selectedStopId = nil
             stopsTruncated = response.stopsTruncated == true
             fetchedStopCount = response.stops.count
+            pickerNext = Dictionary(uniqueKeysWithValues: stops.prefix(20).map { ($0.id, SearchStopNext.loading) })
             message = stops.isEmpty ? L10n.format("plan_no_stop_match", trimmed) : ""
+            await loadPickerNext(stops)
         } catch is CancellationError {
             return
         } catch {
             stops = []
+            pickerNext = [:]
             stopsTruncated = false // pragma: allowlist secret
             fetchedStopCount = 0
             searchSource = .network
@@ -180,11 +190,34 @@ private struct PlannerStopPicker: View {
             searchTimeZone = searchCacheTimeZone(stops)
             fetchedStopCount += response.stops.count
             stopsTruncated = response.stopsTruncated == true
+            for stop in stops.prefix(20) where pickerNext[stop.id] == nil {
+                pickerNext[stop.id] = .loading
+            }
+            await loadPickerNext(stops)
             if stops.isEmpty {
                 message = L10n.format("plan_no_stop_match", trimmed)
             }
         } catch {
             message = error.localizedDescription
+        }
+    }
+
+    @MainActor
+    private func loadPickerNext(_ stops: [SearchStopHit]) async {
+        for stop in stops.prefix(20) {
+            if case .ready = pickerNext[stop.id] { continue }
+            if case .unavailable = pickerNext[stop.id] { continue }
+            do {
+                let fetch = try await ScheduleService.shared.stopDepartures(stopId: stop.id)
+                pickerNext[stop.id] = .ready(
+                    fetch.data.departures.first,
+                    fromCache: fetch.source == .cache || fetch.source == .stale,
+                    fetchedAtEpochMs: fetch.fetchedAtEpochMs,
+                    timeZone: fetch.data.timeZone
+                )
+            } catch {
+                pickerNext[stop.id] = .unavailable
+            }
         }
     }
 }

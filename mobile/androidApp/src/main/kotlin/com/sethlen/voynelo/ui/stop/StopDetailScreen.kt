@@ -1,5 +1,7 @@
 package com.sethlen.voynelo.ui.stop // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.searchNextDepartureLine // pragma: allowlist secret
+import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -101,6 +103,7 @@ fun StopDetailScreen(
                     fromCache = ui.fromCache,
                     scheduleCacheStale = ui.scheduleCacheStale,
                     fetchedAtEpochMs = ui.fetchedAtEpochMs,
+                    nextDeparture = ui.nextDeparture,
                     onOpenDepartures = onOpenDepartures,
                     onOpenRoute = onOpenRoute,
                     onToggleDestination = viewModel::toggleDestination,
@@ -119,6 +122,7 @@ private fun StopDetailContent(
     fromCache: Boolean,
     scheduleCacheStale: Boolean,
     fetchedAtEpochMs: Long,
+    nextDeparture: SearchStopNext,
     onOpenDepartures: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
     onToggleDestination: () -> Unit,
@@ -205,6 +209,13 @@ private fun StopDetailContent(
             ) {
                 Text(if (destinationFavourite) stringResource(R.string.stop_remove_destination) else stringResource(R.string.stop_save_destination))
             }
+        }
+        searchNextDepartureLine(nextDeparture)?.let { nextLine ->
+            Text(
+                nextLine,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 12.dp),
+            )
         }
         val boardA11y = stringResource(R.string.open_departure_board, stop.name)
         TextButton(

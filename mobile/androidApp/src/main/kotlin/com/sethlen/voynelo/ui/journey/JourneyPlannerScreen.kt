@@ -1,5 +1,6 @@
 package com.sethlen.voynelo.ui.journey // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.searchNextDepartureLine // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 
 import androidx.compose.foundation.clickable
@@ -378,6 +379,15 @@ fun JourneyPlannerScreen(
                                     )
                                 }
                             }
+                            if (result.stops.size > JourneyPlannerViewModel.MAX_PLANNER_NEXT_DEPARTURES) {
+                                item {
+                                    Text(
+                                        stringResource(R.string.search_next_departures_capped),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                             if (result.stopsTruncated) {
                                 item {
                                     Text(
@@ -419,6 +429,13 @@ fun JourneyPlannerScreen(
                                                 .semantics { contentDescription = useStopA11y },
                                     ) {
                                         Text(stop.name, style = MaterialTheme.typography.titleSmall)
+                                        searchNextDepartureLine(result.nextDepartures[stop.id])?.let { nextLine ->
+                                            Text(
+                                                nextLine,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
                                         publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
                                             Text(
                                                 stringResource(R.string.translated_stop_name, translated),

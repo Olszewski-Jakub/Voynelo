@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDetailFetchUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
@@ -32,6 +35,7 @@ sealed interface StopDetailUiState {
         val fromCache: Boolean = false, // pragma: allowlist secret
         val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
         val fetchedAtEpochMs: Long = 0L,
+        val nextDeparture: SearchStopNext = SearchStopNext.Loading,
     ) : StopDetailUiState
 }
 
@@ -39,6 +43,7 @@ class StopDetailViewModel(
     private val getStopDetail: GetStopDetailFetchUseCase,
     private val favouritesRepository: FavouritesRepository,
     private val stopIdRaw: String,
+    private val getStopDepartures: GetStopDeparturesUseCase,
 ) : ViewModel() {
     private val stopId = CanonicalId.parse(stopIdRaw)
 
@@ -69,7 +74,9 @@ class StopDetailViewModel(
                             fromCache = fetch.source == ScheduleDataSource.CACHE,
                             scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
                             fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                            nextDeparture = SearchStopNext.Loading,
                         )
+                    loadNextDeparture()
                 },
                 onFailure = { throwable ->
                     val error = throwable.toAppError()
@@ -110,6 +117,34 @@ class StopDetailViewModel(
                     _state.value = latest.copy(loadingMoreRoutes = false) // pragma: allowlist secret
                 },
             )
+        }
+    }
+
+    private fun loadNextDeparture() {
+        val id = stopId ?: return
+        viewModelScope.launch {
+            val loaded =
+                getStopDepartures(
+                    DeparturesQuery(
+                        providerId = id.providerId,
+                        feedId = id.feedId,
+                        externalId = id.externalId,
+                    ),
+                ).fold(
+                    onSuccess = { fetch ->
+                        SearchStopNext.Ready(
+                            next = fetch.data.departures.firstOrNull(),
+                            fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
+                            scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+                            fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                            timeZone = fetch.data.timeZone,
+                        )
+                    },
+                    onFailure = { SearchStopNext.Unavailable },
+                )
+            val latest = _state.value as? StopDetailUiState.Content ?: return@launch
+            if (latest.stop.id != stopIdRaw && latest.stop.id != id.path) return@launch
+            _state.value = latest.copy(nextDeparture = loaded)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.sethlen.voynelo.ui.search // pragma: allowlist secret
 
+import com.sethlen.voynelo.ui.searchNextDepartureLine // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 
 import androidx.compose.foundation.clickable
@@ -43,9 +44,6 @@ import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
-import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
@@ -378,39 +376,4 @@ private fun CachedSearchHonesty(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(bottom = 8.dp),
     )
-}
-
-@Composable
-private fun searchNextDepartureLine(state: SearchStopNext?): String? {
-    return when (state) {
-        null -> null
-        SearchStopNext.Loading -> stringResource(R.string.search_next_loading)
-        SearchStopNext.Unavailable -> stringResource(R.string.search_next_unavailable)
-        is SearchStopNext.Ready -> {
-            val next = state.next ?: return stringResource(R.string.nearby_no_remaining)
-            val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
-            val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
-            val routeLabel = if (headsign == null) route else "$route · $headsign"
-            val clock =
-                departureBoardTimeLabel(
-                    departureTime = next.departureTime,
-                    scheduledDepartureTime = next.scheduledDepartureTime,
-                    delaySeconds = next.delaySeconds,
-                    freshness = next.freshness,
-                    copy = scheduleCopy(),
-                )
-            val countdown =
-                departureCountdownLabel(
-                    departureCountdownMinutes(
-                        freshness = next.freshness,
-                        plannedDepartureAt = next.plannedDepartureAt,
-                        estimatedDepartureAt = next.estimatedDepartureAt,
-                        nowEpochMs = System.currentTimeMillis(),
-                    ),
-                    scheduleCopy(),
-                )
-            val time = if (countdown == null) clock else "$countdown · $clock"
-            stringResource(R.string.search_next_departure, routeLabel, time, next.freshness)
-        }
-    }
 }
