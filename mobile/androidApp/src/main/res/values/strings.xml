@@ -589,6 +589,10 @@
     <string name="provenance_named">Source %1$s</string>
     <string name="plan_board_platform">Board platform %1$s</string>
     <string name="plan_alight_platform">Alight platform %1$s</string>
+    <string name="plan_board_pickup">Board: %1$s</string>
+    <string name="plan_board_drop_off">Board: %1$s</string>
+    <string name="plan_alight_pickup">Alight: %1$s</string>
+    <string name="plan_alight_drop_off">Alight: %1$s</string>
     <string name="cache_timestamp_unavailable">Cache timestamp unavailable</string>
     <string name="cache_fetched_at">Cached departures fetched at %1$s %2$s</string>
     <string name="map_origin_title">Origin</string>

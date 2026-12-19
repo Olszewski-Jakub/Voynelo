@@ -44,6 +44,8 @@ class JourneyController(
                 "Boarding and alighting stop codes come from the matched published stop times. Missing stop code stays null. " +
                 "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "A matched published trip also carries its published GTFS trip short name. Missing name stays null. " +
+                "A matched published trip also carries its published direction when the trip has one. " +
+                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
@@ -152,6 +154,11 @@ class JourneyController(
             textColor = observation?.textColor,
             agencyName = observation?.agencyName,
             tripShortName = observation?.tripShortName,
+            directionId = observation?.directionId,
+            fromPickupType = observation?.fromPickupType,
+            fromDropOffType = observation?.fromDropOffType,
+            toPickupType = observation?.toPickupType,
+            toDropOffType = observation?.toDropOffType,
         )
     }
 }
@@ -231,6 +238,16 @@ data class JourneyLegHttp(
     val agencyName: String? = null,
     /** Published GTFS trip short name from the matched trip. Blank or missing stays null. */
     val tripShortName: String? = null,
+    /** Published GTFS direction of the matched trip. Null when unmatched or omitted. */
+    val directionId: Int? = null,
+    /** Published boarding pickup type 0-3. Missing or unknown stays null. */
+    val fromPickupType: Int? = null,
+    /** Published boarding drop-off type 0-3. Missing or unknown stays null. */
+    val fromDropOffType: Int? = null,
+    /** Published alighting pickup type 0-3. Missing or unknown stays null. */
+    val toPickupType: Int? = null,
+    /** Published alighting drop-off type 0-3. Missing or unknown stays null. */
+    val toDropOffType: Int? = null,
 )
 
 data class JourneyGeometryPointHttp(

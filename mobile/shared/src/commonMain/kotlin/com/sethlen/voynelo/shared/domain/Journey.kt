@@ -74,6 +74,11 @@ data class JourneyLeg(
     val textColor: String? = null,
     val agencyName: String? = null,
     val tripShortName: String? = null,
+    val directionId: Int? = null,
+    val fromPickupType: Int? = null,
+    val fromDropOffType: Int? = null,
+    val toPickupType: Int? = null,
+    val toDropOffType: Int? = null,
 )
 
 /** Published planner timezone. Blank or missing stays absent. */

@@ -531,6 +531,31 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let directionId = leg.directionId {
+                                        Text(L10n.format("route_direction", String(directionId)))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let pickup = publishedPickupLabel(leg.fromPickupType) {
+                                        Text(L10n.format("plan_board_pickup", pickup))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let dropOff = publishedDropOffLabel(leg.fromDropOffType) {
+                                        Text(L10n.format("plan_board_drop_off", dropOff))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let dropOff = publishedDropOffLabel(leg.toDropOffType) {
+                                        Text(L10n.format("plan_alight_drop_off", dropOff))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let pickup = publishedPickupLabel(leg.toPickupType) {
+                                        Text(L10n.format("plan_alight_pickup", pickup))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     Text(legDetail(leg))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)

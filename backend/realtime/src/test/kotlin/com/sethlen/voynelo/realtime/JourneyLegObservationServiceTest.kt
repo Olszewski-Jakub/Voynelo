@@ -30,8 +30,8 @@ class JourneyLegObservationServiceTest {
                 provenance = "gtfs-rt-trip-update",
                 stops =
                     listOf(
-                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG"),
-                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR"),
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0),
                     ),
             )
 
@@ -61,6 +61,11 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.textColor).isEqualTo("FFFFFF")
         assertThat(observation?.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
         assertThat(observation?.tripShortName).isEqualTo("SYN-SA-OUT")
+        assertThat(observation?.directionId).isEqualTo(0)
+        assertThat(observation?.fromPickupType).isEqualTo(0)
+        assertThat(observation?.fromDropOffType).isEqualTo(1)
+        assertThat(observation?.toPickupType).isEqualTo(0)
+        assertThat(observation?.toDropOffType).isEqualTo(0)
     }
 
     @Test
@@ -110,6 +115,10 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
         assertThat(observation?.fromStopCode).isNull()
         assertThat(observation?.toStopCode).isNull()
+        assertThat(observation?.fromPickupType).isNull()
+        assertThat(observation?.fromDropOffType).isNull()
+        assertThat(observation?.toPickupType).isNull()
+        assertThat(observation?.toDropOffType).isNull()
     }
 
     @Test
@@ -182,6 +191,8 @@ class JourneyLegObservationServiceTest {
         estimatedArrival: Instant? = null,
         platformCode: String? = null,
         stopCode: String? = null,
+        pickupType: Int? = null,
+        dropOffType: Int? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
@@ -198,5 +209,7 @@ class JourneyLegObservationServiceTest {
         estimatedDepartureAt = estimatedDeparture,
         platformCode = platformCode,
         stopCode = stopCode,
+        pickupType = pickupType,
+        dropOffType = dropOffType,
     )
 }

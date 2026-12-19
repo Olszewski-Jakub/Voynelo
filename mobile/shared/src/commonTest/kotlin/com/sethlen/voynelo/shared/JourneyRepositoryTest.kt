@@ -7,6 +7,8 @@ import com.sethlen.voynelo.shared.domain.JourneyPlanRequest // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.JourneyStatus // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.itineraryClockTimeZone // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -72,6 +74,14 @@ class JourneyRepositoryTest {
             assertEquals(null, response.itineraries[0].legs[0].agencyName)
             assertEquals("SYN-SA-OUT", response.itineraries[0].legs[1].tripShortName)
             assertEquals(null, response.itineraries[0].legs[0].tripShortName)
+            assertEquals(0, response.itineraries[0].legs[1].directionId)
+            assertEquals(0, response.itineraries[0].legs[1].fromPickupType)
+            assertEquals(1, response.itineraries[0].legs[1].fromDropOffType)
+            assertEquals(0, response.itineraries[0].legs[1].toDropOffType)
+            assertEquals("No drop-off", publishedDropOffLabel(response.itineraries[0].legs[1].fromDropOffType))
+            assertEquals(null, publishedPickupLabel(response.itineraries[0].legs[1].fromPickupType))
+            assertEquals(null, response.itineraries[0].legs[0].fromDropOffType)
+            assertEquals(null, response.itineraries[0].legs[0].directionId)
             assertEquals("gtfs-rt-trip-update", response.itineraries[0].legs[1].provenance)
             assertEquals("Europe/Dublin", response.itineraries[0].legs[1].timeZone)
             assertEquals("1F6FEB", response.itineraries[0].legs[1].color)
@@ -207,7 +217,7 @@ class JourneyRepositoryTest {
                   "numberOfTransfers":0,
                   "legs":[
                     {"mode":"WALK","fromName":"Origin","toName":"Stop","durationSeconds":120},
-                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","fromStopCode":"SYN-CG","toStopCode":"SYN-HARBOUR","headsign":"Harbour via Trinity","routeLongName":"College Green City Loop (SYNTHETIC)","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","tripShortName":"SYN-SA-OUT","operatesOnServiceDate":true,"geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
+                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","fromStopCode":"SYN-CG","toStopCode":"SYN-HARBOUR","headsign":"Harbour via Trinity","routeLongName":"College Green City Loop (SYNTHETIC)","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","tripShortName":"SYN-SA-OUT","directionId":0,"fromPickupType":0,"fromDropOffType":1,"toPickupType":0,"toDropOffType":0,"operatesOnServiceDate":true,"geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
                   ]
                 }
               ]

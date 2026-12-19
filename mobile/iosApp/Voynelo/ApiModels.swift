@@ -789,6 +789,11 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var textColor: String? = nil
     var agencyName: String? = nil
     var tripShortName: String? = nil
+    var directionId: Int? = nil
+    var fromPickupType: Int? = nil
+    var fromDropOffType: Int? = nil
+    var toPickupType: Int? = nil
+    var toDropOffType: Int? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

@@ -57,6 +57,11 @@ class JourneyLegObservationService(
             textColor = detail.textColor?.trim()?.takeIf { it.isNotEmpty() },
             agencyName = detail.agencyName?.trim()?.takeIf { it.isNotEmpty() },
             tripShortName = detail.tripShortName?.trim()?.takeIf { it.isNotEmpty() },
+            directionId = detail.directionId,
+            fromPickupType = fromStop?.pickupType,
+            fromDropOffType = fromStop?.dropOffType,
+            toPickupType = toStop?.pickupType,
+            toDropOffType = toStop?.dropOffType,
         )
     }
 
@@ -130,4 +135,14 @@ data class JourneyLegObservation(
     val agencyName: String? = null,
     /** Published GTFS trip short name from the matched trip. Blank or missing stays null. */
     val tripShortName: String? = null,
+    /** Published GTFS direction of the matched trip. Null when the trip omits it. */
+    val directionId: Int? = null,
+    /** Published boarding pickup type 0-3. Missing or unknown stays null. */
+    val fromPickupType: Int? = null,
+    /** Published boarding drop-off type 0-3. Missing or unknown stays null. */
+    val fromDropOffType: Int? = null,
+    /** Published alighting pickup type 0-3. Missing or unknown stays null. */
+    val toPickupType: Int? = null,
+    /** Published alighting drop-off type 0-3. Missing or unknown stays null. */
+    val toDropOffType: Int? = null,
 )

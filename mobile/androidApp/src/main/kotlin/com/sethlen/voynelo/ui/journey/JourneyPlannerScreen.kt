@@ -53,6 +53,8 @@ import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.routeDisplayLabels // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.stopDisplayLabels // pragma: allowlist secret
@@ -720,6 +722,41 @@ private fun ItineraryCard(
             publishedStopCodeLabel(leg.toStopCode, scheduleCopy())?.let { code ->
                 Text(
                     code,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.directionId?.let { directionId ->
+                Text(
+                    stringResource(R.string.route_direction, directionId.toString()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedPickupLabel(leg.fromPickupType, scheduleCopy())?.let { pickup ->
+                Text(
+                    stringResource(R.string.plan_board_pickup, pickup),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedDropOffLabel(leg.fromDropOffType, scheduleCopy())?.let { dropOff ->
+                Text(
+                    stringResource(R.string.plan_board_drop_off, dropOff),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedDropOffLabel(leg.toDropOffType, scheduleCopy())?.let { dropOff ->
+                Text(
+                    stringResource(R.string.plan_alight_drop_off, dropOff),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedPickupLabel(leg.toPickupType, scheduleCopy())?.let { pickup ->
+                Text(
+                    stringResource(R.string.plan_alight_pickup, pickup),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

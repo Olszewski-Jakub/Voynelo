@@ -588,6 +588,10 @@
 "provenance_named" = "Source %@";
 "plan_board_platform" = "Board platform %@";
 "plan_alight_platform" = "Alight platform %@";
+"plan_board_pickup" = "Board: %@";
+"plan_board_drop_off" = "Board: %@";
+"plan_alight_pickup" = "Alight: %@";
+"plan_alight_drop_off" = "Alight: %@";
 "cache_timestamp_unavailable" = "Cache timestamp unavailable";
 "cache_fetched_at" = "Cached departures fetched at %@ %@";
 "map_origin_title" = "Origin";
