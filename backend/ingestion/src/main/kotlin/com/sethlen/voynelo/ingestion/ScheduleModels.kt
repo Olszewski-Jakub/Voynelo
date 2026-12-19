@@ -315,6 +315,8 @@ data class StopDeparturesResponse(
     val departures: List<ScheduledDeparture>,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Published GTFS stop_code. Blank or missing stays null. */
+    val stopCode: String? = null,
     /** GTFS-RT feed header timestamp when trip updates were applied; null for schedule-only. */
     val sourceTimestamp: Instant? = null,
     /** When the RT feed was read from disk / received. */
@@ -366,6 +368,8 @@ data class ScheduledDeparture(
     val stopName: String? = null,
     /** Published platform code for the boarded stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Published GTFS stop_code for the boarded stop. Blank or missing stays null. */
+    val stopCode: String? = null,
     /** Agency timezone used to interpret this departure clock. Blank stays null. */
     val timeZone: String? = null,
     /** Published GTFS route_color. Blank or invalid stays null. */

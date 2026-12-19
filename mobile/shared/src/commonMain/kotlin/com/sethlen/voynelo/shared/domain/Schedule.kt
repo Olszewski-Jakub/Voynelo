@@ -397,6 +397,7 @@ data class StopDeparturesResponse(
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
     val platformCode: String? = null,
+    val stopCode: String? = null,
 )
 
 @Serializable
@@ -426,6 +427,7 @@ data class ScheduledDeparture(
     val stopId: String? = null,
     val stopName: String? = null,
     val platformCode: String? = null,
+    val stopCode: String? = null,
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
     val timeZone: String? = null,
@@ -596,6 +598,7 @@ data class FavouriteStopBoard(
     val fetchedAtEpochMs: Long = 0L,
     val timeZone: String? = null,
     val platformCode: String? = null,
+    val stopCode: String? = null,
 )
 
 /** Published favourite-board timezone. Blank or missing stays absent. */
@@ -625,6 +628,7 @@ fun favouriteRouteBoard(
         fetchedAtEpochMs = fetch.fetchedAtEpochMs,
         timeZone = fetch.data.timeZone,
         platformCode = remaining.firstOrNull()?.platformCode,
+        stopCode = remaining.firstOrNull()?.stopCode,
     )
 }
 
@@ -647,5 +651,6 @@ fun favouriteStopBoard(
         fetchedAtEpochMs = fetch.fetchedAtEpochMs,
         timeZone = fetch.data.timeZone,
         platformCode = remaining.firstOrNull()?.platformCode ?: fetch.data.platformCode,
+        stopCode = remaining.firstOrNull()?.stopCode ?: fetch.data.stopCode,
     )
 }

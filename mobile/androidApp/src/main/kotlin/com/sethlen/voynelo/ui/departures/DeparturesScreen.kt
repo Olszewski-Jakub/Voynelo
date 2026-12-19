@@ -39,6 +39,7 @@ import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
@@ -158,6 +159,14 @@ fun DeparturesScreen(
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
+                    publishedStopCodeLabel(ui.stopCode, scheduleCopy())?.let { code ->
+                        Text(
+                            code,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     ui.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
                         Text(
                             stringResource(
@@ -229,6 +238,14 @@ stringResource(
                     publishedPlatformLabel(ui.platformCode, scheduleCopy())?.let { platform ->
                         Text(
                             platform,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    publishedStopCodeLabel(ui.stopCode, scheduleCopy())?.let { code ->
+                        Text(
+                            code,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp),

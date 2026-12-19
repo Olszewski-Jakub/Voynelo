@@ -230,6 +230,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].freshness") { value("CANCELLED") }
                 jsonPath("$.departures[0].stopName") { value("Aurora College Green") }
                 jsonPath("$.departures[0].platformCode") { value("CG1") }
+                jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.departures[0].sourceTimestamp") { exists() }
                 jsonPath("$.departures[1].timeZone") { value("Europe/Dublin") }
@@ -304,6 +305,8 @@ class GtfsRtDeparturesIT {
                 serviceDate = LocalDate.of(2026, 12, 19),
             )
         assertThat(saturdayTimetable.departures.any { it.freshness == "CANCELLED" }).isTrue()
+        assertThat(saturdayTimetable.stopCode).isEqualTo("SYN-CG")
+        assertThat(saturdayTimetable.departures).allMatch { it.stopCode == "SYN-CG" }
 
         val justAfterSchedule =
             mergeService.stopDepartures(

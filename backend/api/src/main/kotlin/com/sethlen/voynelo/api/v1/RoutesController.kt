@@ -62,6 +62,7 @@ class RoutesController(
                 "serviceDate defaults to the agency local date. The timetable keeps the full day, including trips that have already departed. " +
                 "Official trip updates are merged when the feed is fresh. Stale feeds stay schedule-only. Does not invent ETAs. " +
                 "Each row includes the published platform of the first stop when the snapshot has one. Missing platform stays null. " +
+                "Each row includes the published stop code of the first stop when the snapshot has one. Missing stop code stays null. " +
                 "Each row includes the agency timezone used to interpret its departure clock. Blank timezone stays null. " +
                 "Each row includes the published route colour when it is six hex digits. Blank or invalid colour stays null.",
     )

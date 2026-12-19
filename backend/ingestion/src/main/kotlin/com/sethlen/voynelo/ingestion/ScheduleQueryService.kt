@@ -357,7 +357,8 @@ class ScheduleQueryService(
                        t.service_id,
                        s.canonical_id AS stop_canonical_id,
                        s.stop_name,
-                       s.platform_code
+                       s.platform_code,
+                       s.stop_code
                 FROM gtfs_trips t
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
                 JOIN gtfs_stop_times st ON st.snapshot_id = t.snapshot_id AND st.trip_id = t.trip_id
@@ -393,6 +394,7 @@ class ScheduleQueryService(
                         stopId = rs.getString("stop_canonical_id"),
                         stopName = rs.getString("stop_name"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
+                        stopCode = publishedPlatform(rs.getString("stop_code")),
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                     )
@@ -624,7 +626,7 @@ class ScheduleQueryService(
         val stopRows =
             jdbcTemplate.query(
                 """
-                SELECT s.stop_name, s.platform_code, s.snapshot_id, snap.provider_id, snap.feed_id,
+                SELECT s.stop_name, s.platform_code, s.stop_code, s.snapshot_id, snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
                           WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
@@ -642,6 +644,7 @@ class ScheduleQueryService(
                         snapshotId = rs.getObject("snapshot_id", UUID::class.java),
                         timeZone = rs.getString("time_zone"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
+                        stopCode = publishedPlatform(rs.getString("stop_code")),
                     )
                 },
                 canonical.value,
@@ -662,6 +665,7 @@ class ScheduleQueryService(
                 freshness = "SCHEDULED",
                 departures = emptyList(),
                 platformCode = stop.platformCode,
+                stopCode = stop.stopCode,
             )
         }
 
@@ -723,6 +727,7 @@ class ScheduleQueryService(
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         serviceDate = date,
                         platformCode = stop.platformCode,
+                        stopCode = stop.stopCode,
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                     )
@@ -738,6 +743,7 @@ class ScheduleQueryService(
             freshness = "SCHEDULED",
             departures = departures,
             platformCode = stop.platformCode,
+            stopCode = stop.stopCode,
         ).withDepartureInstants()
     }
 
@@ -1078,6 +1084,7 @@ class ScheduleQueryService(
         val snapshotId: UUID,
         val timeZone: String,
         val platformCode: String?,
+        val stopCode: String?,
     )
 
     private fun publishedPlatform(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }

@@ -39,6 +39,7 @@ sealed interface DeparturesUiState {
         val sourceTimestamp: String? = null,
         val receivedAt: String? = null,
         val platformCode: String? = null,
+        val stopCode: String? = null,
     ) : DeparturesUiState
 
     data class Error(
@@ -60,6 +61,7 @@ sealed interface DeparturesUiState {
         val sourceTimestamp: String? = null,
         val receivedAt: String? = null,
         val platformCode: String? = null,
+        val stopCode: String? = null,
     ) : DeparturesUiState
 }
 
@@ -172,6 +174,7 @@ class DeparturesViewModel(
                                 sourceTimestamp = response.sourceTimestamp,
                                 receivedAt = response.receivedAt,
                                 platformCode = response.platformCode,
+                                stopCode = response.stopCode,
                             )
                     } else {
                         _state.value =
@@ -190,6 +193,7 @@ class DeparturesViewModel(
                                 sourceTimestamp = response.sourceTimestamp,
                                 receivedAt = response.receivedAt,
                                 platformCode = response.platformCode,
+                                stopCode = response.stopCode,
                             )
                     }
                 },

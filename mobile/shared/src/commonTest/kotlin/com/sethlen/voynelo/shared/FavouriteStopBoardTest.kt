@@ -30,9 +30,10 @@ class FavouriteStopBoardTest {
                                 departures =
                                     listOf(
                                         departure("09:00:00", 9 * 3600, "CANCELLED"),
-                                        departure("23:45:00", 23 * 3600 + 45 * 60, "SCHEDULED", platformCode = "CG1"),
+                                        departure("23:45:00", 23 * 3600 + 45 * 60, "SCHEDULED", platformCode = "CG1", stopCode = "SYN-CG"),
                                     ),
                                 platformCode = "CG1",
+                                stopCode = "SYN-CG",
                             ),
                         source = ScheduleDataSource.CACHE,
                         fetchedAtEpochMs = 1_700_000_000_000L,
@@ -46,6 +47,7 @@ class FavouriteStopBoardTest {
         assertEquals("Europe/Dublin", board.timeZone)
         assertEquals("Europe/Dublin", favouriteTimeZoneLabel(board))
         assertEquals("CG1", board.platformCode)
+        assertEquals("SYN-CG", board.stopCode)
     }
 
     @Test
@@ -63,6 +65,7 @@ class FavouriteStopBoardTest {
                                 freshness = "SCHEDULED",
                                 departures = emptyList(),
                                 platformCode = "CG1",
+                                stopCode = "SYN-CG",
                             ),
                         source = ScheduleDataSource.NETWORK,
                         fetchedAtEpochMs = 1_700_000_000_000L,
@@ -72,6 +75,7 @@ class FavouriteStopBoardTest {
             )
         assertNull(board.next)
         assertEquals("CG1", board.platformCode)
+        assertEquals("SYN-CG", board.stopCode)
         assertEquals("Europe/Dublin", favouriteTimeZoneLabel(board))
         assertEquals(null, favouriteTimeZoneLabel(board.copy(timeZone = "  ")))
         assertTrue(board.fromCache.not())
@@ -93,7 +97,7 @@ class FavouriteStopBoardTest {
                                 departures =
                                     listOf(
                                         departure("09:00:00", 9 * 3600, "CANCELLED"),
-                                        departure("23:45:00", 23 * 3600 + 45 * 60, "SCHEDULED", platformCode = "CG1"),
+                                        departure("23:45:00", 23 * 3600 + 45 * 60, "SCHEDULED", platformCode = "CG1", stopCode = "SYN-CG"),
                                     ),
                             ),
                         source = ScheduleDataSource.CACHE,
@@ -107,6 +111,7 @@ class FavouriteStopBoardTest {
         assertEquals(1_700_000_000_000L, board.fetchedAtEpochMs)
         assertEquals("Europe/Dublin", board.timeZone)
         assertEquals("CG1", board.platformCode)
+        assertEquals("SYN-CG", board.stopCode)
     }
 
     private fun departure(
@@ -114,6 +119,7 @@ class FavouriteStopBoardTest {
         departureTimeSeconds: Int,
         freshness: String,
         platformCode: String? = null,
+        stopCode: String? = null,
     ) = ScheduledDeparture(
         tripId = "aurora:bus1:sa:out",
         routeId = "xx-aurora.transit/schedules/aurora:bus1",
@@ -125,5 +131,6 @@ class FavouriteStopBoardTest {
         serviceId = "aurora:saturday",
         freshness = freshness,
         platformCode = platformCode,
+        stopCode = stopCode,
     )
 }

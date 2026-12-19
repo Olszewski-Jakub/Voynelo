@@ -635,6 +635,7 @@ class ScheduleRepositoryTest {
                   "timeZone": "Europe/Dublin",
                   "freshness": "LIVE_OPERATOR",
                   "platformCode": "CG1",
+                  "stopCode": "SYN-CG",
                   "departures": [
                     {
                       "tripId": "xx-aurora/transit/aurora:bus1:wd:out",
@@ -653,6 +654,7 @@ class ScheduleRepositoryTest {
                       "plannedDepartureAt": "2026-03-16T08:00:00Z",
                       "estimatedDepartureAt": "2026-03-16T08:03:00Z",
                       "platformCode": "CG1",
+                      "stopCode": "SYN-CG",
                       "timeZone": "Europe/Dublin",
                       "sourceTimestamp": "2024-12-16T16:00:00Z",
                       "receivedAt": "2024-12-16T16:00:30Z"
@@ -671,6 +673,9 @@ class ScheduleRepositoryTest {
             assertEquals("CG1", fetch.data.platformCode)
             assertEquals("CG1", row.platformCode)
             assertEquals("Platform CG1", publishedPlatformLabel(row.platformCode))
+            assertEquals("SYN-CG", fetch.data.stopCode)
+            assertEquals("SYN-CG", row.stopCode)
+            assertEquals("Stop code: SYN-CG", publishedStopCodeLabel(row.stopCode))
             assertEquals("2026-03-16T08:00:00Z", row.plannedDepartureAt)
             assertEquals("2026-03-16T08:03:00Z", row.estimatedDepartureAt)
             assertEquals("Europe/Dublin", row.timeZone)

@@ -72,7 +72,8 @@ actor VoyneloApiClient { // pragma: allowlist secret
             departures: Array(collected.prefix(2000)),
             sourceTimestamp: first.sourceTimestamp,
             receivedAt: first.receivedAt,
-            platformCode: first.platformCode
+            platformCode: first.platformCode,
+            stopCode: first.stopCode
         )
     }
 

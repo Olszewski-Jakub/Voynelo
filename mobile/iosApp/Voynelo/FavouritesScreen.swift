@@ -9,6 +9,7 @@ private struct FavouriteStopBoard {
     var fetchedAtEpochMs: Int64 = 0
     var timeZone: String?
     var platformCode: String? = nil
+    var stopCode: String? = nil
 }
 
 struct FavouritesScreen: View {
@@ -101,7 +102,8 @@ struct FavouritesScreen: View {
                 scheduleCacheStale: fetch.source == .stale,
                 fetchedAtEpochMs: fetch.fetchedAtEpochMs,
                 timeZone: remaining.timeZone,
-                platformCode: remaining.departures.first?.platformCode ?? remaining.platformCode
+                platformCode: remaining.departures.first?.platformCode ?? remaining.platformCode,
+                stopCode: remaining.departures.first?.stopCode ?? remaining.stopCode
             )
         } catch {
             return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
@@ -135,7 +137,8 @@ struct FavouritesScreen: View {
                 scheduleCacheStale: fetch.source == .stale,
                 fetchedAtEpochMs: fetch.fetchedAtEpochMs,
                 timeZone: fetch.data.timeZone,
-                platformCode: remaining.first?.platformCode
+                platformCode: remaining.first?.platformCode,
+                stopCode: remaining.first?.stopCode
             )
         } catch {
             return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
@@ -319,6 +322,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let code = publishedStopCodeLabel(board?.stopCode) {
+                Text(code)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let platform = publishedPlatformLabel(board?.platformCode) {
                 Text(platform)
                     .font(.caption)
@@ -340,6 +348,11 @@ struct FavouritesScreen: View {
                 .foregroundStyle(.secondary)
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let code = publishedStopCodeLabel(board?.stopCode) {
+                Text(code)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -394,6 +407,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let code = publishedStopCodeLabel(board?.stopCode) {
+                Text(code)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let platform = publishedPlatformLabel(board?.platformCode) {
                 Text(platform)
                     .font(.caption)
@@ -415,6 +433,11 @@ struct FavouritesScreen: View {
                 .foregroundStyle(.secondary)
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let code = publishedStopCodeLabel(board?.stopCode) {
+                Text(code)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

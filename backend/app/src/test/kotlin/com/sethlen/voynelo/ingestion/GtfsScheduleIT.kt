@@ -473,7 +473,9 @@ class GtfsScheduleIT {
             .contains("08:00:00", "08:10:00", "23:45:00")
         assertThat(weekday.freshness).isEqualTo("SCHEDULED")
         assertThat(weekday.platformCode).isEqualTo("CG1")
+        assertThat(weekday.stopCode).isEqualTo("SYN-CG")
         assertThat(weekday.departures).allMatch { it.platformCode == "CG1" }
+        assertThat(weekday.departures).allMatch { it.stopCode == "SYN-CG" }
         assertThat(weekday.departures).allMatch { it.timeZone == "Europe/Dublin" }
         assertThat(weekday.departures).allMatch { it.sourceTimestamp == null }
 
@@ -483,6 +485,7 @@ class GtfsScheduleIT {
                 serviceDate = LocalDate.of(2026, 3, 16),
             )
         assertThat(harbourOwl.platformCode).isNull()
+        assertThat(harbourOwl.stopCode).isEqualTo("SYN-HARBOUR")
         assertThat(harbourOwl.departures.map { it.arrivalTime }).contains("25:15:00")
         assertThat(
             harbourOwl.departures.first { it.arrivalTime == "25:15:00" }.arrivalTimeSeconds,
@@ -525,6 +528,8 @@ class GtfsScheduleIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.departures[0].departureTime") { value("23:45:00") }
+                jsonPath("$.stopCode") { value("SYN-CG") }
+                jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].color") { value("1F6FEB") }
                 jsonPath("$.departures[0].textColor") { value("FFFFFF") }
             }

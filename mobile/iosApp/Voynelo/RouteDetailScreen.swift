@@ -215,6 +215,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
+                            if let code = publishedStopCodeLabel(row.stopCode) {
+                                Text(code)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let platform = publishedPlatformLabel(row.platformCode) {
                                 Text(platform)
                                     .font(.caption2)

@@ -226,7 +226,8 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
         departures: remaining,
         sourceTimestamp: board.sourceTimestamp,
         receivedAt: board.receivedAt,
-        platformCode: board.platformCode
+        platformCode: board.platformCode,
+        stopCode: board.stopCode
     )
 }
 
@@ -302,6 +303,7 @@ struct StopDeparturesResponse: Decodable, Sendable {
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
     var platformCode: String? = nil
+    var stopCode: String? = nil
 }
 
 struct ScheduledDeparture: Decodable, Identifiable, Sendable {
@@ -328,6 +330,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     let stopId: String?
     let stopName: String?
     var platformCode: String? = nil
+    var stopCode: String? = nil
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
     var timeZone: String? = nil

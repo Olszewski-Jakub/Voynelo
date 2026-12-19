@@ -392,6 +392,13 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedStopCodeLabel(departure.stopCode, scheduleCopy())?.let { code ->
+            Text(
+                code,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedPlatformLabel(departure.platformCode, scheduleCopy())?.let { platform ->
             Text(
                 platform,
