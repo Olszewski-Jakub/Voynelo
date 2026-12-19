@@ -30,8 +30,8 @@ class JourneyLegObservationServiceTest {
                 provenance = "gtfs-rt-trip-update",
                 stops =
                     listOf(
-                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1"),
-                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null),
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG"),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR"),
                     ),
             )
 
@@ -51,6 +51,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
         assertThat(observation?.fromPlatformCode).isEqualTo("CG1")
         assertThat(observation?.toPlatformCode).isNull()
+        assertThat(observation?.fromStopCode).isEqualTo("SYN-CG")
+        assertThat(observation?.toStopCode).isEqualTo("SYN-HARBOUR")
         assertThat(observation?.headsign).isEqualTo("Harbour")
         assertThat(observation?.routeLongName).isEqualTo("Harbour")
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
@@ -104,6 +106,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
         assertThat(observation?.headsign).isEqualTo("Harbour")
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
+        assertThat(observation?.fromStopCode).isNull()
+        assertThat(observation?.toStopCode).isNull()
     }
 
     @Test
@@ -174,6 +178,7 @@ class JourneyLegObservationServiceTest {
         estimatedDeparture: Instant? = null,
         estimatedArrival: Instant? = null,
         platformCode: String? = null,
+        stopCode: String? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
@@ -189,5 +194,6 @@ class JourneyLegObservationServiceTest {
         estimatedArrivalAt = estimatedArrival,
         estimatedDepartureAt = estimatedDeparture,
         platformCode = platformCode,
+        stopCode = stopCode,
     )
 }

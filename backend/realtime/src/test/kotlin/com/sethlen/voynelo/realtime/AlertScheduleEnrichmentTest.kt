@@ -69,6 +69,7 @@ class AlertScheduleEnrichmentTest {
             PublishedStopIdentity(
                 id = "xx-aurora.transit/schedules/aurora:harbour",
                 name = "Aurora Harbour Terminal",
+                stopCode = "SYN-HARBOUR",
             )
 
         val alert =
@@ -86,6 +87,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.informedRoutes.single().color).isEqualTo("1F6FEB")
         assertThat(alert.informedRoutes.single().textColor).isEqualTo("FFFFFF")
         assertThat(alert.informedStops.single().name).isEqualTo("Aurora Harbour Terminal")
+        assertThat(alert.informedStops.single().stopCode).isEqualTo("SYN-HARBOUR")
     }
 
     @Test
@@ -106,6 +108,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.informedRoutes.single().longName).isNull()
         assertThat(alert.informedRoutes.single().color).isNull()
         assertThat(alert.informedStops.single().name).isNull()
+        assertThat(alert.informedStops.single().stopCode).isNull()
     }
 
     private object NoOpReporter : FeedImportStatusReporter {

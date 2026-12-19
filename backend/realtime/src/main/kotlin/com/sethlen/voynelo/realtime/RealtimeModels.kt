@@ -267,4 +267,5 @@ data class AlertInformedRoute(
 data class AlertInformedStop(
     val id: String,
     val name: String? = null,
+    val stopCode: String? = null,
 )

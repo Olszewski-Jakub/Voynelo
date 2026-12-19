@@ -41,6 +41,7 @@ class JourneyController(
                 "Legs include OTP walking and transit geometry when OTP returns an encoded polyline. Missing geometry stays empty. " +
                 "A matched published trip also carries the trip-detail freshness, service date, official delay, and estimated times. " +
                 "Boarding and alighting platforms come from the matched published stop times. Missing platform stays null. " +
+                "Boarding and alighting stop codes come from the matched published stop times. Missing stop code stays null. " +
                 "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
@@ -140,6 +141,8 @@ class JourneyController(
             receivedAt = observation?.receivedAt?.toString(),
             fromPlatformCode = observation?.fromPlatformCode,
             toPlatformCode = observation?.toPlatformCode,
+            fromStopCode = observation?.fromStopCode,
+            toStopCode = observation?.toStopCode,
             headsign = observation?.headsign,
             routeLongName = observation?.routeLongName,
             provenance = observation?.provenance,
@@ -213,6 +216,8 @@ data class JourneyLegHttp(
     val receivedAt: String? = null,
     val fromPlatformCode: String? = null,
     val toPlatformCode: String? = null,
+    val fromStopCode: String? = null,
+    val toStopCode: String? = null,
     val headsign: String? = null,
     val routeLongName: String? = null,
     val provenance: String? = null,

@@ -91,6 +91,7 @@ data class AlertInformedRoute(
 data class AlertInformedStop(
     val id: String,
     val name: String? = null,
+    val stopCode: String? = null,
 )
 
 /** Published short names when present. An unmatched route keeps its published id and does not invent a name. */
@@ -104,7 +105,11 @@ fun ServiceAlert.routeDisplayLabels(): List<String> =
 /** Published stop names when present. An unmatched stop keeps its published id and does not invent a name. */
 fun ServiceAlert.stopDisplayLabels(): List<String> =
     if (informedStops.isNotEmpty()) {
-        informedStops.map { stop -> stop.name?.trim()?.takeIf { it.isNotEmpty() } ?: stop.id }
+        informedStops.map { stop ->
+            val name = stop.name?.trim()?.takeIf { it.isNotEmpty() } ?: stop.id
+            val code = stop.stopCode?.trim()?.takeIf { it.isNotEmpty() }
+            if (code == null) name else "$name ($code)"
+        }
     } else {
         stopIds
     }

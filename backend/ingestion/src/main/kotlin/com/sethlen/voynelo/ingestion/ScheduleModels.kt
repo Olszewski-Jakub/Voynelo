@@ -402,8 +402,9 @@ data class PublishedRouteIdentity(
     val textColor: String?,
 )
 
-/** Published stop identity for an informed alert stop. A missing name stays null. */
+/** Published stop identity for an informed alert stop. A missing name or stop code stays null. */
 data class PublishedStopIdentity(
     val id: String,
     val name: String?,
+    val stopCode: String? = null,
 )

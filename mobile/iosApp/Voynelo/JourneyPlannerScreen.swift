@@ -504,6 +504,16 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let code = publishedStopCodeLabel(leg.fromStopCode) {
+                                        Text(code)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let code = publishedStopCodeLabel(leg.toStopCode) {
+                                        Text(code)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     Text(legDetail(leg))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)

@@ -491,6 +491,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].informedRoutes[0].color") { value("1F6FEB") }
                 jsonPath("$.alerts[0].informedRoutes[0].textColor") { value("FFFFFF") }
                 jsonPath("$.alerts[0].informedStops[0].name") { value("Aurora Harbour Terminal") }
+                jsonPath("$.alerts[0].informedStops[0].stopCode") { value("SYN-HARBOUR") }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }
             }
 

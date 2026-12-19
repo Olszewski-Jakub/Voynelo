@@ -222,6 +222,7 @@ class AlertQueryService(
             AlertInformedStop(
                 id = id,
                 name = published?.name,
+                stopCode = published?.stopCode,
             )
         }
     }

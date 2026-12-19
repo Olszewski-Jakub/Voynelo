@@ -713,6 +713,8 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var receivedAt: String? = nil
     var fromPlatformCode: String? = nil
     var toPlatformCode: String? = nil
+    var fromStopCode: String? = nil
+    var toStopCode: String? = nil
     var headsign: String? = nil
     var routeLongName: String? = nil
     var provenance: String? = nil
@@ -813,7 +815,9 @@ struct ServiceAlert: Decodable, Identifiable, Sendable {
         if !stops.isEmpty {
             return stops.map { stop in
                 let name = stop.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                return name.isEmpty ? stop.id : name
+                let label = name.isEmpty ? stop.id : name
+                let code = stop.stopCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return code.isEmpty ? label : "\(label) (\(code))"
             }
         }
         return stopIds ?? []
@@ -832,6 +836,7 @@ struct AlertInformedRoute: Decodable, Sendable {
 struct AlertInformedStop: Decodable, Sendable {
     let id: String
     let name: String?
+    var stopCode: String? = nil
 }
 
 struct RealtimeFeedSummary: Decodable, Sendable {

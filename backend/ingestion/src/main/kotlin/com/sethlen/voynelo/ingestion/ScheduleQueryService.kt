@@ -1041,7 +1041,7 @@ class ScheduleQueryService(
         val rows =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_name
+                SELECT s.canonical_id, s.stop_name, s.stop_code
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -1052,6 +1052,7 @@ class ScheduleQueryService(
                     PublishedStopIdentity(
                         id = rs.getString("canonical_id"),
                         name = rs.getString("stop_name")?.trim()?.takeIf { it.isNotEmpty() },
+                        stopCode = publishedPlatform(rs.getString("stop_code")),
                     )
                 },
                 canonical.value,

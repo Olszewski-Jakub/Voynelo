@@ -687,6 +687,20 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            publishedStopCodeLabel(leg.fromStopCode, scheduleCopy())?.let { code ->
+                Text(
+                    code,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedStopCodeLabel(leg.toStopCode, scheduleCopy())?.let { code ->
+                Text(
+                    code,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             val legPlannedStart = leg.startTime?.trim().orEmpty()
             val legPlannedEnd = leg.endTime?.trim().orEmpty()
             if (legPlannedStart.isNotEmpty() && legPlannedEnd.isNotEmpty()) {
