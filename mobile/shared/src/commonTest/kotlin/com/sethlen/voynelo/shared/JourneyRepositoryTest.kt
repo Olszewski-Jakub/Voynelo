@@ -83,6 +83,7 @@ class JourneyRepositoryTest {
             assertEquals(1020L, response.itineraries[0].estimatedDurationSeconds)
             assertEquals(840L, response.itineraries[0].durationSeconds)
             assertEquals("2026-12-18T08:14:00Z", response.itineraries[0].endTime)
+            assertEquals(true, response.itineraries[0].estimatedMissesArriveBy)
         }
 
     @Test
@@ -154,6 +155,7 @@ class JourneyRepositoryTest {
                   "endTime":"2026-12-18T08:14:00Z",
                   "estimatedEndTime":"2026-12-18T08:17:00Z",
                   "estimatedDurationSeconds":1020,
+                  "estimatedMissesArriveBy":true,
                   "numberOfTransfers":0,
                   "legs":[
                     {"mode":"BUS","fromName":"College Green","toName":"Harbour","durationSeconds":840,"routeShortName":"B1","freshness":"LIVE_OPERATOR","delaySeconds":180,"estimatedEndTime":"2026-12-18T08:17:00Z"}

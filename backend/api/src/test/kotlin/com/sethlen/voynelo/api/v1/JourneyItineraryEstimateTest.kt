@@ -32,6 +32,34 @@ class JourneyItineraryEstimateTest {
     }
 
     @Test
+    fun `estimated arrival after arrive-by is a miss`() {
+        assertThat(
+            estimatedMissesArriveBy(
+                arriveBy = "2026-12-18T08:16:00Z",
+                estimatedEndTime = "2026-12-18T08:17:00Z",
+            ),
+        ).isTrue()
+    }
+
+    @Test
+    fun `estimated arrival at or before arrive-by stays unmarked`() {
+        assertThat(
+            estimatedMissesArriveBy(
+                arriveBy = "2026-12-18T08:17:00Z",
+                estimatedEndTime = "2026-12-18T08:17:00Z",
+            ),
+        ).isNull()
+        assertThat(
+            estimatedMissesArriveBy(
+                arriveBy = "2026-12-18T08:20:00Z",
+                estimatedEndTime = "2026-12-18T08:17:00Z",
+            ),
+        ).isNull()
+        assertThat(estimatedMissesArriveBy(arriveBy = "2026-12-18T08:16:00Z", estimatedEndTime = null)).isNull()
+        assertThat(estimatedMissesArriveBy(arriveBy = null, estimatedEndTime = "2026-12-18T08:17:00Z")).isNull()
+    }
+
+    @Test
     fun `final walk does not inherit an earlier transit delay`() {
         val estimate =
             itineraryEstimate(

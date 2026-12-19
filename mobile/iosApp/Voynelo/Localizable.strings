@@ -514,6 +514,7 @@
 "duration_seconds" = "%d s";
 "plan_window" = "%@ – %@ Europe/Dublin";
 "plan_estimated_arrival" = "Estimated arrival %@ · %@";
+"plan_estimated_misses_arrive_by" = "Estimated arrival is after the requested arrive-by time.";
 "plan_feed_freshness" = "%@ Freshness %@.";
 "value_yes" = "yes";
 "value_no" = "no";

@@ -429,6 +429,14 @@ private fun ItineraryCard(
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
+        if (itinerary.estimatedMissesArriveBy == true) {
+            Text(
+                stringResource(R.string.plan_estimated_misses_arrive_by),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
         val geometryPoints = itinerary.legs.sumOf { leg -> leg.geometry.count { it.lat.isFinite() && it.lon.isFinite() } }
         val drawableLegs = itinerary.legs.count { leg -> leg.geometry.count { it.lat.isFinite() && it.lon.isFinite() } >= 2 }
         if (drawableLegs > 0) {

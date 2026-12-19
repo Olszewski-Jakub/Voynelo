@@ -67,7 +67,7 @@ class JourneyController(
                 ResponseEntity.ok(
                     JourneyPlanHttpResponse(
                         status = "ITINERARIES",
-                        itineraries = result.itineraries.map { it.toHttp() },
+                        itineraries = result.itineraries.map { it.toHttp(body.arriveBy?.toString()) },
                     ),
                 )
             is JourneyPlanResult.NoRoute ->
@@ -87,7 +87,7 @@ class JourneyController(
         }
     }
 
-    private fun JourneyItinerary.toHttp(): JourneyItineraryHttp {
+    private fun JourneyItinerary.toHttp(arriveBy: String?): JourneyItineraryHttp {
         val httpLegs = legs.map { it.toHttp() }
         val estimate = itineraryEstimate(startTime, httpLegs)
         return JourneyItineraryHttp(
@@ -98,6 +98,7 @@ class JourneyController(
             numberOfTransfers = numberOfTransfers,
             estimatedEndTime = estimate?.estimatedEndTime,
             estimatedDurationSeconds = estimate?.estimatedDurationSeconds,
+            estimatedMissesArriveBy = estimatedMissesArriveBy(arriveBy, estimate?.estimatedEndTime),
         )
     }
 
@@ -170,6 +171,7 @@ data class JourneyItineraryHttp(
     val numberOfTransfers: Int? = null,
     val estimatedEndTime: String? = null,
     val estimatedDurationSeconds: Long? = null,
+    val estimatedMissesArriveBy: Boolean? = null,
 )
 
 data class JourneyLegHttp(

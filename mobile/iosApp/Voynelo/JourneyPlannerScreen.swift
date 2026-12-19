@@ -321,6 +321,11 @@ struct JourneyPlannerScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if itinerary.estimatedMissesArriveBy == true {
+                                Text(L10n.t("plan_estimated_misses_arrive_by"))
+                                    .font(.caption)
+                                    .foregroundStyle(.red)
+                            }
                             itineraryGeometry(itinerary)
                             if itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }) {
                                 Text(L10n.t("plan_itinerary_cancelled"))

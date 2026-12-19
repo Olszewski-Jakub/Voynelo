@@ -288,6 +288,8 @@ paths:
             A cancelled trip stays in the itinerary and is marked CANCELLED. Missing updates stay schedule-only.
             When the final leg has an official estimated end time, the itinerary also returns estimatedEndTime
             and estimatedDurationSeconds from the itinerary start. A final walk does not inherit an earlier delay.
+            When arriveBy is requested and that estimated arrival is after the requested instant,
+            estimatedMissesArriveBy is true. The scheduled OTP itinerary stays visible.
         "400":
           description: Invalid coordinates or conflicting departAt/arriveBy
         "503":

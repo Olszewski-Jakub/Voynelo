@@ -35,6 +35,7 @@ data class JourneyItinerary(
     val numberOfTransfers: Int? = null,
     val estimatedEndTime: String? = null,
     val estimatedDurationSeconds: Long? = null,
+    val estimatedMissesArriveBy: Boolean? = null,
 )
 
 @Serializable
