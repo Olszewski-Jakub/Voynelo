@@ -704,3 +704,5 @@
 "settings_published_feed_version" = "Feed version %@";
 "settings_published_feed_dates" = "Feed dates %@ to %@";
 "translated_stop_name" = "Irish name: %@";
+"shape_distance" = "Published shape distance: %@";
+"shape_distance_partial" = "Last shown shape distance: %@";

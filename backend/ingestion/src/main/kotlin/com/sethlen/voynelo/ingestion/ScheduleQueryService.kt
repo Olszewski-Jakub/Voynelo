@@ -1241,7 +1241,7 @@ class ScheduleQueryService(
         val points =
             jdbcTemplate.query(
                 """
-                SELECT shape_pt_sequence, shape_pt_lat, shape_pt_lon
+                SELECT shape_pt_sequence, shape_pt_lat, shape_pt_lon, shape_dist_traveled
                 FROM gtfs_shapes
                 WHERE snapshot_id = ? AND shape_id = ?
                 ORDER BY shape_pt_sequence
@@ -1253,6 +1253,7 @@ class ScheduleQueryService(
                         lat = rs.getDouble("shape_pt_lat"),
                         lon = rs.getDouble("shape_pt_lon"),
                         sequence = rs.getInt("shape_pt_sequence"),
+                        shapeDistTraveled = publishedShapeDist(rs.getObject("shape_dist_traveled")),
                     )
                 },
                 snapshotId,
@@ -1382,6 +1383,18 @@ class ScheduleQueryService(
     }
 
     private fun publishedPlatform(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** Publish GTFS shape_dist_traveled only when the stored value is finite and not negative. */
+    private fun publishedShapeDist(raw: Any?): Double? {
+        val value =
+            when (raw) {
+                null -> return null
+                is Number -> raw.toDouble()
+                else -> raw.toString().toDoubleOrNull() ?: return null
+            }
+        if (!value.isFinite() || value < 0.0) return null
+        return value
+    }
 
     /** Publish an agency URL only when the stored value is http or https and has no whitespace. */
     private fun publishedAgencyUrl(raw: String?): String? {

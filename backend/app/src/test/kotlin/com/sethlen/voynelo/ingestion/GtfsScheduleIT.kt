@@ -219,6 +219,7 @@ class GtfsScheduleIT {
                 jsonPath("$.directions.length()") { value(greaterThan(0)) }
                 jsonPath("$.directions[0].stops.length()") { value(greaterThan(0)) }
                 jsonPath("$.directions[0].shape.length()") { value(greaterThan(1)) }
+                jsonPath("$.directions[0].shape[0].shapeDistTraveled") { value(0.0) }
                 jsonPath("$.directionsTruncated") { value(false) } // pragma: allowlist secret
             }
 
@@ -266,6 +267,7 @@ class GtfsScheduleIT {
         val firstDirectionTrip = detail.directions.first().tripId
         val secondDirectionTrip = detail.directions[1].tripId
         val firstShapeSequence = detail.directions.first().shape[1].sequence
+        val firstShapeDist = detail.directions.first().shape[1].shapeDistTraveled
         val firstStopSequence = detail.directions.first().stops[1].stopSequence
         assertThat(detail.directions.first().stops.size).isGreaterThan(1)
         mockMvc
@@ -302,6 +304,7 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.directions[0].tripId") { value(firstDirectionTrip) }
                 jsonPath("$.directions[0].shape[0].sequence") { value(firstShapeSequence) }
+                jsonPath("$.directions[0].shape[0].shapeDistTraveled") { value(firstShapeDist) }
             }
         mockMvc
             .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
@@ -318,6 +321,7 @@ class GtfsScheduleIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.shape[0].sequence") { value(2) }
+                jsonPath("$.shape[0].shapeDistTraveled") { value(285.0) }
                 jsonPath("$.shapeTruncated") { value(false) } // pragma: allowlist secret
             }
         mockMvc
@@ -471,6 +475,8 @@ class GtfsScheduleIT {
                 jsonPath("$.shape.length()") { value(greaterThan(1)) }
                 jsonPath("$.shape[2].lat") { value(53.34560) }
                 jsonPath("$.shape[2].lon") { value(-6.26400) }
+                jsonPath("$.shape[0].shapeDistTraveled") { value(0.0) }
+                jsonPath("$.shape[2].shapeDistTraveled") { value(420.0) }
                 jsonPath("$.operatesOnServiceDate") { value(true) }
             }
 

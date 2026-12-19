@@ -32,6 +32,7 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedShapeDistanceText // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
@@ -321,6 +322,15 @@ private fun TripDetailContent(
                     stringResource(R.string.trip_maps_key, trip.shape.size),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            publishedShapeDistanceText(trip.shape.lastOrNull()?.shapeDistTraveled)?.let { distance ->
+                Text(
+                    stringResource(
+                        if (trip.shapeTruncated) R.string.shape_distance_partial else R.string.shape_distance,
+                        distance,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
             if (trip.shapeTruncated) {

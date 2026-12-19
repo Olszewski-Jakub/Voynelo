@@ -157,6 +157,9 @@ paths:
             Route from the published snapshot, including representative trip
             stop sequences and published GTFS shape points. Missing shapes stay
             empty; the API does not invent geometry from stop coordinates.
+            Each shape point includes published shape_dist_traveled when the
+            stored value is finite and not negative. Missing, negative, or
+            non-finite stays null. The API does not invent a distance or a unit.
             Each pattern prefers a trip that operates on the service date.
             operatesOnServiceDate reports whether any trip in that pattern runs
             that day. mode is derived from the published GTFS route_type.
@@ -214,7 +217,10 @@ paths:
       description: >
         Canonical trip id is providerId/feedId/externalId. Returns published stop
         times, including GTFS times beyond 24:00, and published GTFS shape points.
-        Missing shapes stay empty. operatesOnServiceDate is true only when the
+        Missing shapes stay empty. Each shape point includes published
+        shape_dist_traveled when the stored value is finite and not negative.
+        Missing, negative, or non-finite stays null. The API does not invent a
+        distance or a unit. operatesOnServiceDate is true only when the
         published calendar runs the trip on the requested service date. A fresh
         matching trip update adds official delay, estimated ISO times, or
         cancellation only when the trip operates that day. Published stop times

@@ -705,4 +705,6 @@
     <string name="settings_published_feed_version">Feed version %1$s</string>
     <string name="settings_published_feed_dates">Feed dates %1$s to %2$s</string>
     <string name="translated_stop_name">Irish name: %1$s</string>
+    <string name="shape_distance">Published shape distance: %1$s</string>
+    <string name="shape_distance_partial">Last shown shape distance: %1$s</string>
 </resources>

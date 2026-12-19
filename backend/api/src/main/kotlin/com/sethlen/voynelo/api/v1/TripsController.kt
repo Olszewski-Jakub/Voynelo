@@ -31,6 +31,7 @@ class TripsController(
                 "Stop times are returned 400 at a time. stopOffset skips earlier stops. " +
                 "stopTimesTruncated is true when more stop times exist past this page. " +
                 "Shape points are returned 4000 at a time. shapeOffset skips earlier points. " +
+                "Each shape point includes published GTFS shape_dist_traveled when the stored value is finite and not negative. Missing, negative, or non-finite stays null. The API does not invent a distance or a unit. " +
                 "shapeTruncated is true when more shape points exist past this page. " +
                 "Each stop time includes the published platform when the snapshot has one. Missing platform stays null. " +
                 "Each stop time includes the agency timezone used to interpret its published clocks. " +

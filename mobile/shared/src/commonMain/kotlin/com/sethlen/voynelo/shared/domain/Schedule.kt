@@ -556,7 +556,19 @@ data class RouteShapePoint(
     val lat: Double,
     val lon: Double,
     val sequence: Int,
+    val shapeDistTraveled: Double? = null,
 )
+
+/** Published GTFS shape distance. Missing, negative, or non-finite stays absent. */
+fun publishedShapeDistance(value: Double?): Double? =
+    value?.takeIf { it.isFinite() && it >= 0.0 }
+
+/** Display text for a published shape distance. The feed unit is left unspecified. */
+fun publishedShapeDistanceText(value: Double?): String? {
+    val published = publishedShapeDistance(value) ?: return null
+    val whole = published.toLong()
+    return if (published == whole.toDouble()) whole.toString() else published.toString()
+}
 
 @Serializable
 data class StopDeparturesResponse(

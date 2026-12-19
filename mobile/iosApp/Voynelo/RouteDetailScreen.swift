@@ -386,6 +386,11 @@ struct RouteDetailScreen: View {
                         RouteShapeMap(shape: shape, stops: direction.stops ?? [], color: route.color)
                             .frame(height: 220)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        if let distance = publishedShapeDistanceText(shape.last?.shapeDistTraveled) {
+                            Text(L10n.format(direction.shapeTruncated == true ? "shape_distance_partial" : "shape_distance", distance))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         if direction.shapeTruncated == true {
                             Text(L10n.t("shape_truncated"))
                                 .font(.caption)

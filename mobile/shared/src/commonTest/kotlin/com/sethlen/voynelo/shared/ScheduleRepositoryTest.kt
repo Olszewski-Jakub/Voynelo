@@ -31,6 +31,7 @@ import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowl
 import com.sethlen.voynelo.shared.domain.nearbyAgencyUrlLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedShapeDistanceText // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -431,6 +432,10 @@ class ScheduleRepositoryTest {
             assertEquals("Aurora College Green", route.directions.first().stops.first().name)
             assertEquals(2, route.directions.first().shape.size)
             assertEquals(53.34440, route.directions.first().shape.first().lat)
+            assertEquals(0.0, route.directions.first().shape.first().shapeDistTraveled)
+            assertEquals(900.0, route.directions.first().shape.last().shapeDistTraveled)
+            assertEquals("900", publishedShapeDistanceText(route.directions.first().shape.last().shapeDistTraveled))
+            assertEquals(null, publishedShapeDistanceText(-1.0))
         }
 
     @Test
@@ -605,6 +610,9 @@ class ScheduleRepositoryTest {
                 com.sethlen.voynelo.shared.domain.publishedProvenanceLabel(trip.stopTimes.first().provenance), // pragma: allowlist secret
             )
             assertEquals(2, trip.shape.size)
+            assertEquals(0.0, trip.shape.first().shapeDistTraveled)
+            assertEquals(null, trip.shape.last().shapeDistTraveled)
+            assertEquals(null, publishedShapeDistanceText(trip.shape.last().shapeDistTraveled))
             assertEquals("SCHEDULED", trip.freshness)
         }
 
@@ -1289,8 +1297,8 @@ class ScheduleRepositoryTest {
                     }
                   ],
                   "shape": [
-                    { "lat": 53.34440, "lon": -6.25970, "sequence": 1 },
-                    { "lat": 53.34750, "lon": -6.25000, "sequence": 5 }
+                    { "lat": 53.34440, "lon": -6.25970, "sequence": 1, "shapeDistTraveled": 0.0 },
+                    { "lat": 53.34750, "lon": -6.25000, "sequence": 5, "shapeDistTraveled": 900.0 }
                   ]
                 }
               ]
@@ -1398,7 +1406,7 @@ class ScheduleRepositoryTest {
                 }
               ],
               "shape": [
-                { "lat": 53.34440, "lon": -6.25970, "sequence": 1 },
+                { "lat": 53.34440, "lon": -6.25970, "sequence": 1, "shapeDistTraveled": 0.0 },
                 { "lat": 53.34750, "lon": -6.25000, "sequence": 5 }
               ]
             }

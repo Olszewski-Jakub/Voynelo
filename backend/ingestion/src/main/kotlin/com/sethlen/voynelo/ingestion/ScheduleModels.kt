@@ -385,6 +385,8 @@ data class RouteShapePoint(
     val lat: Double,
     val lon: Double,
     val sequence: Int,
+    /** Published GTFS shape_dist_traveled. Missing, negative, or non-finite stays null. Units are whatever the feed published. */
+    val shapeDistTraveled: Double? = null,
 )
 
 data class StopDeparturesResponse(

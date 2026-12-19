@@ -878,6 +878,15 @@ struct RouteShapePoint: Decodable, Sendable {
     let lat: Double
     let lon: Double
     let sequence: Int
+    var shapeDistTraveled: Double? = nil
+}
+
+func publishedShapeDistanceText(_ value: Double?) -> String? {
+    guard let value, value.isFinite, value >= 0 else { return nil }
+    if value == value.rounded(.towardZero), value <= Double(Int64.max) {
+        return String(Int64(value))
+    }
+    return String(value)
 }
 
 // MARK: - Journey plan

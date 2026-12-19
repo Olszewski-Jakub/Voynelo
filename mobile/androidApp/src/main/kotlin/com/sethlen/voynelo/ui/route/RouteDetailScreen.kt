@@ -37,6 +37,7 @@ import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allo
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedShapeDistanceText // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -689,6 +690,15 @@ private fun RouteDirectionBlock(
                 stringResource(R.string.route_maps_key, direction.shape.size),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        publishedShapeDistanceText(direction.shape.lastOrNull()?.shapeDistTraveled)?.let { distance ->
+            Text(
+                stringResource(
+                    if (direction.shapeTruncated) R.string.shape_distance_partial else R.string.shape_distance,
+                    distance,
+                ),
+                style = MaterialTheme.typography.bodySmall,
             )
         }
         if (direction.shapeTruncated) {
