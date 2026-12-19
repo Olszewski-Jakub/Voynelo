@@ -13,7 +13,7 @@ fun AppError.toUserMessage(): String =
         is AppError.Http -> stringResource(R.string.error_http, status, displayHttpDetail(message))
         is AppError.NotFound -> displayHttpDetail(message)
         is AppError.Serialization -> stringResource(R.string.error_parse, displayParseDetail(message))
-        is AppError.Unknown -> localizedKnownCopy(extractPublishedErrorMessage(message))
+        is AppError.Unknown -> displayHttpDetail(message)
     }
 
 fun AppError.isOffline(): Boolean = this is AppError.Network || this is AppError.Offline

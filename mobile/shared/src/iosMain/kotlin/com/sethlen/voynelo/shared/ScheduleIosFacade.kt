@@ -7,6 +7,9 @@ import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowl
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetchJson // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingHttpDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingNetworkDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingParseDetail // pragma: allowlist secret
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -73,14 +76,14 @@ class ScheduleIosFacade {
 
 private fun Throwable.toScheduleUserMessage(): String =
     (this as? RepositoryException)?.error?.toScheduleUserMessage()
-        ?: (message ?: "Schedule request failed")
+        ?: "Network failure"
 
 private fun AppError.toScheduleUserMessage(): String =
     when (this) {
-        is AppError.Network -> message
-        is AppError.Http -> "HTTP $status"
-        is AppError.Serialization -> message
-        is AppError.NotFound -> message
-        is AppError.Offline -> message
-        is AppError.Unknown -> message
+        is AppError.Network -> userFacingNetworkDetail(message)
+        is AppError.Http -> "HTTP $status: ${userFacingHttpDetail(message)}"
+        is AppError.Serialization -> userFacingParseDetail(message)
+        is AppError.NotFound -> userFacingHttpDetail(message)
+        is AppError.Offline -> userFacingNetworkDetail(message)
+        is AppError.Unknown -> userFacingHttpDetail(message)
     }

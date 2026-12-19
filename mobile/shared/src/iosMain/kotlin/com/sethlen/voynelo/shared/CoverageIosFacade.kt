@@ -2,6 +2,9 @@ package com.sethlen.voynelo.shared // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingHttpDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingNetworkDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingParseDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.CoverageRegion // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
 import kotlinx.coroutines.CoroutineScope
@@ -25,7 +28,7 @@ class CoverageIosFacade {
                 .onFailure { throwable ->
                     val message =
                         (throwable as? RepositoryException)?.error?.toUserMessage()
-                            ?: (throwable.message ?: "Coverage request failed")
+                            ?: "Network failure"
                     callback(null, Exception(message))
                 }
         }
@@ -34,10 +37,10 @@ class CoverageIosFacade {
 
 private fun AppError.toUserMessage(): String =
     when (this) {
-        is AppError.Network -> message
-        is AppError.Http -> "HTTP $status"
-        is AppError.Serialization -> message
-        is AppError.NotFound -> message
-        is AppError.Offline -> message
-        is AppError.Unknown -> message
+        is AppError.Network -> userFacingNetworkDetail(message)
+        is AppError.Http -> "HTTP $status: ${userFacingHttpDetail(message)}"
+        is AppError.Serialization -> userFacingParseDetail(message)
+        is AppError.NotFound -> userFacingHttpDetail(message)
+        is AppError.Offline -> userFacingNetworkDetail(message)
+        is AppError.Unknown -> userFacingHttpDetail(message)
     }

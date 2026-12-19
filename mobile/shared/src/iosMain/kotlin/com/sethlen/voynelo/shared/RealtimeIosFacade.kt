@@ -10,6 +10,9 @@ import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: a
 import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlertsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePositionsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingHttpDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingNetworkDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingParseDetail // pragma: allowlist secret
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -96,14 +99,14 @@ class RealtimeIosFacade {
 
 private fun Throwable.toRealtimeUserMessage(): String =
     (this as? RepositoryException)?.error?.toRealtimeUserMessage()
-        ?: (message ?: "Realtime request failed")
+        ?: "Network failure"
 
 private fun AppError.toRealtimeUserMessage(): String =
     when (this) {
-        is AppError.Network -> message
-        is AppError.Http -> "HTTP $status"
-        is AppError.Serialization -> message
-        is AppError.NotFound -> message
-        is AppError.Offline -> message
-        is AppError.Unknown -> message
+        is AppError.Network -> userFacingNetworkDetail(message)
+        is AppError.Http -> "HTTP $status: ${userFacingHttpDetail(message)}"
+        is AppError.Serialization -> userFacingParseDetail(message)
+        is AppError.NotFound -> userFacingHttpDetail(message)
+        is AppError.Offline -> userFacingNetworkDetail(message)
+        is AppError.Unknown -> userFacingHttpDetail(message)
     }

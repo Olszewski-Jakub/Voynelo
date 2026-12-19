@@ -3,6 +3,10 @@ package com.sethlen.voynelo.ui // pragma: allowlist secret
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.sethlen.voynelo.shared.domain.ScheduleCopy // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.extractPublishedErrorMessage as sharedExtractPublishedErrorMessage // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingHttpDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingNetworkDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingParseDetail // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import java.util.Locale
 
@@ -251,64 +255,25 @@ fun localizedKnownCopy(raw: String): String {
     }
 }
 
-fun extractPublishedErrorMessage(raw: String): String {
-    val trimmed = raw.trim()
-    if (!trimmed.startsWith("{")) return trimmed
-    val key = "\"message\""
-    val keyAt = trimmed.indexOf(key)
-    if (keyAt < 0) return trimmed
-    var index = keyAt + key.length
-    while (index < trimmed.length && trimmed[index].isWhitespace()) index++
-    if (index >= trimmed.length || trimmed[index] != ':') return trimmed
-    index++
-    while (index < trimmed.length && trimmed[index].isWhitespace()) index++
-    if (index >= trimmed.length || trimmed[index] != '"') return trimmed
-    index++
-    val message = StringBuilder()
-    while (index < trimmed.length) {
-        val char = trimmed[index]
-        if (char == '\\' && index + 1 < trimmed.length) {
-            message.append(trimmed[index + 1])
-            index += 2
-            continue
-        }
-        if (char == '"') {
-            val extracted = message.toString().trim()
-            return extracted.ifEmpty { trimmed }
-        }
-        message.append(char)
-        index++
-    }
-    return trimmed
-}
+fun extractPublishedErrorMessage(raw: String): String = sharedExtractPublishedErrorMessage(raw)
 
 @Composable
 fun displayNetworkDetail(raw: String): String {
-    val trimmed = raw.trim()
-    if (trimmed.isEmpty() || trimmed == "Network failure") {
-        return stringResource(R.string.error_detail_network_failure)
-    }
-    return localizedKnownCopy(trimmed)
+    userFacingNetworkDetail(raw)
+    return stringResource(R.string.error_detail_network_failure)
 }
 
 @Composable
 fun displayHttpDetail(raw: String): String {
-    val extracted = extractPublishedErrorMessage(raw)
-    if (extracted.isEmpty() || extracted.startsWith("{") || extracted.length > 180) {
+    val detail = userFacingHttpDetail(raw)
+    if (detail == "The server returned an error.") {
         return stringResource(R.string.error_detail_server)
     }
-    return localizedKnownCopy(extracted)
+    return localizedKnownCopy(detail)
 }
 
 @Composable
 fun displayParseDetail(raw: String): String {
-    val trimmed = raw.trim()
-    if (trimmed.isEmpty() ||
-        (trimmed.startsWith("Bad ") && trimmed.endsWith(" payload")) ||
-        trimmed.length > 160 ||
-        trimmed.startsWith("{")
-    ) {
-        return stringResource(R.string.error_detail_parse)
-    }
-    return localizedKnownCopy(trimmed)
+    userFacingParseDetail(raw)
+    return stringResource(R.string.error_detail_parse)
 }

@@ -252,19 +252,31 @@ func extractPublishedErrorMessage(_ raw: String) -> String {
 }
 
 func displayNetworkDetail(_ raw: String) -> String {
-    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-    if trimmed.isEmpty || trimmed == "Network failure" {
-        return L10n.t("error_detail_network_failure")
-    }
-    return localizedKnownCopy(trimmed)
+    _ = raw
+    return L10n.t("error_detail_network_failure")
 }
 
 func displayHttpDetail(_ raw: String) -> String {
     let extracted = extractPublishedErrorMessage(raw)
-    if extracted.isEmpty || extracted.hasPrefix("{") || extracted.count > 180 {
+    if !isPublishedHttpMessage(extracted) {
         return L10n.t("error_detail_server")
     }
     return localizedKnownCopy(extracted)
+}
+
+func isPublishedHttpMessage(_ message: String) -> Bool {
+    let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
+    let lower = trimmed.lowercased()
+    return !trimmed.isEmpty
+        && trimmed.count <= 180
+        && !trimmed.hasPrefix("{")
+        && !trimmed.hasPrefix("<")
+        && !trimmed.contains("\n")
+        && !trimmed.contains("\r")
+        && !lower.contains("exception")
+        && !lower.hasPrefix("no static resource")
+        && !lower.contains("failed to convert")
+        && !lower.hasPrefix("json parse error")
 }
 
 func localizedErrorMessage(_ raw: String) -> String {
@@ -279,7 +291,39 @@ func localizedErrorMessage(_ raw: String) -> String {
     if trimmed.hasPrefix("Could not decode response") || trimmed.hasPrefix("Could not parse response") {
         return L10n.format("error_parse", L10n.t("error_detail_parse"))
     }
-    return localizedKnownCopy(trimmed)
+    if trimmed.hasPrefix("HTTP "), let status = Int(trimmed.dropFirst(5).trimmingCharacters(in: .whitespaces)) {
+        return L10n.format("error_http", status, L10n.t("error_detail_server"))
+    }
+    let mapped = localizedKnownCopy(trimmed)
+    if mapped != trimmed {
+        return mapped
+    }
+    if trimmed == "Schedule request failed"
+        || trimmed == "Realtime request failed"
+        || trimmed == "Journey plan failed"
+        || trimmed == "Coverage request failed"
+        || trimmed == "Network failure" {
+        return L10n.format("error_offline_unreachable", L10n.t("error_detail_network_failure"))
+    }
+    if looksLikeRawClientDetail(trimmed) {
+        return L10n.format("error_offline_unreachable", L10n.t("error_detail_network_failure"))
+    }
+    if isPublishedHttpMessage(trimmed) {
+        return mapped
+    }
+    return L10n.t("error_detail_server")
+}
+
+func looksLikeRawClientDetail(_ raw: String) -> Bool {
+    let lower = raw.lowercased()
+    return lower.contains("failed to connect")
+        || lower.contains("unable to resolve")
+        || lower.contains("could not connect")
+        || lower.contains("timed out")
+        || lower.contains("offline")
+        || lower.contains("nsurlerror")
+        || lower.contains("exception")
+        || lower.contains("cleartext")
 }
 
 struct LoadingView: View {

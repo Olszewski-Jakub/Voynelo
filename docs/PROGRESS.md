@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — nearby search uses one radius on Android and iOS <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — mobile error copy hides raw client details <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **User-facing error details:** Android and iOS error wrappers now replace raw network and parse details with catalog copy. A published API `message` such as `Stop '…' not found` or `lat must be between -90 and 90` stays visible. Framework text such as `No static resource …`, conversion failures, and JSON bodies without a message become the catalog server sentence. iOS schedule, realtime, journey, and coverage callbacks use the same stable tokens.
 - **Shared nearby radius:** Android and iOS nearby searches now use the same 2000 m radius. Shared `NearbyQuery` defaults to that distance. iOS previously searched 800 m, so a pin about 1.1 km west of Aurora College Green returned no stops on iOS while Android returned five published stops. The API default remains 500 m when a caller omits `radiusM`.
 - **Overnight service-date carry:** A current departure board and nearby next departure now keep a previous-day GTFS time beyond 24:00 until that trip actually departs. Each departure row carries its own `serviceDate`. Saturday Harbour `25:15:00` stays on service date 2026-12-19 and plans at `2026-12-20T01:15:00Z`. An explicit Sunday timetable stays empty because overnight service does not run on Sunday. Android and iOS open trip detail with the row service date and drop the overnight row after it departs.
 - **Remaining departure boards:** Android and iOS stop boards for the current agency service date now hide departures whose GTFS time is already past. Nearby already skipped those rows. On Saturday 2026-12-19 afternoon the Trinity board had still listed the cancelled 09:06 trip beside the remaining Night Owl. A board for another service date stays a full-day timetable. Overnight GTFS times beyond 24:00 stay visible until that time. Board freshness follows the rows still shown. Cached boards keep their fetch timestamp and apply the same remaining filter when opened.
@@ -83,6 +84,15 @@ Updated: 19 December 2026 (Europe/Dublin) — nearby search uses one radius on A
 
 | Gate | Result |
 | --- | --- |
+| `UserFacingErrorTest` (error details) | PASS — 2 tests; raw connect and parse text become stable tokens; published stop-not-found and latitude messages stay visible; `No static resource` becomes the server sentence |
+| Live API error envelope (error details) | PASS — unknown path message is `No static resource v1/stops/not-a-canonical-id.`; missing stop stays `Stop '…' not found`; invalid latitude stays `lat must be between -90 and 90` |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (error details) | PASS — shared 69 / Android 56, 0 failures |
+| `scripts/check-string-catalogs.sh` (error details) | PASS — 625 Android keys and 625 iOS keys; identical key sets |
+| `scripts/check-ios-pbxproj.sh` (error details) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (error details) | PASS — no leaks |
+| iOS `xcodebuild` (error details) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (error details) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | Compose nearby radius (shared radius) | PASS — about 1.1 km west of Aurora College Green, `radiusM=800` returns 0 stops and `radiusM=2000` returns 5 published stops; OTP UP; live polling off |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (shared radius) | PASS — shared 67 / Android 56, 0 failures; default nearby query is 2000 m and Android Nearby sends that radius |
 | `scripts/check-string-catalogs.sh` (shared radius) | PASS — 625 Android keys and 625 iOS keys; identical key sets |
@@ -498,6 +508,6 @@ Updated: 19 December 2026 (Europe/Dublin) — nearby search uses one radius on A
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Raw network, HTTP, and parse details still appear inside catalog error wrappers. Published provider attribution, licence-status tokens, and freshness tokens stay as published
+2. Published provider attribution, licence-status tokens, and freshness tokens stay as published. Planner clock validation still shows the shared English validation sentence until that path is catalogued.
 3. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph. Overnight Aurora plans can stay walk-only when OTP filters a slower Night Owl ride.
 4. Hold merge to main / deploy until human approval
