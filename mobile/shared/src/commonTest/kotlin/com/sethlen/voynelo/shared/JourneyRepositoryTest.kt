@@ -1,0 +1,232 @@
+package com.sethlen.voynelo.shared // pragma: allowlist secret
+
+import com.sethlen.voynelo.shared.data.KtorJourneyRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.JourneyPlanRequest // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.JourneyStatus // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.itineraryClockTimeZone // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+class JourneyRepositoryTest {
+    @Test
+    fun `unavailable decodes 503 body without inventing legs`() =
+        runTest {
+            val response =
+                PlanJourneyUseCase(repository(HttpStatusCode.ServiceUnavailable, UNAVAILABLE_JSON))(
+                    DEMO_REQUEST,
+                ).getOrThrow()
+            assertEquals(JourneyStatus.UNAVAILABLE, response.status)
+            assertEquals("OTP disabled", response.reason)
+            assertTrue(response.itineraries.isEmpty())
+        }
+
+    @Test
+    fun `no route passes through honest empty itineraries`() =
+        runTest {
+            val response =
+                PlanJourneyUseCase(repository(HttpStatusCode.OK, NO_ROUTE_JSON))(DEMO_REQUEST).getOrThrow()
+            assertEquals(JourneyStatus.NO_ROUTE, response.status)
+            assertTrue(response.itineraries.isEmpty())
+            assertEquals("OTP returned no itineraries for the requested OD/time.", response.reason)
+        }
+
+    @Test
+    fun `itineraries pass through without client fabrication`() =
+        runTest {
+            val response =
+                PlanJourneyUseCase(repository(HttpStatusCode.OK, ITINERARIES_JSON))(DEMO_REQUEST)
+                    .getOrThrow()
+            assertEquals(JourneyStatus.ITINERARIES, response.status)
+            assertEquals(1, response.itineraries.size)
+            assertEquals(2, response.itineraries[0].legs.size)
+            assertEquals("BUS", response.itineraries[0].legs[1].mode)
+            assertEquals(600L, response.itineraries[0].durationSeconds)
+            assertEquals("B1", response.itineraries[0].legs[1].routeShortName)
+            assertEquals("aurora:aurora:bus1", response.itineraries[0].legs[1].routeId)
+            assertEquals("aurora:aurora:bus1:sa:out", response.itineraries[0].legs[1].tripId)
+            assertEquals("xx-aurora.transit/schedules/aurora:bus1:sa:out", response.itineraries[0].legs[1].canonicalTripId)
+            assertEquals("CANCELLED", response.itineraries[0].legs[1].freshness)
+            assertEquals("CG1", response.itineraries[0].legs[1].fromPlatformCode)
+            assertEquals("SYN-CG", response.itineraries[0].legs[1].fromStopCode)
+            assertEquals("SYN-HARBOUR", response.itineraries[0].legs[1].toStopCode)
+            assertEquals(null, response.itineraries[0].legs[1].toPlatformCode)
+            assertEquals("Harbour via Trinity", response.itineraries[0].legs[1].headsign)
+            assertEquals("College Green City Loop (SYNTHETIC)", response.itineraries[0].legs[1].routeLongName)
+            assertEquals(null, response.itineraries[0].legs[0].routeLongName)
+            assertEquals("Aurora Transit (SYNTHETIC DEMO)", response.itineraries[0].legs[1].agencyName)
+            assertEquals(null, response.itineraries[0].legs[0].agencyName)
+            assertEquals("SYN-SA-OUT", response.itineraries[0].legs[1].tripShortName)
+            assertEquals(null, response.itineraries[0].legs[0].tripShortName)
+            assertEquals(0, response.itineraries[0].legs[1].directionId)
+            assertEquals(0, response.itineraries[0].legs[1].fromPickupType)
+            assertEquals(1, response.itineraries[0].legs[1].fromDropOffType)
+            assertEquals(0, response.itineraries[0].legs[1].toDropOffType)
+            assertEquals("SYN-BLOCK-B1", response.itineraries[0].legs[1].blockId)
+            assertEquals(0, response.itineraries[0].legs[1].fromTimepoint)
+            assertEquals(1, response.itineraries[0].legs[1].toTimepoint)
+            assertEquals(null, response.itineraries[0].legs[0].blockId)
+            assertEquals(null, response.itineraries[0].legs[0].fromTimepoint)
+            assertEquals("No drop-off", publishedDropOffLabel(response.itineraries[0].legs[1].fromDropOffType))
+            assertEquals(null, publishedPickupLabel(response.itineraries[0].legs[1].fromPickupType))
+            assertEquals(null, response.itineraries[0].legs[0].fromDropOffType)
+            assertEquals(null, response.itineraries[0].legs[0].directionId)
+            assertEquals("gtfs-rt-trip-update", response.itineraries[0].legs[1].provenance)
+            assertEquals("Europe/Dublin", response.itineraries[0].legs[1].timeZone)
+            assertEquals("1F6FEB", response.itineraries[0].legs[1].color)
+            assertEquals("FFFFFF", response.itineraries[0].legs[1].textColor)
+            assertEquals("Europe/Dublin", itineraryClockTimeZone(response.itineraries[0]))
+            assertEquals(true, response.itineraries[0].legs[1].operatesOnServiceDate) // pragma: allowlist secret
+            assertEquals(null, response.itineraries[0].legs[0].operatesOnServiceDate)
+            assertEquals(null, response.itineraries[0].legs[0].fromPlatformCode)
+            assertEquals(null, response.itineraries[0].legs[0].fromStopCode)
+            assertEquals(null, response.itineraries[0].legs[0].toStopCode)
+            assertEquals(null, response.itineraries[0].legs[0].headsign)
+            assertEquals(null, response.itineraries[0].legs[0].provenance)
+            assertEquals(null, response.itineraries[0].legs[0].timeZone)
+            assertEquals(null, response.itineraries[0].legs[0].color)
+            assertEquals(null, response.itineraries[0].legs[0].textColor)
+            assertEquals("2026-12-19", response.itineraries[0].legs[1].serviceDate)
+            assertEquals("aurora:aurora:harbour", response.itineraries[0].legs[1].toStopId)
+            assertEquals("2026-12-19T09:00:00Z", response.itineraries[0].startTime)
+            assertEquals(null, response.itineraries[0].estimatedEndTime)
+            assertEquals(null, response.itineraries[0].estimatedDurationSeconds)
+            assertEquals(0, response.itineraries[0].numberOfTransfers)
+            assertTrue(response.itineraries[0].legs[0].geometry.isEmpty())
+            assertEquals(2, response.itineraries[0].legs[1].geometry.size)
+            assertEquals(53.3444, response.itineraries[0].legs[1].geometry[0].lat)
+            assertEquals(-6.2597, response.itineraries[0].legs[1].geometry[0].lon)
+            assertTrue(!response.itineraries[0].legs[1].geometryTruncated)
+            assertEquals(null, response.itineraries[0].legs[0].sourceTimestamp)
+        }
+
+    @Test
+    fun `itinerary estimated arrival passes through when published`() =
+        runTest {
+            val response =
+                PlanJourneyUseCase(repository(HttpStatusCode.OK, DELAYED_ITINERARY_JSON))(DEMO_REQUEST)
+                    .getOrThrow()
+            assertEquals("2026-12-18T08:17:00Z", response.itineraries[0].estimatedEndTime)
+            assertEquals(1020L, response.itineraries[0].estimatedDurationSeconds)
+            assertEquals(840L, response.itineraries[0].durationSeconds)
+            assertEquals("2026-12-18T08:14:00Z", response.itineraries[0].endTime)
+            assertEquals(true, response.itineraries[0].estimatedMissesArriveBy)
+            assertEquals("2024-12-16T16:00:00Z", response.itineraries[0].legs[0].sourceTimestamp)
+            assertEquals("2024-12-16T16:00:30Z", response.itineraries[0].legs[0].receivedAt)
+        }
+
+    @Test
+    fun `http errors surface status`() =
+        runTest {
+            val failure =
+                PlanJourneyUseCase(repository(HttpStatusCode.BadRequest, "nope"))(DEMO_REQUEST)
+                    .exceptionOrNull()
+            val error = (failure as RepositoryException).error
+            assertIs<AppError.Http>(error)
+            assertEquals(400, error.status)
+        }
+
+    private fun repository(
+        status: HttpStatusCode,
+        body: String,
+    ): KtorJourneyRepository = KtorJourneyRepository(mockClient(status, body))
+
+    private fun mockClient(
+        status: HttpStatusCode,
+        body: String,
+    ): HttpClient {
+        val engine =
+            MockEngine {
+                respond(
+                    content = body,
+                    status = status,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        return HttpClient(engine) {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+        }
+    }
+
+    companion object {
+        private val DEMO_REQUEST =
+            JourneyPlanRequest(
+                fromLat = 53.3444,
+                fromLon = -6.2597,
+                toLat = 53.3475,
+                toLon = -6.25,
+            )
+
+        private val UNAVAILABLE_JSON =
+            """
+            {"status":"UNAVAILABLE","itineraries":[],"reason":"OTP disabled"}
+            """.trimIndent()
+
+        private val NO_ROUTE_JSON =
+            """
+            {
+              "status":"NO_ROUTE",
+              "itineraries":[],
+              "reason":"OTP returned no itineraries for the requested OD/time."
+            }
+            """.trimIndent()
+
+        private val DELAYED_ITINERARY_JSON =
+            """
+            {
+              "status":"ITINERARIES",
+              "itineraries":[
+                {
+                  "durationSeconds":840,
+                  "startTime":"2026-12-18T08:00:00Z",
+                  "endTime":"2026-12-18T08:14:00Z",
+                  "estimatedEndTime":"2026-12-18T08:17:00Z",
+                  "estimatedDurationSeconds":1020,
+                  "estimatedMissesArriveBy":true,
+                  "numberOfTransfers":0,
+                  "legs":[
+                    {"mode":"BUS","fromName":"College Green","toName":"Harbour","durationSeconds":840,"routeShortName":"B1","freshness":"LIVE_OPERATOR","delaySeconds":180,"estimatedEndTime":"2026-12-18T08:17:00Z","sourceTimestamp":"2024-12-16T16:00:00Z","receivedAt":"2024-12-16T16:00:30Z"}
+                  ]
+                }
+              ]
+            }
+            """.trimIndent()
+
+        private val ITINERARIES_JSON =
+            """
+            {
+              "status":"ITINERARIES",
+              "itineraries":[
+                {
+                  "durationSeconds":600,
+                  "startTime":"2026-12-19T09:00:00Z",
+                  "endTime":"2026-12-19T09:10:00Z",
+                  "numberOfTransfers":0,
+                  "legs":[
+                    {"mode":"WALK","fromName":"Origin","toName":"Stop","durationSeconds":120},
+                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","fromStopCode":"SYN-CG","toStopCode":"SYN-HARBOUR","headsign":"Harbour via Trinity","routeLongName":"College Green City Loop (SYNTHETIC)","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","tripShortName":"SYN-SA-OUT","directionId":0,"fromPickupType":0,"fromDropOffType":1,"toPickupType":0,"toDropOffType":0,"blockId":"SYN-BLOCK-B1","fromTimepoint":0,"toTimepoint":1,"operatesOnServiceDate":true,"geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
+                  ]
+                }
+              ]
+            }
+            """.trimIndent()
+    }
+}

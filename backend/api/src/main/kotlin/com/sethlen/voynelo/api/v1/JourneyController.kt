@@ -1,0 +1,267 @@
+package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
+
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.routing.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.routing.JourneyLeg // pragma: allowlist secret
+import com.sethlen.voynelo.routing.JourneyPlanRequest // pragma: allowlist secret
+import com.sethlen.voynelo.routing.JourneyPlanResult // pragma: allowlist secret
+import com.sethlen.voynelo.api.ops.JourneyPlanMetrics // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.JourneyLegObservationService // pragma: allowlist secret
+import com.sethlen.voynelo.routing.RoutingEngine // pragma: allowlist secret
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.validation.Valid
+import jakarta.validation.constraints.DecimalMax
+import jakarta.validation.constraints.DecimalMin
+import jakarta.validation.constraints.NotNull
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+import java.time.Instant
+
+@RestController
+@RequestMapping("/v1")
+@Tag(name = "Journeys")
+class JourneyController(
+    private val routingEngine: RoutingEngine,
+    private val journeyPlanMetrics: JourneyPlanMetrics,
+    private val scheduleQueryService: ScheduleQueryService,
+    private val journeyLegObservationService: JourneyLegObservationService,
+) {
+    @PostMapping("/journeys/plan")
+    @Operation(
+        summary = "Plan a journey via OpenTripPlanner",
+        description =
+            "Returns real OTP itinerary legs when the routing engine is enabled and reachable. " +
+                "Never fabricates itineraries: empty OTP results become NO_ROUTE; disabled/down OTP becomes UNAVAILABLE. " +
+                "Legs include OTP trip gtfsIds when OTP returns them. A published schedule match adds canonicalTripId. " +
+                "Legs include OTP walking and transit geometry when OTP returns an encoded polyline. Missing geometry stays empty. " +
+                "A matched published trip also carries the trip-detail freshness, service date, official delay, and estimated times. " +
+                "Boarding and alighting platforms come from the matched published stop times. Missing platform stays null. " +
+                "Boarding and alighting stop codes come from the matched published stop times. Missing stop code stays null. " +
+                "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
+                "A matched published trip also carries its published GTFS trip short name. Missing name stays null. " +
+                "A matched published trip also carries its published direction when the trip has one. " +
+                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. " +
+                "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
+                "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
+                "A matched published trip also carries its agency timezone. Missing values stay null. " +
+                "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
+                "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
+    )
+    fun plan(
+        @Valid @RequestBody body: JourneyPlanHttpRequest,
+    ): ResponseEntity<JourneyPlanHttpResponse> {
+        if (body.departAt != null && body.arriveBy != null) {
+            throw IllegalArgumentException("Provide at most one of departAt or arriveBy")
+        }
+
+        val result =
+            routingEngine.plan(
+                JourneyPlanRequest(
+                    fromLat = body.fromLat,
+                    fromLon = body.fromLon,
+                    toLat = body.toLat,
+                    toLon = body.toLon,
+                    departAt = body.departAt,
+                    arriveBy = body.arriveBy,
+                ),
+            )
+        journeyPlanMetrics.record(result)
+
+        return when (result) {
+            is JourneyPlanResult.Itineraries ->
+                ResponseEntity.ok(
+                    JourneyPlanHttpResponse(
+                        status = "ITINERARIES",
+                        itineraries = result.itineraries.map { it.toHttp(body.arriveBy?.toString()) },
+                    ),
+                )
+            is JourneyPlanResult.NoRoute ->
+                ResponseEntity.ok(
+                    JourneyPlanHttpResponse(
+                        status = "NO_ROUTE",
+                        reason = result.reason,
+                    ),
+                )
+            is JourneyPlanResult.Unavailable ->
+                ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(
+                    JourneyPlanHttpResponse(
+                        status = "UNAVAILABLE",
+                        reason = result.reason,
+                    ),
+                )
+        }
+    }
+
+    private fun JourneyItinerary.toHttp(arriveBy: String?): JourneyItineraryHttp {
+        val httpLegs = legs.map { it.toHttp() }
+        val estimate = itineraryEstimate(startTime, httpLegs)
+        return JourneyItineraryHttp(
+            durationSeconds = durationSeconds,
+            legs = httpLegs,
+            startTime = startTime,
+            endTime = endTime,
+            numberOfTransfers = numberOfTransfers,
+            estimatedEndTime = estimate?.estimatedEndTime,
+            estimatedDurationSeconds = estimate?.estimatedDurationSeconds,
+            estimatedMissesArriveBy = estimatedMissesArriveBy(arriveBy, estimate?.estimatedEndTime),
+        )
+    }
+
+    private fun JourneyLeg.toHttp(): JourneyLegHttp {
+        val canonicalTripId = scheduleQueryService.canonicalTripIdForOtpTrip(tripId)
+        val observation =
+            journeyLegObservationService.observe(
+                canonicalTripId = canonicalTripId,
+                startTime = startTime,
+                fromStopId = fromStopId,
+                toStopId = toStopId,
+            )
+        return JourneyLegHttp(
+            mode = mode,
+            fromName = fromName,
+            toName = toName,
+            durationSeconds = durationSeconds,
+            routeShortName = routeShortName,
+            startTime = startTime,
+            endTime = endTime,
+            routeId = routeId,
+            tripId = tripId,
+            canonicalTripId = canonicalTripId,
+            fromStopId = fromStopId,
+            toStopId = toStopId,
+            geometry = geometry.map { JourneyGeometryPointHttp(it.lat, it.lon) },
+            geometryTruncated = geometryTruncated,
+            serviceDate = observation?.serviceDate,
+            freshness = observation?.freshness,
+            delaySeconds = observation?.delaySeconds,
+            estimatedStartTime = observation?.estimatedStartTime?.toString(),
+            estimatedEndTime = observation?.estimatedEndTime?.toString(),
+            operatesOnServiceDate = observation?.operatesOnServiceDate,
+            sourceTimestamp = observation?.sourceTimestamp?.toString(),
+            receivedAt = observation?.receivedAt?.toString(),
+            fromPlatformCode = observation?.fromPlatformCode,
+            toPlatformCode = observation?.toPlatformCode,
+            fromStopCode = observation?.fromStopCode,
+            toStopCode = observation?.toStopCode,
+            headsign = observation?.headsign,
+            routeLongName = observation?.routeLongName,
+            provenance = observation?.provenance,
+            timeZone = observation?.timeZone,
+            color = observation?.color,
+            textColor = observation?.textColor,
+            agencyName = observation?.agencyName,
+            tripShortName = observation?.tripShortName,
+            directionId = observation?.directionId,
+            fromPickupType = observation?.fromPickupType,
+            fromDropOffType = observation?.fromDropOffType,
+            toPickupType = observation?.toPickupType,
+            toDropOffType = observation?.toDropOffType,
+            blockId = observation?.blockId,
+            fromTimepoint = observation?.fromTimepoint,
+            toTimepoint = observation?.toTimepoint,
+        )
+    }
+}
+
+data class JourneyPlanHttpRequest(
+    @field:NotNull
+    @field:DecimalMin("-90.0")
+    @field:DecimalMax("90.0")
+    val fromLat: Double,
+    @field:NotNull
+    @field:DecimalMin("-180.0")
+    @field:DecimalMax("180.0")
+    val fromLon: Double,
+    @field:NotNull
+    @field:DecimalMin("-90.0")
+    @field:DecimalMax("90.0")
+    val toLat: Double,
+    @field:NotNull
+    @field:DecimalMin("-180.0")
+    @field:DecimalMax("180.0")
+    val toLon: Double,
+    val departAt: Instant? = null,
+    val arriveBy: Instant? = null,
+)
+
+data class JourneyPlanHttpResponse(
+    val status: String,
+    val itineraries: List<JourneyItineraryHttp> = emptyList(),
+    val reason: String? = null,
+)
+
+data class JourneyItineraryHttp(
+    val durationSeconds: Long,
+    val legs: List<JourneyLegHttp>,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val numberOfTransfers: Int? = null,
+    val estimatedEndTime: String? = null,
+    val estimatedDurationSeconds: Long? = null,
+    val estimatedMissesArriveBy: Boolean? = null,
+)
+
+data class JourneyLegHttp(
+    val mode: String,
+    val fromName: String?,
+    val toName: String?,
+    val durationSeconds: Long,
+    val routeShortName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val routeId: String? = null,
+    val tripId: String? = null,
+    val canonicalTripId: String? = null,
+    val fromStopId: String? = null,
+    val toStopId: String? = null,
+    val geometry: List<JourneyGeometryPointHttp> = emptyList(),
+    val geometryTruncated: Boolean = false, // pragma: allowlist secret
+    val serviceDate: String? = null,
+    val freshness: String? = null,
+    val delaySeconds: Int? = null,
+    val estimatedStartTime: String? = null,
+    val estimatedEndTime: String? = null,
+    val operatesOnServiceDate: Boolean? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val fromPlatformCode: String? = null,
+    val toPlatformCode: String? = null,
+    val fromStopCode: String? = null,
+    val toStopCode: String? = null,
+    val headsign: String? = null,
+    val routeLongName: String? = null,
+    val provenance: String? = null,
+    val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
+    /** Published agency name from the matched trip. Blank or missing stays null. */
+    val agencyName: String? = null,
+    /** Published GTFS trip short name from the matched trip. Blank or missing stays null. */
+    val tripShortName: String? = null,
+    /** Published GTFS direction of the matched trip. Null when unmatched or omitted. */
+    val directionId: Int? = null,
+    /** Published boarding pickup type 0-3. Missing or unknown stays null. */
+    val fromPickupType: Int? = null,
+    /** Published boarding drop-off type 0-3. Missing or unknown stays null. */
+    val fromDropOffType: Int? = null,
+    /** Published alighting pickup type 0-3. Missing or unknown stays null. */
+    val toPickupType: Int? = null,
+    /** Published alighting drop-off type 0-3. Missing or unknown stays null. */
+    val toDropOffType: Int? = null,
+    /** Published GTFS block_id from the matched trip. Blank or missing stays null. */
+    val blockId: String? = null,
+    /** Published boarding timepoint 0 or 1. Missing or unknown stays null. */
+    val fromTimepoint: Int? = null,
+    /** Published alighting timepoint 0 or 1. Missing or unknown stays null. */
+    val toTimepoint: Int? = null,
+)
+
+data class JourneyGeometryPointHttp(
+    val lat: Double,
+    val lon: Double,
+)

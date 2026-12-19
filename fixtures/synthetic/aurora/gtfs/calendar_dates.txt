@@ -1,0 +1,4 @@
+service_id,date,exception_type
+aurora:saturday,20260328,2
+aurora:dst-bridge,20260328,1
+aurora:weekday,20261225,2

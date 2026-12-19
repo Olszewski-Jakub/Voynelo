@@ -1,10 +1,16 @@
 openapi: 3.0.3
 info:
   title: Voynelo API  # pragma: allowlist secret
-  version: 1.0.0-phase0
-  description: Phase 0 contract — coverage and capabilities only.
+  version: 1.4.0-phase2-realtime
+  description: >
+    Phase 1+2 contract — coverage/attribution, feed-health, schedule APIs,
+    routing status, journey plan (real OTP legs only), stop departures that merge
+    published GTFS schedules with trusted local GTFS-RT trip updates, plus vehicle
+    positions and service alerts from local protobuf packs. Live NTA polling remains
+    disabled; synthetic packs are demo-only.
 servers:
-  - url: http://localhost:8080  # pragma: allowlist secret
+  - url: http://127.0.0.1:8080  # pragma: allowlist secret
+
 paths:
   /v1/coverage:
     get:
@@ -28,9 +34,518 @@ paths:
           description: Capability document
         "400":
           description: Unknown or invalid region
+  /v1/internal/feed-health:
+    get:
+      summary: Local/dev feed health diagnostics (not public admin)
+      operationId: getFeedHealth
+      responses:
+        "200":
+          description: Feed health summary when voynelo.expose-feed-health-details=true  # pragma: allowlist secret
+        "404":
+          description: Hidden unless explicitly exposed
+
+  /v1/routing/status:
+    get:
+      summary: Routing engine availability (does not invent itineraries)
+      operationId: getRoutingStatus
+      responses:
+        "200":
+          description: Routing engine health snapshot
+  /v1/stops/nearby:
+    get:
+      summary: Nearest published stops
+      operationId: getNearbyStops
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema: { type: number, format: double }
+        - name: lon
+          in: query
+          required: true
+          schema: { type: number, format: double }
+        - name: radiusM
+          in: query
+          schema: { type: integer, default: 500 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: >
+            Distance-sorted stops from published schedule snapshots. Each stop
+            includes timeZone and the next remaining departure for the current
+            agency service date when one exists, including a previous-day overnight
+            trip whose GTFS time is still remaining after midnight. A delayed
+            trip stays the next departure until its predicted time. Missing
+            departures stay null. When the next departure was updated by a
+            matching trip observation, the row also carries that observation
+            source and receipt time. A schedule-only next departure leaves those
+            times null. platformCode is included when the snapshot publishes
+            platform_code.
+        "400":
+          description: Invalid coordinates or radius
+  /v1/search:
+    get:
+      summary: Search stops and routes
+      operationId: searchSchedule
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 25, minimum: 1, maximum: 100 }
+        - name: stopOffset
+          in: query
+          schema: { type: integer, default: 0, minimum: 0, maximum: 10000 }
+        - name: routeOffset
+          in: query
+          schema: { type: integer, default: 0, minimum: 0, maximum: 10000 }
+      responses:
+        "200":
+          description: Matching stops and routes. stopsTruncated and routesTruncated are true when more matches exist past the requested page.
+        "400":
+          description: Invalid query
+  /v1/routes/{providerId}/{feedId}/{externalId}:
+    get:
+      summary: Route detail
+      operationId: getRoute
+      description: Canonical route id is providerId/feedId/externalId.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: serviceDate
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string, format: date }
+          description: Agency service date used to choose a representative trip. Defaults to the agency local date.
+        - name: directionOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many published trip patterns. Values outside 0 to 10000 return 400.
+        - name: shapeOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many published shape points on each returned pattern. Values outside 0 to 10000 return 400.
+        - name: stopOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many published stop calls on each returned pattern. Values outside 0 to 10000 return 400.
+      responses:
+        "200":
+          description: >
+            Route from the published snapshot, including representative trip
+            stop sequences and published GTFS shape points. Missing shapes stay
+            empty; the API does not invent geometry from stop coordinates.
+            Each pattern prefers a trip that operates on the service date.
+            operatesOnServiceDate reports whether any trip in that pattern runs
+            that day. mode is derived from the published GTFS route_type.
+            Unknown types stay null. Directions are returned 12 at a time.
+            directionOffset skips earlier patterns. Shape points are returned
+            4000 at a time. shapeOffset skips earlier points on each returned
+            pattern. Stop calls are returned 400 at a time. stopOffset skips
+            earlier stops on each returned pattern. directionsTruncated,
+            shapeTruncated, and stopsTruncated stay true when more published
+            rows exist past this page.
+        "400":
+          description: directionOffset, shapeOffset, or stopOffset outside 0 to 10000
+        "404":
+          description: Unknown route
+  /v1/routes/{providerId}/{feedId}/{externalId}/departures:
+    get:
+      summary: Route timetable
+      operationId: getRouteDepartures
+      description: >
+        First published departure of each trip on this route that operates on the
+        service date. Defaults to the agency local date. Keeps the full day.
+        Official trip updates are merged when fresh. Accepts limit and offset.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: serviceDate
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string, format: date }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, minimum: 1, maximum: 200 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0, minimum: 0, maximum: 10000 }
+      responses:
+        "200":
+          description: Operating trips with first-stop departure times
+        "404":
+          description: Unknown route
+  /v1/trips/{providerId}/{feedId}/{externalId}:
+    get:
+      summary: Trip detail
+      operationId: getTrip
+      description: >
+        Canonical trip id is providerId/feedId/externalId. Returns published stop
+        times, including GTFS times beyond 24:00, and published GTFS shape points.
+        Missing shapes stay empty. operatesOnServiceDate is true only when the
+        published calendar runs the trip on the requested service date. A fresh
+        matching trip update adds official delay, estimated ISO times, or
+        cancellation only when the trip operates that day. Published stop times
+        stay unchanged. Stale trip updates are rejected. Estimated times stay
+        null when there is no delay evidence. Stop times are returned 400 at a
+        time. stopOffset skips earlier stops. stopTimesTruncated is true when
+        more stop times exist past this page.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: serviceDate
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string, format: date }
+          description: Agency service date for planned ISO stop times. Defaults to the agency local date.
+        - name: stopOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many published stop times. Values outside 0 to 10000 return 400.
+        - name: shapeOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many published shape points. Values outside 0 to 10000 return 400.
+      responses:
+        "200":
+          description: >
+            Trip from the published snapshot with stop times and optional shape.
+            Stop times include plannedArrivalAt and plannedDepartureAt.
+            operatesOnServiceDate reports whether the published calendar runs
+            the trip on that date. When a fresh official delay applies on an
+            operating date, estimatedArrivalAt and estimatedDepartureAt are
+            present. Cancelled trips keep estimated times null. mode is derived
+            from the published GTFS route_type.
+        "400":
+          description: stopOffset or shapeOffset outside 0 to 10000
+        "404":
+          description: Unknown trip
+  /v1/stops/{providerId}/{feedId}/{externalId}:
+    get:
+      summary: Published stop detail
+      operationId: getStop
+      description: >
+        Canonical stop id is providerId/feedId/externalId. Returns published stop
+        fields and routes that call at the stop. Missing coordinates stay null.
+        platformCode is returned when the published snapshot includes
+        platform_code. Missing platform stays null and is never invented.
+        Serving routes include mode derived from the published GTFS route_type.
+        Serving routes are ordered by short name and returned 40 at a time.
+        routeOffset skips earlier serving routes. routesTruncated is true when
+        more serving routes exist past this page.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: routeOffset
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: integer, minimum: 0, maximum: 10000, default: 0 }
+          description: Skip this many serving routes. Values outside 0 to 10000 return 400.
+      responses:
+        "200":
+          description: Stop from the published snapshot with serving routes
+        "400":
+          description: routeOffset outside 0 to 10000
+        "404":
+          description: Unknown stop
+  /v1/stops/{providerId}/{feedId}/{externalId}/departures:
+    get:
+      summary: Stop departures (schedule + official GTFS-RT trip updates)
+      operationId: getStopDepartures
+      description: >
+        Canonical stop id is providerId/feedId/externalId. Merges published schedule
+        rows with trusted local GTFS-RT trip updates when the feed is fresh against
+        proposedMaxAgeSeconds. STALE feeds are rejected (schedule fallback).
+        Cancellations are marked CANCELLED on the row. Board freshness is CANCELLED
+        only when every remaining departure is cancelled. Delayed rows keep the
+        published scheduled time and official delaySeconds when a fresh trip update
+        applies. Does not invent ETAs. Supports GTFS times beyond 24:00. When
+        serviceDate and afterSeconds are both omitted, the board is the current
+        agency service date and also includes previous-day overnight rows whose
+        GTFS time is still remaining. Each row carries its own serviceDate. The
+        default current board hides departures whose predicted or scheduled GTFS
+        time is already past. A delayed row stays until that predicted time.
+        The current board scans later schedule pages when earlier rows are
+        already past, within a bounded scan.         An explicit serviceDate stays a
+        single-day timetable. offset reads later rows of that timetable and
+        requires serviceDate or afterSeconds. Live NTA polling is disabled.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: serviceDate
+          in: query
+          schema: { type: string, format: date }
+        - name: afterSeconds
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+      responses:
+        "200":
+          description: Departures for the service date with honest freshness/provenance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StopDeparturesResponse"
+        "404":
+          description: Unknown stop
+  /v1/journeys/plan:
+    post:
+      summary: Plan a journey via OpenTripPlanner
+      operationId: planJourney
+      description: >
+        Returns real OTP itinerary legs when the routing engine is enabled and reachable.
+        Never fabricates itineraries. Empty OTP results are NO_ROUTE; disabled/down OTP is UNAVAILABLE.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fromLat, fromLon, toLat, toLon]
+              properties:
+                fromLat: { type: number, format: double }
+                fromLon: { type: number, format: double }
+                toLat: { type: number, format: double }
+                toLon: { type: number, format: double }
+                departAt: { type: string, format: date-time }
+                arriveBy: { type: string, format: date-time }
+      responses:
+        "200":
+          description: >
+            ITINERARIES or NO_ROUTE. Itineraries include OTP start/end times,
+            transfer count, and leg route short names when OTP returns them.
+            Legs also include OTP graph route, trip, and stop gtfsIds when OTP returns them.
+            Those OTP ids are not rewritten. When exactly one published trip matches the OTP trip id,
+            the leg also includes canonicalTripId. Missing or ambiguous matches stay null.
+            Each leg includes geometry as lat/lon points decoded from the OTP encoded polyline.
+            Missing or unusable geometry stays an empty list. Geometry is never inferred from endpoints.
+            Responses are bounded at 2000 geometry points per leg.
+            A matched published trip also returns serviceDate, freshness, official delaySeconds,
+            estimated start and end times, operatesOnServiceDate, and the trip observation
+            source and receipt times from the same trip-detail merge. Walk legs leave those
+            observation times absent.
+            A cancelled trip stays in the itinerary and is marked CANCELLED. Missing updates stay schedule-only.
+            When the final leg has an official estimated end time, the itinerary also returns estimatedEndTime
+            and estimatedDurationSeconds from the itinerary start. A final walk does not inherit an earlier delay.
+            When arriveBy is requested and that estimated arrival is after the requested instant,
+            estimatedMissesArriveBy is true. The scheduled OTP itinerary stays visible.
+        "400":
+          description: Invalid coordinates or conflicting departAt/arriveBy
+        "503":
+          description: Routing engine UNAVAILABLE
+  /v1/vehicles:
+    get:
+      summary: Viewport vehicle positions from trusted local GTFS-RT
+      operationId: getVehiclePositionsInBbox
+      description: >
+        bbox is required as minLat,minLon,maxLat,maxLon. Returns only GPS markers
+        inside the box. Missing GPS means no marker. STALE feeds withhold markers.
+        A vehicle whose start_date does not match the agency service date is omitted.
+        A vehicle whose published trip does not operate that day is omitted.
+        Prefers loaded default-region vehicle feeds; otherwise falls back to other
+        loaded feeds, including the labelled Aurora demo. Live coverage is not claimed.
+      parameters:
+        - name: bbox
+          in: query
+          required: true
+          schema: { type: string }
+          description: minLat,minLon,maxLat,maxLon
+        - name: routeId
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string }
+      responses:
+        "200":
+          description: GPS vehicle markers inside the bbox with freshness and notes
+        "400":
+          description: Missing or invalid bbox
+  /v1/vehicles/{providerId}/{feedId}:
+    get:
+      summary: Vehicle positions from trusted local GTFS-RT
+      operationId: getVehiclePositions
+      description: >
+        Returns only entities that include GPS coordinates. Missing position means
+        no marker (never invented). STALE feeds yield an empty list. A vehicle whose
+        start_date does not match the agency service date is omitted. A vehicle whose
+        published trip does not operate that day is omitted. Synthetic/local packs only;
+        live coverage is not claimed.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Vehicle positions with freshness and notes
+  /v1/disruptions:
+    get:
+      summary: Service disruptions from trusted local GTFS-RT alerts
+      operationId: getDisruptions
+      description: >
+        Aggregates loaded service-alerts feeds. Prefers loaded default-region alert
+        feeds; otherwise falls back to other loaded feeds, including the labelled
+        Aurora demo. An unloaded feed is UNKNOWN and unavailable, not all-clear.
+        STALE feeds withhold alerts. An alert whose active period does not include
+        the current time is omitted. Optional routeId and stopId filter informed entities.
+      parameters:
+        - name: routeId
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string }
+        - name: stopId
+          in: query
+          required: false # pragma: allowlist secret
+          schema: { type: string }
+      responses:
+        "200":
+          description: Disruptions with freshness, feed summaries, and notes
+  /v1/alerts/{providerId}/{feedId}:
+    get:
+      summary: Service alerts from trusted local GTFS-RT
+      operationId: getServiceAlerts
+      description: >
+        Local protobuf packs only. STALE feeds withhold alerts. An alert whose
+        active period does not include the current time is omitted. Live NTA polling
+        is disabled.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Service alerts with freshness and notes
   /actuator/health:
     get:
       summary: Health probe
       responses:
         "200":
           description: UP when process and readiness checks pass
+
+components:
+  schemas:
+    StopDeparturesResponse:
+      type: object
+      required: [stopId, stopName, serviceDate, timeZone, freshness, departures]
+      properties:
+        stopId: { type: string }
+        stopName: { type: string }
+        serviceDate: { type: string, format: date }
+        timeZone: { type: string }
+        freshness: { type: string }
+        realtimeApplied: { type: boolean }
+        sourceTimestamp: { type: string, format: date-time, nullable: true }
+        receivedAt: { type: string, format: date-time, nullable: true }
+        departures:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduledDeparture"
+    ScheduledDeparture:
+      type: object
+      required: [tripId, routeId, departureTime, departureTimeSeconds, stopSequence, serviceId, freshness]
+      properties:
+        tripId: { type: string }
+        routeId: { type: string }
+        routeShortName: { type: string, nullable: true }
+        routeLongName: { type: string, nullable: true }
+        headsign: { type: string, nullable: true }
+        departureTime:
+          type: string
+          description: Estimated GTFS time when a fresh official delay applies; otherwise the published scheduled time. Hours may exceed 24.
+        scheduledDepartureTime:
+          type: string
+          nullable: true
+          description: Published scheduled GTFS time kept when a delay is applied.
+        delaySeconds:
+          type: integer
+          nullable: true
+          description: Official GTFS-RT delay in seconds. Null when no trusted delay is applied.
+        plannedDepartureAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Planned schedule instant. GTFS hours beyond 24:00 roll to the next local day.
+        estimatedDepartureAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Official estimated instant when a trusted delay applies. Null when no estimate exists.
+        freshness: { type: string }
+        provenance: { type: string, nullable: true }
+        serviceDate:
+          type: string
+          format: date
+          nullable: true
+          description: GTFS service date for this departure. Overnight rows keep the previous service date after midnight.

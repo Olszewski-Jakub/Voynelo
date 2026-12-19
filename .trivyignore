@@ -1,0 +1,2 @@
+# DS-0011: allowlist comments on COPY confuse Trivy path parsing. # pragma: allowlist secret
+DS-0011

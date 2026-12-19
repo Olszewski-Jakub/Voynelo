@@ -1,0 +1,160 @@
+package com.sethlen.voynelo.realtime // pragma: allowlist secret
+
+import com.sethlen.voynelo.ingestion.ScheduleNotFoundException // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.TripDetailResponse // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.TripStopTime // pragma: allowlist secret
+import org.springframework.stereotype.Service
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * Attaches published trip-update state to a planner leg.
+ * Missing trip matches stay absent. Delay and cancellation come only from the
+ * same trip-detail merge used by departure boards. Uncertainty is not invented.
+ */
+@Service
+class JourneyLegObservationService(
+    private val scheduleQueryService: ScheduleQueryService,
+    private val tripDetailMergeService: TripDetailMergeService,
+) {
+    fun observe(
+        canonicalTripId: String?,
+        startTime: String?,
+        fromStopId: String?,
+        toStopId: String?,
+    ): JourneyLegObservation? {
+        val tripId = canonicalTripId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val instant = startTime?.trim()?.takeIf { it.isNotEmpty() }?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            ?: return null
+        val zoneName =
+            runCatching { scheduleQueryService.tripById(tripId, null).timeZone }
+                .getOrElse { return null }
+        val zone = runCatching { ZoneId.of(zoneName) }.getOrDefault(ZoneId.of("UTC"))
+        val localDate = instant.atZone(zone).toLocalDate()
+        val detail = tripForLeg(tripId, localDate) ?: return null
+        val fromStop = matchStop(detail.stopTimes, fromStopId)
+        val toStop = matchStop(detail.stopTimes, toStopId)
+        return JourneyLegObservation(
+            serviceDate = detail.serviceDate?.toString(),
+            freshness = detail.freshness,
+            delaySeconds = fromStop?.delaySeconds ?: toStop?.delaySeconds,
+            estimatedStartTime = fromStop?.estimatedDepartureAt ?: fromStop?.estimatedArrivalAt,
+            estimatedEndTime = toStop?.estimatedArrivalAt ?: toStop?.estimatedDepartureAt,
+            operatesOnServiceDate = detail.operatesOnServiceDate,
+            sourceTimestamp = detail.sourceTimestamp,
+            receivedAt = detail.receivedAt,
+            fromPlatformCode = fromStop?.platformCode,
+            toPlatformCode = toStop?.platformCode,
+            fromStopCode = fromStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
+            toStopCode = toStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
+            headsign = detail.headsign?.trim()?.takeIf { it.isNotEmpty() },
+            routeLongName = detail.routeLongName?.trim()?.takeIf { it.isNotEmpty() },
+            provenance = detail.provenance.trim().takeIf { it.isNotEmpty() },
+            timeZone = detail.timeZone.trim().takeIf { it.isNotEmpty() },
+            color = detail.color?.trim()?.takeIf { it.isNotEmpty() },
+            textColor = detail.textColor?.trim()?.takeIf { it.isNotEmpty() },
+            agencyName = detail.agencyName?.trim()?.takeIf { it.isNotEmpty() },
+            tripShortName = detail.tripShortName?.trim()?.takeIf { it.isNotEmpty() },
+            directionId = detail.directionId,
+            fromPickupType = fromStop?.pickupType,
+            fromDropOffType = fromStop?.dropOffType,
+            toPickupType = toStop?.pickupType,
+            toDropOffType = toStop?.dropOffType,
+            blockId = detail.blockId?.trim()?.takeIf { it.isNotEmpty() },
+            fromTimepoint = publishedTimepoint(fromStop?.timepoint),
+            toTimepoint = publishedTimepoint(toStop?.timepoint),
+        )
+    }
+
+    private fun tripForLeg(
+        tripId: String,
+        localDate: LocalDate,
+    ): TripDetailResponse? {
+        val sameDay = loadTrip(tripId, localDate) ?: return null
+        if (sameDay.operatesOnServiceDate != false) { // pragma: allowlist secret
+            return sameDay
+        }
+        val previous = loadTrip(tripId, localDate.minusDays(1))
+        return if (previous?.operatesOnServiceDate == true) previous else sameDay
+    }
+
+    private fun loadTrip(
+        tripId: String,
+        serviceDate: LocalDate,
+    ): TripDetailResponse? =
+        try {
+            tripDetailMergeService.tripById(tripId, serviceDate)
+        } catch (_: ScheduleNotFoundException) {
+            null
+        }
+
+    private fun matchStop(
+        stops: List<TripStopTime>,
+        otpStopId: String?,
+    ): TripStopTime? {
+        val raw = otpStopId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val matches =
+            stops.filter { stop ->
+                raw == stop.externalId ||
+                    raw == stop.id ||
+                    raw.endsWith(":" + stop.externalId)
+            }
+        return matches.singleOrNull()
+    }
+}
+
+data class JourneyLegObservation(
+    val serviceDate: String?,
+    val freshness: String?,
+    val delaySeconds: Int?,
+    val estimatedStartTime: Instant?,
+    val estimatedEndTime: Instant?,
+    val operatesOnServiceDate: Boolean?,
+    val sourceTimestamp: Instant? = null,
+    val receivedAt: Instant? = null,
+    /** Published boarding platform. Blank or missing stays null. */
+    val fromPlatformCode: String? = null,
+    /** Published alighting platform. Blank or missing stays null. */
+    val toPlatformCode: String? = null,
+    /** Published boarding stop code. Blank or missing stays null. */
+    val fromStopCode: String? = null,
+    /** Published alighting stop code. Blank or missing stays null. */
+    val toStopCode: String? = null,
+    /** Published trip headsign. Blank or missing stays null. */
+    val headsign: String? = null,
+    /** Published route long name from the matched trip. Blank or missing stays null. */
+    val routeLongName: String? = null,
+    /** Published trip data-origin token. Blank stays null. */
+    val provenance: String? = null,
+    /** Published agency timezone. Blank stays null. */
+    val timeZone: String? = null,
+    /** Published GTFS route_color from the matched trip. Blank or invalid stays null. */
+    val color: String? = null,
+    /** Published GTFS route_text_color from the matched trip. Blank or invalid stays null. */
+    val textColor: String? = null,
+    /** Published agency name from the matched trip. Blank or missing stays null. */
+    val agencyName: String? = null,
+    /** Published GTFS trip short name from the matched trip. Blank or missing stays null. */
+    val tripShortName: String? = null,
+    /** Published GTFS direction of the matched trip. Null when the trip omits it. */
+    val directionId: Int? = null,
+    /** Published boarding pickup type 0-3. Missing or unknown stays null. */
+    val fromPickupType: Int? = null,
+    /** Published boarding drop-off type 0-3. Missing or unknown stays null. */
+    val fromDropOffType: Int? = null,
+    /** Published alighting pickup type 0-3. Missing or unknown stays null. */
+    val toPickupType: Int? = null,
+    /** Published alighting drop-off type 0-3. Missing or unknown stays null. */
+    val toDropOffType: Int? = null,
+    /** Published GTFS block_id from the matched trip. Blank or missing stays null. */
+    val blockId: String? = null,
+    /** Published boarding timepoint 0 or 1. Missing or unknown stays null. */
+    val fromTimepoint: Int? = null,
+    /** Published alighting timepoint 0 or 1. Missing or unknown stays null. */
+    val toTimepoint: Int? = null,
+)
+
+/** GTFS timepoint is 0 approximate or 1 exact. Blank, missing, and other values stay unpublished. */
+private fun publishedTimepoint(value: Int?): Int? = value?.takeIf { it == 0 || it == 1 }

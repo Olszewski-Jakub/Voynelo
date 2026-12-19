@@ -4,6 +4,7 @@ import com.sethlen.voynelo.TestSupport // pragma: allowlist secret
 import com.sethlen.voynelo.TestSupport.registerDatasource // pragma: allowlist secret
 import com.sethlen.voynelo.TestSupport.registerRegionConfig // pragma: allowlist secret
 import org.hamcrest.Matchers.hasItem
+import org.hamcrest.Matchers.hasSize
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
@@ -39,7 +40,22 @@ class CoverageAndCapabilitiesIT {
     }
 
     @Test
-    fun `capabilities are honest for phase 0`() {
+    fun `coverage includes attribution and licence metadata`() {
+        mockMvc
+            .get("/v1/coverage") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.regions[?(@.id=='ie')].attributions") { exists() }
+                jsonPath("$.regions[?(@.id=='ie')].providers[0].attribution") { exists() }
+                jsonPath("$.regions[?(@.id=='ie')].providers[0].licenseStatus") { exists() }
+                jsonPath("$.regions[?(@.id=='ie')].providers[0].liveFeedsVerified") { value(hasItem(false)) } // pragma: allowlist secret
+                jsonPath("$.notes") { value(hasSize<Any>(3)) }
+            }
+    }
+
+    @Test
+    fun `capabilities are honest for schedule phase`() {
         mockMvc
             .get("/v1/capabilities") {
                 param("region", "ie")
@@ -47,7 +63,14 @@ class CoverageAndCapabilitiesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.implemented") { value(hasItem("coverage")) }
-                jsonPath("$.planned") { value(hasItem("journey_planning")) }
+                jsonPath("$.implemented") { value(hasItem("nearby_stops")) }
+                jsonPath("$.implemented") { value(hasItem("search")) }
+                jsonPath("$.implemented") { value(hasItem("departures")) }
+                jsonPath("$.implemented") { value(hasItem("journey_planning")) }
+                jsonPath("$.implemented") { value(hasItem("live_vehicles")) }
+                jsonPath("$.implemented") { value(hasItem("disruptions")) }
+                jsonPath("$.attributions") { exists() }
+                jsonPath("$.licenseStatuses") { exists() }
             }
     }
 
@@ -65,10 +88,17 @@ class CoverageAndCapabilitiesIT {
     }
 
     @Test
-    fun `health endpoint is up`() {
+    fun `health endpoint is up when live polling disabled`() {
         mockMvc.get("/actuator/health").andExpect {
             status { isOk() }
             jsonPath("$.status") { value("UP") }
+        }
+    }
+
+    @Test
+    fun `feed health details are hidden by default`() {
+        mockMvc.get("/v1/internal/feed-health").andExpect {
+            status { isNotFound() }
         }
     }
 

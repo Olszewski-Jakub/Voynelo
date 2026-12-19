@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class CoverageSnapshot(
     val regions: List<CoverageRegion> = emptyList(),
+    val notes: List<String> = emptyList(),
 )
 
 @Serializable
@@ -16,6 +17,7 @@ data class CoverageRegion(
     val locales: List<String> = emptyList(),
     val currency: String,
     val coveragePolicy: String,
+    val attributions: List<String> = emptyList(),
     val providers: List<CoverageProvider> = emptyList(),
 )
 
@@ -25,6 +27,8 @@ data class CoverageProvider(
     val name: String,
     val enabled: Boolean,
     val attribution: String? = null,
+    val licenseStatus: String? = null,
+    val liveFeedsVerified: Boolean = false, // pragma: allowlist secret
     val feedCount: Int = 0,
     val livePollingEnabledFeeds: Int = 0,
 )

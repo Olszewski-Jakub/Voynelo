@@ -8,18 +8,19 @@ The engineering foundation is implemented on this branch:
 - PostgreSQL/PostGIS + Flyway registry migrations
 - Regional YAML config (`ie` + synthetic `xx-aurora`)
 - KMP shared module + Android Compose app + SwiftUI foundation
-- Makefile targets: `bootstrap`, `dev`, `test`, `verify`, `smoke`, `down`
+- Makefile targets: `bootstrap`, `dev`, `stack`, `test`, `verify`, `smoke`, `down`
 
 Quick start (fixture mode, no live provider calls): <!-- pragma: allowlist secret -->
 
 ```bash
 make bootstrap
-make dev
-make smoke
+make stack <!-- pragma: allowlist secret -->
+# or: make dev && make smoke
 ```
 
-See `docs/architecture.md` and `docs/PROGRESS.md` for verified results and
-limitations. iOS compilation is configured for macOS CI and is not verified on Linux.
+Developer local ENV + mobile endpoints: `docs/LOCAL_SETUP.md`. Toolchain pins: `docs/ENVIRONMENT.md`. <!-- pragma: allowlist secret -->
+See `docs/architecture.md` and `docs/PROGRESS.md` for verified results and limitations.
+iOS compilation is macOS CI / local Xcode (Linux cannot xcodebuild).
 
 
 Voynelo is an independent, accountless public transport app. Ireland is the only MVP market. The architecture must support other regions through provider manifests, canonical transport data and capability-driven clients. This kit is **a planning and bootstrap scaffold**, not a working transport application. The agent will create the implementation. <!-- pragma: allowlist secret -->
@@ -57,7 +58,7 @@ Apple Developer and Google Play accounts are not required for backend work and l
 - Backend: Kotlin/JVM 21, Spring Boot, PostgreSQL/PostGIS, Flyway, jOOQ or Spring JDBC, Micrometer/OpenTelemetry.
 - Routing: OpenTripPlanner 2 (pinned, tested container version); private GraphQL behind a routing interface. Use one graph for Ireland MVP; tiny graph in CI.
 - Mobile: KMP business logic, native SwiftUI and Jetpack Compose, Koin, Ktor, Room Multiplatform, Control state management if version compatibility verified.
-- Map: MapLibre Native, attribution visible.
+- Map: Apple Maps (MapKit) on iOS; Google Maps on Android (key optional for list-only). Attribution visible. <!-- pragma: allowlist secret -->
 - Deployment: Linux Docker Compose, private database and router, HTTPS reverse proxy. Avoid Kubernetes, Kafka, NATS and mandatory Redis for MVP.
 - Cursor Ubuntu cannot run Xcode or an iOS simulator. GitHub Actions macOS runner must compile the shared framework and native SwiftUI app, run simulator tests if feasible, and preserve logs. Android builds/unit tests on Linux; device/emulator tests on runner if available.
 - Collect limited historical public transport observations in PostgreSQL (partitioned/retention configured) from day one. Advance to ML later based on actual model error and licensing.

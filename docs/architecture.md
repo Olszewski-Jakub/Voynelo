@@ -61,7 +61,7 @@ Kotlin Multiplatform shared module (`mobile/shared`) with:
 
 - Ktor networking, Koin DI, Kotlin Serialization
 - Control (`at.florianschuster.control`) for coverage state
-- Room entity foundation + in-memory favourites store for Phase 0
+- Room favourites + schedule cache (Android `favouritesDatabaseBuilder(context)`; iOS `favouritesDatabaseBuilder()` via `SharedSdkIos` / `DeviceFavouritesStore`) — local-only, no server sync
 - Native Android (`com.sethlen.voynelo`) Jetpack Compose UI <!-- pragma: allowlist secret -->
 - Native iOS (`com.sethlen.voynelo`) SwiftUI foundation <!-- pragma: allowlist secret -->
 

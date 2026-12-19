@@ -7,6 +7,8 @@ echo "==> Backend check"
 (cd backend && ./gradlew check --no-daemon)
 echo "==> Mobile shared tests + Android debug APK"
 (cd mobile && ./gradlew :shared:testDebugUnitTest :androidApp:assembleDebug --no-daemon)
+echo "==> English string catalogs"
+bash scripts/check-string-catalogs.sh
 echo "==> verify-dev-environment (toolchain)"
 bash scripts/verify-dev-environment.sh
 echo "Verify complete."

@@ -1,0 +1,297 @@
+import SwiftUI
+
+struct SearchScreen: View {
+    @State private var query = ""
+    @State private var phase: LoadPhase<SearchResponse>? = nil
+    @State private var searchTask: Task<Void, Never>?
+    @State private var loadingMore = false // pragma: allowlist secret
+    @State private var searchSource: ScheduleProvenance = .network
+    @State private var searchFetchedAtEpochMs: Int64 = 0
+    @State private var searchTimeZone: String?
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                DemoBannerView()
+                searchField
+                results
+            }
+            .navigationTitle(L10n.t("tab_search"))
+            .navigationDestination(for: SearchStopHit.self) { stop in
+                StopDetailScreen(stopId: stop.id, stopName: stop.name)
+            }
+            .navigationDestination(for: SearchRouteHit.self) { route in
+                RouteDetailScreen(routeId: route.id, titleHint: route.shortName ?? route.longName)
+            }
+        }
+    }
+
+    private var searchField: some View {
+        HStack {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            TextField(L10n.t("search_ios_field"), text: $query)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit { Task { await runSearch(immediate: true) } }
+                .accessibilityLabel(L10n.t("search_ios_a11y"))
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                    phase = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityLabel(L10n.t("search_clear"))
+            }
+        }
+        .padding(12)
+        .voyneloGlass(in: RoundedRectangle(cornerRadius: 10, style: .continuous), interactive: true) // pragma: allowlist secret
+        .padding()
+        .onChange(of: query) { _, _ in
+            Task { await runSearch(immediate: false) } // pragma: allowlist secret
+        }
+    }
+
+    @ViewBuilder
+    private var results: some View {
+        switch phase {
+        case nil:
+            EmptyStateView(
+                title: L10n.t("search_ios_idle_title"),
+                detail: L10n.t("search_ios_idle_detail")
+            )
+        case .loading:
+            LoadingView(message: L10n.t("search_loading"))
+        case .empty(let title, let detail):
+            VStack(spacing: 8) {
+                if searchSource.isFromCache {
+                    ScheduleProvenanceBannerView(source: searchSource, surface: .search)
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: searchTimeZone))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal)
+                }
+                EmptyStateView(title: title, detail: detail)
+            }
+        case .offline(let message):
+            OfflineStateView(message: message) {
+                Task { await runSearch(immediate: true) }
+            }
+        case .error(let message):
+            ErrorStateView(message: message) {
+                Task { await runSearch(immediate: true) }
+            }
+        case .content(let response):
+            List {
+                if searchSource.isFromCache {
+                    ScheduleProvenanceBannerView(source: searchSource, surface: .search)
+                        .listRowBackground(Color.clear)
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: searchTimeZone))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+                let providerIds = response.stops.map(\.providerId) + response.routes.map(\.providerId)
+                if let note = ScheduleHonesty.scheduleSourceNote(providerIds) {
+                    Text(localizedKnownCopy(note))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+                if response.stopsTruncated == true {
+                    Text(L10n.t("search_stops_truncated"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+                if response.routesTruncated == true {
+                    Text(L10n.t("search_routes_truncated"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+                if response.stopsTruncated == true || response.routesTruncated == true {
+                    Button(loadingMore ? L10n.t("search_loading") : L10n.t("search_load_more")) {
+                        Task { await loadMore(response) }
+                    }
+                    .disabled(loadingMore)
+                }
+                if !response.stops.isEmpty {
+                    Section(L10n.t("section_stops")) {
+                        ForEach(response.stops) { stop in
+                            NavigationLink(value: stop) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(stop.name).font(.headline)
+                                    if let code = publishedStopCodeLabel(stop.stopCode) {
+                                        Text(code)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let platform = publishedPlatformLabel(stop.platformCode) {
+                                        Text(platform)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                        Text(L10n.format("timezone_value", timeZone))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Text(stop.id)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+                            .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))
+                            .accessibilityHint(L10n.t("opens_departures"))
+                        }
+                    }
+                }
+                if !response.routes.isEmpty {
+                    Section(L10n.t("section_routes")) {
+                        ForEach(response.routes) { route in
+                            NavigationLink(value: route) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    RouteBadge(label: route.shortName ?? route.longName ?? route.id, color: route.color, textColor: route.textColor)
+                                    Text(routeTitle(route)).font(.headline)
+                                    Text(route.id)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                    Text(route.mode ?? L10n.t("mode_unknown"))
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                    if let agencyName = publishedAgencyName(route.agencyName) {
+                                        Text(agencyName)
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let timeZone = route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                        Text(L10n.format("timezone_value", timeZone))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                            .accessibilityLabel(L10n.format("search_route_mode_a11y", routeTitle(route), route.mode ?? L10n.t("mode_unknown_lower")))
+                            .accessibilityHint(L10n.t("opens_route_detail"))
+                        }
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+        }
+    }
+
+    private func routeTitle(_ route: SearchRouteHit) -> String {
+        if let short = route.shortName, let long = route.longName {
+            return "\(short) · \(long)"
+        }
+        return route.shortName ?? route.longName ?? route.id
+    }
+
+    @MainActor
+    private func runSearch(immediate: Bool) async {
+        searchTask?.cancel()
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2 else {
+            searchSource = .network
+            searchFetchedAtEpochMs = 0
+            searchTimeZone = nil
+            phase = trimmed.isEmpty ? nil : .empty(
+                title: L10n.t("search_keep_typing"),
+                detail: L10n.t("search_min_chars")
+            )
+            return
+        }
+        let task = Task {
+            if !immediate {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+            }
+            guard !Task.isCancelled else { return }
+            await MainActor.run { phase = .loading }
+            do {
+                let fetch = try await ScheduleService.shared.search(query: trimmed)
+                let response = fetch.data
+                guard !Task.isCancelled else { return }
+                await MainActor.run {
+                    searchSource = fetch.source
+                    searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
+                    searchTimeZone = searchCacheTimeZone(response)
+                    if response.stops.isEmpty && response.routes.isEmpty {
+                        phase = .empty(
+                            title: L10n.t("search_no_matches"),
+                            detail: L10n.format("search_ios_empty_body", trimmed)
+                        )
+                    } else {
+                        phase = .content(response)
+                    }
+                }
+            } catch is CancellationError {
+                return
+            } catch let error as ApiClientError where error.isOffline {
+                await MainActor.run { phase = .offline(error.localizedDescription) }
+            } catch {
+                await MainActor.run { phase = .error(error.localizedDescription) }
+            }
+        }
+        searchTask = task
+        await task.value
+    }
+
+    @MainActor
+    private func loadMore(_ current: SearchResponse) async {
+        guard !loadingMore else { return }
+        let stopsTruncated = current.stopsTruncated == true
+        let routesTruncated = current.routesTruncated == true
+        guard stopsTruncated || routesTruncated else { return }
+        let stopOffset = current.stops.count
+        let routeOffset = current.routes.count
+        guard stopOffset <= 10_000, routeOffset <= 10_000 else { return }
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        loadingMore = true
+        defer { loadingMore = false } // pragma: allowlist secret
+        do {
+            let fetch = try await ScheduleService.shared.search(
+                query: trimmed,
+                stopOffset: stopOffset,
+                routeOffset: routeOffset
+            )
+            let page = fetch.data
+            guard query.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed else { return }
+            if fetch.source.isFromCache {
+                searchSource = fetch.source
+                if searchFetchedAtEpochMs == 0 {
+                    searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
+                }
+            }
+            var stops = current.stops
+            var routes = current.routes
+            if stopsTruncated {
+                let seen = Set(stops.map(\.id))
+                stops.append(contentsOf: page.stops.filter { !seen.contains($0.id) })
+            }
+            if routesTruncated {
+                let seen = Set(routes.map(\.id))
+                routes.append(contentsOf: page.routes.filter { !seen.contains($0.id) })
+            }
+            let merged =
+                SearchResponse(
+                    query: current.query,
+                    stops: stops,
+                    routes: routes,
+                    stopsTruncated: stopsTruncated && page.stopsTruncated == true,
+                    routesTruncated: routesTruncated && page.routesTruncated == true
+                )
+            searchTimeZone = searchCacheTimeZone(merged)
+            phase = .content(merged)
+        } catch {
+            phase = .content(current)
+        }
+    }
+}

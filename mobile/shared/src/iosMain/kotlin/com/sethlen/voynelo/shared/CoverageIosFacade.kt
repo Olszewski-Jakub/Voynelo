@@ -1,8 +1,12 @@
 package com.sethlen.voynelo.shared // pragma: allowlist secret
 
+import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingHttpDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingNetworkDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.userFacingParseDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.CoverageRegion // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
-import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,16 +27,20 @@ class CoverageIosFacade {
                 .onSuccess { snapshot -> callback(snapshot.regions, null) }
                 .onFailure { throwable ->
                     val message =
-                        (throwable as? RepositoryException)?.error?.let { err ->
-                            when (err) {
-                                is com.sethlen.voynelo.shared.domain.AppError.Network -> err.message // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Http -> "HTTP ${err.status}" // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Serialization -> err.message // pragma: allowlist secret
-                                is com.sethlen.voynelo.shared.domain.AppError.Unknown -> err.message // pragma: allowlist secret
-                            }
-                        } ?: (throwable.message ?: "Coverage request failed")
+                        (throwable as? RepositoryException)?.error?.toUserMessage()
+                            ?: "Network failure"
                     callback(null, Exception(message))
                 }
         }
     }
 }
+
+private fun AppError.toUserMessage(): String =
+    when (this) {
+        is AppError.Network -> userFacingNetworkDetail(message)
+        is AppError.Http -> "HTTP $status: ${userFacingHttpDetail(message)}"
+        is AppError.Serialization -> userFacingParseDetail(message)
+        is AppError.NotFound -> userFacingHttpDetail(message)
+        is AppError.Offline -> userFacingNetworkDetail(message)
+        is AppError.Unknown -> userFacingHttpDetail(message)
+    }

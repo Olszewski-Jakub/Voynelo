@@ -1,0 +1,766 @@
+package com.sethlen.voynelo.shared.domain // pragma: allowlist secret
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class NearbyStopsResponse(
+    val lat: Double,
+    val lon: Double,
+    val radiusM: Int,
+    val stops: List<NearbyStop> = emptyList(),
+)
+
+@Serializable
+data class NearbyStop(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val distanceM: Double,
+    val providerId: String,
+    val feedId: String,
+    val platformCode: String? = null,
+    val stopCode: String? = null,
+    val timeZone: String? = null,
+    val nextDeparture: NearbyNextDeparture? = null,
+)
+
+@Serializable
+data class NearbyNextDeparture(
+    val tripId: String,
+    val routeId: String,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val headsign: String? = null,
+    val departureTime: String,
+    val departureTimeSeconds: Int,
+    val freshness: String,
+    val serviceDate: String,
+    val timeZone: String,
+    val minutesUntil: Int,
+    val delaySeconds: Int? = null,
+    val provenance: String? = null,
+    val plannedDepartureAt: String? = null,
+    val estimatedDepartureAt: String? = null,
+    val mode: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val platformCode: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
+    val agencyName: String? = null,
+    val tripShortName: String? = null,
+    val pickupType: Int? = null,
+    val dropOffType: Int? = null,
+    val stopHeadsign: String? = null,
+    val directionId: Int? = null,
+    val blockId: String? = null,
+    val timepoint: Int? = null,
+)
+
+/** Honest nearby-row copy for the next published departure. */
+fun nearbyNextDepartureLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String {
+    val next = stop.nextDeparture ?: return copy.noRemainingDeparture
+    val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
+    val mode = next.mode?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+    val headsign =
+        (next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() })
+            ?.let { " · $it" }
+            .orEmpty()
+    val countdown =
+        when {
+            next.minutesUntil <= 0 -> copy.due
+            next.minutesUntil == 1 -> copy.inOneMinute
+            else -> copy.inMinutes(next.minutesUntil)
+        }
+    if (next.freshness.equals("CANCELLED", ignoreCase = true)) {
+        return "$route$mode$headsign · ${copy.cancelledWord} · ${next.departureTime} · ${copy.cancelledStatus}"
+    }
+    val delay = departureDelayLabel(next.delaySeconds, copy)?.let { " · $it" }.orEmpty()
+    return "$route$mode$headsign · $countdown · ${next.departureTime}$delay · ${next.freshness}"
+}
+
+/** Official delay copy. Null or zero delay stays absent; never invented. */
+fun departureDelayLabel(
+    delaySeconds: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? {
+    val delay = delaySeconds ?: return null
+    if (delay == 0) return null
+    val abs = kotlin.math.abs(delay)
+    val minutes = abs / 60
+    val seconds = abs % 60
+    val magnitude =
+        when {
+            minutes > 0 && seconds == 0 -> if (minutes == 1) copy.delayOneMinute else copy.delayMinutes(minutes)
+            minutes > 0 -> copy.delayMinutesSeconds(minutes, seconds)
+            else -> copy.delaySeconds(seconds)
+        }
+    return if (delay > 0) "+$magnitude" else "-$magnitude"
+}
+
+/** Board time plus published scheduled time and delay when the API reports them. */
+fun departureBoardTimeLabel(
+    departureTime: String,
+    scheduledDepartureTime: String?,
+    delaySeconds: Int?,
+    freshness: String? = null,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String {
+    if (freshness.equals("CANCELLED", ignoreCase = true)) {
+        val scheduled = scheduledDepartureTime?.trim()?.takeIf { it.isNotEmpty() } ?: departureTime
+        return copy.cancelledScheduled(scheduled)
+    }
+    val scheduled = scheduledDepartureTime?.trim()?.takeIf { it.isNotEmpty() }
+    val delay = departureDelayLabel(delaySeconds, copy)
+    return when {
+        scheduled != null && scheduled != departureTime && delay != null ->
+            "$departureTime · ${copy.scheduled(scheduled)} · $delay"
+        scheduled != null && scheduled != departureTime ->
+            "$departureTime · ${copy.scheduled(scheduled)}"
+        delay != null -> "$departureTime · $delay"
+        else -> departureTime
+    }
+}
+
+/** Planned and estimated ISO instants when the API reports them. Missing estimates stay absent. */
+fun departureInstantCaption(
+    plannedDepartureAt: String?,
+    estimatedDepartureAt: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? {
+    val planned = plannedDepartureAt?.trim()?.takeIf { it.isNotEmpty() }
+    val estimated = estimatedDepartureAt?.trim()?.takeIf { it.isNotEmpty() }
+    return when {
+        planned != null && estimated != null -> copy.plannedEstimated(planned, estimated)
+        planned != null -> copy.planned(planned)
+        estimated != null -> copy.estimated(estimated)
+        else -> null
+    }
+}
+
+/** Published platform label. Blank or missing platform stays absent. */
+fun nearbyPlatformLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedPlatformLabel(stop.nextDeparture?.platformCode ?: stop.platformCode, copy)
+
+/** Published agency timezone. Blank or missing timezone stays absent. */
+fun nearbyTimeZoneLabel(stop: NearbyStop): String? =
+    (stop.timeZone ?: stop.nextDeparture?.timeZone)?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Published route long name. Blank or missing name stays absent. */
+fun publishedRouteLongName(name: String?): String? =
+    name?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Published nearby next-departure route long name. Blank or missing stays absent. */
+fun nearbyRouteLongNameLabel(stop: NearbyStop): String? =
+    publishedRouteLongName(stop.nextDeparture?.routeLongName)
+
+/** Published nearby next-departure agency name. Blank or missing stays absent. */
+fun nearbyAgencyNameLabel(stop: NearbyStop): String? =
+    publishedAgencyName(stop.nextDeparture?.agencyName)
+
+/** Published stop code label. Blank or missing code stays absent. */
+fun publishedStopCodeLabel(
+    stopCode: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = stopCode?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.stopCode(it) }
+
+/** Published agency name. Blank or missing stays absent. */
+fun publishedAgencyName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Published GTFS trip short name. Blank or missing stays absent. */
+fun publishedTripShortName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Published GTFS block id. Blank or missing stays absent. */
+fun publishedBlockId(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+/** Block label. Blank or missing stays absent. */
+fun publishedBlockIdLabel(
+    raw: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedBlockId(raw)?.let(copy.blockId)
+
+/** Approximate only when the published GTFS timepoint is 0. Exact, blank, and unknown stay unmarked. */
+fun publishedApproximateTimepointLabel(
+    timepoint: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = if (timepoint == 0) copy.timepointApproximate else null
+
+/** Published nearby next-departure block id. Blank or missing stays absent. */
+fun nearbyBlockIdLabel(stop: NearbyStop): String? =
+    publishedBlockId(stop.nextDeparture?.blockId)
+
+/** Nearby approximate timepoint. Exact or missing stays absent. */
+fun nearbyApproximateTimepointLabel(
+    stop: NearbyStop,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedApproximateTimepointLabel(stop.nextDeparture?.timepoint, copy)
+
+/** Published stop headsign. Blank or missing stays absent. */
+fun publishedStopHeadsignLabel(
+    stopHeadsign: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = stopHeadsign?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.stopHeadsign(it) }
+
+/**
+ * Restricted GTFS pickup. Regular pickup 0 and missing or unknown values stay absent
+ * so a stop sequence does not invent a boarding rule.
+ */
+fun publishedPickupLabel(
+    pickupType: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? =
+    when (pickupType) {
+        1 -> copy.pickupNone
+        2 -> copy.pickupPhone
+        3 -> copy.pickupCoordinate
+        else -> null
+    }
+
+/**
+ * Restricted GTFS drop-off. Regular drop-off 0 and missing or unknown values stay absent
+ * so a stop sequence does not invent an alighting rule.
+ */
+fun publishedDropOffLabel(
+    dropOffType: Int?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? =
+    when (dropOffType) {
+        1 -> copy.dropOffNone
+        2 -> copy.dropOffPhone
+        3 -> copy.dropOffCoordinate
+        else -> null
+    }
+
+/** Published nearby next-departure trip short name. Blank or missing stays absent. */
+fun nearbyTripShortNameLabel(stop: NearbyStop): String? =
+    publishedTripShortName(stop.nextDeparture?.tripShortName)
+
+/** Published platform label. Blank or missing platform stays absent. */
+fun publishedPlatformLabel(
+    platformCode: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = platformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.platform(it) }
+
+/** Published data-origin token. Blank or missing provenance stays absent. */
+fun publishedProvenanceLabel(
+    provenance: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = provenance?.trim()?.takeIf { it.isNotEmpty() }?.let { copy.provenance(it) }
+
+@Serializable
+data class StopDetail(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val stopCode: String? = null,
+    val platformCode: String? = null,
+    val description: String? = null,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val locationType: Int = 0,
+    val parentStation: String? = null,
+    val providerId: String,
+    val feedId: String,
+    val timeZone: String? = null,
+    val routes: List<StopRouteHit> = emptyList(),
+    val routesTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class StopRouteHit(
+    val id: String,
+    val shortName: String? = null,
+    val longName: String? = null,
+    val routeType: Int,
+    val mode: String? = null,
+    val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
+    val agencyName: String? = null,
+)
+
+@Serializable
+data class SearchResponse(
+    val query: String,
+    val stops: List<SearchStopHit> = emptyList(),
+    val routes: List<SearchRouteHit> = emptyList(),
+    val stopsTruncated: Boolean = false, // pragma: allowlist secret
+    val routesTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+/**
+ * Shared published timezone for a search page.
+ * Mixed or missing timezones stay absent so the cache timestamp does not invent one zone.
+ */
+fun searchCacheTimeZone(response: SearchResponse): String? =
+    publishedSearchTimeZone(response.stops.map { it.timeZone } + response.routes.map { it.timeZone })
+
+fun searchCacheTimeZone(stops: List<SearchStopHit>): String? =
+    publishedSearchTimeZone(stops.map { it.timeZone })
+
+private fun publishedSearchTimeZone(zones: List<String?>): String? {
+    val published = zones.mapNotNull { it?.trim()?.takeIf { zone -> zone.isNotEmpty() } }.distinct()
+    return published.singleOrNull()
+}
+
+@Serializable
+data class SearchStopHit(
+    val id: String,
+    val name: String,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val providerId: String,
+    val feedId: String,
+    val platformCode: String? = null,
+    val stopCode: String? = null,
+    val timeZone: String? = null,
+)
+
+@Serializable
+data class SearchRouteHit(
+    val id: String,
+    val shortName: String? = null,
+    val longName: String? = null,
+    val routeType: Int,
+    val providerId: String,
+    val feedId: String,
+    val mode: String? = null,
+    val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
+    val agencyName: String? = null,
+)
+
+@Serializable
+data class RouteDetail(
+    val id: String,
+    val externalId: String,
+    val shortName: String? = null,
+    val longName: String? = null,
+    val description: String? = null,
+    val routeType: Int,
+    val mode: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
+    val agencyId: String? = null,
+    val agencyName: String? = null,
+    val providerId: String,
+    val feedId: String,
+    /** UUID string from the published snapshot. */
+    val snapshotId: String,
+    val serviceDate: String? = null,
+    val timeZone: String? = null,
+    val directions: List<RouteDirection> = emptyList(),
+    val directionsTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class RouteDirection(
+    val directionId: Int? = null,
+    val headsign: String? = null,
+    val tripId: String,
+    val canonicalTripId: String? = null,
+    val shapeId: String? = null,
+    val operatesOnServiceDate: Boolean? = null,
+    val stops: List<RouteStopCall> = emptyList(),
+    val stopsTruncated: Boolean = false, // pragma: allowlist secret
+    val shape: List<RouteShapePoint> = emptyList(),
+    val shapeTruncated: Boolean = false, // pragma: allowlist secret
+    val freshness: String? = null,
+    val provenance: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val realtimeApplied: Boolean? = null,
+    val realtimeStaleRejected: Boolean? = null,
+    val tripShortName: String? = null,
+    val blockId: String? = null,
+)
+
+@Serializable
+data class TripDetail(
+    val id: String,
+    val externalId: String,
+    val routeId: String,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val headsign: String? = null,
+    val tripShortName: String? = null,
+    val directionId: Int? = null,
+    val serviceId: String,
+    val shapeId: String? = null,
+    val providerId: String,
+    val feedId: String,
+    val snapshotId: String,
+    val timeZone: String,
+    val serviceDate: String? = null,
+    val operatesOnServiceDate: Boolean? = null,
+    val routeType: Int? = null,
+    val mode: String? = null,
+    val freshness: String = "SCHEDULED",
+    val provenance: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val realtimeApplied: Boolean = false, // pragma: allowlist secret
+    val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
+    val color: String? = null,
+    val textColor: String? = null,
+    val agencyId: String? = null,
+    val agencyName: String? = null,
+    val blockId: String? = null,
+    val stopTimes: List<TripStopTime> = emptyList(),
+    val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
+    val shape: List<RouteShapePoint> = emptyList(),
+    val shapeTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class TripStopTime(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val stopSequence: Int,
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
+    val departureTime: String? = null,
+    val departureTimeSeconds: Int? = null,
+    val plannedArrivalAt: String? = null,
+    val plannedDepartureAt: String? = null,
+    val delaySeconds: Int? = null,
+    val freshness: String? = null,
+    val provenance: String? = null,
+    val estimatedArrivalAt: String? = null,
+    val estimatedDepartureAt: String? = null,
+    val platformCode: String? = null,
+    val stopCode: String? = null,
+    val timeZone: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val stopHeadsign: String? = null,
+    val pickupType: Int? = null,
+    val dropOffType: Int? = null,
+    val timepoint: Int? = null,
+)
+
+@Serializable
+data class RouteStopCall(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val stopSequence: Int,
+    val platformCode: String? = null,
+    val stopCode: String? = null,
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
+    val departureTime: String? = null,
+    val departureTimeSeconds: Int? = null,
+    val plannedArrivalAt: String? = null,
+    val plannedDepartureAt: String? = null,
+    val timeZone: String? = null,
+    val delaySeconds: Int? = null,
+    val freshness: String? = null,
+    val provenance: String? = null,
+    val estimatedArrivalAt: String? = null,
+    val estimatedDepartureAt: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val stopHeadsign: String? = null,
+    val pickupType: Int? = null,
+    val dropOffType: Int? = null,
+    val timepoint: Int? = null,
+)
+
+@Serializable
+data class RouteShapePoint(
+    val lat: Double,
+    val lon: Double,
+    val sequence: Int,
+)
+
+@Serializable
+data class StopDeparturesResponse(
+    val stopId: String,
+    val stopName: String,
+    /** ISO local date (yyyy-MM-dd) in the agency timezone. */
+    val serviceDate: String,
+    val timeZone: String? = null,
+    val freshness: String,
+    val departures: List<ScheduledDeparture> = emptyList(),
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val platformCode: String? = null,
+    val stopCode: String? = null,
+)
+
+@Serializable
+data class ScheduledDeparture(
+    val tripId: String,
+    val routeId: String,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val headsign: String? = null,
+    /** GTFS wall-clock time; may be beyond 24:00 (e.g. 25:15:00). */
+    val departureTime: String,
+    val departureTimeSeconds: Int,
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
+    val stopSequence: Int,
+    val serviceId: String,
+    val freshness: String = "SCHEDULED",
+    val delaySeconds: Int? = null,
+    val scheduledDepartureTime: String? = null,
+    val scheduledDepartureTimeSeconds: Int? = null,
+    val provenance: String? = null,
+    val plannedDepartureAt: String? = null,
+    val estimatedDepartureAt: String? = null,
+    val mode: String? = null,
+    /** GTFS service date for this row. Null on older cached boards. */
+    val serviceDate: String? = null,
+    val stopId: String? = null,
+    val stopName: String? = null,
+    val platformCode: String? = null,
+    val stopCode: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
+    val agencyName: String? = null,
+    val tripShortName: String? = null,
+    val pickupType: Int? = null,
+    val dropOffType: Int? = null,
+    val stopHeadsign: String? = null,
+    val directionId: Int? = null,
+    val blockId: String? = null,
+    val timepoint: Int? = null,
+)
+
+@Serializable
+data class RouteDeparturesResponse(
+    val routeId: String,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val serviceDate: String,
+    val timeZone: String,
+    val freshness: String,
+    val departures: List<ScheduledDeparture> = emptyList(),
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+)
+
+/** Provenance for a schedule fetch (network vs last-fetched offline cache). */
+enum class ScheduleDataSource {
+    NETWORK,
+    /** Last-fetched offline cache still within the soft TTL. */
+    CACHE,
+    /**
+     * Last-fetched offline cache past the soft TTL but within the hard TTL.
+     * Payload is unmodified provider/synthetic data — never invented GPS or ETAs.
+     */
+    STALE,
+}
+
+data class ScheduleFetch<T>(
+    val data: T,
+    val source: ScheduleDataSource,
+    val fetchedAtEpochMs: Long,
+)
+
+data class NearbyQuery(
+    val lat: Double,
+    val lon: Double,
+    val radiusM: Int = DEFAULT_RADIUS_M,
+    val limit: Int = 50,
+) {
+    companion object {
+        /** Shared nearby search radius for Android and iOS. The API default remains 500 m. */
+        const val DEFAULT_RADIUS_M = 2000
+    }
+}
+
+data class DeparturesQuery(
+    val providerId: String,
+    val feedId: String,
+    val externalId: String,
+    val serviceDate: String? = null,
+    val afterSeconds: Int? = null,
+    val limit: Int = DEFAULT_LIMIT,
+    val offset: Int = 0,
+) {
+    val cacheKey: String
+        get() =
+            listOf(
+                providerId,
+                feedId,
+                externalId,
+                serviceDate.orEmpty(),
+                afterSeconds?.toString().orEmpty(),
+                limit.toString(),
+                offset.toString(),
+            ).joinToString("|")
+
+    companion object {
+        /** Mobile departure boards request the API page maximum. */
+        const val DEFAULT_LIMIT = 200
+        const val MAX_TIMETABLE_ROWS = 2000
+    }
+}
+
+/**
+ * Current-day boards show remaining departures only.
+ * A board for another service date stays a full-day timetable.
+ * GTFS seconds beyond 24:00 stay comparable to the agency local clock.
+ */
+fun remainingDepartures(
+    departures: List<ScheduledDeparture>,
+    boardServiceDate: String,
+    currentServiceDate: String,
+    afterSeconds: Int,
+): List<ScheduledDeparture> {
+    if (boardServiceDate != currentServiceDate) return departures
+    val previousServiceDate = previousIsoDate(currentServiceDate)
+    return departures.filter { departure ->
+        val rowDate = departure.serviceDate ?: boardServiceDate
+        when (rowDate) {
+            currentServiceDate -> departure.departureTimeSeconds >= afterSeconds
+            previousServiceDate -> departure.departureTimeSeconds >= 86_400 + afterSeconds
+            else -> true
+        }
+    }
+}
+
+private fun previousIsoDate(isoDate: String): String? {
+    val parts = isoDate.split("-")
+    if (parts.size != 3) return null
+    val year = parts[0].toIntOrNull() ?: return null
+    val month = parts[1].toIntOrNull() ?: return null
+    val day = parts[2].toIntOrNull() ?: return null
+    val previous = previousCivilDate(year, month, day)
+    return previous.first.toString().padStart(4, '0') + "-" +
+        previous.second.toString().padStart(2, '0') + "-" +
+        previous.third.toString().padStart(2, '0')
+}
+
+private fun previousCivilDate(
+    year: Int,
+    month: Int,
+    day: Int,
+): Triple<Int, Int, Int> {
+    if (day > 1) return Triple(year, month, day - 1)
+    if (month > 1) {
+        val previousMonth = month - 1
+        return Triple(year, previousMonth, daysInMonth(year, previousMonth))
+    }
+    return Triple(year - 1, 12, 31)
+}
+
+private fun daysInMonth(
+    year: Int,
+    month: Int,
+): Int =
+    when (month) {
+        1, 3, 5, 7, 8, 10, 12 -> 31
+        4, 6, 9, 11 -> 30
+        2 -> if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) 29 else 28
+        else -> 30
+    }
+
+/**
+ * Freshness for the rows still shown on a remaining-departure board.
+ * A stale source stays stale unless a remaining row is live. Cancellation
+ * applies only when every remaining row is cancelled.
+ */
+fun remainingBoardFreshness(
+    sourceFreshness: String,
+    remaining: List<ScheduledDeparture>,
+): String {
+    if (remaining.isEmpty()) return sourceFreshness
+    if (remaining.all { it.freshness.equals("CANCELLED", ignoreCase = true) }) return "CANCELLED"
+    if (sourceFreshness.equals("STALE", ignoreCase = true) &&
+        remaining.none { it.freshness.equals("LIVE_OPERATOR", ignoreCase = true) }
+    ) {
+        return "STALE"
+    }
+    if (remaining.any { it.freshness.equals("LIVE_OPERATOR", ignoreCase = true) }) return "LIVE_OPERATOR"
+    return "SCHEDULED"
+}
+
+/**
+ * Next remaining departure for a saved stop.
+ * Current boards keep the remaining-departure filter. A missing fetch is never invented.
+ */
+data class FavouriteStopBoard(
+    val loading: Boolean = false, // pragma: allowlist secret
+    val unavailable: Boolean = false, // pragma: allowlist secret
+    val next: ScheduledDeparture? = null,
+    val fromCache: Boolean = false, // pragma: allowlist secret
+    val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
+    val fetchedAtEpochMs: Long = 0L,
+    val timeZone: String? = null,
+    val platformCode: String? = null,
+    val stopCode: String? = null,
+)
+
+/** Published favourite-board timezone. Blank or missing stays absent. */
+fun favouriteTimeZoneLabel(board: FavouriteStopBoard): String? =
+    board.timeZone?.trim()?.takeIf { it.isNotEmpty() }
+
+/**
+ * Next remaining departure for a saved route.
+ * The route timetable keeps the full day, so the current agency date drops rows already past.
+ */
+fun favouriteRouteBoard(
+    fetch: ScheduleFetch<RouteDeparturesResponse>,
+    currentServiceDate: String,
+    afterSeconds: Int,
+): FavouriteStopBoard {
+    val remaining =
+        remainingDepartures(
+            departures = fetch.data.departures,
+            boardServiceDate = fetch.data.serviceDate,
+            currentServiceDate = currentServiceDate,
+            afterSeconds = afterSeconds,
+        )
+    return FavouriteStopBoard(
+        next = remaining.firstOrNull(),
+        fromCache = fetch.source == ScheduleDataSource.CACHE,
+        scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+        fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+        timeZone = fetch.data.timeZone,
+        platformCode = remaining.firstOrNull()?.platformCode,
+        stopCode = remaining.firstOrNull()?.stopCode,
+    )
+}
+
+fun favouriteStopBoard(
+    fetch: ScheduleFetch<StopDeparturesResponse>,
+    currentServiceDate: String,
+    afterSeconds: Int,
+): FavouriteStopBoard {
+    val remaining =
+        remainingDepartures(
+            departures = fetch.data.departures,
+            boardServiceDate = fetch.data.serviceDate,
+            currentServiceDate = currentServiceDate,
+            afterSeconds = afterSeconds,
+        )
+    return FavouriteStopBoard(
+        next = remaining.firstOrNull(),
+        fromCache = fetch.source == ScheduleDataSource.CACHE,
+        scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+        fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+        timeZone = fetch.data.timeZone,
+        platformCode = remaining.firstOrNull()?.platformCode ?: fetch.data.platformCode,
+        stopCode = remaining.firstOrNull()?.stopCode ?: fetch.data.stopCode,
+    )
+}

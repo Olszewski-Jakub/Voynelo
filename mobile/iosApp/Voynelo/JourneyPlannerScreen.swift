@@ -1,0 +1,848 @@
+import SwiftUI
+
+private enum EndpointTarget: String, Identifiable {
+    case from
+    case to
+    var id: String { rawValue }
+}
+
+private struct PlannerStopPicker: View {
+    let title: String
+    let onPick: (SearchStopHit) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    @State private var stops: [SearchStopHit] = []
+    @State private var stopsTruncated = false // pragma: allowlist secret
+    @State private var fetchedStopCount = 0
+    @State private var loadingMore = false // pragma: allowlist secret
+    @State private var message = L10n.t("plan_min_chars")
+    @State private var searchTask: Task<Void, Never>?
+    @State private var searchSource: ScheduleProvenance = .network
+    @State private var searchFetchedAtEpochMs: Int64 = 0
+    @State private var searchTimeZone: String?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                TextField(L10n.t("plan_search_stops"), text: $query)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .onChange(of: query) { _, newValue in
+                        searchTask?.cancel()
+                        searchTask = Task { await search(newValue) }
+                    }
+                if searchSource.isFromCache {
+                    ScheduleProvenanceBannerView(source: searchSource, surface: .search)
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: searchTimeZone))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if stops.isEmpty {
+                    Text(message)
+                        .foregroundStyle(.secondary)
+                }
+                if stopsTruncated {
+                    Text(L10n.t("search_stops_truncated"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button(loadingMore ? L10n.t("search_loading") : L10n.t("search_load_more")) {
+                        Task { await loadMoreStops() }
+                    }
+                    .disabled(loadingMore)
+                }
+                if !stops.isEmpty {
+                    ForEach(stops) { stop in
+                        Button {
+                            onPick(stop)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(stop.name)
+                                if let code = publishedStopCodeLabel(stop.stopCode) {
+                                    Text(code)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let platform = publishedPlatformLabel(stop.platformCode) {
+                                    Text(platform)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                    Text(L10n.format("timezone_value", timeZone))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Text(stop.providerId)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .disabled(stop.lat == nil || stop.lon == nil)
+                    }
+                }
+            }
+            .navigationTitle(title)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.t("action_cancel")) { dismiss() }
+                }
+            }
+        }
+    }
+
+    @MainActor
+    private func search(_ raw: String) async {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2 else {
+            stops = []
+            stopsTruncated = false // pragma: allowlist secret
+            fetchedStopCount = 0
+            searchSource = .network
+            searchFetchedAtEpochMs = 0
+            searchTimeZone = nil
+            message = L10n.t("plan_min_chars")
+            return
+        }
+        message = L10n.t("search_loading")
+        do {
+            try await Task.sleep(nanoseconds: 250_000_000)
+            let fetch = try await ScheduleService.shared.search(query: trimmed)
+            let response = fetch.data
+            searchSource = fetch.source
+            searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
+            searchTimeZone = searchCacheTimeZone(response.stops)
+            stops = response.stops.filter { $0.lat != nil && $0.lon != nil }
+            stopsTruncated = response.stopsTruncated == true
+            fetchedStopCount = response.stops.count
+            message = stops.isEmpty ? L10n.format("plan_no_stop_match", trimmed) : ""
+        } catch is CancellationError {
+            return
+        } catch {
+            stops = []
+            stopsTruncated = false // pragma: allowlist secret
+            fetchedStopCount = 0
+            searchSource = .network
+            searchFetchedAtEpochMs = 0
+            searchTimeZone = nil
+            message = error.localizedDescription
+        }
+    }
+
+    @MainActor
+    private func loadMoreStops() async {
+        guard !loadingMore, stopsTruncated, fetchedStopCount <= 10_000 else { return }
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 2 else { return }
+        loadingMore = true
+        defer { loadingMore = false } // pragma: allowlist secret
+        do {
+            let fetch = try await ScheduleService.shared.search(
+                query: trimmed,
+                stopOffset: fetchedStopCount
+            )
+            let response = fetch.data
+            guard query.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed else { return }
+            if fetch.source.isFromCache {
+                searchSource = fetch.source
+                if searchFetchedAtEpochMs == 0 {
+                    searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
+                }
+            }
+            let seen = Set(stops.map(\.id))
+            let extra = response.stops.filter { $0.lat != nil && $0.lon != nil && !seen.contains($0.id) }
+            stops.append(contentsOf: extra)
+            searchTimeZone = searchCacheTimeZone(stops)
+            fetchedStopCount += response.stops.count
+            stopsTruncated = response.stopsTruncated == true
+            if stops.isEmpty {
+                message = L10n.format("plan_no_stop_match", trimmed)
+            }
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+}
+
+private enum PlanWhen: String, CaseIterable, Identifiable {
+    case leaveNow = "Leave now"
+    case departAt = "Depart at"
+    case arriveBy = "Arrive by"
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .leaveNow: return L10n.t("plan_leave_now")
+        case .departAt: return L10n.t("plan_depart_at")
+        case .arriveBy: return L10n.t("plan_arrive_by")
+        }
+    }
+}
+
+struct JourneyPlannerScreen: View {
+    @State private var favourites = DeviceFavouritesStore.shared
+    @State private var from = ApiEnvironment.demoOrigin
+    @State private var to = ApiEnvironment.demoDestination
+    @State private var fromNote = L10n.t("nearby_demo_pin_note")
+    @State private var toNote = L10n.t("nearby_demo_pin_note")
+    @State private var planWhen: PlanWhen = .leaveNow
+    @State private var when = JourneyPlannerScreen.defaultPlanDate()
+    @State private var phase: LoadPhase<JourneyPlanResponse>? = nil
+    @State private var picking: EndpointTarget?
+    @State private var disruptionNote: String?
+    @State private var matchedAlerts: [ServiceAlert] = []
+    @StateObject private var location = LocationPermissionModel()
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                DemoBannerView()
+                ScrollView {
+                    form
+                }
+                results
+            }
+            .navigationTitle(L10n.t("plan_title_short"))
+            .sheet(item: $picking) { target in
+                PlannerStopPicker(title: target == .from ? L10n.t("plan_choose_origin") : L10n.t("plan_choose_destination")) { stop in
+                    guard let lat = stop.lat, let lon = stop.lon else { return }
+                    let note = stopNote(stop)
+                    let place = DemoCoordinate(
+                        lat: lat,
+                        lon: lon,
+                        label: stop.name,
+                        stopId: stop.id,
+                        providerId: stop.providerId
+                    )
+                    if target == .from {
+                        from = place
+                        fromNote = note
+                    } else {
+                        to = place
+                        toNote = note
+                    }
+                    phase = nil
+                    picking = nil
+                }
+            }
+            .onChange(of: location.deviceOrigin) { _, origin in
+                guard let origin else { return }
+                from = origin
+                fromNote = L10n.t("plan_oneshot_note")
+                phase = nil
+                disruptionNote = nil
+                matchedAlerts = []
+            }
+        }
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            endpointCard(title: L10n.t("plan_from_label"), coordinate: from, note: fromNote)
+            Button(L10n.t("plan_choose_origin")) { picking = .from }
+            Button(L10n.t("plan_use_location_origin")) { location.requestOneShotLocation() }
+            if case .denied = location.status {
+                Text(L10n.t("plan_location_denied"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if case .restricted = location.status {
+                Text(L10n.t("plan_location_restricted"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if case .failed(let message) = location.status {
+                Text(localizedKnownCopy(message))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            endpointCard(title: L10n.t("plan_to_label"), coordinate: to, note: toNote)
+            Button(L10n.t("plan_choose_destination")) { picking = .to }
+            if let stopId = to.stopId, !stopId.isEmpty {
+                Button(favourites.containsDestination(stopId) ? L10n.t("stop_remove_destination") : L10n.t("stop_save_destination")) {
+                    favourites.toggleDestination(
+                        id: stopId,
+                        name: to.label,
+                        stopId: stopId,
+                        lat: to.lat,
+                        lon: to.lon
+                    )
+                }
+                .accessibilityLabel(
+                    favourites.containsDestination(stopId)
+                        ? L10n.format("remove_destination_named", to.label)
+                        : L10n.format("save_destination_named", to.label)
+                )
+            }
+            Button {
+                swap(&from, &to)
+                swap(&fromNote, &toNote)
+                phase = nil
+            } label: {
+                Label(L10n.t("plan_swap"), systemImage: "arrow.up.arrow.down")
+            }
+            .accessibilityHint(L10n.t("plan_swap_a11y"))
+            Picker(L10n.t("plan_when"), selection: $planWhen) {
+                ForEach(PlanWhen.allCases) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityLabel(L10n.t("plan_when_a11y"))
+            if planWhen != .leaveNow {
+                DatePicker(
+                    L10n.t("plan_clock_label"),
+                    selection: $when,
+                    displayedComponents: [.date, .hourAndMinute]
+                )
+                .environment(\.timeZone, TimeZone(identifier: "Europe/Dublin") ?? .gmt)
+            }
+            Button {
+                Task { await plan() }
+            } label: {
+                Label(L10n.t("plan_journey"), systemImage: "arrow.triangle.swap")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(VoyneloColors.accent) // pragma: allowlist secret
+            .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
+            .accessibilityHint(L10n.format("plan_journey_a11y", from.label, to.label))
+            Text(L10n.t("plan_intro_ios"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+    }
+
+    private func endpointCard(title: String, coordinate: DemoCoordinate, note: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(localizedKnownCopy(coordinate.label))
+                .font(.subheadline.weight(.medium))
+            Text(String(format: "%.5f, %.5f", coordinate.lat, coordinate.lon))
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+            Text(localizedKnownCopy(note))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .voyneloGlass(in: RoundedRectangle(cornerRadius: 10, style: .continuous)) // pragma: allowlist secret
+        .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(title): \(localizedKnownCopy(coordinate.label))")
+    }
+
+    @ViewBuilder
+    private var results: some View {
+        switch phase {
+        case nil:
+            EmptyStateView(
+                title: L10n.t("plan_ready_title"),
+                detail: L10n.t("plan_ready_detail")
+            )
+        case .loading:
+            LoadingView(message: L10n.t("plan_loading"))
+        case .empty(let title, let detail):
+            EmptyStateView(title: title, detail: detail)
+        case .offline(let message):
+            OfflineStateView(message: message) {
+                Task { await plan() }
+            }
+        case .error(let message):
+            ErrorStateView(title: L10n.t("plan_failed"), message: localizedKnownCopy(message)) {
+                Task { await plan() }
+            }
+        case .content(let response):
+            planResultList(response)
+        }
+    }
+
+    @ViewBuilder
+    private func planResultList(_ response: JourneyPlanResponse) -> some View {
+        switch response.status.uppercased() {
+        case "ITINERARIES":
+            if response.itineraries.isEmpty {
+                EmptyStateView(
+                    title: L10n.t("plan_no_itineraries"),
+                    detail: response.reason ?? L10n.t("plan_empty_itineraries")
+                )
+            } else {
+                List {
+                    Section(L10n.t("plan_disruptions")) {
+                        if let disruptionNote {
+                            Text(disruptionNote)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if matchedAlerts.isEmpty, disruptionNote != nil, disruptionNote != L10n.t("plan_loading_disruptions") {
+                            Text(L10n.t("plan_absence_not_clear"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(matchedAlerts) { alert in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(alert.headerText ?? alert.entityId)
+                                if !alert.routeDisplayLabels.isEmpty {
+                                    Text(L10n.format("routes_list", alert.routeDisplayLabels.joined(separator: ", ")))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                ForEach((alert.informedRoutes ?? []).compactMap { route -> String? in
+                                    let name = route.longName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                                    return name.isEmpty ? nil : name
+                                }, id: \.self) { longName in
+                                    Text(longName)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                ForEach((alert.informedRoutes ?? []).compactMap { route -> String? in
+                                    publishedAgencyName(route.agencyName)
+                                }, id: \.self) { agencyName in
+                                    Text(agencyName)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if !alert.stopDisplayLabels.isEmpty {
+                                    Text(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let effect = alert.effect {
+                                    Text(L10n.format("plan_effect", effect))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let source = alert.sourceTimestamp, !source.isEmpty {
+                                    Text(L10n.format("source_received", source, alert.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let provenance = publishedProvenanceLabel(alert.provenance) {
+                                    Text(provenance)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                    ForEach(Array(response.itineraries.enumerated()), id: \.offset) { index, itinerary in
+                        Section(itineraryTitle(index: index, itinerary: itinerary)) {
+                            if let window = clockWindow(start: itinerary.startTime, end: itinerary.endTime, timeZone: itineraryClockTimeZone(itinerary)) {
+                                Text(window)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if let planned = isoWindow(start: itinerary.startTime, end: itinerary.endTime) {
+                                Text(L10n.format("plan_planned_iso", planned.0, planned.1))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if !itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }),
+                               let estimatedEnd = itinerary.estimatedEndTime,
+                               let estimatedClock = formatClock(estimatedEnd, timeZone: itineraryClockTimeZone(itinerary)),
+                               let estimatedDuration = itinerary.estimatedDurationSeconds {
+                                Text(L10n.format("plan_estimated_arrival", estimatedClock, formatDuration(estimatedDuration)))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if !itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }),
+                               let estimatedEnd = itinerary.estimatedEndTime?.trimmingCharacters(in: .whitespacesAndNewlines),
+                               !estimatedEnd.isEmpty {
+                                Text(L10n.format("plan_estimated_arrival_iso", estimatedEnd))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if itinerary.estimatedMissesArriveBy == true {
+                                Text(L10n.t("plan_estimated_misses_arrive_by"))
+                                    .font(.caption)
+                                    .foregroundStyle(.red)
+                            }
+                            itineraryGeometry(itinerary)
+                            if itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }) {
+                                Text(L10n.t("plan_itinerary_cancelled"))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.red)
+                            }
+                            ForEach(itinerary.legs) { leg in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    if let shortName = leg.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
+                                        RouteBadge(label: shortName, color: leg.color, textColor: leg.textColor)
+                                    }
+                                    Text(legTitle(leg))
+                                        .font(.headline)
+                                    Text("\(leg.fromName ?? L10n.t("plan_leg_origin")) → \(leg.toName ?? L10n.t("plan_leg_destination"))")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                    if let headsign = leg.headsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
+                                        Text(headsign)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let longName = publishedRouteLongName(leg.routeLongName) {
+                                        Text(longName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let agencyName = publishedAgencyName(leg.agencyName) {
+                                        Text(agencyName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let tripName = publishedTripShortName(leg.tripShortName) {
+                                        Text(tripName)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let block = publishedBlockIdLabel(leg.blockId) {
+                                        Text(block)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let provenance = publishedProvenanceLabel(leg.provenance) {
+                                        Text(provenance)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let timeZone = leg.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                        Text(L10n.format("timezone_value", timeZone))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if leg.operatesOnServiceDate == false { // pragma: allowlist secret
+                                        Text(L10n.t("trip_not_operating"))
+                                            .font(.caption)
+                                            .foregroundStyle(.red)
+                                    }
+                                    if let platform = leg.fromPlatformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
+                                        Text(L10n.format("plan_board_platform", platform))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let platform = leg.toPlatformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
+                                        Text(L10n.format("plan_alight_platform", platform))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let code = publishedStopCodeLabel(leg.fromStopCode) {
+                                        Text(code)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let code = publishedStopCodeLabel(leg.toStopCode) {
+                                        Text(code)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let directionId = leg.directionId {
+                                        Text(L10n.format("route_direction", String(directionId)))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let pickup = publishedPickupLabel(leg.fromPickupType) {
+                                        Text(L10n.format("plan_board_pickup", pickup))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let dropOff = publishedDropOffLabel(leg.fromDropOffType) {
+                                        Text(L10n.format("plan_board_drop_off", dropOff))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let dropOff = publishedDropOffLabel(leg.toDropOffType) {
+                                        Text(L10n.format("plan_alight_drop_off", dropOff))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let pickup = publishedPickupLabel(leg.toPickupType) {
+                                        Text(L10n.format("plan_alight_pickup", pickup))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let timepoint = publishedApproximateTimepointLabel(leg.fromTimepoint) {
+                                        Text(L10n.format("plan_board_timepoint", timepoint))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let timepoint = publishedApproximateTimepointLabel(leg.toTimepoint) {
+                                        Text(L10n.format("plan_alight_timepoint", timepoint))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Text(legDetail(leg))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    if let planned = isoWindow(start: leg.startTime, end: leg.endTime) {
+                                        Text(L10n.format("plan_planned_iso", planned.0, planned.1))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let freshness = leg.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
+                                        FreshnessBadge(freshness: ObservationFreshness(raw: freshness))
+                                    }
+                                    if leg.freshness == "CANCELLED" {
+                                        Text(L10n.format("plan_leg_cancelled", legDetail(leg)))
+                                            .font(.caption)
+                                            .foregroundStyle(.red)
+                                    } else if let estimated = estimatedWindow(leg), let delay = leg.delaySeconds, delay > 0 {
+                                        Text(L10n.format("plan_leg_delayed", estimated, (delay + 59) / 60))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if leg.freshness != "CANCELLED",
+                                       let estimated = isoWindow(start: leg.estimatedStartTime, end: leg.estimatedEndTime) {
+                                        Text(L10n.format("plan_estimated_iso", estimated.0, estimated.1))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let source = leg.sourceTimestamp, !source.isEmpty {
+                                        Text(L10n.format("source_received", source, leg.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                .accessibilityElement(children: .combine)
+                                .accessibilityLabel(
+                                    L10n.format(
+                                        "plan_leg_a11y",
+                                        legTitle(leg),
+                                        leg.fromName ?? L10n.t("plan_leg_origin"),
+                                        leg.toName ?? L10n.t("plan_leg_destination"),
+                                        legDetail(leg)
+                                    )
+                                )
+                                if let canonicalTripId = leg.canonicalTripId, !canonicalTripId.isEmpty {
+                                    NavigationLink {
+                                        TripDetailScreen(
+                                            tripId: canonicalTripId,
+                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
+                                        )
+                                    } label: {
+                                        Text(L10n.t("plan_open_trip"))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .listStyle(.insetGrouped)
+            }
+        case "NO_ROUTE":
+            EmptyStateView(
+                title: L10n.t("plan_no_route"),
+                detail: response.reason ?? L10n.t("plan_no_route_body")
+            )
+        case "UNAVAILABLE":
+            ErrorStateView(
+                title: L10n.t("plan_unavailable"),
+                message: response.reason
+                    ?? L10n.t("plan_unavailable_body"),
+                retry: { Task { await plan() } }
+            )
+        default:
+            ErrorStateView(
+                title: L10n.t("plan_unexpected"),
+                message: L10n.format("plan_unexpected_status", response.status, response.reason ?? ""),
+                retry: { Task { await plan() } }
+            )
+        }
+    }
+
+    private func itineraryTitle(index: Int, itinerary: JourneyItinerary) -> String {
+        let transfers = itinerary.numberOfTransfers.map { L10n.format("plan_transfers", $0) } ?? ""
+        return L10n.format("plan_option", index + 1, formatDuration(itinerary.durationSeconds), transfers)
+    }
+
+    private func legTitle(_ leg: JourneyLeg) -> String {
+        if let route = leg.routeShortName, !route.isEmpty {
+            return "\(leg.mode) \(route)"
+        }
+        return leg.mode
+    }
+
+    private func planServiceDate(itineraryStart: String?, timeZone: String? = nil) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: plannerDisplayTimeZone(timeZone)) ?? .gmt
+        formatter.dateFormat = "yyyy-MM-dd"
+        if let itineraryStart, let start = ISO8601DateFormatter().date(from: itineraryStart) {
+            return formatter.string(from: start)
+        }
+        if planWhen == .leaveNow {
+            return formatter.string(from: Date())
+        }
+        return formatter.string(from: when)
+    }
+
+    private func legDetail(_ leg: JourneyLeg) -> String {
+        let duration = formatDuration(leg.durationSeconds)
+        if let window = clockWindow(start: leg.startTime, end: leg.endTime, timeZone: leg.timeZone) {
+            return "\(duration) · \(window)"
+        }
+        return duration
+    }
+
+    private func estimatedWindow(_ leg: JourneyLeg) -> String? {
+        clockWindow(start: leg.estimatedStartTime, end: leg.estimatedEndTime, timeZone: leg.timeZone)
+    }
+
+    private func isoWindow(start: String?, end: String?) -> (String, String)? {
+        let startIso = start?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let endIso = end?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !startIso.isEmpty, !endIso.isEmpty else { return nil }
+        return (startIso, endIso)
+    }
+
+    @ViewBuilder
+    private func itineraryGeometry(_ itinerary: JourneyItinerary) -> some View {
+        let drawableLegs = itinerary.legs.filter { leg in
+            leg.publishedGeometry.filter { point in
+                point.lat.isFinite && point.lon.isFinite
+                    && (-90.0 ... 90.0).contains(point.lat)
+                    && (-180.0 ... 180.0).contains(point.lon)
+            }.count >= 2
+        }
+        if drawableLegs.isEmpty {
+            Text(L10n.t("plan_geometry_missing"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else {
+            JourneyItineraryMap(itinerary: itinerary)
+                .frame(height: 220)
+                .listRowInsets(EdgeInsets())
+            if itinerary.legs.contains(where: { $0.geometryTruncated == true }) {
+                Text(L10n.t("plan_geometry_bounded"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func clockWindow(start: String?, end: String?, timeZone: String?) -> String? {
+        guard let startClock = formatClock(start, timeZone: timeZone), let endClock = formatClock(end, timeZone: timeZone) else {
+            return nil
+        }
+        return L10n.format("plan_window", startClock, endClock, plannerDisplayTimeZone(timeZone))
+    }
+
+    private func formatClock(_ raw: String?, timeZone: String? = nil) -> String? {
+        guard let raw, let date = ISO8601DateFormatter().date(from: raw) else {
+            return nil
+        }
+        let formatter = DateFormatter()
+        formatter.timeZone = TimeZone(identifier: plannerDisplayTimeZone(timeZone))
+        formatter.dateFormat = "HH:mm"
+        return formatter.string(from: date)
+    }
+
+    private func formatDuration(_ seconds: Int64) -> String {
+        let total = Int(seconds)
+        let minutes = total / 60
+        let rem = total % 60
+        if minutes >= 60 {
+            return L10n.format("duration_hours_minutes", minutes / 60, minutes % 60)
+        }
+        if minutes > 0 {
+            return rem == 0
+                ? L10n.format("duration_minutes", minutes)
+                : L10n.format("duration_minutes_seconds", minutes, rem)
+        }
+        return L10n.format("duration_seconds", rem)
+    }
+
+    @MainActor
+    private func plan() async {
+        phase = .loading
+        disruptionNote = nil
+        matchedAlerts = []
+        let instant = planWhen == .leaveNow ? nil : ISO8601DateFormatter().string(from: when)
+        do {
+            let response = try await JourneyService.shared.plan(
+                fromLat: from.lat,
+                fromLon: from.lon,
+                toLat: to.lat,
+                toLon: to.lon,
+                departAt: planWhen == .departAt ? instant : nil,
+                arriveBy: planWhen == .arriveBy ? instant : nil
+            )
+            phase = .content(response)
+            if response.status.uppercased() == "ITINERARIES" {
+                await loadDisruptions(response)
+            }
+        } catch let error as ApiClientError where error.isOffline {
+            phase = .offline(error.localizedDescription)
+        } catch {
+            let message = error.localizedDescription
+            let offlineHints = ["not connected", "network", "offline", "timed out", "could not connect"]
+            if offlineHints.contains(where: { message.localizedCaseInsensitiveContains($0) }) {
+                phase = .offline(message)
+            } else {
+                phase = .error(message)
+            }
+        }
+    }
+
+    @MainActor
+    private func loadDisruptions(_ response: JourneyPlanResponse) async {
+        disruptionNote = L10n.t("plan_loading_disruptions")
+        let providers = [from.providerId, to.providerId].compactMap { $0 }
+        let operators = providers.filter { !ScheduleHonesty.looksSyntheticProvider($0) }
+        let providerId = operators.count == 1 ? operators[0] : ApiEnvironment.demoRealtimeProviderId
+        let feedNote =
+            operators.count == 1
+            ? L10n.format("plan_alerts_requested", providerId)
+            : L10n.t("plan_demo_alerts")
+        do {
+            let disruptions = try await RealtimeService.shared.disruptions()
+            let operatorOnly = operators.count == 1
+            let operatorLoaded =
+                !operatorOnly || disruptions.feeds.contains { $0.providerId == providerId }
+            let alerts = disruptions.asServiceAlertsResponse(
+                providerIds: operatorOnly ? [providerId] : nil
+            )
+            if disruptions.isUnloaded || !operatorLoaded {
+                disruptionNote = L10n.format("plan_alerts_unloaded", providerId)
+                matchedAlerts = []
+                return
+            }
+            let extraStops = [from.stopId, to.stopId].compactMap { $0 }
+            var seen = Set<String>()
+            matchedAlerts = response.itineraries.flatMap { itinerary in
+                JourneyDisruptionMatch.matchingAlerts(alerts.alerts, legs: itinerary.legs, extraStopIds: extraStops)
+            }.filter { seen.insert($0.entityId).inserted }
+            let freshnessNote = L10n.format(
+                "plan_feed_freshness",
+                feedNote,
+                ObservationFreshness(raw: alerts.freshness).displayLabel
+            )
+            if matchedAlerts.isEmpty {
+                disruptionNote =
+                    alerts.alerts.isEmpty
+                    ? "\(freshnessNote) \(L10n.t("plan_alerts_empty_feed"))"
+                    : "\(freshnessNote) \(L10n.t("plan_alerts_unmatched"))"
+            } else {
+                disruptionNote = freshnessNote
+            }
+        } catch {
+            disruptionNote = error.localizedDescription
+            matchedAlerts = []
+        }
+    }
+
+    private func stopNote(_ stop: SearchStopHit) -> String {
+        let source = ScheduleHonesty.looksSyntheticProvider(stop.providerId)
+            ? L10n.t("plan_synthetic_pack")
+            : L10n.t("plan_operator_schedule")
+        return L10n.format("plan_stop_coords", source)
+    }
+
+    private static func defaultPlanDate() -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Dublin") ?? .gmt
+        let now = Date()
+        return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: now) ?? now
+    }
+}

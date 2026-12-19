@@ -1,0 +1,515 @@
+import SwiftUI
+
+private struct FavouriteStopBoard {
+    var loading: Bool = true
+    var unavailable: Bool = false // pragma: allowlist secret
+    var next: ScheduledDeparture?
+    var fromCache: Bool = false // pragma: allowlist secret
+    var scheduleCacheStale: Bool = false // pragma: allowlist secret
+    var fetchedAtEpochMs: Int64 = 0
+    var timeZone: String?
+    var platformCode: String? = nil
+    var stopCode: String? = nil
+}
+
+struct FavouritesScreen: View {
+    @State private var store = DeviceFavouritesStore.shared
+    @State private var stopBoards: [String: FavouriteStopBoard] = [:]
+    @State private var routeBoards: [String: FavouriteStopBoard] = [:]
+    @State private var destinationBoards: [String: FavouriteStopBoard] = [:]
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                DemoBannerView()
+                if store.isEmpty {
+                    EmptyStateView(
+                        title: L10n.t("no_favourites"),
+                        detail: L10n.t("favourites_empty_ios")
+                    )
+                } else {
+                    List {
+                        Section {
+                            Text(L10n.t("favourites_local_only"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .accessibilityLabel(L10n.t("favourites_local_a11y"))
+                        }
+                        if !store.stops.isEmpty {
+                            Section(L10n.t("section_stops")) {
+                                ForEach(Array(store.stops.enumerated()), id: \.element.id) { index, stop in
+                                    stopRow(stop: stop, index: index)
+                                }
+                            }
+                        }
+                        if !store.routes.isEmpty {
+                            Section(L10n.t("section_routes")) {
+                                ForEach(Array(store.routes.enumerated()), id: \.element.id) { index, route in
+                                    routeRow(route: route, index: index)
+                                }
+                            }
+                        }
+                        if !store.destinations.isEmpty {
+                            Section(L10n.t("section_destinations")) {
+                                ForEach(Array(store.destinations.enumerated()), id: \.element.id) { index, destination in
+                                    destinationRow(destination: destination, index: index)
+                                }
+                            }
+                        }
+                    }
+                    .listStyle(.plain)
+                }
+            }
+            .navigationTitle(L10n.t("tab_favourites"))
+            .task(id: favouriteBoardKey) {
+                await loadStopBoards()
+                await loadRouteBoards()
+                await loadDestinationBoards()
+            }
+        }
+    }
+
+    private var favouriteBoardKey: String {
+        let stops = store.stops.map(\.id).joined(separator: "|")
+        let routes = store.routes.map(\.id).joined(separator: "|")
+        let destinations = store.destinations.map { "\($0.id):\($0.stopId ?? "")" }.joined(separator: "|")
+        return "\(stops)#\(routes)#\(destinations)"
+    }
+
+    private func loadStopBoards() async {
+        let stops = store.stops
+        var next: [String: FavouriteStopBoard] = [:]
+        for stop in stops {
+            next[stop.id] = FavouriteStopBoard(loading: true)
+        }
+        stopBoards = next
+        for stop in stops {
+            stopBoards[stop.id] = await loadBoard(stopId: stop.id)
+        }
+    }
+
+    private func loadBoard(stopId: String) async -> FavouriteStopBoard {
+        guard CanonicalTransitId.parts(of: stopId) != nil else {
+            return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
+        }
+        do {
+            let fetch = try await ScheduleService.shared.stopDepartures(stopId: stopId)
+            let remaining = remainingDeparturesBoard(fetch.data)
+            return FavouriteStopBoard(
+                loading: false, // pragma: allowlist secret
+                next: remaining.departures.first,
+                fromCache: fetch.source == .cache,
+                scheduleCacheStale: fetch.source == .stale,
+                fetchedAtEpochMs: fetch.fetchedAtEpochMs,
+                timeZone: remaining.timeZone,
+                platformCode: remaining.departures.first?.platformCode ?? remaining.platformCode,
+                stopCode: remaining.departures.first?.stopCode ?? remaining.stopCode
+            )
+        } catch {
+            return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
+        }
+    }
+
+
+    private func loadRouteBoards() async {
+        let routes = store.routes
+        var next: [String: FavouriteStopBoard] = [:]
+        for route in routes {
+            next[route.id] = FavouriteStopBoard(loading: true)
+        }
+        routeBoards = next
+        for route in routes {
+            routeBoards[route.id] = await loadRouteBoard(routeId: route.id)
+        }
+    }
+
+    private func loadRouteBoard(routeId: String) async -> FavouriteStopBoard {
+        guard CanonicalTransitId.parts(of: routeId) != nil else {
+            return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
+        }
+        do {
+            let fetch = try await ScheduleService.shared.routeDepartures(routeId: routeId)
+            let remaining = remainingRouteDepartures(fetch.data)
+            return FavouriteStopBoard(
+                loading: false, // pragma: allowlist secret
+                next: remaining.first,
+                fromCache: fetch.source == .cache,
+                scheduleCacheStale: fetch.source == .stale,
+                fetchedAtEpochMs: fetch.fetchedAtEpochMs,
+                timeZone: fetch.data.timeZone,
+                platformCode: remaining.first?.platformCode,
+                stopCode: remaining.first?.stopCode
+            )
+        } catch {
+            return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
+        }
+    }
+
+    private func loadDestinationBoards() async {
+        let destinations = store.destinations
+        var next: [String: FavouriteStopBoard] = [:]
+        for destination in destinations {
+            if let stopId = destination.stopId, !stopId.isEmpty {
+                next[destination.id] = FavouriteStopBoard(loading: true)
+            }
+        }
+        destinationBoards = next
+        for destination in destinations {
+            guard let stopId = destination.stopId, !stopId.isEmpty else { continue }
+            destinationBoards[destination.id] = await loadBoard(stopId: stopId)
+        }
+    }
+
+    @ViewBuilder
+    private func stopRow(stop: DeviceFavouritesStore.FavouriteStop, index: Int) -> some View {
+        HStack(spacing: 8) {
+            NavigationLink {
+                StopDetailScreen(stopId: stop.id, stopName: stop.name)
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(stop.name).font(.headline)
+                    Text(stop.id)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    favouriteDepartureCaption(board: stopBoards[stop.id])
+                }
+            }
+            .accessibilityLabel(L10n.format("favourite_stop_a11y", stop.name))
+            .accessibilityHint(L10n.t("favourite_stop_hint"))
+
+            reorderControls(
+                canMoveUp: index > 0,
+                canMoveDown: index < store.stops.count - 1,
+                name: stop.name,
+                onMoveUp: { store.moveStop(id: stop.id, delta: -1) },
+                onMoveDown: { store.moveStop(id: stop.id, delta: 1) }
+            )
+        }
+        .padding(.vertical, 4)
+        .voyneloGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous)) // pragma: allowlist secret
+        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                store.remove(id: stop.id)
+            } label: {
+                Label(L10n.t("action_remove"), systemImage: "trash")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func routeRow(route: DeviceFavouritesStore.FavouriteRoute, index: Int) -> some View {
+        HStack(spacing: 8) {
+            NavigationLink {
+                RouteDetailScreen(routeId: route.id, titleHint: route.displayName)
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(route.displayName).font(.headline)
+                    Text(route.id)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    favouriteRouteDepartureCaption(board: routeBoards[route.id])
+                }
+            }
+            .accessibilityLabel(L10n.format("favourite_route_a11y", route.displayName))
+            .accessibilityHint(L10n.t("favourite_route_hint"))
+
+            reorderControls(
+                canMoveUp: index > 0,
+                canMoveDown: index < store.routes.count - 1,
+                name: route.displayName,
+                onMoveUp: { store.moveRoute(id: route.id, delta: -1) },
+                onMoveDown: { store.moveRoute(id: route.id, delta: 1) }
+            )
+        }
+        .padding(.vertical, 4)
+        .voyneloGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous)) // pragma: allowlist secret
+        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                store.removeRoute(id: route.id)
+            } label: {
+                Label(L10n.t("action_remove"), systemImage: "trash")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func destinationRow(destination: DeviceFavouritesStore.FavouriteDestination, index: Int) -> some View {
+        HStack(spacing: 8) {
+            if let stopId = destination.stopId, !stopId.isEmpty {
+                NavigationLink {
+                    StopDetailScreen(stopId: stopId, stopName: destination.name)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(destination.name).font(.headline)
+                        Text(stopId)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        favouriteDepartureCaption(board: destinationBoards[destination.id])
+                    }
+                }
+                .accessibilityLabel(L10n.format("favourite_destination_a11y", destination.name))
+                .accessibilityHint(L10n.t("favourite_stop_hint"))
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(destination.name).font(.headline)
+                    Text(destination.id)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .accessibilityLabel(L10n.format("favourite_destination_a11y", destination.name))
+            }
+
+            reorderControls(
+                canMoveUp: index > 0,
+                canMoveDown: index < store.destinations.count - 1,
+                name: destination.name,
+                onMoveUp: { store.moveDestination(id: destination.id, delta: -1) },
+                onMoveDown: { store.moveDestination(id: destination.id, delta: 1) }
+            )
+        }
+        .padding(.vertical, 4)
+        .voyneloGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous)) // pragma: allowlist secret
+        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                store.removeDestination(id: destination.id)
+            } label: {
+                Label(L10n.t("action_remove"), systemImage: "trash")
+            }
+        }
+    }
+
+
+    @ViewBuilder
+    private func favouriteRouteDepartureCaption(board: FavouriteStopBoard?) -> some View {
+        if board == nil || board?.loading == true {
+            Text(L10n.t("loading_departures"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if board?.unavailable == true {
+            Text(L10n.t("favourite_departure_unavailable"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if let next = board?.next {
+            let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedStopHeadsign = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? trimmedStopHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? next.routeShortName
+                ?? next.routeId
+            if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
+                RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
+            }
+            Text(L10n.format("favourite_next_departure", headsign, departureBoardTimeLabel(next), next.freshness))
+                .font(.caption)
+            if let longName = publishedRouteLongName(next.routeLongName) {
+                Text(longName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let agencyName = publishedAgencyName(next.agencyName) {
+                Text(agencyName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let tripName = publishedTripShortName(next.tripShortName) {
+                Text(tripName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
+                Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let code = publishedStopCodeLabel(board?.stopCode) {
+                Text(code)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let platform = publishedPlatformLabel(board?.platformCode) {
+                Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+                Text(timeZone)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if board?.fromCache == true || board?.scheduleCacheStale == true {
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            Text(L10n.t("nearby_no_remaining"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
+                Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let code = publishedStopCodeLabel(board?.stopCode) {
+                Text(code)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let platform = publishedPlatformLabel(board?.platformCode) {
+                Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+                Text(timeZone)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if board?.fromCache == true || board?.scheduleCacheStale == true {
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func favouriteDepartureCaption(board: FavouriteStopBoard?) -> some View {
+        if board == nil || board?.loading == true {
+            Text(L10n.t("loading_departures"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if board?.unavailable == true {
+            Text(L10n.t("favourite_departure_unavailable"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if let next = board?.next {
+            let trimmedRoute = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let route = trimmedRoute.flatMap { $0.isEmpty ? nil : $0 }
+                ?? next.routeId.split(separator: "/").last.map(String.init)
+                ?? next.routeId
+            let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedStopHeadsign = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? trimmedStopHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+            let routeLabel = headsign.map { "\(route) · \($0)" } ?? route
+            if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
+                RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
+            }
+            Text(L10n.format("favourite_next_departure", routeLabel, departureBoardTimeLabel(next), next.freshness))
+                .font(.caption)
+            if let longName = publishedRouteLongName(next.routeLongName) {
+                Text(longName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let agencyName = publishedAgencyName(next.agencyName) {
+                Text(agencyName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let tripName = publishedTripShortName(next.tripShortName) {
+                Text(tripName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
+                Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let code = publishedStopCodeLabel(board?.stopCode) {
+                Text(code)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let platform = publishedPlatformLabel(board?.platformCode) {
+                Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+                Text(timeZone)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if board?.fromCache == true || board?.scheduleCacheStale == true {
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            Text(L10n.t("nearby_no_remaining"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
+                Text(provenance)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let code = publishedStopCodeLabel(board?.stopCode) {
+                Text(code)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let platform = publishedPlatformLabel(board?.platformCode) {
+                Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+                Text(timeZone)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if board?.fromCache == true || board?.scheduleCacheStale == true {
+                Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func reorderControls(
+        canMoveUp: Bool,
+        canMoveDown: Bool,
+        name: String,
+        onMoveUp: @escaping () -> Void,
+        onMoveDown: @escaping () -> Void
+    ) -> some View {
+        HStack(spacing: 0) {
+            if canMoveUp {
+                Button(action: onMoveUp) {
+                    Image(systemName: "chevron.up")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(L10n.format("move_up", name))
+            }
+            if canMoveDown {
+                Button(action: onMoveDown) {
+                    Image(systemName: "chevron.down")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(L10n.format("move_down", name))
+            }
+        }
+        .foregroundStyle(.secondary)
+    }
+}

@@ -1,0 +1,1380 @@
+import Foundation
+#if canImport(Darwin)
+import Darwin
+#endif
+
+// MARK: - Nearby
+
+struct NearbyStopsResponse: Decodable, Sendable {
+    let lat: Double
+    let lon: Double
+    let radiusM: Int
+    let stops: [NearbyStop]
+}
+
+struct NearbyStop: Decodable, Identifiable, Sendable, Hashable {
+    let id: String
+    let externalId: String
+    let name: String
+    let lat: Double?
+    let lon: Double?
+    let distanceM: Double
+    let providerId: String
+    let feedId: String
+    let platformCode: String?
+    var stopCode: String? = nil
+    let timeZone: String?
+    let nextDeparture: NearbyNextDeparture?
+}
+
+struct StopDetailResponse: Decodable, Sendable {
+    let id: String
+    let externalId: String
+    let name: String
+    let stopCode: String?
+    let platformCode: String?
+    let description: String?
+    let lat: Double?
+    let lon: Double?
+    let locationType: Int
+    let parentStation: String?
+    let providerId: String
+    let feedId: String
+    let timeZone: String?
+    let routes: [StopRouteHit]
+    let routesTruncated: Bool?
+}
+
+struct StopRouteHit: Decodable, Identifiable, Sendable {
+    let id: String
+    let shortName: String?
+    let longName: String?
+    let routeType: Int
+    let mode: String?
+    var timeZone: String? = nil
+    var color: String? = nil
+    var textColor: String? = nil
+    var agencyName: String? = nil
+}
+
+struct NearbyNextDeparture: Decodable, Sendable, Hashable {
+    let tripId: String
+    let routeId: String
+    let routeShortName: String?
+    let routeLongName: String?
+    let headsign: String?
+    let departureTime: String
+    let departureTimeSeconds: Int
+    let freshness: String
+    let serviceDate: String
+    let timeZone: String
+    let minutesUntil: Int
+    let delaySeconds: Int?
+    let provenance: String?
+    let plannedDepartureAt: String?
+    let estimatedDepartureAt: String?
+    let mode: String?
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var platformCode: String? = nil
+    var color: String? = nil
+    var textColor: String? = nil
+    var agencyName: String? = nil
+    var tripShortName: String? = nil
+    var pickupType: Int? = nil
+    var dropOffType: Int? = nil
+    var stopHeadsign: String? = nil
+    var directionId: Int? = nil
+    var blockId: String? = nil
+    var timepoint: Int? = nil
+}
+
+func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
+    guard let next = stop.nextDeparture else {
+        return L10n.t("nearby_no_remaining")
+    }
+    let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let route =
+        shortName.isEmpty
+            ? (next.routeId.split(separator: "/").last.map(String.init) ?? next.routeId)
+            : shortName
+    let publishedMode = next.mode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let mode = publishedMode.isEmpty ? "" : " · \(publishedMode)"
+    let publishedHead = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let publishedStopHead = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let head = publishedHead.isEmpty ? publishedStopHead : publishedHead
+    let headsign = head.isEmpty ? "" : " · \(head)"
+    let countdown: String
+    if next.minutesUntil <= 0 {
+        countdown = L10n.t("nearby_due")
+    } else if next.minutesUntil == 1 {
+        countdown = L10n.t("nearby_in_one_min")
+    } else {
+        countdown = L10n.format("nearby_in_minutes", next.minutesUntil)
+    }
+    if next.freshness.uppercased() == "CANCELLED" {
+        return "\(route)\(mode)\(headsign) · \(L10n.t("nearby_cancelled_word")) · \(next.departureTime) · CANCELLED"
+    }
+    let delay = departureDelayLabel(next.delaySeconds).map { " · \($0)" } ?? ""
+    return "\(route)\(mode)\(headsign) · \(countdown) · \(next.departureTime)\(delay) · \(next.freshness)"
+}
+
+func departureDelayLabel(_ delaySeconds: Int?) -> String? {
+    guard let delay = delaySeconds, delay != 0 else { return nil }
+    let absDelay = abs(delay)
+    let minutes = absDelay / 60
+    let seconds = absDelay % 60
+    let magnitude: String
+    if minutes > 0 && seconds == 0 {
+        magnitude = minutes == 1 ? L10n.t("delay_one_minute") : L10n.format("delay_minutes", minutes)
+    } else if minutes > 0 {
+        magnitude = L10n.format("delay_minutes_seconds", minutes, seconds)
+    } else {
+        magnitude = L10n.format("delay_seconds", seconds)
+    }
+    return delay > 0 ? "+\(magnitude)" : "-\(magnitude)"
+}
+
+func departureBoardTimeLabel(_ row: ScheduledDeparture) -> String {
+    if row.freshness.uppercased() == "CANCELLED" {
+        let scheduled = row.scheduledDepartureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let time = scheduled.isEmpty ? row.departureTime : scheduled
+        return L10n.format("departure_cancelled_scheduled", time)
+    }
+    let scheduled = row.scheduledDepartureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let delay = departureDelayLabel(row.delaySeconds)
+    if !scheduled.isEmpty && scheduled != row.departureTime, let delay {
+        return "\(row.departureTime) · \(L10n.format("departure_scheduled", scheduled)) · \(delay)"
+    }
+    if !scheduled.isEmpty && scheduled != row.departureTime {
+        return "\(row.departureTime) · \(L10n.format("departure_scheduled", scheduled))"
+    }
+    if let delay {
+        return "\(row.departureTime) · \(delay)"
+    }
+    return row.departureTime
+}
+
+func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
+    publishedPlatformLabel(stop.nextDeparture?.platformCode ?? stop.platformCode)
+}
+
+func nearbyTimeZoneLabel(_ stop: NearbyStop) -> String? {
+    let zone = (stop.timeZone ?? stop.nextDeparture?.timeZone)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return zone.isEmpty ? nil : L10n.format("timezone_value", zone)
+}
+
+func publishedRouteLongName(_ name: String?) -> String? {
+    let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return trimmed.isEmpty ? nil : trimmed
+}
+
+func nearbyRouteLongNameLabel(_ stop: NearbyStop) -> String? {
+    publishedRouteLongName(stop.nextDeparture?.routeLongName)
+}
+
+func nearbyAgencyNameLabel(_ stop: NearbyStop) -> String? {
+    publishedAgencyName(stop.nextDeparture?.agencyName)
+}
+
+func nearbyTripShortNameLabel(_ stop: NearbyStop) -> String? {
+    publishedTripShortName(stop.nextDeparture?.tripShortName)
+}
+
+func favouriteTimeZoneLabel(_ timeZone: String?) -> String? {
+    let zone = timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return zone.isEmpty ? nil : L10n.format("timezone_value", zone)
+}
+
+func publishedTripShortName(_ raw: String?) -> String? {
+    let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return trimmed.isEmpty ? nil : trimmed
+}
+
+func publishedBlockId(_ raw: String?) -> String? {
+    let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return trimmed.isEmpty ? nil : trimmed
+}
+
+func publishedBlockIdLabel(_ raw: String?) -> String? {
+    guard let block = publishedBlockId(raw) else { return nil }
+    return L10n.format("block_id_value", block)
+}
+
+func publishedApproximateTimepointLabel(_ timepoint: Int?) -> String? {
+    timepoint == 0 ? L10n.t("timepoint_approximate") : nil
+}
+
+func nearbyBlockIdLabel(_ stop: NearbyStop) -> String? {
+    publishedBlockIdLabel(stop.nextDeparture?.blockId)
+}
+
+func nearbyApproximateTimepointLabel(_ stop: NearbyStop) -> String? {
+    publishedApproximateTimepointLabel(stop.nextDeparture?.timepoint)
+}
+
+func publishedAgencyName(_ raw: String?) -> String? {
+    let name = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return name.isEmpty ? nil : name
+}
+
+func publishedStopCodeLabel(_ stopCode: String?) -> String? {
+    let code = stopCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return code.isEmpty ? nil : L10n.format("stop_code_value", code)
+}
+
+func publishedPlatformLabel(_ platformCode: String?) -> String? {
+    let platform = platformCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return platform.isEmpty ? nil : L10n.format("platform_named", platform)
+}
+
+func publishedStopHeadsignLabel(_ stopHeadsign: String?) -> String? {
+    let value = stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return value.isEmpty ? nil : L10n.format("stop_headsign_value", value)
+}
+
+func publishedPickupLabel(_ pickupType: Int?) -> String? {
+    switch pickupType {
+    case 1: return L10n.t("pickup_none")
+    case 2: return L10n.t("pickup_phone")
+    case 3: return L10n.t("pickup_coordinate")
+    default: return nil
+    }
+}
+
+func publishedDropOffLabel(_ dropOffType: Int?) -> String? {
+    switch dropOffType {
+    case 1: return L10n.t("drop_off_none")
+    case 2: return L10n.t("drop_off_phone")
+    case 3: return L10n.t("drop_off_coordinate")
+    default: return nil
+    }
+}
+
+func publishedProvenanceLabel(_ provenance: String?) -> String? {
+    let token = provenance?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return token.isEmpty ? nil : L10n.format("provenance_named", token)
+}
+
+/// Current-day boards hide departures already past in the agency timezone.
+/// A board for another service date stays a full-day timetable.
+func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date()) -> StopDeparturesResponse {
+    let boardZone = board.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if boardZone.isEmpty {
+        let remaining = board.departures.filter { row in
+            let zoneName = row.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard let zone = TimeZone(identifier: zoneName) else { return true }
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = zone
+            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+            let currentServiceDate = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+            let afterSeconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
+            let rowDate = row.serviceDate ?? board.serviceDate
+            if rowDate == currentServiceDate { return row.departureTimeSeconds >= afterSeconds }
+            let previous = calendar.date(byAdding: .day, value: -1, to: calendar.date(from: parts) ?? now)
+            let previousParts = previous.map { calendar.dateComponents([.year, .month, .day], from: $0) }
+            let previousServiceDate = previousParts.map { String(format: "%04d-%02d-%02d", $0.year ?? 0, $0.month ?? 0, $0.day ?? 0) }
+            if rowDate == previousServiceDate { return row.departureTimeSeconds >= 86_400 + afterSeconds }
+            return false // pragma: allowlist secret
+        }
+        return StopDeparturesResponse(
+            stopId: board.stopId,
+            stopName: board.stopName,
+            serviceDate: board.serviceDate,
+            timeZone: board.timeZone,
+            freshness: remainingBoardFreshness(sourceFreshness: board.freshness, remaining: remaining),
+            departures: remaining,
+            sourceTimestamp: board.sourceTimestamp,
+            receivedAt: board.receivedAt,
+            platformCode: board.platformCode,
+            stopCode: board.stopCode
+        )
+    }
+    let zone = TimeZone(identifier: boardZone) ?? TimeZone(secondsFromGMT: 0)!
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+    let currentServiceDate = String(
+        format: "%04d-%02d-%02d",
+        parts.year ?? 0,
+        parts.month ?? 0,
+        parts.day ?? 0
+    )
+    guard board.serviceDate == currentServiceDate else { return board }
+    let afterSeconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
+    let previousServiceDate = calendar.date(byAdding: .day, value: -1, to: calendar.date(from: parts) ?? now)
+        .map { previous -> String in
+            let previousParts = calendar.dateComponents([.year, .month, .day], from: previous)
+            return String(
+                format: "%04d-%02d-%02d",
+                previousParts.year ?? 0,
+                previousParts.month ?? 0,
+                previousParts.day ?? 0
+            )
+        }
+    let remaining = board.departures.filter { row in
+        let rowDate = row.serviceDate ?? board.serviceDate
+        if rowDate == currentServiceDate {
+            return row.departureTimeSeconds >= afterSeconds
+        }
+        if rowDate == previousServiceDate {
+            return row.departureTimeSeconds >= 86_400 + afterSeconds
+        }
+        return true
+    }
+    return StopDeparturesResponse(
+        stopId: board.stopId,
+        stopName: board.stopName,
+        serviceDate: board.serviceDate,
+        timeZone: board.timeZone,
+        freshness: remainingBoardFreshness(sourceFreshness: board.freshness, remaining: remaining),
+        departures: remaining,
+        sourceTimestamp: board.sourceTimestamp,
+        receivedAt: board.receivedAt,
+        platformCode: board.platformCode,
+        stopCode: board.stopCode
+    )
+}
+
+/// Current-day route timetables hide departures already past in the agency timezone.
+func remainingRouteDepartures(_ board: RouteDeparturesResponse, now: Date = Date()) -> [ScheduledDeparture] {
+    let zone = TimeZone(identifier: board.timeZone) ?? TimeZone(secondsFromGMT: 0)!
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+    let currentServiceDate = String(
+        format: "%04d-%02d-%02d",
+        parts.year ?? 0,
+        parts.month ?? 0,
+        parts.day ?? 0
+    )
+    guard board.serviceDate == currentServiceDate else { return board.departures }
+    let afterSeconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
+    let previousServiceDate = calendar.date(byAdding: .day, value: -1, to: calendar.date(from: parts) ?? now)
+        .map { previous -> String in
+            let previousParts = calendar.dateComponents([.year, .month, .day], from: previous)
+            return String(
+                format: "%04d-%02d-%02d",
+                previousParts.year ?? 0,
+                previousParts.month ?? 0,
+                previousParts.day ?? 0
+            )
+        }
+    return board.departures.filter { row in
+        let rowDate = row.serviceDate ?? board.serviceDate
+        if rowDate == currentServiceDate {
+            return row.departureTimeSeconds >= afterSeconds
+        }
+        if rowDate == previousServiceDate {
+            return row.departureTimeSeconds >= 86_400 + afterSeconds
+        }
+        return true
+    }
+}
+
+func remainingBoardFreshness(sourceFreshness: String, remaining: [ScheduledDeparture]) -> String {
+    if remaining.isEmpty { return sourceFreshness }
+    if remaining.allSatisfy({ $0.freshness.uppercased() == "CANCELLED" }) { return "CANCELLED" }
+    let anyLive = remaining.contains { $0.freshness.uppercased() == "LIVE_OPERATOR" }
+    if sourceFreshness.uppercased() == "STALE" && !anyLive { return "STALE" }
+    if anyLive { return "LIVE_OPERATOR" }
+    return "SCHEDULED"
+}
+
+func departureInstantCaption(plannedDepartureAt: String?, estimatedDepartureAt: String?) -> String? {
+    let planned = plannedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let estimated = estimatedDepartureAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if !planned.isEmpty && !estimated.isEmpty {
+        return L10n.format("planned_estimated", planned, estimated)
+    }
+    if !planned.isEmpty {
+        return L10n.format("planned_named", planned)
+    }
+    if !estimated.isEmpty {
+        return L10n.format("estimated_named", estimated)
+    }
+    return nil
+}
+
+// MARK: - Departures
+
+struct StopDeparturesResponse: Decodable, Sendable {
+    let stopId: String
+    let stopName: String
+    let serviceDate: String
+    let timeZone: String?
+    let freshness: String
+    let departures: [ScheduledDeparture]
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var platformCode: String? = nil
+    var stopCode: String? = nil
+}
+
+struct ScheduledDeparture: Decodable, Identifiable, Sendable {
+    let tripId: String
+    let routeId: String
+    let routeShortName: String?
+    let routeLongName: String?
+    let headsign: String?
+    let departureTime: String
+    let departureTimeSeconds: Int
+    let arrivalTime: String?
+    let arrivalTimeSeconds: Int?
+    let stopSequence: Int
+    let serviceId: String
+    let freshness: String
+    let delaySeconds: Int?
+    let scheduledDepartureTime: String?
+    let scheduledDepartureTimeSeconds: Int?
+    let provenance: String?
+    let plannedDepartureAt: String?
+    let estimatedDepartureAt: String?
+    let mode: String?
+    let serviceDate: String?
+    let stopId: String?
+    let stopName: String?
+    var platformCode: String? = nil
+    var stopCode: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var timeZone: String? = nil
+    var color: String? = nil
+    var textColor: String? = nil
+    var agencyName: String? = nil
+    var tripShortName: String? = nil
+    var pickupType: Int? = nil
+    var dropOffType: Int? = nil
+    var stopHeadsign: String? = nil
+    var directionId: Int? = nil
+    var blockId: String? = nil
+    var timepoint: Int? = nil
+
+    var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
+}
+
+struct RouteDeparturesResponse: Decodable, Sendable {
+    let routeId: String
+    let routeShortName: String?
+    let routeLongName: String?
+    let serviceDate: String
+    let timeZone: String
+    let freshness: String
+    let departures: [ScheduledDeparture]
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+}
+
+// MARK: - Search
+
+struct SearchResponse: Decodable, Sendable {
+    let query: String
+    let stops: [SearchStopHit]
+    let routes: [SearchRouteHit]
+    let stopsTruncated: Bool?
+    let routesTruncated: Bool?
+}
+
+struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {
+    let id: String
+    let name: String
+    let lat: Double?
+    let lon: Double?
+    let providerId: String
+    let feedId: String
+    var platformCode: String? = nil
+    var stopCode: String? = nil
+    var timeZone: String? = nil
+}
+
+struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
+    let id: String
+    let shortName: String?
+    let longName: String?
+    let routeType: Int
+    let providerId: String
+    let feedId: String
+    let mode: String?
+    var timeZone: String? = nil
+    var color: String? = nil
+    var textColor: String? = nil
+    var agencyName: String? = nil
+}
+
+// MARK: - Route detail
+
+struct RouteDetailResponse: Decodable, Sendable {
+    let id: String
+    let externalId: String
+    let shortName: String?
+    let longName: String?
+    let description: String?
+    let routeType: Int
+    let mode: String?
+    let color: String?
+    let textColor: String?
+    let agencyId: String?
+    var agencyName: String? = nil
+    let providerId: String
+    let feedId: String
+    let snapshotId: String
+    let serviceDate: String?
+    let timeZone: String?
+    let directions: [RouteDirection]?
+    let directionsTruncated: Bool?
+
+    func replacingDirections(_ directions: [RouteDirection], truncated: Bool) -> RouteDetailResponse {
+        RouteDetailResponse(
+            id: id,
+            externalId: externalId,
+            shortName: shortName,
+            longName: longName,
+            description: description,
+            routeType: routeType,
+            mode: mode,
+            color: color,
+            textColor: textColor,
+            agencyId: agencyId,
+            agencyName: agencyName,
+            providerId: providerId,
+            feedId: feedId,
+            snapshotId: snapshotId,
+            serviceDate: serviceDate,
+            timeZone: timeZone,
+            directions: directions,
+            directionsTruncated: truncated
+        )
+    }
+}
+
+struct RouteDirection: Decodable, Identifiable, Sendable {
+    let directionId: Int?
+    let headsign: String?
+    let tripId: String
+    let canonicalTripId: String?
+    let shapeId: String?
+    let operatesOnServiceDate: Bool?
+    let stops: [RouteStopCall]?
+    let stopsTruncated: Bool?
+    let shape: [RouteShapePoint]?
+    let shapeTruncated: Bool?
+    var freshness: String? = nil
+    var provenance: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var realtimeApplied: Bool? = nil
+    var realtimeStaleRejected: Bool? = nil
+    var tripShortName: String? = nil
+    var blockId: String? = nil
+
+    var id: String { tripId }
+
+    func replacingShape(_ shape: [RouteShapePoint], truncated: Bool) -> RouteDirection {
+        RouteDirection(
+            directionId: directionId,
+            headsign: headsign,
+            tripId: tripId,
+            canonicalTripId: canonicalTripId,
+            shapeId: shapeId,
+            operatesOnServiceDate: operatesOnServiceDate,
+            stops: stops,
+            stopsTruncated: stopsTruncated,
+            shape: shape,
+            shapeTruncated: truncated,
+            freshness: freshness,
+            provenance: provenance,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            realtimeApplied: realtimeApplied,
+            realtimeStaleRejected: realtimeStaleRejected,
+            tripShortName: tripShortName,
+            blockId: blockId
+        )
+    }
+
+    func replacingStops(_ stops: [RouteStopCall], truncated: Bool) -> RouteDirection {
+        RouteDirection(
+            directionId: directionId,
+            headsign: headsign,
+            tripId: tripId,
+            canonicalTripId: canonicalTripId,
+            shapeId: shapeId,
+            operatesOnServiceDate: operatesOnServiceDate,
+            stops: stops,
+            stopsTruncated: truncated,
+            shape: shape,
+            shapeTruncated: shapeTruncated,
+            freshness: freshness,
+            provenance: provenance,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            realtimeApplied: realtimeApplied,
+            realtimeStaleRejected: realtimeStaleRejected,
+            tripShortName: tripShortName,
+            blockId: blockId
+        )
+    }
+}
+
+struct TripDetailResponse: Decodable, Sendable {
+    let id: String
+    let externalId: String
+    let routeId: String
+    let routeShortName: String?
+    let routeLongName: String?
+    let headsign: String?
+    let tripShortName: String?
+    let directionId: Int?
+    let serviceId: String
+    let shapeId: String?
+    let providerId: String
+    let feedId: String
+    let snapshotId: String
+    let timeZone: String
+    let serviceDate: String?
+    let operatesOnServiceDate: Bool?
+    let routeType: Int?
+    let mode: String?
+    let freshness: String
+    let provenance: String?
+    let sourceTimestamp: String?
+    let receivedAt: String?
+    let realtimeApplied: Bool?
+    let realtimeStaleRejected: Bool?
+    var color: String? = nil
+    var textColor: String? = nil
+    var agencyId: String? = nil
+    var agencyName: String? = nil
+    var blockId: String? = nil
+    let stopTimes: [TripStopTime]?
+    let stopTimesTruncated: Bool?
+    let shape: [RouteShapePoint]?
+    let shapeTruncated: Bool?
+
+    func replacingStopTimes(_ stopTimes: [TripStopTime], truncated: Bool) -> TripDetailResponse {
+        TripDetailResponse(
+            id: id,
+            externalId: externalId,
+            routeId: routeId,
+            routeShortName: routeShortName,
+            routeLongName: routeLongName,
+            headsign: headsign,
+            tripShortName: tripShortName,
+            directionId: directionId,
+            serviceId: serviceId,
+            shapeId: shapeId,
+            providerId: providerId,
+            feedId: feedId,
+            snapshotId: snapshotId,
+            timeZone: timeZone,
+            serviceDate: serviceDate,
+            operatesOnServiceDate: operatesOnServiceDate,
+            routeType: routeType,
+            mode: mode,
+            freshness: freshness,
+            provenance: provenance,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            realtimeApplied: realtimeApplied,
+            realtimeStaleRejected: realtimeStaleRejected,
+            color: color,
+            textColor: textColor,
+            agencyId: agencyId,
+            agencyName: agencyName,
+            blockId: blockId,
+            stopTimes: stopTimes,
+            stopTimesTruncated: truncated,
+            shape: shape,
+            shapeTruncated: shapeTruncated
+        )
+    }
+
+    func replacingShape(_ shape: [RouteShapePoint], truncated: Bool) -> TripDetailResponse {
+        TripDetailResponse(
+            id: id,
+            externalId: externalId,
+            routeId: routeId,
+            routeShortName: routeShortName,
+            routeLongName: routeLongName,
+            headsign: headsign,
+            tripShortName: tripShortName,
+            directionId: directionId,
+            serviceId: serviceId,
+            shapeId: shapeId,
+            providerId: providerId,
+            feedId: feedId,
+            snapshotId: snapshotId,
+            timeZone: timeZone,
+            serviceDate: serviceDate,
+            operatesOnServiceDate: operatesOnServiceDate,
+            routeType: routeType,
+            mode: mode,
+            freshness: freshness,
+            provenance: provenance,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            realtimeApplied: realtimeApplied,
+            realtimeStaleRejected: realtimeStaleRejected,
+            color: color,
+            textColor: textColor,
+            agencyId: agencyId,
+            agencyName: agencyName,
+            blockId: blockId,
+            stopTimes: stopTimes,
+            stopTimesTruncated: stopTimesTruncated,
+            shape: shape,
+            shapeTruncated: truncated
+        )
+    }
+}
+
+struct TripStopTime: Decodable, Identifiable, Sendable {
+    let id: String
+    let externalId: String
+    let name: String
+    let lat: Double?
+    let lon: Double?
+    let stopSequence: Int
+    let arrivalTime: String?
+    let arrivalTimeSeconds: Int?
+    let departureTime: String?
+    let departureTimeSeconds: Int?
+    let plannedArrivalAt: String?
+    let plannedDepartureAt: String?
+    let delaySeconds: Int?
+    let freshness: String?
+    let provenance: String?
+    let estimatedArrivalAt: String?
+    let estimatedDepartureAt: String?
+    var platformCode: String? = nil
+    var stopCode: String? = nil
+    var timeZone: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var stopHeadsign: String? = nil
+    var pickupType: Int? = nil
+    var dropOffType: Int? = nil
+    var timepoint: Int? = nil
+}
+
+struct RouteStopCall: Decodable, Identifiable, Sendable {
+    let id: String
+    let externalId: String
+    let name: String
+    let lat: Double?
+    let lon: Double?
+    let stopSequence: Int
+    var platformCode: String? = nil
+    var stopCode: String? = nil
+    var arrivalTime: String? = nil
+    var arrivalTimeSeconds: Int? = nil
+    var departureTime: String? = nil
+    var departureTimeSeconds: Int? = nil
+    var plannedArrivalAt: String? = nil
+    var plannedDepartureAt: String? = nil
+    var timeZone: String? = nil
+    var delaySeconds: Int? = nil
+    var freshness: String? = nil
+    var provenance: String? = nil
+    var estimatedArrivalAt: String? = nil
+    var estimatedDepartureAt: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var stopHeadsign: String? = nil
+    var pickupType: Int? = nil
+    var dropOffType: Int? = nil
+    var timepoint: Int? = nil
+}
+
+struct RouteShapePoint: Decodable, Sendable {
+    let lat: Double
+    let lon: Double
+    let sequence: Int
+}
+
+// MARK: - Journey plan
+
+struct JourneyPlanRequestBody: Encodable, Sendable {
+    let fromLat: Double
+    let fromLon: Double
+    let toLat: Double
+    let toLon: Double
+    let departAt: String?
+    let arriveBy: String?
+}
+
+struct JourneyPlanResponse: Decodable, Sendable {
+    let status: String
+    let itineraries: [JourneyItinerary]
+    let reason: String?
+}
+
+struct JourneyItinerary: Decodable, Identifiable, Sendable {
+    let durationSeconds: Int64
+    let legs: [JourneyLeg]
+    let startTime: String?
+    let endTime: String?
+    let numberOfTransfers: Int?
+    let estimatedEndTime: String?
+    let estimatedDurationSeconds: Int64?
+    let estimatedMissesArriveBy: Bool?
+
+    var id: String { "\(durationSeconds)-\(startTime ?? "")-\(legs.map(\.mode).joined(separator: "-"))" }
+}
+
+struct JourneyGeometryPoint: Decodable, Sendable {
+    let lat: Double
+    let lon: Double
+}
+
+struct JourneyLeg: Decodable, Identifiable, Sendable {
+    let mode: String
+    let fromName: String?
+    let toName: String?
+    let durationSeconds: Int64
+    let routeShortName: String?
+    let startTime: String?
+    let endTime: String?
+    let routeId: String?
+    let tripId: String?
+    let canonicalTripId: String?
+    let fromStopId: String?
+    let toStopId: String?
+    let geometry: [JourneyGeometryPoint]?
+    let geometryTruncated: Bool?
+    let serviceDate: String?
+    let freshness: String?
+    let delaySeconds: Int?
+    let estimatedStartTime: String?
+    let estimatedEndTime: String?
+    let operatesOnServiceDate: Bool?
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var fromPlatformCode: String? = nil
+    var toPlatformCode: String? = nil
+    var fromStopCode: String? = nil
+    var toStopCode: String? = nil
+    var headsign: String? = nil
+    var routeLongName: String? = nil
+    var provenance: String? = nil
+    var timeZone: String? = nil
+    var color: String? = nil
+    var textColor: String? = nil
+    var agencyName: String? = nil
+    var tripShortName: String? = nil
+    var directionId: Int? = nil
+    var fromPickupType: Int? = nil
+    var fromDropOffType: Int? = nil
+    var toPickupType: Int? = nil
+    var toDropOffType: Int? = nil
+    var blockId: String? = nil
+    var fromTimepoint: Int? = nil
+    var toTimepoint: Int? = nil
+
+    var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
+
+    var id: String { "\(mode)-\(routeShortName ?? "")-\(fromName ?? "")-\(toName ?? "")-\(startTime ?? "")-\(durationSeconds)" }
+}
+
+// MARK: - Vehicles (GPS-only; never invent coordinates)
+
+struct VehiclePositionsResponse: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let freshness: String
+    let sourceTimestamp: String?
+    let receivedAt: String?
+    let vehicles: [VehiclePosition]
+    let notes: [String]?
+}
+
+struct VehiclePosition: Decodable, Identifiable, Sendable {
+    let entityId: String
+    let tripId: String?
+    let routeId: String?
+    let vehicleId: String?
+    let vehicleLabel: String?
+    let lat: Double
+    let lon: Double
+    let bearing: Float?
+    let currentStopSequence: Int?
+    let stopId: String?
+    let currentStatus: String?
+    let freshness: String
+    let sourceTimestamp: String?
+    let routeShortName: String?
+    var routeLongName: String? = nil
+    let mode: String?
+    let headsign: String?
+    let timeZone: String?
+    let provenance: String?
+    var color: String? = nil
+    var textColor: String? = nil
+    var tripShortName: String? = nil
+    var agencyName: String? = nil
+
+    var id: String { entityId }
+
+    /// Finite GPS required — non-finite rows are dropped before display.
+    var hasGps: Bool { lat.isFinite && lon.isFinite }
+}
+
+// MARK: - Service alerts / disruptions
+
+struct ServiceAlertsResponse: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let freshness: String
+    let sourceTimestamp: String?
+    let receivedAt: String?
+    let alerts: [ServiceAlert]
+    let notes: [String]?
+}
+
+struct ServiceAlert: Decodable, Identifiable, Sendable {
+    let entityId: String
+    let cause: String?
+    let effect: String?
+    let headerText: String?
+    let descriptionText: String?
+    let routeIds: [String]?
+    let stopIds: [String]?
+    let activeStart: String?
+    let activeEnd: String?
+    let freshness: String
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var provenance: String? = nil
+    var informedRoutes: [AlertInformedRoute]? = nil
+    var informedStops: [AlertInformedStop]? = nil
+
+    var id: String { entityId }
+
+    var routeDisplayLabels: [String] {
+        let routes = informedRoutes ?? []
+        if !routes.isEmpty {
+            return routes.map { route in
+                let name = route.shortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return name.isEmpty ? route.id : name
+            }
+        }
+        return routeIds ?? []
+    }
+
+    var stopDisplayLabels: [String] {
+        let stops = informedStops ?? []
+        if !stops.isEmpty {
+            return stops.map { stop in
+                let name = stop.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let label = name.isEmpty ? stop.id : name
+                let code = stop.stopCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return code.isEmpty ? label : "\(label) (\(code))"
+            }
+        }
+        return stopIds ?? []
+    }
+}
+
+struct AlertInformedRoute: Decodable, Sendable {
+    let id: String
+    let shortName: String?
+    var longName: String? = nil
+    let mode: String?
+    let color: String?
+    let textColor: String?
+    var agencyName: String? = nil
+}
+
+struct AlertInformedStop: Decodable, Sendable {
+    let id: String
+    let name: String?
+    var stopCode: String? = nil
+}
+
+struct RealtimeFeedSummary: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let freshness: String
+    let sourceTimestamp: String?
+    let receivedAt: String?
+}
+
+struct BboxVehiclePositionsResponse: Decodable, Sendable {
+    let bbox: String
+    let freshness: String
+    let vehicles: [BboxVehiclePosition]
+    let feeds: [RealtimeFeedSummary]
+    let truncated: Bool?
+    let notes: [String]?
+
+    func asVehiclePositionsResponse() -> VehiclePositionsResponse {
+        let lead = feeds.first
+        return VehiclePositionsResponse(
+            providerId: lead?.providerId ?? "viewport",
+            feedId: lead?.feedId ?? "vehicle-positions",
+            freshness: freshness,
+            sourceTimestamp: lead?.sourceTimestamp,
+            receivedAt: lead?.receivedAt,
+            vehicles: vehicles.map(\.asVehiclePosition),
+            notes: notes
+        )
+    }
+}
+
+struct BboxVehiclePosition: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let entityId: String
+    let tripId: String?
+    let routeId: String?
+    let vehicleId: String?
+    let vehicleLabel: String?
+    let lat: Double
+    let lon: Double
+    let bearing: Float?
+    let currentStopSequence: Int?
+    let stopId: String?
+    let currentStatus: String?
+    let freshness: String
+    let sourceTimestamp: String?
+    let routeShortName: String?
+    var routeLongName: String? = nil
+    let mode: String?
+    let headsign: String?
+    let timeZone: String?
+    let provenance: String?
+    var color: String? = nil
+    var textColor: String? = nil
+    var tripShortName: String? = nil
+    var agencyName: String? = nil
+
+    var asVehiclePosition: VehiclePosition {
+        VehiclePosition(
+            entityId: entityId,
+            tripId: tripId,
+            routeId: routeId,
+            vehicleId: vehicleId,
+            vehicleLabel: vehicleLabel,
+            lat: lat,
+            lon: lon,
+            bearing: bearing,
+            currentStopSequence: currentStopSequence,
+            stopId: stopId,
+            currentStatus: currentStatus,
+            freshness: freshness,
+            sourceTimestamp: sourceTimestamp,
+            routeShortName: routeShortName,
+            routeLongName: routeLongName,
+            mode: mode,
+            headsign: headsign,
+            timeZone: timeZone,
+            provenance: provenance,
+            color: color,
+            textColor: textColor,
+            tripShortName: tripShortName,
+            agencyName: agencyName
+        )
+    }
+}
+
+struct DisruptionsResponse: Decodable, Sendable {
+    let freshness: String
+    let alerts: [DisruptionAlert]
+    let feeds: [RealtimeFeedSummary]
+    let truncated: Bool?
+    let notes: [String]?
+
+    func asServiceAlertsResponse(providerIds: [String]? = nil) -> ServiceAlertsResponse {
+        let scopedAlerts: [DisruptionAlert]
+        let scopedFeeds: [RealtimeFeedSummary]
+        if let providerIds {
+            let allowed = Set(providerIds)
+            scopedAlerts = alerts.filter { allowed.contains($0.providerId) }
+            scopedFeeds = feeds.filter { allowed.contains($0.providerId) }
+        } else {
+            scopedAlerts = alerts
+            scopedFeeds = feeds
+        }
+        let lead = scopedFeeds.first
+        return ServiceAlertsResponse(
+            providerId: lead?.providerId ?? "disruptions",
+            feedId: lead?.feedId ?? "service-alerts",
+            freshness: freshness,
+            sourceTimestamp: lead?.sourceTimestamp,
+            receivedAt: lead?.receivedAt,
+            alerts: scopedAlerts.map(\.asServiceAlert),
+            notes: notes
+        )
+    }
+
+    var isUnloaded: Bool {
+        let unknown = freshness.uppercased() == "UNKNOWN"
+        let missing = (notes ?? []).contains {
+            $0.hasPrefix("No GTFS-RT") || $0.contains("unavailable, not all-clear")
+        }
+        return unknown && feeds.isEmpty && missing
+    }
+}
+
+struct DisruptionAlert: Decodable, Sendable {
+    let providerId: String
+    let feedId: String
+    let entityId: String
+    let cause: String?
+    let effect: String?
+    let headerText: String?
+    let descriptionText: String?
+    let routeIds: [String]?
+    let stopIds: [String]?
+    let activeStart: String?
+    let activeEnd: String?
+    let freshness: String
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var provenance: String? = nil
+    var informedRoutes: [AlertInformedRoute]? = nil
+    var informedStops: [AlertInformedStop]? = nil
+
+    var asServiceAlert: ServiceAlert {
+        ServiceAlert(
+            entityId: entityId,
+            cause: cause,
+            effect: effect,
+            headerText: headerText,
+            descriptionText: descriptionText,
+            routeIds: routeIds,
+            stopIds: stopIds,
+            activeStart: activeStart,
+            activeEnd: activeEnd,
+            freshness: freshness,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            provenance: provenance,
+            informedRoutes: informedRoutes,
+            informedStops: informedStops
+        )
+    }
+}
+
+enum ViewportBbox {
+    static func around(lat: Double, lon: Double, radiusM: Int) -> String {
+        let safeRadius = min(max(radiusM, 1), 50_000)
+        let latDelta = Double(safeRadius) / 111_320.0
+        let lonScale = max(cos(lat * .pi / 180.0), 0.01)
+        let lonDelta = Double(safeRadius) / (111_320.0 * lonScale)
+        let minLat = min(max(lat - latDelta, -90.0), 90.0)
+        let maxLat = min(max(lat + latDelta, -90.0), 90.0)
+        let minLon = min(max(lon - lonDelta, -180.0), 180.0)
+        let maxLon = min(max(lon + lonDelta, -180.0), 180.0)
+        return "\(minLat),\(minLon),\(maxLat),\(maxLon)"
+    }
+
+    static let maxSpanDegrees = 5.0
+
+    /// Spec bbox from a visible map region. Nil when the region is invalid or too wide.
+    static func fromVisibleRegion(
+        minLat: Double,
+        minLon: Double,
+        maxLat: Double,
+        maxLon: Double
+    ) -> String? {
+        guard minLat.isFinite, minLon.isFinite, maxLat.isFinite, maxLon.isFinite else { return nil }
+        guard (-90.0 ... 90.0).contains(minLat), (-90.0 ... 90.0).contains(maxLat) else { return nil }
+        guard (-180.0 ... 180.0).contains(minLon), (-180.0 ... 180.0).contains(maxLon) else { return nil }
+        guard minLat <= maxLat, minLon <= maxLon else { return nil }
+        guard maxLat - minLat <= maxSpanDegrees, maxLon - minLon <= maxSpanDegrees else { return nil }
+        return "\(minLat),\(minLon),\(maxLat),\(maxLon)"
+    }
+}
+
+// MARK: - Schedule provenance (SharedSdk ScheduleDataSource)
+
+/// Offline schedule cache provenance from SharedSdk — distinct from board/row observation freshness.
+enum ScheduleProvenance: String, Decodable, Sendable {
+    case network = "NETWORK"
+    case cache = "CACHE"
+    case stale = "STALE"
+
+    init(raw: String) {
+        self = ScheduleProvenance(rawValue: raw.uppercased()) ?? .network
+    }
+
+    var isFromCache: Bool {
+        self == .cache || self == .stale
+    }
+}
+
+/// Visible timestamp for a cached trip. A missing fetch time is never invented.
+func cachedTripTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "trip_cache_fetched_at"
+    )
+}
+
+func isAgencyServiceDate(_ raw: String) -> Bool {
+    let parts = raw.split(separator: "-", omittingEmptySubsequences: false) // pragma: allowlist secret
+    guard parts.count == 3,
+          parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
+          let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2]) else {
+        return false // pragma: allowlist secret
+    }
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+    var components = DateComponents()
+    components.year = year
+    components.month = month
+    components.day = day
+    guard let date = calendar.date(from: components) else {
+        return false // pragma: allowlist secret
+    }
+    let checked = calendar.dateComponents([.year, .month, .day], from: date)
+    return checked.year == year && checked.month == month && checked.day == day
+}
+
+func publishedPlannerTimeZone(_ raw: String?) -> String? {
+    let zone = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return zone.isEmpty ? nil : zone
+}
+
+func itineraryClockTimeZone(_ itinerary: JourneyItinerary) -> String? {
+    let published = Array(Set(itinerary.legs.compactMap { publishedPlannerTimeZone($0.timeZone) }))
+    return published.count == 1 ? published[0] : nil
+}
+
+func plannerDisplayTimeZone(_ raw: String?) -> String {
+    if let published = publishedPlannerTimeZone(raw), TimeZone(identifier: published) != nil {
+        return published
+    }
+    return "Europe/Dublin"
+}
+
+func searchCacheTimeZone(_ response: SearchResponse) -> String? {
+    searchCacheTimeZone(response.stops.map(\.timeZone) + response.routes.map(\.timeZone))
+}
+
+func searchCacheTimeZone(_ stops: [SearchStopHit]) -> String? {
+    searchCacheTimeZone(stops.map(\.timeZone))
+}
+
+private func searchCacheTimeZone(_ zones: [String?]) -> String? {
+    let published = Array(Set(zones.compactMap { zone -> String? in
+        let trimmed = zone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? nil : trimmed
+    }))
+    return published.count == 1 ? published[0] : nil
+}
+
+/// Visible timestamp for a cached search. A missing fetch time is never invented.
+func cachedSearchTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "search_cache_fetched_at"
+    )
+}
+
+/// Visible timestamp for a cached stop. A missing fetch time is never invented.
+func cachedStopTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "stop_cache_fetched_at"
+    )
+}
+
+/// Visible timestamp for a cached route pattern. A missing fetch time is never invented.
+func cachedRouteTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "route_cache_fetched_at"
+    )
+}
+
+/// Visible timestamp for cached departure boards. A missing fetch time is never invented.
+func cachedDeparturesTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "cache_fetched_at"
+    )
+}
+
+private func cachedScheduleTimestampLabel(
+    fetchedAtEpochMs: Int64,
+    timeZone: String?,
+    fetchedKey: String
+) -> String {
+    guard fetchedAtEpochMs > 0 else {
+        return L10n.t("cache_timestamp_unavailable")
+    }
+    let zoneName = {
+        let trimmed = timeZone?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return trimmed.isEmpty ? "UTC" : trimmed
+    }()
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+    formatter.timeZone = TimeZone(identifier: zoneName) ?? TimeZone(secondsFromGMT: 0)
+    let date = Date(timeIntervalSince1970: TimeInterval(fetchedAtEpochMs) / 1000)
+    let zoneLabel = formatter.timeZone?.identifier ?? "UTC"
+    return L10n.format(fetchedKey, formatter.string(from: date), zoneLabel)
+}
+
+/// Envelope returned by `ScheduleService` / `ScheduleIosFacade` JSON.
+/// `Payload` must be `Sendable` so this type stays Swift 6–safe under strict concurrency.
+struct ScheduleFetchEnvelope<Payload: Decodable & Sendable>: Decodable, Sendable {
+    let source: ScheduleProvenance
+    let fetchedAtEpochMs: Int64
+    let data: Payload
+}
+
+// MARK: - Freshness
+
+enum ObservationFreshness: String, Sendable {
+    case scheduled = "SCHEDULED"
+    case liveOperator = "LIVE_OPERATOR"
+    case predicted = "PREDICTED"
+    case stale = "STALE"
+    case unknown = "UNKNOWN"
+    case cancelled = "CANCELLED"
+
+    init(raw: String) {
+        self = ObservationFreshness(rawValue: raw.uppercased()) ?? .unknown
+    }
+
+    var isStaleOrCancelled: Bool {
+        self == .stale || self == .cancelled
+    }
+
+    /// Short visible badge text; matches Android `FreshnessKind.userLabel()`.
+    var displayLabel: String {
+        switch self {
+        case .scheduled: return NSLocalizedString("freshness_scheduled", comment: "")
+        case .liveOperator: return NSLocalizedString("freshness_live_operator", comment: "")
+        case .predicted: return NSLocalizedString("freshness_predicted", comment: "")
+        case .stale: return NSLocalizedString("freshness_stale", comment: "")
+        case .unknown: return NSLocalizedString("freshness_unknown", comment: "")
+        case .cancelled: return NSLocalizedString("freshness_cancelled", comment: "")
+        }
+    }
+
+    var accessibilityLabel: String {
+        displayLabel
+    }
+}
+
+// MARK: - Canonical id helpers
+
+enum CanonicalTransitId {
+    /// Splits `providerId/feedId/externalId` (externalId may contain `/` is not expected; colons are).
+    static func parts(of id: String) -> (providerId: String, feedId: String, externalId: String)? {
+        let pieces = id.split(separator: "/", maxSplits: 2, omittingEmptySubsequences: false).map(String.init) // pragma: allowlist secret
+        guard pieces.count == 3, !pieces[0].isEmpty, !pieces[1].isEmpty, !pieces[2].isEmpty else {
+            return nil
+        }
+        return (pieces[0], pieces[1], pieces[2])
+    }
+}

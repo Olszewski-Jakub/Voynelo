@@ -1,3 +1,19 @@
+server:
+  # Local/dev binds loopback. Override SERVER_ADDRESS=0.0.0.0 only inside bridge-networked containers.
+  address: ${SERVER_ADDRESS:127.0.0.1} # pragma: allowlist secret
+
+management:
+  endpoint:
+    health:
+      show-details: always
 voynelo:  # pragma: allowlist secret
   data-mode: fixture  # pragma: allowlist secret
   enable-live-polling: false  # pragma: allowlist secret
+  expose-feed-health-details: true  # pragma: allowlist secret
+  schedule-import:
+    on-startup: true  # pragma: allowlist secret
+  realtime:
+    on-startup: true
+    # Aurora GTFS-RT header epoch 1734364800 is 2024-12-16T16:00:00Z; +30s keeps fresh packs LIVE and stale pack STALE.
+    evaluation-instant: "2024-12-16T16:00:30Z"
+

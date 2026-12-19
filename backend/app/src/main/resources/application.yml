@@ -29,11 +29,20 @@ management:
     web:
       exposure:
         include: health,info,prometheus,metrics
+  prometheus:
+    metrics:
+      export:
+        enabled: true
   endpoint:
     health:
       probes:
         enabled: true
       show-details: when_authorized
+      group:
+        readiness:
+          include: readinessState,db,schedule,realtime,otp
+        liveness:
+          include: livenessState
   tracing:
     enabled: false  # pragma: allowlist secret
     sampling:
@@ -45,7 +54,18 @@ voynelo:  # pragma: allowlist secret
   enable-live-polling: ${VOYNELO_ENABLE_LIVE_POLLING:false}  # pragma: allowlist secret
   default-region: ${VOYNELO_REGION:ie}  # pragma: allowlist secret
   region-config-dir: ${VOYNELO_REGION_CONFIG_DIR:config/regions}  # pragma: allowlist secret
-  sync-registry-on-startup: true
+  sync-registry-on-startup: true  # pragma: allowlist secret
+  expose-feed-health-details: ${VOYNELO_EXPOSE_FEED_HEALTH:false}  # pragma: allowlist secret
+  schedule-import:
+    on-startup: true  # pragma: allowlist secret
+    sources: []
+  realtime:
+    live-one-shot: ${VOYNELO_LIVE_ONE_SHOT:false} # pragma: allowlist secret
+    on-startup: true
+  vehicle-history:
+    enabled: true
+    retention-days: 14
+    purge-on-startup: true
   routing:
     otp:
       enabled: ${VOYNELO_OTP_ENABLED:false}  # pragma: allowlist secret
@@ -63,3 +83,4 @@ logging:
   level:
     root: INFO
     com.sethlen.voynelo: INFO  # pragma: allowlist secret
+    com.sethlen.voynelo.api.ops.StructuredRequestLoggingFilter: INFO  # pragma: allowlist secret
