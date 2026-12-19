@@ -62,6 +62,7 @@ import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -656,6 +657,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            nearbyTimeZoneLabel(stop)?.let { zone ->
+                Text(
+                    stringResource(R.string.timezone_value, zone),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             nearbyPlatformLabel(stop, scheduleCopy())?.let { platform ->
                 Text(
                     platform,
@@ -735,10 +743,12 @@ private fun NearbyStopRow(
         } else {
             stringResource(R.string.add_named_favourite, stop.name)
         }
+    val nearbyTimeZone = nearbyTimeZoneLabel(stop)
     val rowDescription =
         listOfNotNull(
             stop.name,
             metresAway,
+            nearbyTimeZone?.let { stringResource(R.string.timezone_value, it) },
             nearbyPlatformLabel(stop, scheduleCopy()),
             publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
             nearbyNextDepartureLabel(stop, scheduleCopy()),
@@ -788,6 +798,13 @@ private fun NearbyStopRow(
             publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy())?.let { provenance ->
                 Text(
                     provenance,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            nearbyTimeZone?.let { zone ->
+                Text(
+                    stringResource(R.string.timezone_value, zone),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

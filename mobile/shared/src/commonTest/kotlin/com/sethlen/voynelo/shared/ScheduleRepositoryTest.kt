@@ -46,6 +46,11 @@ class ScheduleRepositoryTest {
             assertEquals(ScheduleDataSource.NETWORK, fetch.source)
             assertEquals("Aurora College Green", fetch.data.stops.first().name)
             assertEquals("xx-aurora", fetch.data.stops.first().providerId)
+            assertEquals("Europe/Dublin", fetch.data.stops.first().timeZone)
+            assertEquals(
+                "Europe/Dublin",
+                com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel(fetch.data.stops.first()), // pragma: allowlist secret
+            )
             assertEquals(null, fetch.data.stops.first().nextDeparture)
         }
 
@@ -62,6 +67,11 @@ class ScheduleRepositoryTest {
             )
         assertEquals("No remaining departure reported", com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(stop)) // pragma: allowlist secret
         assertEquals(null, com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(stop)) // pragma: allowlist secret
+        assertEquals(null, com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel(stop)) // pragma: allowlist secret
+        assertEquals(
+            "Europe/Dublin",
+            com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel(stop.copy(timeZone = "Europe/Dublin")), // pragma: allowlist secret
+        )
         assertEquals(
             "Platform CG1",
             com.sethlen.voynelo.shared.domain.nearbyPlatformLabel(stop.copy(platformCode = "CG1")), // pragma: allowlist secret
@@ -1013,7 +1023,8 @@ class ScheduleRepositoryTest {
                   "lon": -6.2598,
                   "distanceM": 12.5,
                   "providerId": "xx-aurora",
-                  "feedId": "transit"
+                  "feedId": "transit",
+                  "timeZone": "Europe/Dublin"
                 }
               ]
             }

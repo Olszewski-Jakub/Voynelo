@@ -135,6 +135,10 @@ fun nearbyPlatformLabel(
     copy: ScheduleCopy = ScheduleCopy(),
 ): String? = publishedPlatformLabel(stop.nextDeparture?.platformCode ?: stop.platformCode, copy)
 
+/** Published agency timezone. Blank or missing timezone stays absent. */
+fun nearbyTimeZoneLabel(stop: NearbyStop): String? =
+    (stop.timeZone ?: stop.nextDeparture?.timeZone)?.trim()?.takeIf { it.isNotEmpty() }
+
 /** Published platform label. Blank or missing platform stays absent. */
 fun publishedPlatformLabel(
     platformCode: String?,

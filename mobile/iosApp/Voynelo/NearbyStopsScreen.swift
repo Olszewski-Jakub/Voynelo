@@ -403,6 +403,10 @@ struct NearbyStopsScreen: View {
                         Text(platform)
                             .font(.caption)
                     }
+                    if let timeZone = nearbyTimeZoneLabel(stop) {
+                        Text(timeZone)
+                            .font(.caption)
+                    }
                     Text(L10n.t("nearby_stop_published"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -471,6 +475,11 @@ struct NearbyStopsScreen: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let timeZone = nearbyTimeZoneLabel(stop) {
+                            Text(timeZone)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     Spacer(minLength: 8)
                     favouriteButton(stop)
@@ -478,7 +487,7 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(
-                [stop.name, L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyPlatformLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
+                [stop.name, L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )

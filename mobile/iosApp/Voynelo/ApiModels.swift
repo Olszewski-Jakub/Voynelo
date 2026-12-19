@@ -142,6 +142,11 @@ func nearbyPlatformLabel(_ stop: NearbyStop) -> String? {
     publishedPlatformLabel(stop.nextDeparture?.platformCode ?? stop.platformCode)
 }
 
+func nearbyTimeZoneLabel(_ stop: NearbyStop) -> String? {
+    let zone = (stop.timeZone ?? stop.nextDeparture?.timeZone)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return zone.isEmpty ? nil : L10n.format("timezone_value", zone)
+}
+
 func publishedPlatformLabel(_ platformCode: String?) -> String? {
     let platform = platformCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return platform.isEmpty ? nil : L10n.format("platform_named", platform)
