@@ -358,7 +358,10 @@ struct FavouritesScreen: View {
             let route = trimmedRoute.flatMap { $0.isEmpty ? nil : $0 }
                 ?? next.routeId.split(separator: "/").last.map(String.init)
                 ?? next.routeId
-            Text(L10n.format("favourite_next_departure", route, departureBoardTimeLabel(next), next.freshness))
+            let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+            let routeLabel = headsign.map { "\(route) · \($0)" } ?? route
+            Text(L10n.format("favourite_next_departure", routeLabel, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)

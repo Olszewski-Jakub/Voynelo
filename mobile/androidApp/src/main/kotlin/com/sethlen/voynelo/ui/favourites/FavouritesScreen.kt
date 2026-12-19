@@ -308,6 +308,8 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             stringResource(R.string.nearby_no_remaining)
         } else {
             val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
+            val headsign = next.headsign?.takeIf { it.isNotBlank() }
+            val routeLabel = if (headsign == null) route else "$route · $headsign"
             val time =
                 departureBoardTimeLabel(
                     departureTime = next.departureTime,
@@ -316,7 +318,7 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
                     freshness = next.freshness,
                     copy = scheduleCopy(),
                 )
-            stringResource(R.string.favourite_next_departure, route, time, next.freshness)
+            stringResource(R.string.favourite_next_departure, routeLabel, time, next.freshness)
         }
     Text(
         line,
