@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — mobile error copy hides raw client details <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — iOS overnight board filter compiles <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **iOS overnight board filter syntax:** `remainingDeparturesBoard` now uses a complete Swift closure, `{ previous -> String in`. macOS CI failed on `ApiModels.swift` with `expected expression` because the overnight filter wrote `{ previous ->` without `in`.
 - **User-facing error details:** Android and iOS error wrappers now replace raw network and parse details with catalog copy. A published API `message` such as `Stop '…' not found` or `lat must be between -90 and 90` stays visible. Framework text such as `No static resource …`, conversion failures, and JSON bodies without a message become the catalog server sentence. iOS schedule, realtime, journey, and coverage callbacks use the same stable tokens.
 - **Shared nearby radius:** Android and iOS nearby searches now use the same 2000 m radius. Shared `NearbyQuery` defaults to that distance. iOS previously searched 800 m, so a pin about 1.1 km west of Aurora College Green returned no stops on iOS while Android returned five published stops. The API default remains 500 m when a caller omits `radiusM`.
 - **Overnight service-date carry:** A current departure board and nearby next departure now keep a previous-day GTFS time beyond 24:00 until that trip actually departs. Each departure row carries its own `serviceDate`. Saturday Harbour `25:15:00` stays on service date 2026-12-19 and plans at `2026-12-20T01:15:00Z`. An explicit Sunday timetable stays empty because overnight service does not run on Sunday. Android and iOS open trip detail with the row service date and drop the overnight row after it departs.
@@ -84,6 +85,9 @@ Updated: 19 December 2026 (Europe/Dublin) — mobile error copy hides raw client
 
 | Gate | Result |
 | --- | --- |
+| iOS overnight closure (iOS compile fix) | Source now reads `{ previous -> String in` in `ApiModels.swift`. Linux cannot compile Swift. macOS CI is the compile check. |
+| `scripts/check-ios-pbxproj.sh` (iOS compile fix) | PASS — 32 Swift sources |
+| iOS `xcodebuild` (iOS compile fix) | NOT RUN on Linux — deferred to macOS CI |
 | `UserFacingErrorTest` (error details) | PASS — 2 tests; raw connect and parse text become stable tokens; published stop-not-found and latitude messages stay visible; `No static resource` becomes the server sentence |
 | Live API error envelope (error details) | PASS — unknown path message is `No static resource v1/stops/not-a-canonical-id.`; missing stop stays `Stop '…' not found`; invalid latitude stays `lat must be between -90 and 90` |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (error details) | PASS — shared 69 / Android 56, 0 failures |

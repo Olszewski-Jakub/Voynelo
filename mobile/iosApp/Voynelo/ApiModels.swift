@@ -156,7 +156,7 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
     guard board.serviceDate == currentServiceDate else { return board }
     let afterSeconds = (parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0)
     let previousServiceDate = calendar.date(byAdding: .day, value: -1, to: calendar.date(from: parts) ?? now)
-        .map { previous ->
+        .map { previous -> String in
             let previousParts = calendar.dateComponents([.year, .month, .day], from: previous)
             return String(
                 format: "%04d-%02d-%02d",
