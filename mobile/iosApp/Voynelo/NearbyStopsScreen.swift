@@ -405,6 +405,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let agencyUrl = nearbyAgencyUrlLabel(stop) {
+                        Text(L10n.format("agency_url_value", agencyUrl))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let tripName = nearbyTripShortNameLabel(stop) {
                         Text(tripName)
                             .font(.caption)
@@ -535,6 +540,11 @@ struct NearbyStopsScreen: View {
                         }
                         if let agencyName = nearbyAgencyNameLabel(stop) {
                             Text(agencyName)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let agencyUrl = nearbyAgencyUrlLabel(stop) {
+                            Text(L10n.format("agency_url_value", agencyUrl))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

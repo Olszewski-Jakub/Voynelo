@@ -67,6 +67,8 @@ data class NearbyNextDeparture(
     val textColor: String? = null,
     /** Published agency name for this departure's route. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
     /** Published GTFS trip short name. Blank or missing stays null. */
     val tripShortName: String? = null,
     /** Published GTFS pickup_type 0-3. Missing or unknown stays null. Type 1 is omitted from departure lists. */
@@ -448,6 +450,8 @@ data class ScheduledDeparture(
     val textColor: String? = null,
     /** Published agency name for this departure's route. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
     /** Published GTFS trip short name. Blank or missing stays null. */
     val tripShortName: String? = null,
     /** Published GTFS pickup_type 0-3. Missing or unknown stays null. Type 1 is omitted from departure lists. */
@@ -492,6 +496,8 @@ data class PublishedRouteIdentity(
     val textColor: String?,
     /** Published agency name for this route. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
 )
 
 /** Published stop identity for an informed alert stop. A missing name or stop code stays null. */

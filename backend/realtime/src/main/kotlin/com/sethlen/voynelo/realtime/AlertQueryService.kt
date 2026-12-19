@@ -212,6 +212,7 @@ class AlertQueryService(
                 color = published?.color,
                 textColor = published?.textColor,
                 agencyName = published?.agencyName,
+                agencyUrl = published?.agencyUrl,
             )
         }
     }

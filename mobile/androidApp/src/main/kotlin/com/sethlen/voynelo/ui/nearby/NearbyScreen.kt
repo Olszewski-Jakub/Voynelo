@@ -67,6 +67,7 @@ import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyAgencyUrlLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyApproximateTimepointLabel // pragma: allowlist secret
@@ -671,6 +672,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            nearbyAgencyUrlLabel(stop)?.let { agencyUrl ->
+                Text(
+                    stringResource(R.string.agency_url_value, agencyUrl),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             nearbyTripShortNameLabel(stop)?.let { tripName ->
                 Text(
                     tripName,
@@ -914,6 +922,13 @@ private fun NearbyStopRow(
             nearbyAgencyNameLabel(stop)?.let { agencyName ->
                 Text(
                     agencyName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            nearbyAgencyUrlLabel(stop)?.let { agencyUrl ->
+                Text(
+                    stringResource(R.string.agency_url_value, agencyUrl),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

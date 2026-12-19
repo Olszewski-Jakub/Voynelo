@@ -103,6 +103,7 @@ class GtfsScheduleIT {
                 assertThat(next.path("color").asText(null)).isEqualTo("1F6FEB")
                 assertThat(next.path("textColor").asText(null)).isEqualTo("FFFFFF")
                 assertThat(next.path("agencyName").asText(null)).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
+                assertThat(next.path("agencyUrl").asText(null)).isEqualTo("https://example.invalid/aurora")
             }
         }
     }
@@ -598,6 +599,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
+                jsonPath("$.departures[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-OWL") }
                 jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.departures[0].timepoint") { value(1) }

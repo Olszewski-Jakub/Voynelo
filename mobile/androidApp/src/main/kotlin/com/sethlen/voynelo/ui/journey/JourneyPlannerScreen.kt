@@ -484,6 +484,13 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        alert.informedRoutes.mapNotNull { publishedAgencyUrl(it.agencyUrl) }.distinct().forEach { agencyUrl ->
+                            Text(
+                                stringResource(R.string.agency_url_value, agencyUrl),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (stopLabels.isNotEmpty()) {
                             Text(
                                 stringResource(R.string.stops_list, stopLabels.joinToString()),

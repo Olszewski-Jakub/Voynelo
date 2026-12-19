@@ -24,7 +24,8 @@ class DisruptionsController(
                 "An unloaded feed is UNKNOWN and unavailable, not all-clear. STALE feeds withhold alerts. " +
                 "An alert whose active period does not include the current time is omitted. " +
                 "Each returned alert carries provenance gtfs-rt-service-alert. " +
-                "Informed routes and stops copy a published short name, mode, colour, or stop name only when the schedule match exists.",
+                "Informed routes and stops copy a published short name, mode, colour, or stop name only when the schedule match exists. " +
+                "An informed route includes the agency URL when it is http or https. Blank, missing, and other schemes stay null.",
     )
     fun disruptions(
         @RequestParam(required = false) routeId: String?, // pragma: allowlist secret

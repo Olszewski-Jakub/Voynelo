@@ -206,6 +206,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let agencyUrl = publishedAgencyUrl(row.agencyUrl) {
+                                Text(L10n.format("agency_url_value", agencyUrl))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let tripName = publishedTripShortName(row.tripShortName) {
                                 Text(tripName)
                                     .font(.caption)

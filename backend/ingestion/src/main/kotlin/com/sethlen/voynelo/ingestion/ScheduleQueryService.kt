@@ -425,6 +425,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
+                       (SELECT a.agency_url FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_url,
                        t.trip_headsign AS headsign,
                        t.trip_short_name,
                        t.block_id,
@@ -485,6 +488,7 @@ class ScheduleQueryService(
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
+                        agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                         pickupType = publishedBoardType(rs.getObject("pickup_type")),
                         dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
@@ -875,6 +879,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
+                       (SELECT a.agency_url FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_url,
                        t.trip_headsign AS headsign,
                        t.trip_short_name,
                        t.block_id,
@@ -937,6 +944,7 @@ class ScheduleQueryService(
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
+                        agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                         pickupType = publishedBoardType(rs.getObject("pickup_type")),
                         dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
@@ -1251,7 +1259,10 @@ class ScheduleQueryService(
                 SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type, r.route_color, r.route_text_color,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
-                         LIMIT 1) AS agency_name
+                         LIMIT 1) AS agency_name,
+                       (SELECT a.agency_url FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_url
                 FROM gtfs_routes r
                 JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -1267,6 +1278,7 @@ class ScheduleQueryService(
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
+                        agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                     )
                 },
                 canonical.value,

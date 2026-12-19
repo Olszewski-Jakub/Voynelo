@@ -89,6 +89,9 @@ class RouteAgencyTimezoneIT {
         val sharedBoard = scheduleQueryService.stopDepartures("ie.nta/schedules/shared-stop", date)
         assertThat(westBoard.timeZone).isEqualTo("Europe/Dublin")
         assertThat(westBoard.departures.single().timeZone).isEqualTo("Europe/Dublin")
+        assertThat(westBoard.departures.single().agencyUrl).isEqualTo("https://example.invalid/west")
+        assertThat(sharedBoard.departures.single { it.timeZone == "Europe/Dublin" }.agencyUrl).isEqualTo("https://example.invalid/west")
+        assertThat(sharedBoard.departures.single { it.timeZone == "Europe/London" }.agencyUrl).isNull()
         assertThat(sharedBoard.timeZone).isNull()
         assertThat(sharedBoard.departures.map { it.timeZone }).containsExactlyInAnyOrder("Europe/Dublin", "Europe/London")
         assertThat(sharedBoard.departures).allMatch { it.plannedDepartureAt != null }

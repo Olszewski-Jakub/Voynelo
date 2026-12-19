@@ -43,6 +43,7 @@ data class VehiclePosition(
     val textColor: String? = null,
     val tripShortName: String? = null,
     val agencyName: String? = null,
+    val agencyUrl: String? = null,
 )
 
 /**
@@ -88,6 +89,7 @@ data class AlertInformedRoute(
     val color: String? = null,
     val textColor: String? = null,
     val agencyName: String? = null,
+    val agencyUrl: String? = null,
 )
 
 @Serializable
@@ -162,6 +164,9 @@ data class BboxVehiclePosition(
     val provenance: String? = null,
     val color: String? = null,
     val textColor: String? = null,
+    val tripShortName: String? = null,
+    val agencyName: String? = null,
+    val agencyUrl: String? = null,
 ) {
     fun toVehiclePosition(): VehiclePosition =
         VehiclePosition(
@@ -186,6 +191,9 @@ data class BboxVehiclePosition(
             provenance = provenance,
             color = color,
             textColor = textColor,
+            tripShortName = tripShortName,
+            agencyName = agencyName,
+            agencyUrl = agencyUrl,
         )
 }
 

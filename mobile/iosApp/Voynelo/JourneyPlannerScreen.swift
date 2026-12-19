@@ -405,6 +405,13 @@ struct JourneyPlannerScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                ForEach((alert.informedRoutes ?? []).compactMap { route -> String? in
+                                    publishedAgencyUrl(route.agencyUrl)
+                                }, id: \.self) { agencyUrl in
+                                    Text(L10n.format("agency_url_value", agencyUrl))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if !alert.stopDisplayLabels.isEmpty {
                                     Text(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
                                         .font(.caption)

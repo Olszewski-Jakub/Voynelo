@@ -6,6 +6,7 @@ import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allo
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ViewportBbox // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.toVehiclePositions // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.routeDisplayLabels // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.stopDisplayLabels // pragma: allowlist secret
 import io.ktor.client.HttpClient
@@ -41,6 +42,7 @@ class RealtimeRepositoryTest {
             assertEquals("Harbour via Trinity", response.vehicles.single().headsign)
             assertEquals("SYN-WD-OUT", response.vehicles.single().tripShortName)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", response.vehicles.single().agencyName)
+            assertEquals("https://example.invalid/aurora", response.vehicles.single().agencyUrl)
             assertEquals("Europe/Dublin", response.vehicles.single().timeZone)
             assertEquals("gtfs-rt-vehicle-position", response.vehicles.single().provenance)
             assertEquals("LIVE_OPERATOR", response.freshness)
@@ -78,6 +80,7 @@ class RealtimeRepositoryTest {
             assertEquals("College Green City Loop (SYNTHETIC)", response.alerts.single().informedRoutes.single().longName)
             assertEquals("1F6FEB", response.alerts.single().informedRoutes.single().color)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", response.alerts.single().informedRoutes.single().agencyName)
+            assertEquals("https://example.invalid/aurora", response.alerts.single().informedRoutes.single().agencyUrl)
             assertEquals(listOf("B1"), response.alerts.single().routeDisplayLabels())
             assertEquals(listOf("Aurora Harbour Terminal (SYN-HARBOUR)"), response.alerts.single().stopDisplayLabels())
         }
@@ -93,6 +96,7 @@ class RealtimeRepositoryTest {
             assertEquals("aurora:vehicle:1001", response.vehicles.single().vehicleId)
             assertEquals(53.3450, response.vehicles.single().lat)
             assertEquals("LIVE_OPERATOR", response.freshness)
+            assertEquals("https://example.invalid/aurora", response.toVehiclePositions().vehicles.single().agencyUrl)
             assertTrue(bbox.split(',').size == 4)
         }
 
@@ -178,6 +182,7 @@ class RealtimeRepositoryTest {
                   "headsign":"Harbour via Trinity",
                   "tripShortName":"SYN-WD-OUT",
                   "agencyName":"Aurora Transit (SYNTHETIC DEMO)",
+                  "agencyUrl":"https://example.invalid/aurora",
                   "timeZone":"Europe/Dublin",
                   "provenance":"gtfs-rt-vehicle-position"
                 }
@@ -219,7 +224,7 @@ class RealtimeRepositoryTest {
                   "descriptionText":"Temporary stop relocation",
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
-                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","mode":"BUS","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)"}],
+                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","mode":"BUS","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","agencyUrl":"https://example.invalid/aurora"}],
                   "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal","stopCode":"SYN-HARBOUR"}],
                   "activeStart":"2026-03-16T08:00:00Z",
                   "activeEnd":null,
@@ -246,7 +251,9 @@ class RealtimeRepositoryTest {
                   "vehicleId":"aurora:vehicle:1001",
                   "lat":53.3450,
                   "lon":-6.2580,
-                  "freshness":"LIVE_OPERATOR"
+                  "freshness":"LIVE_OPERATOR",
+                  "agencyName":"Aurora Transit (SYNTHETIC DEMO)",
+                  "agencyUrl":"https://example.invalid/aurora"
                 }
               ],
               "feeds":[
@@ -275,7 +282,7 @@ class RealtimeRepositoryTest {
                   "headerText":"Harbour works",
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
-                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)"}],
+                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","agencyUrl":"https://example.invalid/aurora"}],
                   "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal","stopCode":"SYN-HARBOUR"}],
                   "freshness":"LIVE_OPERATOR",
                   "sourceTimestamp":"2026-03-16T12:00:00Z",

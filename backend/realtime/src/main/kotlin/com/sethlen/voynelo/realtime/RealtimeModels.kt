@@ -121,6 +121,8 @@ data class VehiclePositionDto(
     val tripShortName: String? = null,
     /** Published agency name when the schedule match exists. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL when the schedule match exists and the URL is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
 )
 
 data class ServiceAlertsResponse(
@@ -199,6 +201,8 @@ data class BboxVehiclePositionDto(
     val tripShortName: String? = null,
     /** Published agency name when the schedule match exists. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL when the schedule match exists and the URL is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
 )
 
 data class BboxVehiclePositionsResponse(
@@ -271,6 +275,8 @@ data class AlertInformedRoute(
     val textColor: String? = null,
     /** Published agency name for this route. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
 )
 
 /** Informed stop on a service alert. A published name stays null when the stop is unmatched. */

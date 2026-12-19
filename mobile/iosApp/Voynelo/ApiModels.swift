@@ -81,6 +81,7 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var color: String? = nil
     var textColor: String? = nil
     var agencyName: String? = nil
+    var agencyUrl: String? = nil
     var tripShortName: String? = nil
     var pickupType: Int? = nil
     var dropOffType: Int? = nil
@@ -178,6 +179,10 @@ func nearbyRouteLongNameLabel(_ stop: NearbyStop) -> String? {
 
 func nearbyAgencyNameLabel(_ stop: NearbyStop) -> String? {
     publishedAgencyName(stop.nextDeparture?.agencyName)
+}
+
+func nearbyAgencyUrlLabel(_ stop: NearbyStop) -> String? {
+    publishedAgencyUrl(stop.nextDeparture?.agencyUrl)
 }
 
 func nearbyTripShortNameLabel(_ stop: NearbyStop) -> String? {
@@ -482,6 +487,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var color: String? = nil
     var textColor: String? = nil
     var agencyName: String? = nil
+    var agencyUrl: String? = nil
     var tripShortName: String? = nil
     var pickupType: Int? = nil
     var dropOffType: Int? = nil
@@ -975,6 +981,7 @@ struct VehiclePosition: Decodable, Identifiable, Sendable {
     var textColor: String? = nil
     var tripShortName: String? = nil
     var agencyName: String? = nil
+    var agencyUrl: String? = nil
 
     var id: String { entityId }
 
@@ -1046,6 +1053,7 @@ struct AlertInformedRoute: Decodable, Sendable {
     let color: String?
     let textColor: String?
     var agencyName: String? = nil
+    var agencyUrl: String? = nil
 }
 
 struct AlertInformedStop: Decodable, Sendable {
@@ -1110,6 +1118,7 @@ struct BboxVehiclePosition: Decodable, Sendable {
     var textColor: String? = nil
     var tripShortName: String? = nil
     var agencyName: String? = nil
+    var agencyUrl: String? = nil
 
     var asVehiclePosition: VehiclePosition {
         VehiclePosition(
@@ -1135,7 +1144,8 @@ struct BboxVehiclePosition: Decodable, Sendable {
             color: color,
             textColor: textColor,
             tripShortName: tripShortName,
-            agencyName: agencyName
+            agencyName: agencyName,
+            agencyUrl: agencyUrl
         )
     }
 }

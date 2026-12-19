@@ -382,6 +382,13 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedAgencyUrl(departure.agencyUrl)?.let { agencyUrl ->
+            Text(
+                stringResource(R.string.agency_url_value, agencyUrl),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedTripShortName(departure.tripShortName)?.let { tripName ->
             Text(
                 tripName,

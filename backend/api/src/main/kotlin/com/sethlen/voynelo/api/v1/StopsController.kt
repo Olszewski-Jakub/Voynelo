@@ -35,7 +35,7 @@ class StopsController(
                 "Missing departures stay null; times are not invented. " +
                 "The next departure includes the published platform of the boarded stop when the snapshot has one. Missing platform stays null. " +
                 "The next departure includes the published drop-off type, stop headsign, trip direction, block id, timepoint, wheelchair access, and bike access when those values are published. Missing values stay null. " +
-                "The next departure includes the published route colour when it is six hex digits. Blank or invalid colour stays null. A stop time with published pickup_type 1 is not used as the next departure.",
+                "The next departure includes the published route colour when it is six hex digits. Blank or invalid colour stays null. The next departure includes the agency URL when it is http or https. Blank, missing, and other schemes stay null. A stop time with published pickup_type 1 is not used as the next departure.",
     )
     fun nearby(
         @RequestParam lat: Double,
@@ -84,6 +84,7 @@ class StopsController(
                 "The board timezone is published only when the serving agencies agree, or when the snapshot has one agency. A stop served by agencies with different timezones leaves the board timezone null. Each departure row includes the route agency timezone used to interpret its clock. Blank timezone stays null. " +
                 "Each departure row includes the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Each departure row includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
+                "Each departure row includes the agency URL when it is http or https. Blank, missing, and other schemes stay null. " +
                 "Each departure row includes the published GTFS trip short name when the trip has one. Missing name stays null. " +
                 "Stop times with published pickup_type 1 are omitted because no pickup is available. Other pickup types stay on the board. " +
                 "Each departure row includes the published pickup type when the value is 0 to 3. Missing or unknown stays null. " +
