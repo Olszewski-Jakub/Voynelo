@@ -305,6 +305,7 @@ struct JourneyPlannerScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            itineraryGeometry(itinerary)
                             ForEach(itinerary.legs) { leg in
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(legTitle(leg))
@@ -365,6 +366,31 @@ struct JourneyPlannerScreen: View {
             return "\(duration) · \(window)"
         }
         return duration
+    }
+
+    @ViewBuilder
+    private func itineraryGeometry(_ itinerary: JourneyItinerary) -> some View {
+        let drawableLegs = itinerary.legs.filter { leg in
+            leg.publishedGeometry.filter { point in
+                point.lat.isFinite && point.lon.isFinite
+                    && (-90.0 ... 90.0).contains(point.lat)
+                    && (-180.0 ... 180.0).contains(point.lon)
+            }.count >= 2
+        }
+        if drawableLegs.isEmpty {
+            Text("OTP did not return drawable leg geometry. Walking and transit paths are not inferred from stop coordinates.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else {
+            JourneyItineraryMap(itinerary: itinerary)
+                .frame(height: 220)
+                .listRowInsets(EdgeInsets())
+            if itinerary.legs.contains(where: { $0.geometryTruncated == true }) {
+                Text("Geometry is bounded at 2000 points per leg. Extra OTP points were omitted.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
 
     private func clockWindow(start: String?, end: String?) -> String? {

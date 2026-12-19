@@ -38,6 +38,7 @@
 		C1000000000000000000001D /* RouteShapeMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001D /* RouteShapeMap.swift */; };
 		C1000000000000000000001E /* TripDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* TripDetailScreen.swift */; };
 		C1000000000000000000001F /* StopDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* StopDetailScreen.swift */; };
+		C10000000000000000000021 /* JourneyItineraryMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* JourneyItineraryMap.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -73,6 +74,7 @@
 		B1000000000000000000001D /* RouteShapeMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteShapeMap.swift; sourceTree = "<group>"; };
 		B1000000000000000000001E /* TripDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripDetailScreen.swift; sourceTree = "<group>"; };
 		B1000000000000000000001F /* StopDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopDetailScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000021 /* JourneyItineraryMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyItineraryMap.swift; sourceTree = "<group>"; };
 		B10000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -110,6 +112,7 @@
 				B1000000000000000000001E /* TripDetailScreen.swift */,
 				B1000000000000000000001F /* StopDetailScreen.swift */,
 				B1000000000000000000000E /* JourneyPlannerScreen.swift */,
+				B10000000000000000000021 /* JourneyItineraryMap.swift */,
 				B1000000000000000000000F /* FavouritesScreen.swift */,
 				B10000000000000000000013 /* LiveHubScreen.swift */,
 				B10000000000000000000014 /* VehiclesScreen.swift */,
@@ -245,6 +248,7 @@
 				C1000000000000000000001E /* TripDetailScreen.swift in Sources */,
 				C1000000000000000000001F /* StopDetailScreen.swift in Sources */,
 				C1000000000000000000000E /* JourneyPlannerScreen.swift in Sources */,
+				C10000000000000000000021 /* JourneyItineraryMap.swift in Sources */,
 				C1000000000000000000000F /* FavouritesScreen.swift in Sources */,
 				C10000000000000000000013 /* LiveHubScreen.swift in Sources */,
 				C10000000000000000000014 /* VehiclesScreen.swift in Sources */,

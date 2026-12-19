@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — planned and estimated ISO departure times <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — planner OTP leg geometry <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Planner OTP leg geometry:** `POST /v1/journeys/plan` now returns lat/lon points decoded from OTP `legGeometry` encoded polylines. Missing or unusable geometry stays empty; paths are never inferred from endpoints or stop coordinates. Responses are bounded at 2000 points per leg. Android and iOS Plan screens draw the published walking and transit paths when a map surface is available. This remains Aurora demo routing, not an Ireland graph.
 - **Planned and estimated ISO departure times:** Departure boards and nearby next departures now include `plannedDepartureAt` and, when a trusted official delay applies, `estimatedDepartureAt`. Schedule-only and cancelled rows keep the estimate null. GTFS hours beyond 24:00 roll to the next local day. Android and iOS show the ISO instants when the API reports them.
 - **Cancelled departure honesty:** Nearby keeps the soonest remaining trip even when that trip is cancelled, and the row says `cancelled` without a countdown. Departure boards label cancelled rows `Cancelled · scheduled …`. A mixed board stays on the remaining running freshness; board freshness is `CANCELLED` only when every remaining departure is cancelled. OpenAPI now documents planned time, estimated time, and official `delaySeconds`.
 - **One-time location explanation:** First Nearby launch explains that location is optional, the one-shot fix stays in memory, and Search plus the demo origin still work. The operating-system permission prompt stays behind an explicit tap. The explanation is recorded locally and is not shown again. Android Settings now states metric units, language-ready English copy, and TalkBack / large text / system dark mode, matching the existing iOS Preferences section.
@@ -63,6 +64,16 @@ Updated: 19 December 2026 (Europe/Dublin) — planned and estimated ISO departur
 
 | Gate | Result |
 | --- | --- |
+| `EncodedPolylineTest` | PASS — 5 tests; Google example, OTP Aurora sample, malformed encoding stays empty, truncation keeps the last published point |
+| `OtpGtfsGraphQlTest` (leg geometry) | PASS — 5 tests; query requests `legGeometry { points }`; decoded walk has 5 points; malformed BUS geometry stays empty |
+| `:shared:testDebugUnitTest` (leg geometry) | PASS — 58 tests, including geometry decode on a BUS leg and empty WALK geometry |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (leg geometry) | PASS — 53 Android unit tests |
+| Compose planner leg geometry | PASS — College Green to Harbour walk and B1 each returned 5 OTP points from `53.3444,-6.2597` to `53.3475,-6.25`; London OD stayed `NO_ROUTE`; OTP UP; live polling off |
+| `make smoke-otp` (leg geometry) | PASS — WALK geometryChars 22 and B1 geometryChars 26 |
+| `scripts/check-ios-pbxproj.sh` (leg geometry) | PASS — 32 Swift sources including `JourneyItineraryMap.swift` |
+| `gitleaks detect --no-git` (leg geometry) | PASS — no leaks |
+| iOS `xcodebuild` (leg geometry) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (leg geometry) | NOT RUN — no system image / emulator binary on this agent |
 | `GtfsServiceInstantTest` | PASS — 3 tests; Dublin winter/summer offsets and overnight 25:15 roll-forward |
 | `DeparturesMergeServiceTest` (ISO timestamps) | PASS — delayed planned `2026-03-16T08:05:00Z` and estimated `2026-03-16T08:08:00Z`; cancelled estimate null |
 | `GtfsRtDeparturesIT` (ISO timestamps) | PASS — 5 tests; Trinity delayed planned `2026-03-16T08:06:00Z` and estimated `2026-03-16T08:09:00Z` |

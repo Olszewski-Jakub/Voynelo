@@ -320,6 +320,11 @@ struct JourneyItinerary: Decodable, Identifiable, Sendable {
     var id: String { "\(durationSeconds)-\(startTime ?? "")-\(legs.map(\.mode).joined(separator: "-"))" }
 }
 
+struct JourneyGeometryPoint: Decodable, Sendable {
+    let lat: Double
+    let lon: Double
+}
+
 struct JourneyLeg: Decodable, Identifiable, Sendable {
     let mode: String
     let fromName: String?
@@ -331,6 +336,10 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     let routeId: String?
     let fromStopId: String?
     let toStopId: String?
+    let geometry: [JourneyGeometryPoint]?
+    let geometryTruncated: Bool?
+
+    var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 
     var id: String { "\(mode)-\(routeShortName ?? "")-\(fromName ?? "")-\(toName ?? "")-\(startTime ?? "")-\(durationSeconds)" }
 }

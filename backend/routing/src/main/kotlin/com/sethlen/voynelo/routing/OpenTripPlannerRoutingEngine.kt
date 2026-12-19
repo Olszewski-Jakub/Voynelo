@@ -176,6 +176,7 @@ object OtpGtfsGraphQl {
                     from { name stop { gtfsId } }
                     to { name stop { gtfsId } }
                     route { gtfsId shortName }
+                    legGeometry { points }
                   }
                 }
               }
@@ -240,6 +241,11 @@ object OtpGtfsGraphQl {
             textOrNull(leg, "mode")
                 ?: textOrNull(leg.path("route"), "shortName")
                 ?: "UNKNOWN"
+        val geometry =
+            EncodedPolyline.decodeBounded(
+                textOrNull(leg.path("legGeometry"), "points"),
+                MAX_LEG_GEOMETRY_POINTS,
+            )
         return JourneyLeg(
             mode = mode,
             fromName = textOrNull(leg.path("from"), "name"),
@@ -251,8 +257,12 @@ object OtpGtfsGraphQl {
             routeId = textOrNull(leg.path("route"), "gtfsId"),
             fromStopId = textOrNull(leg.path("from").path("stop"), "gtfsId"),
             toStopId = textOrNull(leg.path("to").path("stop"), "gtfsId"),
+            geometry = geometry.points,
+            geometryTruncated = geometry.truncated,
         )
     }
+
+    private const val MAX_LEG_GEOMETRY_POINTS: Int = 2000
 
     /** OTP 2.10 returns itinerary start/end as ISO strings and leg times as epoch millis. */
     private fun timeOrNull(

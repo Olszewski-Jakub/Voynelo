@@ -49,6 +49,14 @@ data class JourneyLeg(
     val routeId: String? = null,
     val fromStopId: String? = null,
     val toStopId: String? = null,
+    /** OTP leg geometry decoded to lat/lon. Empty when OTP omitted or the encoding was unusable. */
+    val geometry: List<JourneyGeometryPoint> = emptyList(),
+    val geometryTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+data class JourneyGeometryPoint(
+    val lat: Double,
+    val lon: Double,
 )
 
 data class RoutingEngineHealth(

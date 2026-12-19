@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.rememberLocationPermissionController // pragma: allowlist secret
@@ -393,6 +395,36 @@ private fun ItineraryCard(
                 "${window[0]} – ${window[1]} Europe/Dublin",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        val geometryPoints = itinerary.legs.sumOf { leg -> leg.geometry.count { it.lat.isFinite() && it.lon.isFinite() } }
+        val drawableLegs = itinerary.legs.count { leg -> leg.geometry.count { it.lat.isFinite() && it.lon.isFinite() } >= 2 }
+        if (drawableLegs > 0) {
+            val mapsReady = MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true
+            if (mapsReady) {
+                JourneyItineraryMap(
+                    itinerary = itinerary,
+                    modifier = Modifier.fillMaxWidth().height(220.dp).padding(top = 8.dp),
+                )
+            } else {
+                Text(
+                    "OTP published geometry for $drawableLegs leg(s), $geometryPoints points. Google Maps key required to draw it; the leg list below still uses OTP modes and times.",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            if (itinerary.legs.any { it.geometryTruncated }) {
+                Text(
+                    "Geometry is bounded at 2000 points per leg. Extra OTP points were omitted.",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        } else {
+            Text(
+                "OTP did not return drawable leg geometry. Walking and transit paths are not inferred from stop coordinates.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
         itinerary.legs.forEach { leg ->

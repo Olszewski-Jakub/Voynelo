@@ -47,4 +47,12 @@ data class JourneyLeg(
     val routeId: String? = null,
     val fromStopId: String? = null,
     val toStopId: String? = null,
+    val geometry: List<JourneyGeometryPoint> = emptyList(),
+    val geometryTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class JourneyGeometryPoint(
+    val lat: Double,
+    val lon: Double,
 )

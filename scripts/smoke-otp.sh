@@ -72,7 +72,7 @@ fi
 
 # Weekday morning within aurora:weekday calendar (2026-03-16 is Monday).
 # OD: near College Green → near Harbour (walk + transit on tiny graph).
-QUERY='{"query":"query { plan(from: {lat: 53.34440, lon: -6.25970}, to: {lat: 53.34750, lon: -6.25000}, date: \"2026-03-16\", time: \"07:50:00\", numItineraries: 3, transportModes: [{mode: WALK},{mode: TRANSIT}]) { itineraries { duration numberOfTransfers legs { mode duration from { name lat lon } to { name lat lon } route { gtfsId shortName } } } } }"}'
+QUERY='{"query":"query { plan(from: {lat: 53.34440, lon: -6.25970}, to: {lat: 53.34750, lon: -6.25000}, date: \"2026-03-16\", time: \"07:50:00\", numItineraries: 3, transportModes: [{mode: WALK},{mode: TRANSIT}]) { itineraries { duration numberOfTransfers legs { mode duration from { name lat lon } to { name lat lon } route { gtfsId shortName } legGeometry { points } } } } }"}'
 
 log "==> GraphQL plan POST ${OTP_BASE_URL}/otp/gtfs/v1"
 HTTP_CODE=$(curl -sS -o "$PLAN_OUT" -w "%{http_code}" \
@@ -110,11 +110,19 @@ for i, it in enumerate(itins, 1):
         for leg in legs
     )
     print(f"  #{i} duration={it.get('duration')}s transfers={it.get('numberOfTransfers')} :: {modes}")
+    geometry_legs = 0
     for leg in legs:
+        points = ((leg.get("legGeometry") or {}).get("points") or "")
+        if points:
+            geometry_legs += 1
         print(
             f"      {leg.get('mode')} {leg.get('duration')}s "
-            f"{(leg.get('from') or {}).get('name')} -> {(leg.get('to') or {}).get('name')}"
+            f"{(leg.get('from') or {}).get('name')} -> {(leg.get('to') or {}).get('name')} "
+            f"geometryChars={len(points)}"
         )
+    if geometry_legs == 0:
+        print("FAIL: OTP returned itineraries without legGeometry points")
+        sys.exit(4)
 PY
 
 log "Smoke OTP artifacts: $PLAN_OUT"

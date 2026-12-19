@@ -32,7 +32,8 @@ class JourneyController(
         summary = "Plan a journey via OpenTripPlanner",
         description =
             "Returns real OTP itinerary legs when the routing engine is enabled and reachable. " +
-                "Never fabricates itineraries: empty OTP results become NO_ROUTE; disabled/down OTP becomes UNAVAILABLE.",
+                "Never fabricates itineraries: empty OTP results become NO_ROUTE; disabled/down OTP becomes UNAVAILABLE. " +
+                "Legs include OTP walking and transit geometry when OTP returns an encoded polyline. Missing geometry stays empty.",
     )
     fun plan(
         @Valid @RequestBody body: JourneyPlanHttpRequest,
@@ -100,6 +101,8 @@ class JourneyController(
             routeId = routeId,
             fromStopId = fromStopId,
             toStopId = toStopId,
+            geometry = geometry.map { JourneyGeometryPointHttp(it.lat, it.lon) },
+            geometryTruncated = geometryTruncated,
         )
 }
 
@@ -149,4 +152,11 @@ data class JourneyLegHttp(
     val routeId: String? = null,
     val fromStopId: String? = null,
     val toStopId: String? = null,
+    val geometry: List<JourneyGeometryPointHttp> = emptyList(),
+    val geometryTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+data class JourneyGeometryPointHttp(
+    val lat: Double,
+    val lon: Double,
 )
