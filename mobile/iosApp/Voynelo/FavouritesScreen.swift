@@ -236,7 +236,8 @@ struct FavouritesScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else if let next = board?.next {
-            let route = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : $0 }
+            let trimmedRoute = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let route = trimmedRoute.flatMap { $0.isEmpty ? nil : $0 }
                 ?? next.routeId.split(separator: "/").last.map(String.init)
                 ?? next.routeId
             Text(L10n.format("favourite_next_departure", route, departureBoardTimeLabel(next), next.freshness))
