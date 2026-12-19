@@ -65,6 +65,8 @@ class JourneyRepositoryTest {
             assertEquals("Harbour via Trinity", response.itineraries[0].legs[1].headsign)
             assertEquals("gtfs-rt-trip-update", response.itineraries[0].legs[1].provenance)
             assertEquals("Europe/Dublin", response.itineraries[0].legs[1].timeZone)
+            assertEquals(true, response.itineraries[0].legs[1].operatesOnServiceDate) // pragma: allowlist secret
+            assertEquals(null, response.itineraries[0].legs[0].operatesOnServiceDate)
             assertEquals(null, response.itineraries[0].legs[0].fromPlatformCode)
             assertEquals(null, response.itineraries[0].legs[0].headsign)
             assertEquals(null, response.itineraries[0].legs[0].provenance)
@@ -189,7 +191,7 @@ class JourneyRepositoryTest {
                   "numberOfTransfers":0,
                   "legs":[
                     {"mode":"WALK","fromName":"Origin","toName":"Stop","durationSeconds":120},
-                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","headsign":"Harbour via Trinity","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
+                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","headsign":"Harbour via Trinity","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","operatesOnServiceDate":true,"geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
                   ]
                 }
               ]

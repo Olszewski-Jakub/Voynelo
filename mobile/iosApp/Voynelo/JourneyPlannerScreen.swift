@@ -448,6 +448,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if leg.operatesOnServiceDate == false { // pragma: allowlist secret
+                                        Text(L10n.t("trip_not_operating"))
+                                            .font(.caption)
+                                            .foregroundStyle(.red)
+                                    }
                                     if let platform = leg.fromPlatformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
                                         Text(L10n.format("plan_board_platform", platform))
                                             .font(.caption)

@@ -609,6 +609,13 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (leg.operatesOnServiceDate == false) { // pragma: allowlist secret
+                Text(
+                    stringResource(R.string.trip_not_operating),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             leg.fromPlatformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { platform ->
                 Text(
                     stringResource(R.string.plan_board_platform, platform),
