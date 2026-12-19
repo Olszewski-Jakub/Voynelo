@@ -485,6 +485,11 @@ class ScheduleRepositoryTest {
             assertEquals(true, trip.operatesOnServiceDate)
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
             assertEquals("2026-12-20T01:15:00Z", trip.stopTimes.last().plannedDepartureAt)
+            assertEquals("gtfs-schedule", trip.stopTimes.first().provenance)
+            assertEquals(
+                "Source gtfs-schedule",
+                com.sethlen.voynelo.shared.domain.publishedProvenanceLabel(trip.stopTimes.first().provenance), // pragma: allowlist secret
+            )
             assertEquals(2, trip.shape.size)
             assertEquals("SCHEDULED", trip.freshness)
         }
@@ -1178,7 +1183,9 @@ class ScheduleRepositoryTest {
                   "departureTime": "23:45:00",
                   "departureTimeSeconds": 85500,
                   "plannedArrivalAt": "2026-12-19T23:45:00Z",
-                  "plannedDepartureAt": "2026-12-19T23:45:00Z"
+                  "plannedDepartureAt": "2026-12-19T23:45:00Z",
+                  "freshness": "SCHEDULED",
+                  "provenance": "gtfs-schedule"
                 },
                 {
                   "id": "xx-aurora/transit/aurora:harbour",

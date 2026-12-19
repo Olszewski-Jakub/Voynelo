@@ -308,6 +308,13 @@ private fun TripDetailContent(
                 stop.freshness?.trim()?.takeIf { it.isNotEmpty() }?.let { freshness ->
                     FreshnessBadge(parseFreshness(freshness))
                 }
+                publishedProvenanceLabel(stop.provenance, scheduleCopy())?.let { provenance ->
+                    Text(
+                        provenance,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (cancelled) {
                     Text(
                         stringResource(R.string.trip_stop_cancelled),

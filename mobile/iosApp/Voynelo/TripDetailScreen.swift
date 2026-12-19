@@ -155,6 +155,11 @@ struct TripDetailScreen: View {
                                     if let freshness = stop.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
                                         FreshnessBadge(freshness: ObservationFreshness(raw: freshness))
                                     }
+                                    if let provenance = publishedProvenanceLabel(stop.provenance) {
+                                        Text(provenance)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let planned = stop.plannedDepartureAt ?? stop.plannedArrivalAt, !planned.isEmpty {
                                         Text(planned)
                                             .font(.caption)

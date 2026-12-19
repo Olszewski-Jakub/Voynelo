@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — nearby next departures carry the published boarded-stop platform
+Updated: 19 December 2026 (Europe/Dublin) — trip stop rows show the published data-origin token
 
 ## Landed
 
+- **Trip stop provenance:** Android and iOS trip screens now show the published data-origin token on each stop row when the API returns one. A missing token stays absent. Trip-level provenance stays on the trip header. Live Saturday overnight College Green stop is `SCHEDULED` with `gtfs-schedule`. Saturday cancelled B1 College Green stop is `CANCELLED` with `gtfs-rt-trip-update`. Friday delayed B1 College Green stop is `LIVE_OPERATOR` with `gtfs-rt-trip-update`. Shared unit tests 89 PASS, including a decoded overnight stop labelled `Source gtfs-schedule`. Android unit tests 72 PASS. `assembleDebug` PASS. Shared iOS simulator compile PASS. Catalogs 677/677. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Nearby next-departure platform:** `GET /v1/stops/nearby` now copies the published platform from the remaining departure onto `nextDeparture`. A missing platform stays null. Android and iOS nearby rows prefer that boarded-stop platform when present, and still show the stop platform when no next departure exists. Live Saturday afternoon College Green next departure is Night Owl `23:45:00` `SCHEDULED` with platform `CG1`. Harbour next departure is overnight `25:15:00` with no platform. `NearbyDeparturesEnricherTest` 5 PASS. `GtfsScheduleIT` 8 PASS. `GtfsRtDeparturesIT` 8 PASS. Shared unit tests 89 PASS. Android unit tests 72 PASS. `assembleDebug` PASS. Shared iOS simulator compile PASS. Catalogs 677/677. Compose API rebuilt and health 200. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Route pattern stop times:** `GET /v1/routes/{id}` now returns the published GTFS arrival and departure clocks on each pattern stop, plus planned UTC instants from the agency timezone and service date. GTFS times beyond 24:00 stay on the service date and roll the planned instant to the next local day. A missing clock stays null. These rows stay schedule-only and do not invent estimates. Android and iOS route screens show the published departure or arrival clock and the planned ISO time when present. Live Saturday 2026-12-19 B1 pattern `aurora:bus1:sa:out` is College Green `09:00:00` / `2026-12-19T09:00:00Z` with `CG1`, Trinity Gate `09:06:00`, and Harbour `09:14:00`. `stopOffset=1` starts at Trinity Gate `09:06:00`. Night Owl Trinity is `24:05:00` / `2026-12-20T00:05:00Z` and Harbour is `25:15:00` / `2026-12-20T01:15:00Z`. `GtfsScheduleIT` 8 PASS. Shared unit tests 89 PASS. Android unit tests 72 PASS. `assembleDebug` PASS. Shared iOS simulator compile PASS. Catalogs 677/677. Compose API rebuilt and health 200. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Disruption provenance:** `GET /v1/disruptions` and `GET /v1/alerts/{providerId}/{feedId}` now return provenance `gtfs-rt-service-alert` on each alert. Android and iOS alert rows and matched planner disruptions show `Source gtfs-rt-service-alert` when the token is present. Live Saturday harbour alert is `LIVE_OPERATOR`, effect `STOP_MOVED`, provenance `gtfs-rt-service-alert`, source `2024-12-16T16:00:00Z`, received `2024-12-16T16:00:30Z`. `AlertActivePeriodTest` 2 PASS. `GtfsRtDeparturesIT` 8 PASS. Shared unit tests 89 PASS. Android unit tests 72 PASS. `assembleDebug` PASS. Shared iOS simulator compile PASS. Catalogs 677/677. Compose API rebuilt and health 200. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
@@ -128,6 +129,14 @@ Updated: 19 December 2026 (Europe/Dublin) — nearby next departures carry the p
 
 | Gate | Result |
 | --- | --- |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (trip stop provenance) | PASS — shared 89 / Android 72, 0 failures; overnight stop provenance `gtfs-schedule` |
+| `:shared:compileKotlinIosSimulatorArm64` (trip stop provenance) | PASS — shared iOS facade compiled |
+| `scripts/check-string-catalogs.sh` (trip stop provenance) | PASS — 677 Android keys and 677 iOS keys |
+| `scripts/check-ios-pbxproj.sh` (trip stop provenance) | PASS — 32 Swift sources registered |
+| Live trip stop provenance | PASS — overnight College Green `gtfs-schedule`; Saturday cancelled and Friday delayed stops `gtfs-rt-trip-update` |
+| iOS `xcodebuild` (trip stop provenance) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (trip stop provenance) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `NearbyDeparturesEnricherTest` (nearby next platform) | PASS — 5 tests, 0 failures; College Green copies `CG1`; Harbour overnight stays null |
 | `GtfsScheduleIT` `GtfsRtDeparturesIT` (nearby next platform) | PASS — 16 tests, 0 failures; nearby next departure platform `CG1`; Friday delayed nearby keeps `CG1` |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (nearby next platform) | PASS — shared 89 / Android 72, 0 failures |
