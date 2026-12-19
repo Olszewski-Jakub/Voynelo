@@ -181,7 +181,7 @@ struct StopDeparturesScreen: View {
                         .font(.subheadline.weight(.semibold))
                         .accessibilityLabel(L10n.format("mode_named", mode))
                 }
-                Text(row.headsign ?? row.routeLongName ?? "")
+                Text((row.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 } ?? (row.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 } ?? row.routeLongName ?? "")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(accessibilitySize ? nil : 2)
@@ -202,6 +202,21 @@ struct StopDeparturesScreen: View {
                 }
                 if let pickup = publishedPickupLabel(row.pickupType) {
                     Text(pickup)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let directionId = row.directionId {
+                    Text(L10n.format("route_direction", String(directionId)))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let stopHeadsign = publishedStopHeadsignLabel(row.stopHeadsign) {
+                    Text(stopHeadsign)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let dropOff = publishedDropOffLabel(row.dropOffType) {
+                    Text(dropOff)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -87,6 +87,9 @@ class NearbyDeparturesEnricher(
                     agencyName = next.agencyName,
                     tripShortName = next.tripShortName,
                     pickupType = next.pickupType,
+                    dropOffType = next.dropOffType,
+                    stopHeadsign = next.stopHeadsign,
+                    directionId = next.directionId,
                 ),
         )
     }

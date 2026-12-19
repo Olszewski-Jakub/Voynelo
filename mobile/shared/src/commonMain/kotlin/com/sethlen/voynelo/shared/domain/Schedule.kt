@@ -52,6 +52,9 @@ data class NearbyNextDeparture(
     val agencyName: String? = null,
     val tripShortName: String? = null,
     val pickupType: Int? = null,
+    val dropOffType: Int? = null,
+    val stopHeadsign: String? = null,
+    val directionId: Int? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -62,7 +65,10 @@ fun nearbyNextDepartureLabel(
     val next = stop.nextDeparture ?: return copy.noRemainingDeparture
     val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
     val mode = next.mode?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
-    val headsign = next.headsign?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+    val headsign =
+        (next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() })
+            ?.let { " · $it" }
+            .orEmpty()
     val countdown =
         when {
             next.minutesUntil <= 0 -> copy.due
@@ -501,6 +507,9 @@ data class ScheduledDeparture(
     val agencyName: String? = null,
     val tripShortName: String? = null,
     val pickupType: Int? = null,
+    val dropOffType: Int? = null,
+    val stopHeadsign: String? = null,
+    val directionId: Int? = null,
 )
 
 @Serializable

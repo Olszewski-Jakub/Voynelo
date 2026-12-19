@@ -34,6 +34,7 @@ class StopsController(
                 "including a previous-day overnight trip whose GTFS time is still remaining after midnight. " +
                 "Missing departures stay null; times are not invented. " +
                 "The next departure includes the published platform of the boarded stop when the snapshot has one. Missing platform stays null. " +
+                "The next departure includes the published drop-off type, stop headsign, and trip direction when those values are published. Missing values stay null. " +
                 "The next departure includes the published route colour when it is six hex digits. Blank or invalid colour stays null. A stop time with published pickup_type 1 is not used as the next departure.",
     )
     fun nearby(
@@ -85,6 +86,10 @@ class StopsController(
                 "Each departure row includes the published GTFS trip short name when the trip has one. Missing name stays null. " +
                 "Stop times with published pickup_type 1 are omitted because no pickup is available. Other pickup types stay on the board. " +
                 "Each departure row includes the published pickup type when the value is 0 to 3. Missing or unknown stays null. " +
+                "Each departure row includes the published drop-off type when the value is 0 to 3. Missing or unknown stays null. " +
+                "Each departure row includes the published stop headsign when the boarded stop has one. Missing headsign stays null. " +
+                "Each departure row includes the published trip direction when the trip has one. Missing direction stays null. " +
+                "The departure headsign is the published trip headsign. A blank trip headsign stays null. " +
                 "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(

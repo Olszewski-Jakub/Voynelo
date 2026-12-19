@@ -358,8 +358,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
-                       coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
+                       t.trip_headsign AS headsign,
                        t.trip_short_name,
+                       t.direction_id,
                        st.departure_time,
                        st.departure_time_seconds,
                        st.arrival_time,
@@ -370,7 +371,9 @@ class ScheduleQueryService(
                        s.stop_name,
                        s.platform_code,
                        s.stop_code,
-                       st.pickup_type
+                       st.pickup_type,
+                       st.drop_off_type,
+                       st.stop_headsign
                 FROM gtfs_trips t
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
                 JOIN gtfs_stop_times st ON st.snapshot_id = t.snapshot_id AND st.trip_id = t.trip_id
@@ -394,7 +397,7 @@ class ScheduleQueryService(
                         routeId = rs.getString("route_canonical_id"),
                         routeShortName = rs.getString("route_short_name"),
                         routeLongName = rs.getString("route_long_name"),
-                        headsign = rs.getString("headsign"),
+                        headsign = publishedPlatform(rs.getString("headsign")),
                         departureTime = rs.getString("departure_time"),
                         departureTimeSeconds = rs.getInt("departure_time_seconds"),
                         arrivalTime = rs.getString("arrival_time"),
@@ -413,6 +416,9 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                         pickupType = publishedBoardType(rs.getObject("pickup_type")),
+                        dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
+                        stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
+                        directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                     )
                 },
                 *params.toTypedArray(),
@@ -720,15 +726,18 @@ class ScheduleQueryService(
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
-                       coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
+                       t.trip_headsign AS headsign,
                        t.trip_short_name,
+                       t.direction_id,
                        st.departure_time,
                        st.departure_time_seconds,
                        st.arrival_time,
                        st.arrival_time_seconds,
                        st.stop_sequence,
                        t.service_id,
-                       st.pickup_type
+                       st.pickup_type,
+                       st.drop_off_type,
+                       st.stop_headsign
                 FROM gtfs_stop_times st
                 JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
@@ -747,7 +756,7 @@ class ScheduleQueryService(
                         routeId = rs.getString("route_canonical_id"),
                         routeShortName = rs.getString("route_short_name"),
                         routeLongName = rs.getString("route_long_name"),
-                        headsign = rs.getString("headsign"),
+                        headsign = publishedPlatform(rs.getString("headsign")),
                         departureTime = rs.getString("departure_time"),
                         departureTimeSeconds = rs.getInt("departure_time_seconds"),
                         arrivalTime = rs.getString("arrival_time"),
@@ -764,6 +773,9 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         tripShortName = publishedPlatform(rs.getString("trip_short_name")),
                         pickupType = publishedBoardType(rs.getObject("pickup_type")),
+                        dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
+                        stopHeadsign = publishedPlatform(rs.getString("stop_headsign")),
+                        directionId = rs.getObject("direction_id")?.let { (it as Number).toInt() },
                     )
                 },
                 *params.toTypedArray(),

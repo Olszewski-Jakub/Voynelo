@@ -415,6 +415,21 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let directionId = stop.nextDeparture?.directionId {
+                        Text(L10n.format("route_direction", String(directionId)))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let stopHeadsign = publishedStopHeadsignLabel(stop.nextDeparture?.stopHeadsign) {
+                        Text(stopHeadsign)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let dropOff = publishedDropOffLabel(stop.nextDeparture?.dropOffType) {
+                        Text(dropOff)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(nearbyNextDepartureLabel(stop))
                         .font(.caption)
                     if let caption = departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt) {
@@ -510,6 +525,21 @@ struct NearbyStopsScreen: View {
                         }
                         if let pickup = publishedPickupLabel(stop.nextDeparture?.pickupType) {
                             Text(pickup)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let directionId = stop.nextDeparture?.directionId {
+                            Text(L10n.format("route_direction", String(directionId)))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let stopHeadsign = publishedStopHeadsignLabel(stop.nextDeparture?.stopHeadsign) {
+                            Text(stopHeadsign)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let dropOff = publishedDropOffLabel(stop.nextDeparture?.dropOffType) {
+                            Text(dropOff)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

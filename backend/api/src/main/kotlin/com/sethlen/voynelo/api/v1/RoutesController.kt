@@ -68,7 +68,9 @@ class RoutesController(
                 "Each row includes the agency timezone used to interpret its departure clock. Blank timezone stays null. " +
                 "Each row includes the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Each row includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
-                "Each row includes the published GTFS trip short name when the trip has one. Missing name stays null.",
+                "Each row includes the published GTFS trip short name when the trip has one. Missing name stays null. " +
+                "Each row includes the first boardable stop's published drop-off type and stop headsign when those values are published. " +
+                "Each row includes the published trip direction when the trip has one. Missing values stay null.",
     )
     fun departures(
         @PathVariable providerId: String,

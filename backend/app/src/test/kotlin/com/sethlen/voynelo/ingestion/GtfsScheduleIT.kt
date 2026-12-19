@@ -498,6 +498,16 @@ class GtfsScheduleIT {
         assertThat(weekday.departures).allMatch { it.timeZone == "Europe/Dublin" }
         assertThat(weekday.departures).allMatch { it.sourceTimestamp == null }
 
+        val trinitySaturday =
+            scheduleQueryService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:trinity",
+                serviceDate = LocalDate.of(2026, 12, 19),
+            )
+        val trinitySaturdayB1 = trinitySaturday.departures.first { it.departureTime == "09:06:00" }
+        assertThat(trinitySaturdayB1.headsign).isEqualTo("Harbour via Trinity")
+        assertThat(trinitySaturdayB1.stopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
+        assertThat(trinitySaturdayB1.dropOffType).isEqualTo(0)
+
         val trinityOwl =
             scheduleQueryService.stopDepartures(
                 stopId = "xx-aurora.transit/schedules/aurora:trinity",
@@ -540,7 +550,12 @@ class GtfsScheduleIT {
                 offset = 1,
             )
         assertThat(saturdayFirst.departures).hasSize(1)
+        assertThat(saturdayFirst.departures.single().dropOffType).isEqualTo(1)
+        assertThat(saturdayFirst.departures.single().directionId).isEqualTo(0)
+        assertThat(saturdayFirst.departures.single().headsign).isEqualTo("Harbour via Trinity")
+        assertThat(saturdayFirst.departures.single().stopHeadsign).isNull()
         assertThat(saturdaySecond.departures).hasSize(1)
+        assertThat(saturdaySecond.departures.single().dropOffType).isEqualTo(0)
         assertThat(saturdaySecond.departures.single().departureTimeSeconds)
             .isGreaterThan(saturdayFirst.departures.single().departureTimeSeconds)
         assertThat(saturdaySecond.departures.single().departureTime).isEqualTo("23:45:00")
@@ -558,6 +573,8 @@ class GtfsScheduleIT {
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-OWL") }
+                jsonPath("$.departures[0].directionId") { value(0) }
+                jsonPath("$.departures[0].dropOffType") { value(0) }
                 jsonPath("$.departures[0].color") { value("1F6FEB") }
                 jsonPath("$.departures[0].textColor") { value("FFFFFF") }
             }

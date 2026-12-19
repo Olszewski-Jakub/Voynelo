@@ -82,6 +82,9 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var agencyName: String? = nil
     var tripShortName: String? = nil
     var pickupType: Int? = nil
+    var dropOffType: Int? = nil
+    var stopHeadsign: String? = nil
+    var directionId: Int? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -95,7 +98,9 @@ func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
             : shortName
     let publishedMode = next.mode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let mode = publishedMode.isEmpty ? "" : " · \(publishedMode)"
-    let head = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let publishedHead = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let publishedStopHead = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let head = publishedHead.isEmpty ? publishedStopHead : publishedHead
     let headsign = head.isEmpty ? "" : " · \(head)"
     let countdown: String
     if next.minutesUntil <= 0 {
@@ -384,6 +389,9 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var agencyName: String? = nil
     var tripShortName: String? = nil
     var pickupType: Int? = nil
+    var dropOffType: Int? = nil
+    var stopHeadsign: String? = nil
+    var directionId: Int? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }

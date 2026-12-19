@@ -340,7 +340,7 @@ private fun RouteTimetableRow(
             freshness = departure.freshness,
             copy = scheduleCopy(),
         )
-    val headsign = departure.headsign ?: departure.routeShortName ?: departure.routeId
+    val headsign = departure.headsign?.takeIf { it.isNotBlank() } ?: departure.stopHeadsign ?: departure.routeShortName ?: departure.routeId
     val stopName = departure.stopName ?: departure.stopId ?: ""
     val freshness = parseFreshness(departure.freshness).catalogLabel()
     val label = stringResource(R.string.route_timetable_row, timeLabel, headsign, stopName)
@@ -384,6 +384,27 @@ private fun RouteTimetableRow(
         publishedPickupLabel(departure.pickupType, scheduleCopy())?.let { pickup ->
             Text(
                 pickup,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        departure.directionId?.let { directionId ->
+            Text(
+                stringResource(R.string.route_direction, directionId.toString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedStopHeadsignLabel(departure.stopHeadsign, scheduleCopy())?.let { stopHeadsign ->
+            Text(
+                stopHeadsign,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedDropOffLabel(departure.dropOffType, scheduleCopy())?.let { dropOff ->
+            Text(
+                dropOff,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

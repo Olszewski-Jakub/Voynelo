@@ -657,6 +657,10 @@ class ScheduleRepositoryTest {
             assertEquals("SCHEDULED", fetch.data.freshness)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
             assertEquals("SYN-OWL", fetch.data.departures.first().tripShortName)
+            assertEquals(0, fetch.data.departures.first().directionId)
+            assertEquals(1, fetch.data.departures.first().dropOffType)
+            assertEquals("Harbour via Trinity (SYNTHETIC STOP)", fetch.data.departures.first().stopHeadsign)
+            assertEquals("No drop-off", publishedDropOffLabel(fetch.data.departures.first().dropOffType))
             assertEquals(null, fetch.data.departures.first().pickupType)
             assertEquals(null, publishedPickupLabel(fetch.data.departures.first().pickupType))
             assertEquals("Pickup by phone", publishedPickupLabel(2))
@@ -1425,7 +1429,10 @@ class ScheduleRepositoryTest {
                   "serviceId": "weekday",
                   "freshness": "SCHEDULED",
                   "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
-                  "tripShortName": "SYN-OWL"
+                  "tripShortName": "SYN-OWL",
+                  "directionId": 0,
+                  "dropOffType": 1,
+                  "stopHeadsign": "Harbour via Trinity (SYNTHETIC STOP)"
                 }
               ]
             }

@@ -314,7 +314,7 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             stringResource(R.string.nearby_no_remaining)
         } else {
             val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
-            val headsign = next.headsign?.takeIf { it.isNotBlank() }
+            val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
             val routeLabel = if (headsign == null) route else "$route · $headsign"
             val time =
                 departureBoardTimeLabel(
@@ -413,7 +413,7 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
         if (next == null) {
             stringResource(R.string.nearby_no_remaining)
         } else {
-            val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.routeShortName ?: next.routeId.substringAfterLast('/')
+            val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() } ?: next.routeShortName ?: next.routeId.substringAfterLast('/')
             val time =
                 departureBoardTimeLabel(
                     departureTime = next.departureTime,

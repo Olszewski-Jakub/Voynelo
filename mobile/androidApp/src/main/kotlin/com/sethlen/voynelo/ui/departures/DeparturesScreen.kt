@@ -45,6 +45,8 @@ import com.sethlen.voynelo.shared.domain.publishedRouteLongName // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
@@ -354,7 +356,7 @@ private fun DepartureRow(
     onOpenTrip: (String, String?) -> Unit,
 ) {
     val title =
-        listOfNotNull(departure.routeShortName, departure.mode, departure.headsign)
+        listOfNotNull(departure.routeShortName, departure.mode, departure.headsign?.takeIf { it.isNotBlank() } ?: departure.stopHeadsign)
             .joinToString(" · ")
             .ifBlank { departure.routeLongName ?: departure.routeId }
     val freshness = parseFreshness(departure.freshness)
@@ -415,6 +417,27 @@ private fun DepartureRow(
             publishedPickupLabel(departure.pickupType, scheduleCopy())?.let { pickup ->
                 Text(
                     pickup,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            departure.directionId?.let { directionId ->
+                Text(
+                    stringResource(R.string.route_direction, directionId.toString()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedStopHeadsignLabel(departure.stopHeadsign, scheduleCopy())?.let { stopHeadsign ->
+                Text(
+                    stopHeadsign,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedDropOffLabel(departure.dropOffType, scheduleCopy())?.let { dropOff ->
+                Text(
+                    dropOff,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

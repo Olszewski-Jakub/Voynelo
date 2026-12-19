@@ -304,7 +304,9 @@ struct FavouritesScreen: View {
                 .foregroundStyle(.secondary)
         } else if let next = board?.next {
             let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedStopHeadsign = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)
             let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? trimmedStopHeadsign.flatMap { $0.isEmpty ? nil : $0 }
                 ?? next.routeShortName
                 ?? next.routeId
             if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
@@ -400,7 +402,9 @@ struct FavouritesScreen: View {
                 ?? next.routeId.split(separator: "/").last.map(String.init)
                 ?? next.routeId
             let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedStopHeadsign = next.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines)
             let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
+                ?? trimmedStopHeadsign.flatMap { $0.isEmpty ? nil : $0 }
             let routeLabel = headsign.map { "\(route) · \($0)" } ?? route
             if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
                 RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
