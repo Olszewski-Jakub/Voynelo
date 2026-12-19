@@ -873,6 +873,15 @@ func cachedTripTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> Str
     )
 }
 
+/// Visible timestamp for a cached search. A missing fetch time is never invented.
+func cachedSearchTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
+    cachedScheduleTimestampLabel(
+        fetchedAtEpochMs: fetchedAtEpochMs,
+        timeZone: timeZone,
+        fetchedKey: "search_cache_fetched_at"
+    )
+}
+
 /// Visible timestamp for a cached stop. A missing fetch time is never invented.
 func cachedStopTimestampLabel(fetchedAtEpochMs: Int64, timeZone: String?) -> String {
     cachedScheduleTimestampLabel(

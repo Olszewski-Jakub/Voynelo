@@ -5,6 +5,8 @@ struct SearchScreen: View {
     @State private var phase: LoadPhase<SearchResponse>? = nil
     @State private var searchTask: Task<Void, Never>?
     @State private var loadingMore = false // pragma: allowlist secret
+    @State private var searchSource: ScheduleProvenance = .network
+    @State private var searchFetchedAtEpochMs: Int64 = 0
 
     var body: some View {
         NavigationStack {
@@ -64,7 +66,16 @@ struct SearchScreen: View {
         case .loading:
             LoadingView(message: L10n.t("search_loading"))
         case .empty(let title, let detail):
-            EmptyStateView(title: title, detail: detail)
+            VStack(spacing: 8) {
+                if searchSource.isFromCache {
+                    ScheduleProvenanceBannerView(source: searchSource, surface: .search)
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: nil))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal)
+                }
+                EmptyStateView(title: title, detail: detail)
+            }
         case .offline(let message):
             OfflineStateView(message: message) {
                 Task { await runSearch(immediate: true) }
@@ -75,6 +86,14 @@ struct SearchScreen: View {
             }
         case .content(let response):
             List {
+                if searchSource.isFromCache {
+                    ScheduleProvenanceBannerView(source: searchSource, surface: .search)
+                        .listRowBackground(Color.clear)
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: nil))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
                 let providerIds = response.stops.map(\.providerId) + response.routes.map(\.providerId)
                 if let note = ScheduleHonesty.scheduleSourceNote(providerIds) {
                     Text(localizedKnownCopy(note))
@@ -154,6 +173,8 @@ struct SearchScreen: View {
         searchTask?.cancel()
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else {
+            searchSource = .network
+            searchFetchedAtEpochMs = 0
             phase = trimmed.isEmpty ? nil : .empty(
                 title: L10n.t("search_keep_typing"),
                 detail: L10n.t("search_min_chars")
@@ -167,9 +188,12 @@ struct SearchScreen: View {
             guard !Task.isCancelled else { return }
             await MainActor.run { phase = .loading }
             do {
-                let response = try await VoyneloApiClient.shared.search(query: trimmed) // pragma: allowlist secret
+                let fetch = try await ScheduleService.shared.search(query: trimmed)
+                let response = fetch.data
                 guard !Task.isCancelled else { return }
                 await MainActor.run {
+                    searchSource = fetch.source
+                    searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
                     if response.stops.isEmpty && response.routes.isEmpty {
                         phase = .empty(
                             title: L10n.t("search_no_matches"),
@@ -204,12 +228,19 @@ struct SearchScreen: View {
         loadingMore = true
         defer { loadingMore = false } // pragma: allowlist secret
         do {
-            let page = try await VoyneloApiClient.shared.search( // pragma: allowlist secret
+            let fetch = try await ScheduleService.shared.search(
                 query: trimmed,
                 stopOffset: stopOffset,
                 routeOffset: routeOffset
-            ) // pragma: allowlist secret
+            )
+            let page = fetch.data
             guard query.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed else { return }
+            if fetch.source.isFromCache {
+                searchSource = fetch.source
+                if searchFetchedAtEpochMs == 0 {
+                    searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
+                }
+            }
             var stops = current.stops
             var routes = current.routes
             if stopsTruncated {

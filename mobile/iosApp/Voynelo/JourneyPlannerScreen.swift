@@ -17,6 +17,8 @@ private struct PlannerStopPicker: View {
     @State private var loadingMore = false // pragma: allowlist secret
     @State private var message = L10n.t("plan_min_chars")
     @State private var searchTask: Task<Void, Never>?
+    @State private var searchSource: ScheduleProvenance = .network
+    @State private var searchFetchedAtEpochMs: Int64 = 0
 
     var body: some View {
         NavigationStack {
@@ -28,6 +30,12 @@ private struct PlannerStopPicker: View {
                         searchTask?.cancel()
                         searchTask = Task { await search(newValue) }
                     }
+                if searchSource.isFromCache {
+                    ScheduleProvenanceBannerView(source: searchSource, surface: .search)
+                    Text(cachedSearchTimestampLabel(fetchedAtEpochMs: searchFetchedAtEpochMs, timeZone: nil))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if stops.isEmpty {
                     Text(message)
                         .foregroundStyle(.secondary)
@@ -73,13 +81,18 @@ private struct PlannerStopPicker: View {
             stops = []
             stopsTruncated = false // pragma: allowlist secret
             fetchedStopCount = 0
+            searchSource = .network
+            searchFetchedAtEpochMs = 0
             message = L10n.t("plan_min_chars")
             return
         }
         message = L10n.t("search_loading")
         do {
             try await Task.sleep(nanoseconds: 250_000_000)
-            let response = try await VoyneloApiClient.shared.search(query: trimmed) // pragma: allowlist secret
+            let fetch = try await ScheduleService.shared.search(query: trimmed)
+            let response = fetch.data
+            searchSource = fetch.source
+            searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
             stops = response.stops.filter { $0.lat != nil && $0.lon != nil }
             stopsTruncated = response.stopsTruncated == true
             fetchedStopCount = response.stops.count
@@ -90,6 +103,8 @@ private struct PlannerStopPicker: View {
             stops = []
             stopsTruncated = false // pragma: allowlist secret
             fetchedStopCount = 0
+            searchSource = .network
+            searchFetchedAtEpochMs = 0
             message = error.localizedDescription
         }
     }
@@ -102,11 +117,18 @@ private struct PlannerStopPicker: View {
         loadingMore = true
         defer { loadingMore = false } // pragma: allowlist secret
         do {
-            let response = try await VoyneloApiClient.shared.search( // pragma: allowlist secret
+            let fetch = try await ScheduleService.shared.search(
                 query: trimmed,
                 stopOffset: fetchedStopCount
-            ) // pragma: allowlist secret
+            )
+            let response = fetch.data
             guard query.trimmingCharacters(in: .whitespacesAndNewlines) == trimmed else { return }
+            if fetch.source.isFromCache {
+                searchSource = fetch.source
+                if searchFetchedAtEpochMs == 0 {
+                    searchFetchedAtEpochMs = fetch.fetchedAtEpochMs
+                }
+            }
             let seen = Set(stops.map(\.id))
             let extra = response.stops.filter { $0.lat != nil && $0.lon != nil && !seen.contains($0.id) }
             stops.append(contentsOf: extra)

@@ -33,6 +33,16 @@ interface ScheduleRepository {
         routeOffset: Int = 0,
     ): Result<SearchResponse>
 
+    suspend fun searchFetch(
+        q: String,
+        limit: Int = SearchScheduleUseCase.DEFAULT_LIMIT,
+        stopOffset: Int = 0,
+        routeOffset: Int = 0,
+    ): Result<ScheduleFetch<SearchResponse>> =
+        search(q, limit, stopOffset, routeOffset).map { response ->
+            ScheduleFetch(response, ScheduleDataSource.NETWORK, 0L)
+        }
+
     suspend fun routeDetail(
         providerId: String,
         feedId: String,
@@ -155,7 +165,16 @@ class KtorScheduleRepository(
         stopOffset: Int,
         routeOffset: Int,
     ): Result<SearchResponse> =
-        try {
+        searchFetch(q, limit, stopOffset, routeOffset).map { it.data }
+
+    override suspend fun searchFetch(
+        q: String,
+        limit: Int,
+        stopOffset: Int,
+        routeOffset: Int,
+    ): Result<ScheduleFetch<SearchResponse>> {
+        val cacheKey = searchCacheKey(q, limit, stopOffset, routeOffset)
+        return try {
             val response =
                 client.get("v1/search") {
                     parameter("q", q)
@@ -164,18 +183,29 @@ class KtorScheduleRepository(
                     parameter("routeOffset", routeOffset)
                 }
             if (!response.status.isSuccess()) {
-                Result.failure(httpError(response.status.value, response.bodyAsText()))
+                failureOrCacheSearch(cacheKey, httpError(response.status.value, response.bodyAsText()))
             } else {
-                Result.success(response.body())
+                val body = response.body<SearchResponse>()
+                val fetchedAt = clock.now()
+                cache.putSearch(cacheKey, body, fetchedAt)
+                Result.success(ScheduleFetch(body, ScheduleDataSource.NETWORK, fetchedAt))
             }
         } catch (ex: SerializationException) {
-            Result.failure(RepositoryException(AppError.Serialization(ex.message ?: "Bad search payload"), ex))
+            failureOrCacheSearch(
+                cacheKey,
+                RepositoryException(AppError.Serialization(ex.message ?: "Bad search payload"), ex),
+            )
         } catch (ex: Throwable) {
             when (ex) {
-                is RepositoryException -> Result.failure(ex)
-                else -> Result.failure(RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex))
+                is RepositoryException -> failureOrCacheSearch(cacheKey, ex)
+                else ->
+                    failureOrCacheSearch(
+                        cacheKey,
+                        RepositoryException(AppError.Network(ex.message ?: "Network failure"), ex),
+                    )
             }
         }
+    }
 
     override suspend fun routeDetail(
         providerId: String,
@@ -484,6 +514,23 @@ class KtorScheduleRepository(
         }
         return response.body()
     }
+
+    private suspend fun failureOrCacheSearch(
+        cacheKey: String,
+        error: RepositoryException,
+    ): Result<ScheduleFetch<SearchResponse>> {
+        val cached = cache.getSearch(cacheKey) ?: return Result.failure(error)
+        val source = cachePolicy.classifyNearby(cached.fetchedAtEpochMs, clock.now())
+            ?: return Result.failure(error)
+        return Result.success(cached.copy(source = source))
+    }
+
+    private fun searchCacheKey(
+        q: String,
+        limit: Int,
+        stopOffset: Int,
+        routeOffset: Int,
+    ): String = listOf("search", q, limit, stopOffset, routeOffset).joinToString("|")
 
     private suspend fun failureOrCacheNearby(
         query: NearbyQuery,

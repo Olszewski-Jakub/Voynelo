@@ -112,6 +112,9 @@
     <string name="stop_cache_stale">Stop schedule cache is stale — reconnect for a fresh snapshot.</string>
     <string name="stop_cache_shown">Showing last-fetched stop cache — reconnect for a fresh schedule snapshot.</string>
     <string name="stop_cache_fetched_at">Cached stop fetched at %1$s %2$s</string>
+    <string name="search_cache_stale">Search cache is stale — reconnect for a fresh snapshot.</string>
+    <string name="search_cache_shown">Showing last-fetched search cache — reconnect for a fresh schedule snapshot.</string>
+    <string name="search_cache_fetched_at">Cached search fetched at %1$s %2$s</string>
     <string name="nearby_title">Nearby stops</string>
     <string name="loading_nearby">Loading nearby stops…</string>
     <string name="no_stops_nearby">No stops nearby</string>

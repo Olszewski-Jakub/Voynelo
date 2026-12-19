@@ -14,6 +14,8 @@ import com.sethlen.voynelo.shared.domain.JourneyPlanResponse // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RealtimeFeedProbe // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchScheduleFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
@@ -92,7 +94,12 @@ sealed interface PlannerSearchState {
 
     data object Loading : PlannerSearchState
 
-    data class Empty(val query: String) : PlannerSearchState
+    data class Empty(
+        val query: String,
+        val fromCache: Boolean = false, // pragma: allowlist secret
+        val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
+        val fetchedAtEpochMs: Long = 0L,
+    ) : PlannerSearchState
 
     data class Error(val message: String) : PlannerSearchState
 
@@ -101,12 +108,15 @@ sealed interface PlannerSearchState {
         val stopsTruncated: Boolean = false, // pragma: allowlist secret
         val fetchedStopCount: Int = stops.size,
         val loadingMore: Boolean = false, // pragma: allowlist secret
+        val fromCache: Boolean = false, // pragma: allowlist secret
+        val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
+        val fetchedAtEpochMs: Long = 0L,
     ) : PlannerSearchState
 }
 
 class JourneyPlannerViewModel(
     private val planJourney: PlanJourneyUseCase,
-    private val searchSchedule: SearchScheduleUseCase,
+    private val searchSchedule: SearchScheduleFetchUseCase,
     private val getDisruptions: GetDisruptionsUseCase,
     private val favouritesRepository: FavouritesRepository,
 ) : ViewModel() {
@@ -190,16 +200,27 @@ class JourneyPlannerViewModel(
                 delay(250)
                 _search.value = PlannerSearchState.Loading
                 searchSchedule(trimmed).fold(
-                    onSuccess = { response ->
+                    onSuccess = { fetch ->
+                        val response = fetch.data
                         val stops = response.stops.filter { it.lat != null && it.lon != null }
+                        val fromCache = fetch.source != ScheduleDataSource.NETWORK
+                        val stale = fetch.source == ScheduleDataSource.STALE
                         _search.value =
                             if (stops.isEmpty() && !response.stopsTruncated) {
-                                PlannerSearchState.Empty(trimmed)
+                                PlannerSearchState.Empty(
+                                    query = trimmed,
+                                    fromCache = fromCache,
+                                    scheduleCacheStale = stale,
+                                    fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                                )
                             } else {
                                 PlannerSearchState.Results(
                                     stops = stops,
                                     stopsTruncated = response.stopsTruncated,
                                     fetchedStopCount = response.stops.size,
+                                    fromCache = fromCache,
+                                    scheduleCacheStale = stale,
+                                    fetchedAtEpochMs = fetch.fetchedAtEpochMs,
                                 )
                             }
                     },
@@ -232,9 +253,10 @@ class JourneyPlannerViewModel(
         searchJob =
             viewModelScope.launch {
                 searchSchedule(query, stopOffset = current.fetchedStopCount).fold(
-                    onSuccess = { response ->
+                    onSuccess = { fetch ->
                         val latest = _search.value as? PlannerSearchState.Results ?: return@fold
                         if (plannerSearchQuery != query) return@fold
+                        val response = fetch.data
                         val merged =
                             (latest.stops + response.stops.filter { it.lat != null && it.lon != null })
                                 .distinctBy { it.id }
@@ -243,6 +265,15 @@ class JourneyPlannerViewModel(
                                 stops = merged,
                                 stopsTruncated = response.stopsTruncated,
                                 fetchedStopCount = latest.fetchedStopCount + response.stops.size,
+                                fromCache = latest.fromCache || fetch.source != ScheduleDataSource.NETWORK,
+                                scheduleCacheStale =
+                                    latest.scheduleCacheStale || fetch.source == ScheduleDataSource.STALE,
+                                fetchedAtEpochMs =
+                                    if (latest.fetchedAtEpochMs > 0L) {
+                                        latest.fetchedAtEpochMs
+                                    } else {
+                                        fetch.fetchedAtEpochMs
+                                    },
                             )
                     },
                     onFailure = {

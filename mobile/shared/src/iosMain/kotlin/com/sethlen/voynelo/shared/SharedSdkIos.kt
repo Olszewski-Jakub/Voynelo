@@ -13,6 +13,7 @@ import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: all
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchScheduleFetchUseCase // pragma: allowlist secret
 import org.koin.core.Koin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -73,4 +74,7 @@ object SharedSdkIos { // pragma: allowlist secret
 
     fun stopDetailFetchUseCase(apiBaseUrl: String): GetStopDetailFetchUseCase =
         SharedSdk.getStopDetailFetchUseCase(start(apiBaseUrl))
+
+    fun searchScheduleFetchUseCase(apiBaseUrl: String): SearchScheduleFetchUseCase =
+        SharedSdk.searchScheduleFetchUseCase(start(apiBaseUrl))
 }

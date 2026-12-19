@@ -63,5 +63,9 @@ enum SharedSdkHost {
     static func stopDetailFetchUseCase() -> GetStopDetailFetchUseCase {
         SharedSdkIos.shared.stopDetailFetchUseCase(apiBaseUrl: apiBaseUrl)
     }
+
+    static func searchScheduleFetchUseCase() -> SearchScheduleFetchUseCase {
+        SharedSdkIos.shared.searchScheduleFetchUseCase(apiBaseUrl: apiBaseUrl)
+    }
     #endif
 }

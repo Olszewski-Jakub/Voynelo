@@ -9,6 +9,7 @@ import com.sethlen.voynelo.shared.domain.GetRouteDetailFetchUseCase // pragma: a
 import com.sethlen.voynelo.shared.domain.GetStopDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetTripDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchScheduleFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetchJson // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.userFacingHttpDetail // pragma: allowlist secret
@@ -97,6 +98,28 @@ class ScheduleIosFacade {
                 shapeOffset = shapeOffset,
             ).onSuccess { fetch ->
                 callback(ScheduleFetchJson.encodeTripDetail(fetch), null)
+            }.onFailure { throwable ->
+                callback(null, Exception(throwable.toScheduleUserMessage()))
+            }
+        }
+    }
+
+    fun search(
+        useCase: SearchScheduleFetchUseCase,
+        q: String,
+        limit: Int,
+        stopOffset: Int,
+        routeOffset: Int,
+        callback: (String?, Exception?) -> Unit,
+    ) {
+        scope.launch {
+            useCase(
+                q = q,
+                limit = limit,
+                stopOffset = stopOffset,
+                routeOffset = routeOffset,
+            ).onSuccess { fetch ->
+                callback(ScheduleFetchJson.encodeSearch(fetch), null)
             }.onFailure { throwable ->
                 callback(null, Exception(throwable.toScheduleUserMessage()))
             }

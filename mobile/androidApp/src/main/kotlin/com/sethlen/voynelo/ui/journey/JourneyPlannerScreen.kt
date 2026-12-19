@@ -44,6 +44,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.rememberLocationPermissionController // pragma: allowlist secret
@@ -258,14 +260,27 @@ fun JourneyPlannerScreen(
                     PlannerSearchState.Loading ->
                         Text(stringResource(R.string.search_loading), modifier = Modifier.padding(top = 12.dp))
                     is PlannerSearchState.Empty ->
-                        Text(
-                            stringResource(R.string.plan_no_stop_match, result.query),
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
+                        Column(modifier = Modifier.padding(top = 12.dp)) {
+                            CachedPlannerSearchHonesty(
+                                fromCache = result.fromCache,
+                                scheduleCacheStale = result.scheduleCacheStale,
+                                fetchedAtEpochMs = result.fetchedAtEpochMs,
+                            )
+                            Text(stringResource(R.string.plan_no_stop_match, result.query))
+                        }
                     is PlannerSearchState.Error ->
                         Text(localizedKnownCopy(result.message), modifier = Modifier.padding(top = 12.dp))
                     is PlannerSearchState.Results ->
                         LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
+                            if (result.fromCache || result.scheduleCacheStale) {
+                                item {
+                                    CachedPlannerSearchHonesty(
+                                        fromCache = result.fromCache,
+                                        scheduleCacheStale = result.scheduleCacheStale,
+                                        fetchedAtEpochMs = result.fetchedAtEpochMs,
+                                    )
+                                }
+                            }
                             if (result.stops.isEmpty()) {
                                 item {
                                     Text(
@@ -667,4 +682,29 @@ internal fun formatDuration(seconds: Long): String {
         minutes > 0 -> stringResource(R.string.duration_minutes_seconds, minutes.toInt(), rem.toInt())
         else -> stringResource(R.string.duration_seconds, rem.toInt())
     }
+}
+
+@Composable
+private fun CachedPlannerSearchHonesty(
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
+) {
+    if (!fromCache && !scheduleCacheStale) return
+    if (scheduleCacheStale) {
+        OfflineBanner(message = stringResource(R.string.search_cache_stale))
+    } else {
+        OfflineBanner(message = stringResource(R.string.search_cache_shown))
+    }
+    val searchFetched = stringResource(R.string.search_cache_fetched_at)
+    Text(
+        cachedScheduleTimestampLabel(
+            fetchedAtEpochMs,
+            null,
+            scheduleCopy().copy(cacheFetched = { formatted, zone -> searchFetched.format(formatted, zone) }),
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
 }

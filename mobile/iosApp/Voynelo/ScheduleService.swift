@@ -168,6 +168,42 @@ struct ScheduleServiceBackend {
         #endif
     }
 
+    func search(
+        query: String,
+        limit: Int = 100,
+        stopOffset: Int = 0,
+        routeOffset: Int = 0
+    ) async throws -> ScheduleFetchEnvelope<SearchResponse> {
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        let useCase = SharedSdkHost.searchScheduleFetchUseCase()
+        let jsonPayload: String = try await withCheckedThrowingContinuation { continuation in
+            ScheduleIosFacade().search(
+                useCase: useCase,
+                q: query,
+                limit: Int32(limit),
+                stopOffset: Int32(stopOffset),
+                routeOffset: Int32(routeOffset)
+            ) { payload, error in
+                Self.resumeJSON(
+                    continuation: continuation,
+                    payload: payload,
+                    error: error,
+                    emptyMessage: "Empty search response"
+                )
+            }
+        }
+        return try decode(ScheduleFetchEnvelope<SearchResponse>.self, from: jsonPayload)
+        #else
+        let response = try await VoyneloApiClient.shared.search( // pragma: allowlist secret
+            query: query,
+            limit: limit,
+            stopOffset: stopOffset,
+            routeOffset: routeOffset
+        )
+        return ScheduleFetchEnvelope(source: .network, fetchedAtEpochMs: 0, data: response)
+        #endif
+    }
+
     func routeDetail(
         routeId: String,
         serviceDate: String? = nil,

@@ -41,6 +41,7 @@ import com.sethlen.voynelo.shared.domain.GetStopDetailUseCase // pragma: allowli
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchScheduleFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -67,6 +68,7 @@ fun sharedModule(apiConfig: ApiConfig): Module =
         single { GetNearbyStopsUseCase(get()) }
         single { GetStopDeparturesUseCase(get()) }
         single { SearchScheduleUseCase(get()) }
+        single { SearchScheduleFetchUseCase(get()) }
         single { GetRouteDetailUseCase(get()) }
         single { GetRouteDetailFetchUseCase(get()) }
         single { GetRouteDeparturesUseCase(get()) }

@@ -489,6 +489,7 @@ struct ScheduleProvenanceBannerView: View {
         case route
         case trip
         case stop
+        case search
     }
 
     var body: some View {
@@ -514,6 +515,8 @@ struct ScheduleProvenanceBannerView: View {
             return L10n.t("trip_cache_stale")
         case .stop:
             return L10n.t("stop_cache_stale")
+        case .search:
+            return L10n.t("search_cache_stale")
         }
     }
 
@@ -529,6 +532,8 @@ struct ScheduleProvenanceBannerView: View {
             return L10n.t("trip_cache_shown")
         case .stop:
             return L10n.t("stop_cache_shown")
+        case .search:
+            return L10n.t("search_cache_shown")
         }
     }
 }

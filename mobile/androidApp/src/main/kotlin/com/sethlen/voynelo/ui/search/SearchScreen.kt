@@ -33,6 +33,8 @@ import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
 
@@ -76,11 +78,18 @@ fun SearchScreen(
                 SearchUiState.Loading ->
                     LoadingView(message = stringResource(R.string.search_loading), modifier = Modifier.padding(top = 24.dp))
                 is SearchUiState.Empty ->
-                    EmptyView(
-                        title = stringResource(R.string.search_no_matches),
-                        body = stringResource(R.string.search_empty_body, ui.query),
-                        modifier = Modifier.padding(top = 24.dp),
-                    )
+                    Column(modifier = Modifier.padding(top = 16.dp)) {
+                        CachedSearchHonesty(
+                            fromCache = ui.fromCache,
+                            scheduleCacheStale = ui.scheduleCacheStale,
+                            fetchedAtEpochMs = ui.fetchedAtEpochMs,
+                        )
+                        EmptyView(
+                            title = stringResource(R.string.search_no_matches),
+                            body = stringResource(R.string.search_empty_body, ui.query),
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
                 is SearchUiState.Error ->
                     Column(modifier = Modifier.padding(top = 16.dp)) {
                         if (ui.offline) OfflineBanner()
@@ -95,6 +104,15 @@ fun SearchScreen(
                         contentPadding = PaddingValues(vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        if (ui.fromCache || ui.scheduleCacheStale) {
+                            item {
+                                CachedSearchHonesty(
+                                    fromCache = ui.fromCache,
+                                    scheduleCacheStale = ui.scheduleCacheStale,
+                                    fetchedAtEpochMs = ui.fetchedAtEpochMs,
+                                )
+                            }
+                        }
                         val providerIds =
                             ui.result.stops.map { it.providerId } + ui.result.routes.map { it.providerId }
                         ScheduleHonesty.scheduleSourceNote(providerIds)?.let { note ->
@@ -190,4 +208,31 @@ fun SearchScreen(
             }
         }
     }
+}
+
+@Composable
+private fun CachedSearchHonesty(
+    fromCache: Boolean,
+    scheduleCacheStale: Boolean,
+    fetchedAtEpochMs: Long,
+) {
+    if (!fromCache && !scheduleCacheStale) return
+    if (scheduleCacheStale) {
+        OfflineBanner(message = stringResource(R.string.search_cache_stale))
+    } else {
+        OfflineBanner(message = stringResource(R.string.search_cache_shown))
+    }
+    val searchFetched = stringResource(R.string.search_cache_fetched_at)
+    val timestamp =
+        cachedScheduleTimestampLabel(
+            fetchedAtEpochMs,
+            null,
+            scheduleCopy().copy(cacheFetched = { formatted, zone -> searchFetched.format(formatted, zone) }),
+        )
+    Text(
+        timestamp,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp),
+    )
 }
