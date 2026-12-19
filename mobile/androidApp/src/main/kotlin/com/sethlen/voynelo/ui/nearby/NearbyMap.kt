@@ -116,7 +116,7 @@ fun NearbyMap(
         stops.forEach { stop ->
             Marker(
                 state = MarkerState(position = LatLng(stop.lat, stop.lon)),
-                title = stop.id,
+                title = stop.name.ifBlank { stop.id },
                 onClick = {
                     currentOnStopClick(stop.id)
                     true

@@ -1,10 +1,15 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 16 December 2026 (Europe/Dublin) — iOS Favourites reorder + glass on Search/Plan <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — loopback API bind + credential-gated live schedule one-shot <!-- pragma: allowlist secret -->
 
 ## Landed
 
-- **UX polish (tip):** iOS Live hub Settings toolbar (Android parity)
+- **Loopback bind:** Compose `api` + local profile set `SERVER_ADDRESS=127.0.0.1` so host networking no longer exposes `:8080` on LAN interfaces // pragma: allowlist secret
+- **Live schedule one-shot:** `LiveScheduleHttpFetcher` + `LiveScheduleOneShotImporter` download allowlisted HTTPS GTFS ZIPs into `data/live-cache/` when live polling + one-shot + `NTA_API_KEY` are set; fixture import stays on as fallback; continuous polling still off // pragma: allowlist secret
+- **iOS device staging:** Stage VoyneloShared links `iosArm64` for `iphoneos` SDKs // pragma: allowlist secret
+- **Android map titles:** Nearby Google Maps stop markers use published stop names // pragma: allowlist secret
+
+- **UX polish (tip):** iOS Live hub Settings toolbar (Android parity) <!-- pragma: allowlist secret -->
 - **UX polish (tip):** iOS Favourites reorder + route favourites; Liquid Glass on Favourites/Search/Plan; Android Favourites tonal `surfaceContainerLow` rows <!-- pragma: allowlist secret -->
 - **UX polish:** iOS Liquid Glass (`LiquidGlass.swift`, iOS 26 SDK gate + material fallback); Android Live hub tonal surfaces, Favourites Material arrows, Vehicles MapLibre copy removed <!-- pragma: allowlist secret -->
 - **Compose stack runtime:** `compose.yaml` `api` + PostGIS healthy; readiness UP (trusted local GTFS-RT; live NTA still off) <!-- pragma: allowlist secret -->
@@ -14,11 +19,11 @@ Updated: 16 December 2026 (Europe/Dublin) — iOS Favourites reorder + glass on 
 - **NTA opt-in fetch:** `LiveRtHttpFetcher` (host allowlist, size/timeout caps) + `make nta-fetch-rt`; continuous poller still not started; keyless path honest <!-- pragma: allowlist secret -->
 - **UX:** Android/iOS bottom nav reduced to 5 (Live hub for vehicles/alerts/coverage); Material icons replace letter glyphs and star characters; `docs/design/UX_REFINEMENT.md` <!-- pragma: allowlist secret -->
 - **Compose NTA:** `api` service receives `NTA_API_KEY` from the host env when set (live polling still default-off) <!-- pragma: allowlist secret -->
-- **Android Google Maps:** `maps-compose` 10.0.0; MapLibre removed; ADR 0016; keyless empty state; `assembleDebug` + unit tests PASS
+- **Android Google Maps:** `maps-compose` 10.0.0; MapLibre removed; ADR 0016; keyless empty state; `assembleDebug` + unit tests PASS <!-- pragma: allowlist secret -->
 - **NTA dry-run:** `make nta-dry-run` (needs `NTA_API_KEY` + `NTA_DRY_RUN_CONFIRM=1`); default path unchanged / NOT VERIFIED without key <!-- pragma: allowlist secret -->
-- **iOS Apple Maps:** MapKit Nearby map; MapLibre SPM removed; ADR 0015; materials on tab/attribution (tip)
+- **iOS Apple Maps:** MapKit Nearby map; MapLibre SPM removed; ADR 0015; materials on tab/attribution (tip) <!-- pragma: allowlist secret -->
 - **iOS local build:** Stage VoyneloShared Xcode script + versioned SDK search paths; `ScheduleFetchEnvelope` `Payload: Decodable & Sendable` <!-- pragma: allowlist secret -->
-- **Compose stack:** `api` service in `compose.yaml` (`make stack`); host networking so API reaches loopback-published PostGIS; health UP + `/v1/coverage` smoked
+- **Compose stack:** `api` service in `compose.yaml` (`make stack`); host networking so API reaches loopback-published PostGIS; health UP + `/v1/coverage` smoked <!-- pragma: allowlist secret -->
 - **Local DX docs:** `docs/ENVIRONMENT.md` mobile endpoints table; iOS README; Android `-PapiBaseUrl` <!-- pragma: allowlist secret -->
 - Historical: iOS/Android MapLibre PRs (#36–#38) superseded by native maps ADRs 0015/0016
 - Tip `8df1476`: iOS NearbyStopsScreen brace fix, Android location denial fallback, backup/privacy/secrets + OTP rollback docs, ios cancel-in-progress disabled
@@ -42,6 +47,12 @@ Updated: 16 December 2026 (Europe/Dublin) — iOS Favourites reorder + glass on 
 | T6-COV `:registry:test` honesty | PASS |
 | Android location unit | PASS (`NearbyViewModelTest` incl. setOrigin) | <!-- pragma: allowlist secret -->
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets | <!-- pragma: allowlist secret -->
+| `make test` (loopback + live schedule) | PASS — backend `./gradlew test` + shared/android unit |
+| `:androidApp:assembleDebug` | PASS |
+| `gitleaks detect` | PASS — no leaks |
+| Compose stack rebuild | PASS — readiness UP; Aurora fixture schedule + local GTFS-RT; live one-shot not started | // pragma: allowlist secret
+| iOS `xcodebuild` | NOT RUN on Linux — deferred to macOS CI |
+| LAN :8080 after loopback bind | PASS — listen `::ffff:127.0.0.1:8080`; LAN `172.30.0.2`/`172.17.0.1`/`172.18.0.1` connection refused; loopback health 200 |
 | NTA HTTPS reachability (no key) | HTTP 401 from `api.nationaltransport.ie` — egress/DNS/TLS OK; auth not claimed | <!-- pragma: allowlist secret -->
 | Compose `api` readiness (this run) | PASS — `curl` readiness UP; PostGIS + schedule + local GTFS-RT |
 | iOS Favourites reorder + glass (this tip) | Android compile PASS; `FavouritesRepositoryTest` PASS; `xcodebuild` deferred to macOS CI |
