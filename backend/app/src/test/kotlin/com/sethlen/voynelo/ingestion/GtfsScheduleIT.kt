@@ -278,6 +278,25 @@ class GtfsScheduleIT {
         assertThat(dstBridge.departures.map { it.tripId }.none { it.contains(":sa:") }).isTrue()
         assertThat(dstBridge.departures.any { it.tripId.endsWith("aurora:bus1:dst:out") }).isTrue()
 
+        val saturdayFirst =
+            scheduleQueryService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                serviceDate = LocalDate.of(2026, 12, 19),
+                limit = 1,
+            )
+        val saturdaySecond =
+            scheduleQueryService.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                serviceDate = LocalDate.of(2026, 12, 19),
+                limit = 1,
+                offset = 1,
+            )
+        assertThat(saturdayFirst.departures).hasSize(1)
+        assertThat(saturdaySecond.departures).hasSize(1)
+        assertThat(saturdaySecond.departures.single().departureTimeSeconds)
+            .isGreaterThan(saturdayFirst.departures.single().departureTimeSeconds)
+        assertThat(saturdaySecond.departures.single().departureTime).isEqualTo("23:45:00")
+
         mockMvc
             .get("/v1/stops/xx-aurora.transit/schedules/aurora:harbour/departures") {
                 param("serviceDate", "2026-03-16")

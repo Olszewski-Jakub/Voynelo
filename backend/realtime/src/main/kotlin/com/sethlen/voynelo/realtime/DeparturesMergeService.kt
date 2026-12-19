@@ -53,18 +53,25 @@ class DeparturesMergeService(
         val now = clock.instant().atZone(zone)
         val today = now.toLocalDate()
         val afterSeconds = now.toLocalTime().toSecondOfDay()
-        // Fetch the bounded day before filtering so a delayed row whose scheduled
-        // time has passed can stay until its predicted departure. The schedule
-        // query is ordered and capped at 200.
-        val fetchLimit = 200
-        val todayBoard = singleDateBoard(stopId, today, afterSeconds = null, limit = fetchLimit)
+        // Page the bounded day before filtering so a delayed row whose scheduled
+        // time has passed can stay until its predicted departure. One schedule
+        // page is capped at 200; a busy stop can have later remaining rows.
+        val todayBoard =
+            scanDateBoard(
+                stopId,
+                today,
+                afterSeconds = null,
+                remainingAfterSeconds = afterSeconds,
+                needed = limit,
+            )
         val yesterday = today.minusDays(1)
         val yesterdayBoard =
-            singleDateBoard(
+            scanDateBoard(
                 stopId,
                 yesterday,
                 afterSeconds = 86_400,
-                limit = fetchLimit,
+                remainingAfterSeconds = 86_400 + afterSeconds,
+                needed = limit,
             )
         val overnight =
             yesterdayBoard.departures.filter { it.departureTimeSeconds >= 86_400 + afterSeconds }
@@ -106,11 +113,64 @@ class DeparturesMergeService(
         )
     }
 
+    /**
+     * Walk schedule pages until enough remaining rows are collected or the
+     * bounded scan is exhausted. Filtering uses merged predicted seconds.
+     */
+    private fun scanDateBoard(
+        stopId: String,
+        serviceDate: LocalDate,
+        afterSeconds: Int?,
+        remainingAfterSeconds: Int,
+        needed: Int,
+    ): StopDeparturesResponse {
+        var offset = 0
+        var scanned = 0
+        var board: StopDeparturesResponse? = null
+        val collected = mutableListOf<ScheduledDeparture>()
+        while (scanned < MAX_CURRENT_BOARD_SCAN) {
+            val pageLimit = minOf(SCHEDULE_PAGE, MAX_CURRENT_BOARD_SCAN - scanned)
+            val page =
+                singleDateBoard(
+                    stopId,
+                    serviceDate,
+                    afterSeconds = afterSeconds,
+                    limit = pageLimit,
+                    offset = offset,
+                )
+            if (board == null) {
+                board = page
+            } else {
+                board =
+                    board.copy(
+                        realtimeApplied = board.realtimeApplied || page.realtimeApplied,
+                        realtimeStaleRejected =
+                            (board.realtimeStaleRejected || page.realtimeStaleRejected) &&
+                                !(board.realtimeApplied || page.realtimeApplied),
+                        sourceTimestamp = listOfNotNull(board.sourceTimestamp, page.sourceTimestamp).maxOrNull(),
+                        receivedAt = listOfNotNull(board.receivedAt, page.receivedAt).maxOrNull(),
+                    )
+            }
+            collected += page.departures
+            scanned += page.departures.size
+            val remaining =
+                collected.count { it.departureTimeSeconds >= remainingAfterSeconds }
+            if (remaining >= needed || page.departures.size < pageLimit) {
+                break
+            }
+            offset += page.departures.size
+        }
+        return (board ?: singleDateBoard(stopId, serviceDate, afterSeconds, limit = 1)).copy(
+            departures = collected,
+        )
+    }
+
     private fun singleDateBoard(
         stopId: String,
         serviceDate: LocalDate?,
         afterSeconds: Int?,
         limit: Int,
+        offset: Int = 0,
     ): StopDeparturesResponse {
         val scheduled =
             scheduleQueryService.stopDepartures(
@@ -119,6 +179,7 @@ class DeparturesMergeService(
                 afterSeconds = afterSeconds,
                 // Pull a wider window then re-limit after merge so cancelled rows stay visible.
                 limit = limit,
+                offset = offset,
             )
         val stopCanonical = CanonicalId.parse(scheduled.stopId)
         val rtFeeds =
@@ -263,5 +324,7 @@ class DeparturesMergeService(
     companion object {
         const val PROVENANCE_SCHEDULE = "gtfs-schedule"
         const val PROVENANCE_TRIP_UPDATE = "gtfs-rt-trip-update"
+        const val SCHEDULE_PAGE = 200
+        const val MAX_CURRENT_BOARD_SCAN = 2000
     }
 }

@@ -433,9 +433,11 @@ class ScheduleQueryService(
         serviceDate: LocalDate? = null,
         afterSeconds: Int? = null,
         limit: Int = 50,
+        offset: Int = 0,
     ): StopDeparturesResponse {
         val canonical = CanonicalId.parse(stopId)
         require(limit in 1..200) { "limit must be between 1 and 200" }
+        require(offset in 0..MAX_DEPARTURE_OFFSET) { "offset must be between 0 and $MAX_DEPARTURE_OFFSET" }
 
         val stopRows =
             jdbcTemplate.query(
@@ -490,6 +492,7 @@ class ScheduleQueryService(
                 ""
             }
         params += limit
+        params += offset
 
         val departures =
             jdbcTemplate.query(
@@ -515,7 +518,7 @@ class ScheduleQueryService(
                   AND st.departure_time_seconds IS NOT NULL
                   $afterClause
                 ORDER BY st.departure_time_seconds ASC, st.stop_sequence ASC
-                LIMIT ?
+                LIMIT ? OFFSET ?
                 """.trimIndent(),
                 { rs, _ ->
                     ScheduledDeparture(
@@ -825,5 +828,6 @@ class ScheduleQueryService(
         const val MAX_SHAPE_POINTS = 4000
         const val MAX_TRIP_STOPS = 400
         const val MAX_STOP_ROUTES = 40
+        const val MAX_DEPARTURE_OFFSET = 10_000
     }
 }

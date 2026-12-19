@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — nearby next departure keeps a still-future delay <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — current boards scan later schedule pages <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Current board page scan:** The default current departure board and nearby next departure now read later schedule pages when earlier rows are already past. One schedule page stays capped at 200 rows, and the current-board scan stops at 2000 rows. A unit test with 200 past Saturday rows still returns Night Owl `23:45:00` from the next page. `GtfsScheduleIT` reads the second Saturday College Green row with offset 1. Saturday afternoon live boards stay Night Owl `23:45:00` at College Green and overnight `25:15:00` at Harbour. `DeparturesMergeServiceTest` 2 PASS. `GtfsScheduleIT` 8 PASS. `GtfsRtDeparturesIT` 7 PASS. Live NTA polling stays off.
 - **Nearby delayed next departure:** `GET /v1/stops/nearby` now takes the next row from the same current remaining board as departures. A delayed trip stays the next departure until its predicted time. Friday 2026-12-18 08:01 College Green previously skipped delayed B1 `08:03:00` and returned the 08:10 tram, because nearby filtered the published 08:00 schedule time. The integration test now keeps delayed B1 at 08:01 and drops it at 08:04. Saturday afternoon nearby still returns Night Owl `23:45:00` at College Green and overnight `25:15:00` at Harbour. `NearbyDeparturesEnricherTest` 5 PASS. `GtfsRtDeparturesIT` 7 PASS. Live NTA polling stays off.
 - **Current API remaining board:** `GET /v1/stops/.../departures` with no `serviceDate` and no `afterSeconds` now hides departures whose predicted or scheduled GTFS time is already past. A delayed row stays until that predicted time. Previous-day overnight rows still remain after midnight. An explicit `serviceDate` stays a full-day timetable. Saturday 2026-12-19 afternoon College Green current board returns only Night Owl `23:45:00`. The Saturday timetable still lists cancelled `09:00:00`. Harbour current board keeps overnight `25:15:00`. `GtfsRtDeparturesIT` also keeps Friday delayed B1 at `08:01:00Z` (`08:03:00`, scheduled `08:00:00`) and drops it at `08:04:00Z`. Live NTA polling stays off.
 - **Arrive-by delay miss:** `POST /v1/journeys/plan` keeps a scheduled OTP itinerary when arrive-by is requested. If the final leg has an official estimated arrival after that instant, the itinerary sets `estimatedMissesArriveBy`. An estimate at or before the requested time stays unmarked. A depart-at plan stays unmarked even when delayed. Friday 2026-12-18 College Green to Harbour arrive-by `08:16:00Z` still returns B1 with scheduled end `08:14:00Z` and estimated arrival `08:17:00Z`, marked as missing the requested arrival. Arrive-by `08:20:00Z` keeps the same estimate and leaves the miss flag absent. Android and iOS Plan screens show the miss under the estimated arrival. `JourneyItineraryEstimateTest` 5 PASS. Shared unit tests 72 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. Catalogs 645/645. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
@@ -94,6 +95,13 @@ Updated: 19 December 2026 (Europe/Dublin) — nearby next departure keeps a stil
 
 | Gate | Result |
 | --- | --- |
+| `DeparturesMergeServiceTest` (current board page scan) | PASS — 2 tests, 0 failures; 200 past Saturday rows still yield Night Owl `23:45:00` from the next page |
+| `GtfsScheduleIT` (current board page scan) | PASS — 8 tests, 0 failures; Saturday College Green offset 1 returns `23:45:00` |
+| `GtfsRtDeparturesIT` (current board page scan) | PASS — 7 tests, 0 failures; current remaining board, delay retention, and overnight carry still hold |
+| Compose current boards (current board page scan) | PASS — Saturday afternoon College Green current board and nearby next departure stay Night Owl `23:45:00`; Harbour nearby stays `25:15:00`; OTP UP; live polling off |
+| iOS `xcodebuild` (current board page scan) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (current board page scan) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `NearbyDeparturesEnricherTest` (nearby delayed next) | PASS — 5 tests, 0 failures; next departure, cancelled soonest row, missing board, and overnight carry still hold |
 | `GtfsRtDeparturesIT` (nearby delayed next) | PASS — 7 tests, 0 failures; Friday 08:01Z College Green nearby keeps delayed B1 `08:03:00` `LIVE_OPERATOR` delay 180; Friday 08:04Z moves past that trip |
 | Compose nearby (nearby delayed next) | PASS — Saturday afternoon College Green next departure stays Night Owl `23:45:00`; Harbour stays overnight `25:15:00`; OTP UP; live polling off |

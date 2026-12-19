@@ -222,8 +222,9 @@ paths:
         GTFS time is still remaining. Each row carries its own serviceDate. The
         default current board hides departures whose predicted or scheduled GTFS
         time is already past. A delayed row stays until that predicted time.
-        An explicit serviceDate stays a single-day timetable. Live NTA polling
-        is disabled.
+        The current board scans later schedule pages when earlier rows are
+        already past, within a bounded scan. An explicit serviceDate stays a
+        single-day timetable. Live NTA polling is disabled.
       parameters:
         - name: providerId
           in: path

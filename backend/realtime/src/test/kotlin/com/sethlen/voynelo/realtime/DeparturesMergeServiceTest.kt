@@ -55,7 +55,7 @@ class DeparturesMergeServiceTest {
         store.put(fresh)
 
         every {
-            schedule.stopDepartures(any(), any(), any(), any())
+            schedule.stopDepartures(any(), any(), any(), any(), any())
         } answers {
             val date = secondArg<LocalDate?>() ?: LocalDate.of(2026, 3, 16)
             // Undated demo trip updates match any queried service date.
@@ -166,5 +166,75 @@ class DeparturesMergeServiceTest {
         assertThat(scheduleOnly.freshness).isEqualTo("SCHEDULED")
         assertThat(scheduleOnly.plannedDepartureAt).isEqualTo(java.time.Instant.parse("2026-03-16T08:05:00Z"))
         assertThat(scheduleOnly.estimatedDepartureAt).isNull()
+    }
+
+    @Test
+    fun `current board reads a later schedule page when the first page is already past`() {
+        val schedule = mockk<ScheduleQueryService>()
+        val store = RealtimeFeedStore()
+        val merge = DeparturesMergeService(schedule, store)
+        val past =
+            (0 until 200).map { index ->
+                ScheduledDeparture(
+                    tripId = "xx-aurora.transit/schedules/aurora:past:$index",
+                    routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                    routeShortName = "B1",
+                    routeLongName = "Loop",
+                    headsign = "Harbour",
+                    departureTime = "08:00:00",
+                    departureTimeSeconds = 8 * 3600,
+                    arrivalTime = "08:00:00",
+                    arrivalTimeSeconds = 8 * 3600,
+                    stopSequence = 1,
+                    serviceId = "saturday",
+                    serviceDate = LocalDate.of(2026, 12, 19),
+                )
+            }
+        val later =
+            ScheduledDeparture(
+                tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                routeShortName = "B1",
+                routeLongName = "Loop",
+                headsign = "Harbour Night Owl (>24:00)",
+                departureTime = "23:45:00",
+                departureTimeSeconds = 23 * 3600 + 45 * 60,
+                arrivalTime = "23:45:00",
+                arrivalTimeSeconds = 23 * 3600 + 45 * 60,
+                stopSequence = 1,
+                serviceId = "overnight",
+                serviceDate = LocalDate.of(2026, 12, 19),
+            )
+        every {
+            schedule.stopDepartures(any(), any(), any(), any(), any())
+        } answers {
+            val date = secondArg<LocalDate?>()
+            val limit = arg<Int>(3)
+            val offset = arg<Int>(4)
+            val rows =
+                when {
+                    date == null -> listOf(later).take(limit)
+                    date == LocalDate.of(2026, 12, 19) && offset == 0 -> past.take(limit)
+                    date == LocalDate.of(2026, 12, 19) && offset == 200 -> listOf(later).take(limit)
+                    else -> emptyList()
+                }
+            StopDeparturesResponse(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                stopName = "Aurora College Green",
+                serviceDate = date ?: LocalDate.of(2026, 12, 19),
+                timeZone = "Europe/Dublin",
+                freshness = "SCHEDULED",
+                departures = rows,
+            )
+        }
+
+        val board =
+            merge.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                limit = 5,
+                clock = Clock.fixed(Instant.parse("2026-12-19T14:30:00Z"), ZoneOffset.UTC),
+            )
+        assertThat(board.departures.map { it.departureTime }).containsExactly("23:45:00")
+        assertThat(board.departures.single().tripId).endsWith("aurora:bus1:owl:out")
     }
 }
