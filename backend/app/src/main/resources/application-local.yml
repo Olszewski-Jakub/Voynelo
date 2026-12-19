@@ -1,3 +1,7 @@
+server:
+  # Local/dev binds loopback. Override SERVER_ADDRESS=0.0.0.0 only inside bridge-networked containers.
+  address: ${SERVER_ADDRESS:127.0.0.1} # pragma: allowlist secret
+
 management:
   endpoint:
     health:

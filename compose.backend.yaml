@@ -15,6 +15,9 @@ services:
       VOYNELO_ENABLE_LIVE_POLLING: "false"  # pragma: allowlist secret
       VOYNELO_REGION_CONFIG_DIR: /app/config/regions  # pragma: allowlist secret
       SERVER_PORT: "8080"
+      SPRING_PROFILES_ACTIVE: local # pragma: allowlist secret
+      # Bridge networking publishes host loopback; the process must listen on all container interfaces.
+      SERVER_ADDRESS: 0.0.0.0 # pragma: allowlist secret
     ports:
       - "127.0.0.1:8080:8080" # pragma: allowlist secret
     depends_on:

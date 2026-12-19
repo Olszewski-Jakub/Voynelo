@@ -19,6 +19,9 @@ class ComposeLocalhostPortsTest { // pragma: allowlist secret
         assertThat(backend).doesNotContain("0.0.0.0:")
         assertThat(compose).contains("127.0.0.1:8081:8080") // pragma: allowlist secret
         assertThat(backend).contains("127.0.0.1:8080:8080") // pragma: allowlist secret
+        assertThat(compose).contains("SERVER_ADDRESS: \${SERVER_ADDRESS:-127.0.0.1}") // pragma: allowlist secret
+        val localYml = Files.readString(root.resolve("backend/app/src/main/resources/application-local.yml"))
+        assertThat(localYml).contains("address: \${SERVER_ADDRESS:127.0.0.1}") // pragma: allowlist secret
 
         val published =
             Regex("-\\s*\"([^\"]+)\"")
