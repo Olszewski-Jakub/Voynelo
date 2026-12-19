@@ -250,6 +250,18 @@ data class JourneyIntermediateStop(
     val estimatedArrivalAt: Instant? = null,
     /** Estimated departure from published time plus official delay. Null without delay evidence. */
     val estimatedDepartureAt: Instant? = null,
+    /** Published GTFS stop_code. Blank or missing stays null. */
+    val stopCode: String? = null,
+    /** Published GTFS pickup_type 0-3. Missing or unknown stays null. */
+    val pickupType: Int? = null,
+    /** Published GTFS drop_off_type 0-3. Missing or unknown stays null. */
+    val dropOffType: Int? = null,
+    /** Published GTFS timepoint 0 or 1. Missing or unknown stays null. */
+    val timepoint: Int? = null,
+    /** Published planned arrival instant. Missing stays null. */
+    val plannedArrivalAt: Instant? = null,
+    /** Published planned departure instant. Missing stays null. */
+    val plannedDepartureAt: Instant? = null,
 )
 
 /** Irish stop name only when the matched stop publishes one that differs from its published name. */
@@ -313,6 +325,12 @@ private fun publishedIntermediateStops(
                     freshness = stop.freshness.trim().takeIf { it.isNotEmpty() },
                     estimatedArrivalAt = stop.estimatedArrivalAt,
                     estimatedDepartureAt = stop.estimatedDepartureAt,
+                    stopCode = stop.stopCode?.trim()?.takeIf { it.isNotEmpty() },
+                    pickupType = stop.pickupType,
+                    dropOffType = stop.dropOffType,
+                    timepoint = publishedTimepoint(stop.timepoint),
+                    plannedArrivalAt = stop.plannedArrivalAt,
+                    plannedDepartureAt = stop.plannedDepartureAt,
                 )
             }
     if (between.isEmpty()) return null to false // pragma: allowlist secret

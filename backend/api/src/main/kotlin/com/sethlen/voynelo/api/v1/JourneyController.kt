@@ -46,7 +46,7 @@ class JourneyController(
                 "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "A matched published trip also carries its published GTFS trip short name. Missing name stays null. " +
                 "A matched published trip also carries its published direction when the trip has one. " +
-                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. Boarding and alighting stop headsigns come from the matched published stop times. Blank or missing stays null. The API does not invent a stop headsign from the trip headsign. Boarding and alighting arrival and departure clocks come from the matched published stop times. Blank or missing stays null. The API does not invent an arrival from the departure. GTFS hours beyond 24:00 stay on the service date. Boarding and alighting planned arrival and departure instants come from the matched published stop times as ISO timestamps. A missing instant stays null. The API does not copy the routing-engine leg time into these fields. A matched published trip also returns the published stops strictly between the boarding and alighting stop sequences as intermediateStops. An empty list stays null. The API publishes at most 40 intermediate stops and sets intermediateStopsTruncated when more exist. Walk legs and unmatched stops leave the list absent. The API does not invent intermediate stops from geometry. Each intermediate stop also carries the official delay, freshness, and estimated arrival and departure instants when the trip-update merge has that evidence. Missing estimates stay null. The API does not invent an estimate from the schedule. " +
+                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. Boarding and alighting stop headsigns come from the matched published stop times. Blank or missing stays null. The API does not invent a stop headsign from the trip headsign. Boarding and alighting arrival and departure clocks come from the matched published stop times. Blank or missing stays null. The API does not invent an arrival from the departure. GTFS hours beyond 24:00 stay on the service date. Boarding and alighting planned arrival and departure instants come from the matched published stop times as ISO timestamps. A missing instant stays null. The API does not copy the routing-engine leg time into these fields. A matched published trip also returns the published stops strictly between the boarding and alighting stop sequences as intermediateStops. An empty list stays null. The API publishes at most 40 intermediate stops and sets intermediateStopsTruncated when more exist. Walk legs and unmatched stops leave the list absent. The API does not invent intermediate stops from geometry. Each intermediate stop also carries the official delay, freshness, and estimated arrival and departure instants when the trip-update merge has that evidence. Missing estimates stay null. The API does not invent an estimate from the schedule. Each intermediate stop also carries the published stop code, pickup and drop-off types, timepoint, and planned arrival and departure instants when those values are present. A blank stop code, a pickup or drop-off outside 0 to 3, a timepoint other than 0 or 1, and a missing planned instant stay null. " +
                 "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
                 "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. A matched published trip also carries published calendar weekdays and start and end dates when the snapshot has a calendar row. A missing calendar row stays null. A matched published trip also carries stored calendar_dates type 1 dates as addedServiceDates and type 2 dates as removedServiceDates. A missing list stays null. The API publishes at most 40 stored exception dates and sets serviceExceptionsTruncated when more exist. Walk legs leave these fields absent. The API does not invent weekdays or exception dates from the weekday calendar. " +
@@ -177,6 +177,12 @@ class JourneyController(
                     freshness = stop.freshness,
                     estimatedArrivalAt = stop.estimatedArrivalAt?.toString(),
                     estimatedDepartureAt = stop.estimatedDepartureAt?.toString(),
+                    stopCode = stop.stopCode,
+                    pickupType = stop.pickupType,
+                    dropOffType = stop.dropOffType,
+                    timepoint = stop.timepoint,
+                    plannedArrivalAt = stop.plannedArrivalAt?.toString(),
+                    plannedDepartureAt = stop.plannedDepartureAt?.toString(),
                 )
             },
             intermediateStopsTruncated = observation?.intermediateStopsTruncated,
@@ -371,6 +377,18 @@ data class JourneyIntermediateStopHttp(
     val estimatedArrivalAt: String? = null,
     /** Estimated departure ISO instant. Null without official delay evidence. */
     val estimatedDepartureAt: String? = null,
+    /** Published GTFS stop_code. Blank or missing stays null. */
+    val stopCode: String? = null,
+    /** Published GTFS pickup_type 0-3. Missing or unknown stays null. */
+    val pickupType: Int? = null,
+    /** Published GTFS drop_off_type 0-3. Missing or unknown stays null. */
+    val dropOffType: Int? = null,
+    /** Published GTFS timepoint 0 or 1. Missing or unknown stays null. */
+    val timepoint: Int? = null,
+    /** Published planned arrival ISO instant. Missing stays null. */
+    val plannedArrivalAt: String? = null,
+    /** Published planned departure ISO instant. Missing stays null. */
+    val plannedDepartureAt: String? = null,
 )
 
 data class JourneyGeometryPointHttp(

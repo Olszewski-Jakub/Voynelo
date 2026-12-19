@@ -289,6 +289,17 @@ fun publishedDistinctArrival(
     return arrival
 }
 
+/** Planned instant only when the published GTFS clock is on or after 24:00. */
+fun publishedOvernightPlanned(
+    clock: String?,
+    plannedAt: String?,
+): String? {
+    val published = clock?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val hour = published.substringBefore(":").toIntOrNull() ?: return null
+    if (hour < 24) return null
+    return plannedAt?.trim()?.takeIf { it.isNotEmpty() }
+}
+
 /** Schedule planned instant only when it is published and differs from the itinerary time. */
 fun publishedDistinctPlanned(
     plannedAt: String?,

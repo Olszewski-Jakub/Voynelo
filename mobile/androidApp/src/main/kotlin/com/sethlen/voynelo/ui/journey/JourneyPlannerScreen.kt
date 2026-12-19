@@ -53,6 +53,7 @@ import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDistinctPlanned // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedOvernightPlanned // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
@@ -891,6 +892,48 @@ private fun ItineraryCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                publishedDistinctArrival(stop.arrivalTime, stop.departureTime)?.let { arrival ->
+                    Text(
+                        stringResource(R.string.arrival_differs, arrival),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedOvernightPlanned(stop.departureTime ?: stop.arrivalTime, stop.plannedDepartureAt ?: stop.plannedArrivalAt)?.let { planned ->
+                    Text(
+                        stringResource(R.string.plan_intermediate_planned, planned),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
+                    Text(
+                        code,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedPickupLabel(stop.pickupType, scheduleCopy())?.let { pickup ->
+                    Text(
+                        pickup,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedDropOffLabel(stop.dropOffType, scheduleCopy())?.let { dropOff ->
+                    Text(
+                        dropOff,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                publishedApproximateTimepointLabel(stop.timepoint, scheduleCopy())?.let { timepoint ->
+                    Text(
+                        timepoint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
                     Text(
                         stringResource(R.string.translated_stop_name, translated),

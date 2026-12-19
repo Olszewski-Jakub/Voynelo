@@ -35,7 +35,7 @@ class JourneyLegObservationServiceTest {
                 stops =
                     listOf(
                         stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)", arrivalTime = "09:00:00", departureTime = "09:00:00", plannedArrivalAt = Instant.parse("2026-12-19T09:00:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:00:00Z")),
-                        stop("aurora:trinity", 2, delay = null, translatedStopName = "Geata na Tríonóide Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:06:00", departureTime = "09:06:00"),
+                        stop("aurora:trinity", 2, delay = null, translatedStopName = "Geata na Tríonóide Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:06:00", departureTime = "09:06:00", stopCode = "SYN-TRINITY", pickupType = 0, dropOffType = 0, timepoint = 1, plannedArrivalAt = Instant.parse("2026-12-19T09:06:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:06:00Z")),
                         stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)", stopHeadsign = "Harbour via Trinity (SYNTHETIC STOP)", arrivalTime = "09:12:00", departureTime = "09:14:00", plannedArrivalAt = Instant.parse("2026-12-19T09:12:00Z"), plannedDepartureAt = Instant.parse("2026-12-19T09:14:00Z")),
                     ),
             )
@@ -105,6 +105,11 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.intermediateStops?.single()?.stopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
         assertThat(observation?.intermediateStops?.single()?.estimatedDepartureAt).isNull()
         assertThat(observation?.intermediateStops?.single()?.delaySeconds).isNull()
+        assertThat(observation?.intermediateStops?.single()?.stopCode).isEqualTo("SYN-TRINITY")
+        assertThat(observation?.intermediateStops?.single()?.pickupType).isEqualTo(0)
+        assertThat(observation?.intermediateStops?.single()?.dropOffType).isEqualTo(0)
+        assertThat(observation?.intermediateStops?.single()?.timepoint).isEqualTo(1)
+        assertThat(observation?.intermediateStops?.single()?.plannedDepartureAt).isEqualTo(Instant.parse("2026-12-19T09:06:00Z"))
         assertThat(observation?.intermediateStopsTruncated).isFalse() // pragma: allowlist secret
     }
 

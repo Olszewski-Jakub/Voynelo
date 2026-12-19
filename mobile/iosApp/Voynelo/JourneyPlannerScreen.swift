@@ -807,6 +807,36 @@ struct JourneyPlannerScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+        if let arrival = publishedDistinctArrival(stop.arrivalTime, stop.departureTime) {
+            Text(L10n.format("arrival_differs", arrival))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let planned = publishedOvernightPlanned(stop.departureTime ?? stop.arrivalTime, stop.plannedDepartureAt ?? stop.plannedArrivalAt) {
+            Text(L10n.format("plan_intermediate_planned", planned))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let code = publishedStopCodeLabel(stop.stopCode) {
+            Text(code)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let pickup = publishedPickupLabel(stop.pickupType) {
+            Text(pickup)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let dropOff = publishedDropOffLabel(stop.dropOffType) {
+            Text(dropOff)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let timepoint = publishedApproximateTimepointLabel(stop.timepoint) {
+            Text(timepoint)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
         if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
             Text(translated)
                 .font(.caption)

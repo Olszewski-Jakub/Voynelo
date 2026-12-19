@@ -258,6 +258,15 @@ func publishedDistinctArrival(_ arrivalTime: String?, _ departureTime: String?) 
     return arrival
 }
 
+func publishedOvernightPlanned(_ clock: String?, _ plannedAt: String?) -> String? {
+    let published = clock?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let planned = plannedAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !published.isEmpty, !planned.isEmpty else { return nil }
+    let hourText = published.split(separator: ":").first.map(String.init) ?? ""
+    guard let hour = Int(hourText), hour >= 24 else { return nil }
+    return planned
+}
+
 func publishedDistinctPlanned(_ plannedAt: String?, _ itineraryTime: String?) -> String? {
     let planned = plannedAt?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let itinerary = itineraryTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -1071,6 +1080,12 @@ struct JourneyIntermediateStop: Decodable, Sendable {
     var freshness: String? = nil
     var estimatedArrivalAt: String? = nil
     var estimatedDepartureAt: String? = nil
+    var stopCode: String? = nil
+    var pickupType: Int? = nil
+    var dropOffType: Int? = nil
+    var timepoint: Int? = nil
+    var plannedArrivalAt: String? = nil
+    var plannedDepartureAt: String? = nil
 }
 
 struct JourneyLeg: Decodable, Identifiable, Sendable {

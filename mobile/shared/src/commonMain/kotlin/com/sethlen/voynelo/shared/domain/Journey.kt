@@ -52,6 +52,12 @@ data class JourneyIntermediateStop(
     val freshness: String? = null,
     val estimatedArrivalAt: String? = null,
     val estimatedDepartureAt: String? = null,
+    val stopCode: String? = null,
+    val pickupType: Int? = null,
+    val dropOffType: Int? = null,
+    val timepoint: Int? = null,
+    val plannedArrivalAt: String? = null,
+    val plannedDepartureAt: String? = null,
 )
 
 @Serializable

@@ -304,6 +304,7 @@
 "plan_intermediate_stop_name" = "%@";
 "plan_intermediate_truncated" = "More intermediate stops omitted";
 "plan_intermediate_estimated" = "Estimated %@";
+"plan_intermediate_planned" = "Planned %@";
 "pickup_none" = "No pickup";
 "pickup_phone" = "Pickup by phone";
 "pickup_coordinate" = "Coordinate pickup with driver";
