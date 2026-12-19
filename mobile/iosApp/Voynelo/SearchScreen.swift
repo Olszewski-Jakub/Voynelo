@@ -130,6 +130,11 @@ struct SearchScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                        Text(L10n.format("timezone_value", timeZone))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     Text(stop.id)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
@@ -154,6 +159,11 @@ struct SearchScreen: View {
                                     Text(route.mode ?? L10n.t("mode_unknown"))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
+                                    if let timeZone = route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                        Text(L10n.format("timezone_value", timeZone))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                             .accessibilityLabel(L10n.format("search_route_mode_a11y", routeTitle(route), route.mode ?? L10n.t("mode_unknown_lower")))

@@ -197,6 +197,7 @@ data class SearchStopHit(
     val providerId: String,
     val feedId: String,
     val platformCode: String? = null,
+    val timeZone: String? = null,
 )
 
 @Serializable
@@ -208,6 +209,7 @@ data class SearchRouteHit(
     val providerId: String,
     val feedId: String,
     val mode: String? = null,
+    val timeZone: String? = null,
 )
 
 @Serializable

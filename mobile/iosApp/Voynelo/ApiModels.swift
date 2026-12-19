@@ -337,6 +337,7 @@ struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {
     let providerId: String
     let feedId: String
     var platformCode: String? = nil
+    var timeZone: String? = nil
 }
 
 struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
@@ -347,6 +348,7 @@ struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
     let providerId: String
     let feedId: String
     let mode: String?
+    var timeZone: String? = nil
 }
 
 // MARK: - Route detail

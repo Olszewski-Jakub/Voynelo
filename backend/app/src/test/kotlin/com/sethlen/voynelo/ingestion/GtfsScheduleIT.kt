@@ -111,7 +111,9 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.stops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.stops[0].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
+                jsonPath("$.stops[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.routes[0].shortName") { value("T1") }
+                jsonPath("$.routes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stopsTruncated") { value(false) } // pragma: allowlist secret
                 jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
             }

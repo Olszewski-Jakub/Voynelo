@@ -61,6 +61,11 @@ private struct PlannerStopPicker: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                                    Text(L10n.format("timezone_value", timeZone))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 Text(stop.providerId)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)

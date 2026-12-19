@@ -108,6 +108,8 @@ data class SearchStopHit(
     val feedId: String,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Agency timezone from the published snapshot. */
+    val timeZone: String? = null,
 )
 
 data class SearchRouteHit(
@@ -119,6 +121,8 @@ data class SearchRouteHit(
     val feedId: String,
     /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
     val mode: String? = null,
+    /** Agency timezone from the published snapshot. */
+    val timeZone: String? = null,
 )
 
 data class RouteDetailResponse(

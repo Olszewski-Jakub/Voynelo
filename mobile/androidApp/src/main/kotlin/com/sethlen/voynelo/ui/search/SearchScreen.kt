@@ -178,6 +178,13 @@ fun SearchScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
+                                    stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+                                        Text(
+                                            stringResource(R.string.timezone_value, zone),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                     Text(
                                         stop.id,
                                         style = MaterialTheme.typography.bodySmall,
@@ -209,6 +216,13 @@ fun SearchScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                    route.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
+                                        Text(
+                                            stringResource(R.string.timezone_value, zone),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
                         }

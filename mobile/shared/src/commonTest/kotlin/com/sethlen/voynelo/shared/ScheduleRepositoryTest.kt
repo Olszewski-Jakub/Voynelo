@@ -213,6 +213,8 @@ class ScheduleRepositoryTest {
             assertEquals(1, search.routes.size)
             assertEquals("B1", search.routes.first().shortName)
             assertEquals("CG1", search.stops.first().platformCode)
+            assertEquals("Europe/Dublin", search.stops.first().timeZone)
+            assertEquals("Europe/Dublin", search.routes.first().timeZone)
             assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
@@ -1042,7 +1044,8 @@ class ScheduleRepositoryTest {
                   "lon": -6.2597,
                   "providerId": "xx-aurora",
                   "feedId": "transit",
-                  "platformCode": "CG1"
+                  "platformCode": "CG1",
+                  "timeZone": "Europe/Dublin"
                 }
               ],
               "routes": [
@@ -1052,7 +1055,9 @@ class ScheduleRepositoryTest {
                   "longName": "Harbour Loop",
                   "routeType": 3,
                   "providerId": "xx-aurora",
-                  "feedId": "transit"
+                  "feedId": "transit",
+                  "mode": "BUS",
+                  "timeZone": "Europe/Dublin"
                 }
               ]
             }

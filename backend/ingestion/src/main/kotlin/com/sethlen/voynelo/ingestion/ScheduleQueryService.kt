@@ -157,7 +157,12 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code,
-                       snap.provider_id, snap.feed_id
+                       snap.provider_id, snap.feed_id,
+                       coalesce(
+                         (SELECT a.agency_timezone FROM gtfs_agencies a
+                          WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -179,6 +184,7 @@ class ScheduleQueryService(
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
+                        timeZone = rs.getString("time_zone"),
                     )
                 },
                 *stopArgs.toTypedArray(),
@@ -193,7 +199,12 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
-                       snap.provider_id, snap.feed_id
+                       snap.provider_id, snap.feed_id,
+                       coalesce(
+                         (SELECT a.agency_timezone FROM gtfs_agencies a
+                          WHERE a.snapshot_id = r.snapshot_id LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
                 FROM gtfs_routes r
                 JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -216,6 +227,7 @@ class ScheduleQueryService(
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
+                        timeZone = rs.getString("time_zone"),
                     )
                 },
                 *routeArgs.toTypedArray(),
