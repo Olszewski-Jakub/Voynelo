@@ -82,13 +82,7 @@ struct RouteDetailScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(route.shortName ?? "—")
-                            .font(.largeTitle.weight(.bold))
-                            .foregroundStyle(routeTextColor(route))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(routeBackground(route))
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        RouteBadge(label: route.shortName ?? "—", color: route.color, textColor: route.textColor)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(route.longName ?? route.externalId)
                                 .font(.title3.weight(.semibold))
@@ -185,6 +179,7 @@ struct RouteDetailScreen: View {
                         TripDetailScreen(tripId: row.tripId, serviceDate: row.serviceDate ?? route.serviceDate)
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
+                            RouteBadge(label: row.routeShortName ?? row.routeId, color: row.color, textColor: row.textColor)
                             Text(
                                 L10n.format(
                                     "route_timetable_row",
@@ -395,20 +390,6 @@ struct RouteDetailScreen: View {
         return L10n.format("route_mode_unknown_type", routeType)
     }
 
-    private func routeBackground(_ route: RouteDetailResponse) -> Color {
-        if let hex = route.color, let color = Color(hexRGB: hex) {
-            return color
-        }
-        return VoyneloColors.teal.opacity(0.85) // pragma: allowlist secret
-    }
-
-    private func routeTextColor(_ route: RouteDetailResponse) -> Color {
-        if let hex = route.textColor, let color = Color(hexRGB: hex) {
-            return color
-        }
-        return .white
-    }
-
     @MainActor
     private func showRouteDate() async {
         let requested = routeDate.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -581,15 +562,3 @@ struct RouteDetailScreen: View {
 
 }
 
-private extension Color {
-    /// Parses GTFS-style RRGGBB (optional leading #).
-    init?(hexRGB: String) {
-        var raw = hexRGB.trimmingCharacters(in: .whitespacesAndNewlines)
-        if raw.hasPrefix("#") { raw.removeFirst() }
-        guard raw.count == 6, let value = UInt32(raw, radix: 16) else { return nil }
-        let r = Double((value >> 16) & 0xFF) / 255
-        let g = Double((value >> 8) & 0xFF) / 255
-        let b = Double(value & 0xFF) / 255
-        self.init(red: r, green: g, blue: b)
-    }
-}

@@ -153,6 +153,8 @@ class GtfsRtDeparturesIT {
                 status { isOk() }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }
                 jsonPath("$.operatesOnServiceDate") { value(true) }
+                jsonPath("$.color") { value("1F6FEB") }
+                jsonPath("$.textColor") { value("FFFFFF") }
                 jsonPath("$.stopTimes[1].departureTime") { value("08:06:00") }
                 jsonPath("$.stopTimes[1].delaySeconds") { value(180) }
                 jsonPath("$.stopTimes[1].estimatedDepartureAt") { value("2026-12-18T08:09:00Z") }

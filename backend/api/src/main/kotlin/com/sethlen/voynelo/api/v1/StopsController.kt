@@ -33,7 +33,8 @@ class StopsController(
                 "remaining departure for the current agency service date when one exists, " +
                 "including a previous-day overnight trip whose GTFS time is still remaining after midnight. " +
                 "Missing departures stay null; times are not invented. " +
-                "The next departure includes the published platform of the boarded stop when the snapshot has one. Missing platform stays null.",
+                "The next departure includes the published platform of the boarded stop when the snapshot has one. Missing platform stays null. " +
+                "The next departure includes the published route colour when it is six hex digits. Blank or invalid colour stays null.",
     )
     fun nearby(
         @RequestParam lat: Double,
@@ -52,7 +53,8 @@ class StopsController(
                 "returned when the snapshot publishes platform_code. Missing platform stays null. " +
                 "Serving routes are ordered by short name and capped at 40. routeOffset skips earlier routes. " +
                 "routesTruncated is true when more serving routes exist past this page. " +
-                "Each serving route includes the published agency timezone.",
+                "Each serving route includes the published agency timezone. " +
+                "Each serving route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null.",
     )
     fun stop(
         @PathVariable providerId: String,
@@ -76,6 +78,7 @@ class StopsController(
                 "A delayed row stays until its predicted departure. An explicit serviceDate stays a single-day timetable and accepts offset to read later rows. " +
                 "platformCode is the published stop platform when the snapshot has one. Missing platform stays null. " +
                 "Each departure row includes the agency timezone used to interpret its clock. Blank timezone stays null. " +
+                "Each departure row includes the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Does not invent ETAs. Live NTA polling remains disabled.", // pragma: allowlist secret
     )
     fun departures(

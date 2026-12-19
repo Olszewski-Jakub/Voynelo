@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.ui.nearby // pragma: allowlist secret
 
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 
 import androidx.compose.foundation.background
@@ -620,6 +621,13 @@ private fun SelectedStopCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            stop.nextDeparture?.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
+                RouteBadge(
+                    label = shortName,
+                    color = stop.nextDeparture?.color,
+                    textColor = stop.nextDeparture?.textColor,
+                )
+            }
             val nextDepartureLabel = nearbyNextDepartureLabel(stop, scheduleCopy())
             Text(
                 nextDepartureLabel,
@@ -769,6 +777,13 @@ private fun NearbyStopRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            stop.nextDeparture?.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
+                RouteBadge(
+                    label = shortName,
+                    color = stop.nextDeparture?.color,
+                    textColor = stop.nextDeparture?.textColor,
+                )
+            }
             Text(
                 nearbyNextDepartureLabel(stop, scheduleCopy()),
                 style = MaterialTheme.typography.bodySmall,

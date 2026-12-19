@@ -59,6 +59,10 @@ data class NearbyNextDeparture(
     val receivedAt: Instant? = null,
     /** Published platform of the boarded stop. Blank or missing stays null. */
     val platformCode: String? = null,
+    /** Published GTFS route_color. Blank or invalid stays null. */
+    val color: String? = null,
+    /** Published GTFS route_text_color. Blank or invalid stays null. */
+    val textColor: String? = null,
 )
 
 data class StopDetailResponse(
@@ -89,6 +93,10 @@ data class StopRouteHit(
     val mode: String? = null,
     /** Agency timezone from the published snapshot. */
     val timeZone: String? = null,
+    /** Published GTFS route_color. Blank or invalid stays null. */
+    val color: String? = null,
+    /** Published GTFS route_text_color. Blank or invalid stays null. */
+    val textColor: String? = null,
 )
 
 data class SearchResponse(
@@ -125,6 +133,10 @@ data class SearchRouteHit(
     val mode: String? = null,
     /** Agency timezone from the published snapshot. */
     val timeZone: String? = null,
+    /** Published GTFS route_color. Blank or invalid stays null. */
+    val color: String? = null,
+    /** Published GTFS route_text_color. Blank or invalid stays null. */
+    val textColor: String? = null,
 )
 
 data class RouteDetailResponse(
@@ -202,6 +214,10 @@ data class TripDetailResponse(
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
     val stopTimes: List<TripStopTime>,
+    /** Published GTFS route_color for this trip's route. Blank or invalid stays null. */
+    val color: String? = null,
+    /** Published GTFS route_text_color for this trip's route. Blank or invalid stays null. */
+    val textColor: String? = null,
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
@@ -344,6 +360,10 @@ data class ScheduledDeparture(
     val platformCode: String? = null,
     /** Agency timezone used to interpret this departure clock. Blank stays null. */
     val timeZone: String? = null,
+    /** Published GTFS route_color. Blank or invalid stays null. */
+    val color: String? = null,
+    /** Published GTFS route_text_color. Blank or invalid stays null. */
+    val textColor: String? = null,
 )
 
 data class RouteDeparturesResponse(

@@ -170,8 +170,7 @@ struct StopDeparturesScreen: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         return VStack(alignment: .leading, spacing: 6) {
             lineLayout {
-                Text(row.routeShortName ?? "—")
-                    .font(.title3.weight(.bold))
+                RouteBadge(label: row.routeShortName ?? "—", color: row.color, textColor: row.textColor)
                     .accessibilityLabel(L10n.format("route_named", row.routeShortName ?? L10n.t("unknown")))
                 if let mode = row.mode, !mode.isEmpty {
                     Text(mode)

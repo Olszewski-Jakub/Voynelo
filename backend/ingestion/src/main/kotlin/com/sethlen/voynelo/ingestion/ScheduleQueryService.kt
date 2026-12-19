@@ -199,6 +199,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
+                       r.route_color, r.route_text_color,
                        snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
@@ -228,6 +229,8 @@ class ScheduleQueryService(
                         feedId = rs.getString("feed_id"),
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         timeZone = rs.getString("time_zone"),
+                        color = publishedRouteColor(rs.getString("route_color")),
+                        textColor = publishedRouteColor(rs.getString("route_text_color")),
                     )
                 },
                 *routeArgs.toTypedArray(),
@@ -340,6 +343,8 @@ class ScheduleQueryService(
                        r.route_short_name,
                        r.route_long_name,
                        r.route_type,
+                       r.route_color,
+                       r.route_text_color,
                        coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -385,6 +390,8 @@ class ScheduleQueryService(
                         stopId = rs.getString("stop_canonical_id"),
                         stopName = rs.getString("stop_name"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
+                        color = publishedRouteColor(rs.getString("route_color")),
+                        textColor = publishedRouteColor(rs.getString("route_text_color")),
                     )
                 },
                 *params.toTypedArray(),
@@ -454,6 +461,7 @@ class ScheduleQueryService(
                 SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.direction_id,
                        t.service_id, t.shape_id, r.canonical_id AS route_canonical_id,
                        r.route_short_name, r.route_long_name, r.route_type,
+                       r.route_color, r.route_text_color,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
                          (SELECT a.agency_timezone FROM gtfs_agencies a
@@ -486,6 +494,8 @@ class ScheduleQueryService(
                         timeZone = rs.getString("time_zone"),
                         routeType = routeType,
                         mode = GtfsRouteMode.of(routeType),
+                        color = publishedRouteColor(rs.getString("route_color")),
+                        textColor = publishedRouteColor(rs.getString("route_text_color")),
                         stopTimes = emptyList(),
                         shape = emptyList(),
                     )
@@ -562,7 +572,8 @@ class ScheduleQueryService(
         val routes =
             jdbcTemplate.query(
                 """
-                SELECT DISTINCT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type
+                SELECT DISTINCT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
+                       r.route_color, r.route_text_color
                 FROM gtfs_stop_times st
                 JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
@@ -580,6 +591,8 @@ class ScheduleQueryService(
                         routeType = rs.getInt("route_type"),
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         timeZone = stop.timeZone,
+                        color = publishedRouteColor(rs.getString("route_color")),
+                        textColor = publishedRouteColor(rs.getString("route_text_color")),
                     )
                 },
                 snapshotId,
@@ -670,6 +683,8 @@ class ScheduleQueryService(
                        r.route_short_name,
                        r.route_long_name,
                        r.route_type,
+                       r.route_color,
+                       r.route_text_color,
                        coalesce(st.stop_headsign, t.trip_headsign) AS headsign,
                        st.departure_time,
                        st.departure_time_seconds,
@@ -705,6 +720,8 @@ class ScheduleQueryService(
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         serviceDate = date,
                         platformCode = stop.platformCode,
+                        color = publishedRouteColor(rs.getString("route_color")),
+                        textColor = publishedRouteColor(rs.getString("route_text_color")),
                     )
                 },
                 *params.toTypedArray(),
@@ -986,8 +1003,8 @@ class ScheduleQueryService(
                 description = rs.getString("route_desc"),
                 routeType = rs.getInt("route_type"),
                 mode = GtfsRouteMode.of(rs.getInt("route_type")),
-                color = rs.getString("route_color"),
-                textColor = rs.getString("route_text_color"),
+                color = publishedRouteColor(rs.getString("route_color")),
+                textColor = publishedRouteColor(rs.getString("route_text_color")),
                 agencyId = rs.getString("agency_id"),
                 providerId = rs.getString("provider_id"),
                 feedId = rs.getString("feed_id"),
@@ -1004,6 +1021,15 @@ class ScheduleQueryService(
     )
 
     private fun publishedPlatform(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** GTFS colours are six hex digits. Blank, hashed-only, or invalid values stay unpublished. */
+    private fun publishedRouteColor(raw: String?): String? {
+        val hex = raw?.trim()?.removePrefix("#")?.takeIf { it.isNotEmpty() } ?: return null
+        if (hex.length != 6 || hex.any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' }) {
+            return null
+        }
+        return hex.uppercase()
+    }
 
     private data class RouteTripPattern(
         val tripId: String,

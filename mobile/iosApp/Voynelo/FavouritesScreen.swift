@@ -304,6 +304,9 @@ struct FavouritesScreen: View {
             let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
                 ?? next.routeShortName
                 ?? next.routeId
+            if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
+                RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
+            }
             Text(L10n.format("favourite_next_departure", headsign, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
@@ -371,6 +374,9 @@ struct FavouritesScreen: View {
             let trimmedHeadsign = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines)
             let headsign = trimmedHeadsign.flatMap { $0.isEmpty ? nil : $0 }
             let routeLabel = headsign.map { "\(route) · \($0)" } ?? route
+            if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
+                RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
+            }
             Text(L10n.format("favourite_next_departure", routeLabel, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {

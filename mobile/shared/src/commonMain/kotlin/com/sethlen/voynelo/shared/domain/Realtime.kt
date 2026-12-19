@@ -38,6 +38,8 @@ data class VehiclePosition(
     val headsign: String? = null,
     val timeZone: String? = null,
     val provenance: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
 )
 
 /**
@@ -114,6 +116,8 @@ data class BboxVehiclePosition(
     val headsign: String? = null,
     val timeZone: String? = null,
     val provenance: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
 ) {
     fun toVehiclePosition(): VehiclePosition =
         VehiclePosition(
@@ -135,6 +139,8 @@ data class BboxVehiclePosition(
             headsign = headsign,
             timeZone = timeZone,
             provenance = provenance,
+            color = color,
+            textColor = textColor,
         )
 }
 

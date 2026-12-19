@@ -25,6 +25,7 @@ class VehiclesController(
                 "STALE feeds yield an empty vehicle list. A start_date that does not match the " +
                 "agency service date is omitted. A trip that does not operate that day is omitted. " +
                 "Mode, headsign, and route short name are copied only from a published schedule match. " +
+                "Published route colour is copied only from that schedule match when it is six hex digits. " +
                 "Live NTA polling is disabled.",
     )
     fun vehicles(
@@ -40,6 +41,7 @@ class VehiclesController(
                 "Missing GPS means no marker. STALE feeds withhold markers. A start_date that does not " +
                 "match the agency service date is omitted. A trip that does not operate that day is omitted. " +
                 "Mode, headsign, and route short name are copied only from a published schedule match. " +
+                "Published route colour is copied only from that schedule match when it is six hex digits. " +
                 "Prefers loaded default-region vehicle feeds and otherwise falls back to other loaded feeds, " +
                 "including the labelled Aurora demo.",
     )

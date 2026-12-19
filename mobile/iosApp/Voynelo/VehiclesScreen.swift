@@ -436,6 +436,9 @@ private struct VehicleRow: View {
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .labelStyle(.titleAndIcon)
+                if let shortName = vehicle.routeShortName, !shortName.isEmpty {
+                    RouteBadge(label: shortName, color: vehicle.color, textColor: vehicle.textColor)
+                }
                 if !publishedRoute.isEmpty {
                     Text(publishedRoute)
                         .font(.caption)

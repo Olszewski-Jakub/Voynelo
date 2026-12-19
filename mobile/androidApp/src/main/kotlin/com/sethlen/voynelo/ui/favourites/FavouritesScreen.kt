@@ -44,6 +44,7 @@ import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -321,6 +322,13 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
                 )
             stringResource(R.string.favourite_next_departure, routeLabel, time, next.freshness)
         }
+    board.next?.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
+        RouteBadge(
+            label = shortName,
+            color = board.next?.color,
+            textColor = board.next?.textColor,
+        )
+    }
     Text(
         line,
         style = MaterialTheme.typography.bodySmall,
@@ -384,6 +392,13 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
                 )
             stringResource(R.string.favourite_next_departure, headsign, time, next.freshness)
         }
+    board.next?.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
+        RouteBadge(
+            label = shortName,
+            color = board.next?.color,
+            textColor = board.next?.textColor,
+        )
+    }
     Text(
         line,
         style = MaterialTheme.typography.bodySmall,

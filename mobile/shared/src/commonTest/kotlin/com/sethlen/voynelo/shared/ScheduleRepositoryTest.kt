@@ -215,6 +215,8 @@ class ScheduleRepositoryTest {
             assertEquals("CG1", search.stops.first().platformCode)
             assertEquals("Europe/Dublin", search.stops.first().timeZone)
             assertEquals("Europe/Dublin", search.routes.first().timeZone)
+            assertEquals("1F6FEB", search.routes.first().color)
+            assertEquals("FFFFFF", search.routes.first().textColor)
             assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
@@ -497,6 +499,8 @@ class ScheduleRepositoryTest {
                 ).getOrThrow()
             assertEquals("Harbour Night Owl (>24:00)", trip.headsign)
             assertEquals("BUS", trip.mode)
+            assertEquals("1F6FEB", trip.color)
+            assertEquals("FFFFFF", trip.textColor)
             assertEquals("2026-12-19", trip.serviceDate)
             assertEquals(true, trip.operatesOnServiceDate)
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
@@ -527,6 +531,8 @@ class ScheduleRepositoryTest {
             assertEquals("B1", stop.routes.first().shortName)
             assertEquals("BUS", stop.routes.first().mode)
             assertEquals("Europe/Dublin", stop.routes.first().timeZone)
+            assertEquals("1F6FEB", stop.routes.first().color)
+            assertEquals("FFFFFF", stop.routes.first().textColor)
             assertEquals(false, stop.routesTruncated) // pragma: allowlist secret
         }
 
@@ -1069,7 +1075,9 @@ class ScheduleRepositoryTest {
                   "providerId": "xx-aurora",
                   "feedId": "transit",
                   "mode": "BUS",
-                  "timeZone": "Europe/Dublin"
+                  "timeZone": "Europe/Dublin",
+                  "color": "1F6FEB",
+                  "textColor": "FFFFFF"
                 }
               ]
             }
@@ -1176,7 +1184,9 @@ class ScheduleRepositoryTest {
                   "longName": "Harbour Loop",
                   "routeType": 3,
                   "mode": "BUS",
-                  "timeZone": "Europe/Dublin"
+                  "timeZone": "Europe/Dublin",
+                  "color": "1F6FEB",
+                  "textColor": "FFFFFF"
                 }
               ]
             }
@@ -1204,6 +1214,8 @@ class ScheduleRepositoryTest {
               "routeType": 3,
               "mode": "BUS",
               "freshness": "SCHEDULED",
+              "color": "1F6FEB",
+              "textColor": "FFFFFF",
               "stopTimes": [
                 {
                   "id": "xx-aurora/transit/aurora:college-green",

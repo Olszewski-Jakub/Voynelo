@@ -82,6 +82,8 @@ class NearbyDeparturesEnricher(
                     sourceTimestamp = next.sourceTimestamp,
                     receivedAt = next.receivedAt,
                     platformCode = next.platformCode,
+                    color = next.color,
+                    textColor = next.textColor,
                 ),
         )
     }

@@ -34,7 +34,8 @@ class TripsController(
                 "shapeTruncated is true when more shape points exist past this page. " +
                 "Each stop time includes the published platform when the snapshot has one. Missing platform stays null. " +
                 "Each stop time includes the agency timezone used to interpret its published clocks. " +
-                "A stop updated by a fresh trip update also carries that observation time and receipt time. Schedule-only stops leave those times absent.",
+                "A stop updated by a fresh trip update also carries that observation time and receipt time. Schedule-only stops leave those times absent. " +
+                "The trip includes the published route colour when it is six hex digits. Blank or invalid colour stays null.",
     )
     fun trip(
         @PathVariable providerId: String,

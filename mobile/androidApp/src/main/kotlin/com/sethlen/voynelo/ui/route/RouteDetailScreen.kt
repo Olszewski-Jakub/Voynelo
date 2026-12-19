@@ -37,6 +37,7 @@ import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allo
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
@@ -125,6 +126,11 @@ fun RouteDetailScreen(
                         scheduleCacheStale = ui.routeCacheStale,
                         fetchedAtEpochMs = ui.routeFetchedAtEpochMs,
                         timeZone = route.timeZone,
+                    )
+                    RouteBadge(
+                        label = route.shortName ?: route.externalId,
+                        color = route.color,
+                        textColor = route.textColor,
                     )
                     Text(
                         listOfNotNull(route.shortName, route.longName)
@@ -335,6 +341,11 @@ private fun RouteTimetableRow(
                 .clickable { onOpenTrip(departure.tripId, departure.serviceDate ?: serviceDate) }
                 .padding(top = 8.dp),
     ) {
+        RouteBadge(
+            label = departure.routeShortName ?: departure.routeId,
+            color = departure.color,
+            textColor = departure.textColor,
+        )
         Text(
             "$label · $freshness",
             style = MaterialTheme.typography.bodyMedium,

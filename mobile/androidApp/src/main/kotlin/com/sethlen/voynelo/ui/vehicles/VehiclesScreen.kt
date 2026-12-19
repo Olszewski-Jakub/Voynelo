@@ -47,6 +47,7 @@ import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
@@ -398,6 +399,13 @@ private fun VehicleRow(vehicle: VehiclePosition) {
                 vehicle.mode?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.mode_named, it) },
                 vehicle.headsign?.trim()?.takeIf { it.isNotEmpty() },
             ).joinToString(" · ")
+        vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
+            RouteBadge(
+                label = shortName,
+                color = vehicle.color,
+                textColor = vehicle.textColor,
+            )
+        }
         if (publishedRoute.isNotEmpty()) {
             Text(
                 publishedRoute,

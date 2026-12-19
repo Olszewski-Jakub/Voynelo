@@ -46,6 +46,8 @@ data class NearbyNextDeparture(
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
     val platformCode: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -178,6 +180,8 @@ data class StopRouteHit(
     val routeType: Int,
     val mode: String? = null,
     val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
 )
 
 @Serializable
@@ -226,6 +230,8 @@ data class SearchRouteHit(
     val feedId: String,
     val mode: String? = null,
     val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
 )
 
 @Serializable
@@ -296,6 +302,8 @@ data class TripDetail(
     val receivedAt: String? = null,
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
+    val color: String? = null,
+    val textColor: String? = null,
     val stopTimes: List<TripStopTime> = emptyList(),
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
@@ -403,6 +411,8 @@ data class ScheduledDeparture(
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
     val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
 )
 
 @Serializable

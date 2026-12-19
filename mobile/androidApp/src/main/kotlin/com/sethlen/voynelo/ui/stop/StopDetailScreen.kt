@@ -28,6 +28,7 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
@@ -237,6 +238,11 @@ private fun RouteRow(
                 .padding(vertical = 8.dp)
                 .semantics { contentDescription = routeA11y },
     ) {
+        RouteBadge(
+            label = route.shortName ?: route.longName ?: route.id,
+            color = route.color,
+            textColor = route.textColor,
+        )
         Text(title, style = MaterialTheme.typography.titleSmall)
         Text(
             route.mode ?: stringResource(R.string.mode_unknown),

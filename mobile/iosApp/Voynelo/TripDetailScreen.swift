@@ -91,6 +91,7 @@ struct TripDetailScreen: View {
                     Text(trip.headsign ?? trip.routeLongName ?? trip.externalId)
                         .font(.title2.weight(.semibold))
                     labeled(L10n.t("label_canonical_id"), trip.id)
+                    RouteBadge(label: trip.routeShortName ?? trip.routeId, color: trip.color, textColor: trip.textColor)
                     labeled(L10n.t("label_route"), trip.routeShortName ?? trip.routeId)
                     labeled(L10n.t("label_service"), "\(trip.serviceId) · \(trip.timeZone)")
                     labeled(L10n.t("label_mode"), trip.mode ?? L10n.t("mode_unknown"))

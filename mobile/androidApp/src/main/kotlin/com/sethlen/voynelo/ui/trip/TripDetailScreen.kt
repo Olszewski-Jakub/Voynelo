@@ -32,6 +32,7 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -205,6 +206,11 @@ private fun TripDetailContent(
                 .verticalScroll(rememberScrollState()),
     ) {
         CachedTripHonesty(fromCache, scheduleCacheStale, fetchedAtEpochMs, trip.timeZone)
+        RouteBadge(
+            label = trip.routeShortName ?: trip.routeId,
+            color = trip.color,
+            textColor = trip.textColor,
+        )
         Text(
             listOfNotNull(trip.routeShortName, trip.headsign).joinToString(" · ").ifBlank { trip.externalId },
             style = MaterialTheme.typography.headlineSmall,

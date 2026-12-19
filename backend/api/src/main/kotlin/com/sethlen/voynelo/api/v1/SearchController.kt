@@ -25,7 +25,8 @@ class SearchController(
                 "stopOffset and routeOffset skip earlier matches in each list. " +
                 "stopsTruncated and routesTruncated are true when more matches exist past that page. " +
                 "Each stop includes the published platform when the snapshot has one. Missing platform stays null. " +
-                "Each stop and route includes the published agency timezone.",
+                "Each stop and route includes the published agency timezone. " +
+                "Each route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null.",
     )
     fun search(
         @RequestParam q: String,

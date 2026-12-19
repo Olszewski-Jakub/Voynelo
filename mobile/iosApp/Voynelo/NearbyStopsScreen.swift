@@ -382,6 +382,9 @@ struct NearbyStopsScreen: View {
                     Text(stop.name)
                         .font(.headline)
                     DistanceLabel(meters: stop.distanceM)
+                    if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
+                        RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
+                    }
                     Text(nearbyNextDepartureLabel(stop))
                         .font(.caption)
                     if let caption = departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt) {
@@ -452,6 +455,9 @@ struct NearbyStopsScreen: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         DistanceLabel(meters: stop.distanceM)
+                        if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
+                            RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
+                        }
                         Text(nearbyNextDepartureLabel(stop))
                             .font(.caption)
                             .foregroundStyle(.secondary)

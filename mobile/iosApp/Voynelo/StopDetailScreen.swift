@@ -124,6 +124,7 @@ struct StopDetailScreen: View {
                                 )
                             } label: {
                                 VStack(alignment: .leading, spacing: 2) {
+                                    RouteBadge(label: route.shortName ?? route.longName ?? route.id, color: route.color, textColor: route.textColor)
                                     Text(routeTitle(route))
                                         .font(.body.weight(.semibold))
                                     Text(route.mode ?? L10n.t("mode_unknown"))

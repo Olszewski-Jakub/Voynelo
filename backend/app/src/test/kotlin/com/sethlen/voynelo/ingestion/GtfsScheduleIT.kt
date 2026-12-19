@@ -98,6 +98,10 @@ class GtfsScheduleIT {
                 assertThat(next.path("receivedAt").isMissingNode() || next.path("receivedAt").isNull()).isTrue()
             }
             assertThat(next.path("platformCode").asText(null)).isEqualTo("CG1")
+            if ("B1".equals(next.path("routeShortName").asText(null))) {
+                assertThat(next.path("color").asText(null)).isEqualTo("1F6FEB")
+                assertThat(next.path("textColor").asText(null)).isEqualTo("FFFFFF")
+            }
         }
     }
 
@@ -132,6 +136,8 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].name") { value("Aurora College Green") }
                 jsonPath("$.stops[0].platformCode") { value("CG1") }
                 jsonPath("$.routes[0].shortName") { value("B1") }
+                jsonPath("$.routes[0].color") { value("1F6FEB") }
+                jsonPath("$.routes[0].textColor") { value("FFFFFF") }
             }
 
         mockMvc
@@ -172,6 +178,8 @@ class GtfsScheduleIT {
                 jsonPath("$.routeType") { value(3) }
                 jsonPath("$.mode") { value("BUS") }
                 jsonPath("$.timeZone") { value("Europe/Dublin") }
+                jsonPath("$.color") { value("1F6FEB") }
+                jsonPath("$.textColor") { value("FFFFFF") }
                 jsonPath("$.directions.length()") { value(greaterThan(0)) }
                 jsonPath("$.directions[0].stops.length()") { value(greaterThan(0)) }
                 jsonPath("$.directions[0].shape.length()") { value(greaterThan(1)) }
@@ -318,6 +326,8 @@ class GtfsScheduleIT {
                 jsonPath("$.routes[0].shortName") { value("B1") }
                 jsonPath("$.routes[0].mode") { value("BUS") }
                 jsonPath("$.routes[0].timeZone") { value("Europe/Dublin") }
+                jsonPath("$.routes[0].color") { value("1F6FEB") }
+                jsonPath("$.routes[0].textColor") { value("FFFFFF") }
                 jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
             }
 
@@ -497,6 +507,8 @@ class GtfsScheduleIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.departures[0].departureTime") { value("23:45:00") }
+                jsonPath("$.departures[0].color") { value("1F6FEB") }
+                jsonPath("$.departures[0].textColor") { value("FFFFFF") }
             }
 
         mockMvc

@@ -152,6 +152,7 @@ struct SearchScreen: View {
                         ForEach(response.routes) { route in
                             NavigationLink(value: route) {
                                 VStack(alignment: .leading, spacing: 2) {
+                                    RouteBadge(label: route.shortName ?? route.longName ?? route.id, color: route.color, textColor: route.textColor)
                                     Text(routeTitle(route)).font(.headline)
                                     Text(route.id)
                                         .font(.caption)

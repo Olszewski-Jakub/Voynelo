@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
@@ -212,6 +213,11 @@ fun SearchScreen(
                                             .clickable(onClickLabel = stringResource(R.string.open_route_detail)) { onOpenRoute(route.id) }
                                             .semantics { contentDescription = routeDescription },
                                 ) {
+                                    RouteBadge(
+                                        label = route.shortName ?: route.longName ?: route.id,
+                                        color = route.color,
+                                        textColor = route.textColor,
+                                    )
                                     Text(label, style = MaterialTheme.typography.titleSmall)
                                     Text(
                                         "${route.mode ?: stringResource(R.string.mode_unknown_lower)} · ${route.id}",

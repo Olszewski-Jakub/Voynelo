@@ -50,6 +50,8 @@ class NearbyDeparturesEnricherTest {
                             serviceId = "aurora:overnight",
                             freshness = "SCHEDULED",
                             platformCode = "CG1",
+                            color = "1F6FEB",
+                            textColor = "FFFFFF",
                         ),
                     ),
             )
@@ -65,6 +67,8 @@ class NearbyDeparturesEnricherTest {
         assertThat(next.sourceTimestamp).isNull()
         assertThat(next.receivedAt).isNull()
         assertThat(next.platformCode).isEqualTo("CG1")
+        assertThat(next.color).isEqualTo("1F6FEB")
+        assertThat(next.textColor).isEqualTo("FFFFFF")
     }
 
     @Test

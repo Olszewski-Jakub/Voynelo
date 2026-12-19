@@ -554,3 +554,41 @@ struct DistanceLabel: View {
         return String(format: "%.1f km", meters / 1000)
     }
 }
+
+/// Route short name painted with published GTFS colours. Missing colours stay unpainted.
+struct RouteBadge: View {
+    let label: String
+    let color: String?
+    let textColor: String?
+
+    var body: some View {
+        if let background = publishedRouteColor(color) {
+            Text(label)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(publishedRouteColor(textColor) ?? contrastingText(on: background))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(background)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        } else {
+            Text(label)
+                .font(.headline.weight(.bold))
+        }
+    }
+}
+
+func publishedRouteColor(_ raw: String?) -> Color? {
+    guard var hex = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !hex.isEmpty else { return nil }
+    if hex.hasPrefix("#") { hex.removeFirst() }
+    guard hex.count == 6, let value = UInt32(hex, radix: 16) else { return nil }
+    let r = Double((value >> 16) & 0xFF) / 255
+    let g = Double((value >> 8) & 0xFF) / 255
+    let b = Double(value & 0xFF) / 255
+    return Color(red: r, green: g, blue: b)
+}
+
+private func contrastingText(on background: Color) -> Color {
+    let resolved = background.resolve(in: EnvironmentValues())
+    let luminance = 0.2126 * resolved.red + 0.7152 * resolved.green + 0.0722 * resolved.blue
+    return luminance > 0.55 ? .black : .white
+}

@@ -111,6 +111,10 @@ data class VehiclePositionDto(
     val timeZone: String? = null,
     /** Data origin of the GPS observation. */
     val provenance: String? = null,
+    /** Published GTFS route_color when the schedule match exists. Blank or invalid stays null. */
+    val color: String? = null,
+    /** Published GTFS route_text_color when the schedule match exists. Blank or invalid stays null. */
+    val textColor: String? = null,
 )
 
 data class ServiceAlertsResponse(
@@ -175,6 +179,10 @@ data class BboxVehiclePositionDto(
     val timeZone: String? = null,
     /** Data origin of the GPS observation. */
     val provenance: String? = null,
+    /** Published GTFS route_color when the schedule match exists. Blank or invalid stays null. */
+    val color: String? = null,
+    /** Published GTFS route_text_color when the schedule match exists. Blank or invalid stays null. */
+    val textColor: String? = null,
 )
 
 data class BboxVehiclePositionsResponse(
