@@ -5,6 +5,8 @@ import SwiftUI
 struct SettingsScreen: View {
     @State private var phase: AttributionPhase = .loading
     @State private var publishedSchedules: [CoverageServiceBackend.PublishedScheduleRow] = []
+    @State private var capabilities: [CoverageServiceBackend.CapabilityRow] = []
+    @State private var capabilityWarnings: [String] = []
 
     enum AttributionPhase {
         case loading
@@ -24,6 +26,7 @@ struct SettingsScreen: View {
                 preferencesSection
                 mapSection
                 publishedScheduleSection
+                capabilitiesSection
                 attributionSection
             }
             .listStyle(.insetGrouped)
@@ -144,6 +147,54 @@ struct SettingsScreen: View {
     }
 
     @ViewBuilder
+    private var capabilitiesSection: some View {
+        if !capabilities.isEmpty || !capabilityWarnings.isEmpty {
+            Section {
+                ForEach(capabilityWarnings, id: \.self) { warning in
+                    Text(localizedKnownCopy(warning))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(capabilities) { row in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L10n.format("settings_capabilities_region", row.regionId))
+                            .font(.headline)
+                        if !row.implemented.isEmpty {
+                            Text(L10n.format("settings_implemented", row.implemented.map(capabilityCatalogLabel).joined(separator: ", ")))
+                                .font(.body)
+                        }
+                        if !row.planned.isEmpty {
+                            Text(L10n.format("settings_planned", row.planned.map(capabilityCatalogLabel).joined(separator: ", ")))
+                                .font(.body)
+                        }
+                        ForEach(row.licenseStatuses) { licence in
+                            let verified = licence.liveFeedsVerified ? L10n.t("value_yes") : L10n.t("value_no")
+                            Text(
+                                L10n.format("settings_licence_line", licence.providerId, licence.licenseStatus)
+                                    + L10n.format("settings_provider_live_line", verified)
+                            )
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel(
+                                L10n.format("settings_licence_a11y", licence.providerId, licence.licenseStatus, verified)
+                            )
+                        }
+                        ForEach(row.notes, id: \.self) { note in
+                            Text(localizedKnownCopy(note))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(L10n.format("settings_capabilities_a11y", row.regionId))
+                }
+            } header: {
+                Text(L10n.t("settings_capabilities"))
+            }
+        }
+    }
+
+    @ViewBuilder
     private var attributionSection: some View {
         Section {
             switch phase {
@@ -204,6 +255,9 @@ struct SettingsScreen: View {
         do {
             let rows = try await CoverageService.shared.loadAttributions()
             publishedSchedules = (try? await CoverageService.shared.loadPublishedSchedules()) ?? []
+            let capabilityLoad = await CoverageService.shared.loadCapabilities()
+            capabilities = capabilityLoad.rows
+            capabilityWarnings = capabilityLoad.warnings
             phase = rows.isEmpty ? .empty : .content(rows)
         } catch {
             let ns = error as NSError
@@ -212,6 +266,20 @@ struct SettingsScreen: View {
             } else {
                 phase = .error(error.localizedDescription)
             }
+        }
+    }
+
+    private func capabilityCatalogLabel(_ token: String) -> String {
+        switch token {
+        case "coverage": return L10n.t("coverage_title")
+        case "favourites_local": return L10n.t("favourites_title")
+        case "nearby_stops": return L10n.t("nearby_title")
+        case "search": return L10n.t("search_title")
+        case "departures": return L10n.t("departures_title")
+        case "journey_planning": return L10n.t("plan_title")
+        case "live_vehicles": return L10n.t("live_vehicles")
+        case "disruptions": return L10n.t("live_alerts")
+        default: return token
         }
     }
 

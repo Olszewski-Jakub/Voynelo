@@ -465,6 +465,7 @@
 "effect_named" = "effect %@";
 "region_named" = "Region %@";
 "coverage_region_meta" = "%@ · %@ · %d providers";
+"settings_region_meta" = "%@ · %@ · policy %@";
 "coverage_provider_feeds" = " — %d feeds";
 "coverage_provider_live_polling" = " — %d live polling enabled";
 "coverage_provider_verified_line" = " — %@";
@@ -512,6 +513,7 @@
 "settings_about_title" = "About this build";
 "settings_about_body" = "Attribution and licence status come from coverage and capabilities APIs. Live NTA polling is not enabled in this client.";
 "settings_coverage_notes" = "Coverage notes";
+"settings_capabilities" = "Capabilities";
 "settings_capabilities_warnings" = "Capabilities warnings";
 "open_stop_details" = "open stop details";
 "map_open_stop" = "Open stop";

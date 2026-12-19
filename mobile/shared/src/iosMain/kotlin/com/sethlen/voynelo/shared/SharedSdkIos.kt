@@ -2,6 +2,7 @@ package com.sethlen.voynelo.shared // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.local.favouritesDatabaseBuilder // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetCapabilitiesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
@@ -41,6 +42,9 @@ object SharedSdkIos { // pragma: allowlist secret
 
     fun coverageUseCase(apiBaseUrl: String): GetCoverageUseCase =
         SharedSdk.getCoverageUseCase(start(apiBaseUrl))
+
+    fun capabilitiesUseCase(apiBaseUrl: String): GetCapabilitiesUseCase =
+        SharedSdk.getCapabilitiesUseCase(start(apiBaseUrl))
 
     fun planJourneyUseCase(apiBaseUrl: String): PlanJourneyUseCase =
         SharedSdk.planJourneyUseCase(start(apiBaseUrl))

@@ -275,7 +275,7 @@ private fun RegionAttributionCard(region: SettingsRegionSection) {
                 },
         )
         Text(
-            "${region.regionId} · ${region.countryCode} · policy ${region.coveragePolicy}",
+            stringResource(R.string.settings_region_meta, region.regionId, region.countryCode, region.coveragePolicy),
             style = MaterialTheme.typography.bodySmall,
         )
         if (region.syntheticLabelled) {

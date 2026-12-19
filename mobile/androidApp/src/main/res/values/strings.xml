@@ -36,6 +36,7 @@
     <string name="settings_about_title">About this build</string>
     <string name="settings_about_body">Attribution and licence status come from coverage and capabilities APIs. Live NTA polling is not enabled in this client.</string>
     <string name="settings_coverage_notes">Coverage notes</string>
+    <string name="settings_capabilities">Capabilities</string>
     <string name="settings_capabilities_warnings">Capabilities warnings</string>
     <string name="freshness_scheduled">Scheduled</string>
     <string name="freshness_live_operator">Live (operator)</string>
@@ -437,6 +438,7 @@
     <string name="effect_named">effect %1$s</string>
     <string name="region_named">Region %1$s</string>
     <string name="coverage_region_meta">%1$s · %2$s · %3$d providers</string>
+    <string name="settings_region_meta">%1$s · %2$s · policy %3$s</string>
     <string name="coverage_provider_feeds"> — %1$d feeds</string>
     <string name="coverage_provider_live_polling"> — %1$d live polling enabled</string>
     <string name="coverage_provider_verified_line"> — %1$s</string>

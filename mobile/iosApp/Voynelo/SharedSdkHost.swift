@@ -20,6 +20,10 @@ enum SharedSdkHost {
         SharedSdkIos.shared.coverageUseCase(apiBaseUrl: apiBaseUrl)
     }
 
+    static func capabilitiesUseCase() -> GetCapabilitiesUseCase {
+        SharedSdkIos.shared.capabilitiesUseCase(apiBaseUrl: apiBaseUrl)
+    }
+
     static func planJourneyUseCase() -> PlanJourneyUseCase {
         SharedSdkIos.shared.planJourneyUseCase(apiBaseUrl: apiBaseUrl)
     }

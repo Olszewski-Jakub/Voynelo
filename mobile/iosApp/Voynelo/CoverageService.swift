@@ -114,6 +114,106 @@ struct CoverageServiceBackend {
         #endif
     }
 
+    struct CapabilityLicenseRow: Identifiable, Sendable, Hashable {
+        let id: String
+        let providerId: String
+        let licenseStatus: String
+        let liveFeedsVerified: Bool
+    }
+
+    struct CapabilityRow: Identifiable, Sendable, Hashable {
+        let id: String
+        let regionId: String
+        let implemented: [String]
+        let planned: [String]
+        let licenseStatuses: [CapabilityLicenseRow]
+        let notes: [String]
+    }
+
+    struct CapabilityLoad: Sendable {
+        let rows: [CapabilityRow]
+        let warnings: [String]
+    }
+
+    /// Capabilities for each coverage region. A failed region stays a warning, not an all-clear.
+    func loadCapabilities() async -> CapabilityLoad {
+        #if canImport(VoyneloShared) // pragma: allowlist secret
+        let regions: [RegionBridge]
+        do {
+            regions = try await fetchRegions()
+        } catch {
+            return CapabilityLoad(rows: [], warnings: [error.localizedDescription])
+        }
+        var rows: [CapabilityRow] = []
+        var warnings: [String] = []
+        let useCase = SharedSdkHost.capabilitiesUseCase()
+        for region in regions {
+            do {
+                let snapshot = try await fetchCapabilities(useCase: useCase, regionId: region.id)
+                let regionId = snapshot.region?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? region.id
+                rows.append(
+                    CapabilityRow(
+                        id: regionId,
+                        regionId: regionId,
+                        implemented: snapshot.implemented.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty },
+                        planned: snapshot.planned.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty },
+                        licenseStatuses: snapshot.licenseStatuses.map { status in
+                            CapabilityLicenseRow(
+                                id: "\(regionId)/\(status.providerId)",
+                                providerId: status.providerId,
+                                licenseStatus: status.licenseStatus,
+                                liveFeedsVerified: status.liveFeedsVerified
+                            )
+                        },
+                        notes: snapshot.notes.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+                    )
+                )
+            } catch {
+                warnings.append("Capabilities for \(region.id) unavailable (\(error.localizedDescription)).")
+            }
+        }
+        return CapabilityLoad(rows: rows, warnings: warnings)
+        #else
+        return CapabilityLoad(
+            rows: [],
+            warnings: ["VoyneloShared framework is not linked in this build configuration"] // pragma: allowlist secret
+        )
+        #endif
+    }
+
+    #if canImport(VoyneloShared) // pragma: allowlist secret
+    private func fetchCapabilities(
+        useCase: GetCapabilitiesUseCase,
+        regionId: String
+    ) async throws -> CapabilitiesSnapshot {
+        try await withCheckedThrowingContinuation { continuation in
+            CapabilitiesIosFacade().fetch(useCase: useCase, regionId: regionId) { snapshot, error in
+                if let error {
+                    continuation.resume(
+                        throwing: NSError(
+                            domain: "VoyneloShared", // pragma: allowlist secret
+                            code: 1,
+                            userInfo: [NSLocalizedDescriptionKey: String(describing: error)]
+                        )
+                    )
+                    return
+                }
+                guard let snapshot else {
+                    continuation.resume(
+                        throwing: NSError(
+                            domain: "VoyneloShared", // pragma: allowlist secret
+                            code: 1,
+                            userInfo: [NSLocalizedDescriptionKey: "Capabilities response was empty"]
+                        )
+                    )
+                    return
+                }
+                continuation.resume(returning: snapshot)
+            }
+        }
+    }
+    #endif
+
     /// Provider attribution + licenceStatus from coverage API (config metadata, not live proof).
     func loadAttributions() async throws -> [AttributionRow] {
         let regions = try await fetchRegions()
@@ -182,5 +282,11 @@ struct CoverageServiceBackend {
             NSLocalizedDescriptionKey: "VoyneloShared framework is not linked in this build configuration" // pragma: allowlist secret
         ])
         #endif
+    }
+}
+
+private extension String {
+    var nilIfEmpty: String? {
+        isEmpty ? nil : self
     }
 }
