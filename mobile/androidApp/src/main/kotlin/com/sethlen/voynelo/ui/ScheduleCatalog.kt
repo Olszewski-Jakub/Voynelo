@@ -199,6 +199,24 @@ fun localizedKnownCopy(raw: String): String {
             stringResource(R.string.favourites_reorder_destinations_failed)
         trimmed == "Could not reorder routes" ->
             stringResource(R.string.favourites_reorder_routes_failed)
+        trimmed ==
+            "Favourites and recent history stay on this device. No account is required, and precise travel history is not uploaded by default." ->
+            stringResource(R.string.settings_privacy_device)
+        trimmed.startsWith("Capabilities for ") && trimmed.contains(" unavailable (") && trimmed.endsWith(").") -> {
+            val region = trimmed.removePrefix("Capabilities for ").substringBefore(" unavailable (")
+            val detail = trimmed.substringAfter(" unavailable (").removeSuffix(").")
+            if (region.isNotEmpty() && detail.isNotEmpty()) {
+                stringResource(R.string.settings_capabilities_unavailable, region, detail)
+            } else {
+                raw
+            }
+        }
+        trimmed.startsWith("Invalid stop id: ") ->
+            stringResource(R.string.invalid_stop_id, trimmed.removePrefix("Invalid stop id: "))
+        trimmed.startsWith("Invalid trip id: ") ->
+            stringResource(R.string.invalid_trip_id, trimmed.removePrefix("Invalid trip id: "))
+        trimmed.startsWith("Invalid route id: ") ->
+            stringResource(R.string.invalid_route_id, trimmed.removePrefix("Invalid route id: "))
         else -> raw
     }
 }

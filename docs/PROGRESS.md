@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — catalogued coverage and capability notes <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — catalogued settings privacy and invalid-id copy <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Settings privacy, capability warnings, and invalid ids:** Android Settings now maps the local-favourites privacy sentence and capability-unavailable warnings onto English catalog strings. Not-found and unknown screen errors also pass through the catalog mapper, including invalid stop, trip, and route ids. ViewModel tests still assert the English source strings.
 - **Coverage, capability, and fallback notes:** Android Settings now maps the live coverage and Ireland capability notes onto English catalog strings, and maps the empty-coverage message. Favourites load errors use the same mapping. Android and iOS also map the unloaded GTFS-RT polling, missing-GPS, and disruptions-unavailable notes. ViewModel tests still assert the English source strings. Provider attribution and licence-status tokens stay as published config metadata.
 - **Local GTFS-RT honesty notes:** Android and iOS vehicle and alert screens now map the API notes for trusted local protobuf, bbox order, omitted GPS, stale withheld feeds, out-of-bbox vehicles, and truncated lists onto English catalog strings. The API still returns the original English notes, and ViewModel tests still assert those source strings. Freshness tokens stay as published.
 - **Night Owl shape and stale OTP graph rebuild:** Trip `aurora:bus1:owl:out` now publishes shape `aurora:shape:bus1:owl`, which visits Temple Quay before Trinity and Harbour. The daytime outbound shape stays on the trips that skip Temple Quay. `scripts/validate-aurora-gtfs.py` fails when a called stop is more than 150 m from its trip shape. `make stack` rebuilds the Aurora OTP graph when the packed GTFS zip or OSM PBF differs from the graph directory, then recreates OTP so the new graph is loaded. Overnight College Green to Harbour plans still return the OTP walk itinerary: OTP routes the Night Owl, then its default filters drop transit itineraries that cost more than walking on this tiny demo canvas. The API does not invent a slower transit itinerary.
@@ -71,6 +72,14 @@ Updated: 19 December 2026 (Europe/Dublin) — catalogued coverage and capability
 
 | Gate | Result |
 | --- | --- |
+| `scripts/check-string-catalogs.sh` (privacy and invalid ids) | PASS — 602 Android keys and 602 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (privacy and invalid ids) | PASS — shared 59 / Android 53, 0 failures |
+| APK resource dump (privacy and invalid ids) | PASS — debug APK contains `settings_privacy_device`, `settings_capabilities_unavailable`, and `invalid_stop_id` |
+| `scripts/check-ios-pbxproj.sh` (privacy and invalid ids) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (privacy and invalid ids) | PASS — no leaks |
+| iOS `xcodebuild` (privacy and invalid ids) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (privacy and invalid ids) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `scripts/check-string-catalogs.sh` (coverage notes) | PASS — 597 Android keys and 597 iOS keys; identical key sets |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (coverage notes) | PASS — shared 59 / Android 53, 0 failures |
 | APK resource dump (coverage notes) | PASS — debug APK contains `coverage_note_licence_metadata`, `capabilities_note_polling_off`, `settings_no_regions`, and `favourites_reorder_routes_failed` |
@@ -370,6 +379,6 @@ Updated: 19 December 2026 (Europe/Dublin) — catalogued coverage and capability
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Catalog any remaining raw device or network error details that screens still show verbatim. Published provider attribution, licence-status tokens, and freshness tokens stay as published
+2. Raw network, HTTP, and parse details still appear inside catalog error wrappers. Published provider attribution, licence-status tokens, and freshness tokens stay as published
 3. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph. Overnight Aurora plans can stay walk-only when OTP filters a slower Night Owl ride.
 4. Hold merge to main / deploy until human approval

@@ -154,14 +154,15 @@ private fun SettingsContent(
             item {
                 SectionHeading(title = stringResource(R.string.settings_capabilities_warnings), body = null)
                 ui.capabilityErrors.forEach { warning ->
+                    val localizedWarning = localizedKnownCopy(warning)
                     Text(
-                        warning,
+                        localizedWarning,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                         modifier =
                             Modifier
                                 .padding(top = 4.dp)
-                                .semantics { contentDescription = warning },
+                                .semantics { contentDescription = localizedWarning },
                     )
                 }
             }
@@ -182,7 +183,7 @@ private fun PrivacySection(note: String) {
     ) {
         Text(stringResource(R.string.settings_privacy), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(
-            note,
+            localizedKnownCopy(note),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 4.dp),
         )

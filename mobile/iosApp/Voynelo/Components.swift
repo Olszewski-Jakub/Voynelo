@@ -178,6 +178,28 @@ func localizedKnownCopy(_ raw: String) -> String {
     if trimmed == "Could not remove destination" { return L10n.t("favourites_remove_destination_failed") }
     if trimmed == "Could not reorder destinations" { return L10n.t("favourites_reorder_destinations_failed") }
     if trimmed == "Could not reorder routes" { return L10n.t("favourites_reorder_routes_failed") }
+    if trimmed == "Favourites and recent history stay on this device. No account is required, and precise travel history is not uploaded by default." {
+        return L10n.t("settings_privacy_device")
+    }
+    if trimmed.hasPrefix("Capabilities for "), trimmed.contains(" unavailable ("), trimmed.hasSuffix(").") {
+        let region = String(trimmed.dropFirst("Capabilities for ".count).prefix { $0 != " " })
+        if let start = trimmed.range(of: " unavailable ("),
+           let end = trimmed.lastIndex(of: ")") {
+            let detail = String(trimmed[start.upperBound..<end])
+            if !region.isEmpty && !detail.isEmpty {
+                return L10n.format("settings_capabilities_unavailable", region, detail)
+            }
+        }
+    }
+    if trimmed.hasPrefix("Invalid stop id: ") {
+        return L10n.format("invalid_stop_id", String(trimmed.dropFirst("Invalid stop id: ".count)))
+    }
+    if trimmed.hasPrefix("Invalid trip id: ") {
+        return L10n.format("invalid_trip_id", String(trimmed.dropFirst("Invalid trip id: ".count)))
+    }
+    if trimmed.hasPrefix("Invalid route id: ") {
+        return L10n.format("invalid_route_id", String(trimmed.dropFirst("Invalid route id: ".count)))
+    }
     return raw
 }
 

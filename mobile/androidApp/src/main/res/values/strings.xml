@@ -599,4 +599,9 @@
     <string name="favourites_remove_destination_failed">Could not remove destination</string>
     <string name="favourites_reorder_destinations_failed">Could not reorder destinations</string>
     <string name="favourites_reorder_routes_failed">Could not reorder routes</string>
+    <string name="settings_privacy_device">Favourites and recent history stay on this device. No account is required, and precise travel history is not uploaded by default.</string>
+    <string name="settings_capabilities_unavailable">Capabilities for %1$s unavailable (%2$s).</string>
+    <string name="invalid_stop_id">Invalid stop id: %1$s</string>
+    <string name="invalid_trip_id">Invalid trip id: %1$s</string>
+    <string name="invalid_route_id">Invalid route id: %1$s</string>
 </resources>

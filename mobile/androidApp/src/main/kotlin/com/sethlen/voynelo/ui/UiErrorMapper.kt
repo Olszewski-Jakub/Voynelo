@@ -11,9 +11,9 @@ fun AppError.toUserMessage(): String =
         is AppError.Network -> stringResource(R.string.error_offline_unreachable, message)
         is AppError.Offline -> stringResource(R.string.error_offline, message)
         is AppError.Http -> stringResource(R.string.error_http, status, message)
-        is AppError.NotFound -> message
+        is AppError.NotFound -> localizedKnownCopy(message)
         is AppError.Serialization -> stringResource(R.string.error_parse, message)
-        is AppError.Unknown -> message
+        is AppError.Unknown -> localizedKnownCopy(message)
     }
 
 fun AppError.isOffline(): Boolean = this is AppError.Network || this is AppError.Offline

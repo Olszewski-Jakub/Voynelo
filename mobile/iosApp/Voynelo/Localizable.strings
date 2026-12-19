@@ -598,3 +598,8 @@
 "favourites_remove_destination_failed" = "Could not remove destination";
 "favourites_reorder_destinations_failed" = "Could not reorder destinations";
 "favourites_reorder_routes_failed" = "Could not reorder routes";
+"settings_privacy_device" = "Favourites and recent history stay on this device. No account is required, and precise travel history is not uploaded by default.";
+"settings_capabilities_unavailable" = "Capabilities for %@ unavailable (%@).";
+"invalid_stop_id" = "Invalid stop id: %@";
+"invalid_trip_id" = "Invalid trip id: %@";
+"invalid_route_id" = "Invalid route id: %@";
