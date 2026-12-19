@@ -2,11 +2,16 @@ package com.sethlen.voynelo.ui.search // pragma: allowlist secret
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
 import kotlinx.coroutines.Job
@@ -15,6 +20,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+
+sealed interface SearchStopNext {
+    data object Loading : SearchStopNext
+
+    data class Ready(
+        val next: ScheduledDeparture?,
+        val fromCache: Boolean = false, // pragma: allowlist secret
+        val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
+        val fetchedAtEpochMs: Long = 0L,
+        val timeZone: String? = null,
+    ) : SearchStopNext
+
+    data object Unavailable : SearchStopNext
+}
 
 sealed interface SearchUiState {
     data object Idle : SearchUiState
@@ -39,11 +58,13 @@ sealed interface SearchUiState {
         val fromCache: Boolean = false, // pragma: allowlist secret
         val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
         val fetchedAtEpochMs: Long = 0L,
+        val nextDepartures: Map<String, SearchStopNext> = emptyMap(),
     ) : SearchUiState
 }
 
 class SearchViewModel(
     private val searchSchedule: SearchScheduleFetchUseCase,
+    private val getStopDepartures: GetStopDeparturesUseCase,
 ) : ViewModel() {
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -52,10 +73,14 @@ class SearchViewModel(
     val state: StateFlow<SearchUiState> = _state.asStateFlow()
 
     private var searchJob: Job? = null
+    private var departureJob: Job? = null
+    private var departureGeneration = 0
 
     fun onQueryChange(value: String) {
         _query.value = value
         searchJob?.cancel()
+        departureJob?.cancel()
+        departureGeneration += 1
         if (value.isBlank()) {
             _state.value = SearchUiState.Idle
             return
@@ -84,8 +109,12 @@ class SearchViewModel(
                                     fromCache = fromCache || stale,
                                     scheduleCacheStale = stale,
                                     fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+                                    nextDepartures = loadingDepartures(response.stops),
                                 )
                             }
+                        if (!empty) {
+                            loadNextDepartures(response.stops)
+                        }
                     },
                     onFailure = { throwable ->
                         val error = throwable.toAppError()
@@ -134,6 +163,12 @@ class SearchViewModel(
                             } else {
                                 latest.result.routes
                             }
+                        val nextDepartures = latest.nextDepartures.toMutableMap()
+                        for (stop in stops.take(MAX_SEARCH_NEXT_DEPARTURES)) {
+                            if (stop.id !in nextDepartures) {
+                                nextDepartures[stop.id] = SearchStopNext.Loading
+                            }
+                        }
                         _state.value =
                             SearchUiState.Content(
                                 result =
@@ -152,7 +187,9 @@ class SearchViewModel(
                                     } else {
                                         page.fetchedAtEpochMs
                                     },
+                                nextDepartures = nextDepartures,
                             )
+                        loadNextDepartures(stops)
                     },
                     onFailure = {
                         val latest = _state.value as? SearchUiState.Content ?: return@fold
@@ -160,5 +197,53 @@ class SearchViewModel(
                     },
                 )
             }
+    }
+
+    private fun loadingDepartures(stops: List<SearchStopHit>): Map<String, SearchStopNext> =
+        stops.take(MAX_SEARCH_NEXT_DEPARTURES).associate { it.id to SearchStopNext.Loading }
+
+    private fun loadNextDepartures(stops: List<SearchStopHit>) {
+        departureJob?.cancel()
+        val generation = departureGeneration
+        val bounded = stops.take(MAX_SEARCH_NEXT_DEPARTURES)
+        departureJob =
+            viewModelScope.launch {
+                for (stop in bounded) {
+                    if (generation != departureGeneration) return@launch
+                    val current = _state.value as? SearchUiState.Content ?: return@launch
+                    if (current.nextDepartures[stop.id] is SearchStopNext.Ready ||
+                        current.nextDepartures[stop.id] is SearchStopNext.Unavailable
+                    ) {
+                        continue
+                    }
+                    val loaded = loadStopNext(stop.id)
+                    if (generation != departureGeneration) return@launch
+                    val latest = _state.value as? SearchUiState.Content ?: return@launch
+                    _state.value = latest.copy(nextDepartures = latest.nextDepartures + (stop.id to loaded))
+                }
+            }
+    }
+
+    private suspend fun loadStopNext(stopId: String): SearchStopNext {
+        val id = CanonicalId.parse(stopId) ?: return SearchStopNext.Unavailable
+        val fetch =
+            getStopDepartures(
+                DeparturesQuery(
+                    providerId = id.providerId,
+                    feedId = id.feedId,
+                    externalId = id.externalId,
+                ),
+            ).getOrElse { return SearchStopNext.Unavailable }
+        return SearchStopNext.Ready(
+            next = fetch.data.departures.firstOrNull(),
+            fromCache = fetch.source == ScheduleDataSource.CACHE || fetch.source == ScheduleDataSource.STALE,
+            scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
+            fetchedAtEpochMs = fetch.fetchedAtEpochMs,
+            timeZone = fetch.data.timeZone,
+        )
+    }
+
+    companion object {
+        const val MAX_SEARCH_NEXT_DEPARTURES = 20
     }
 }

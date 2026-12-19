@@ -174,6 +174,11 @@
     <string name="search_routes_truncated">More matching routes exist than this list shows. Try a more specific name.</string>
     <string name="search_load_more">Show more matches</string>
     <string name="search_stop_a11y">Stop %1$s</string>
+    <string name="search_next_departure">Next %1$s · %2$s · %3$s</string>
+    <string name="search_next_loading">Checking the next departure…</string>
+    <string name="search_next_unavailable">Next departure unavailable</string>
+    <string name="search_next_departures_capped">Next departures are shown for the first 20 matching stops.</string>
+    <string name="search_next_cached">Cached departure fetched at %1$s</string>
     <string name="search_route_a11y">Route %1$s</string>
     <string name="favourites_title">Favourites</string>
     <string name="loading_favourites">Loading favourites…</string>

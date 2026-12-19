@@ -189,6 +189,11 @@
 "search_min_chars" = "Enter at least two characters.";
 "search_ios_empty_body" = "Nothing in the published schedule matched “%@”.";
 "search_stop_a11y" = "Stop %@";
+"search_next_departure" = "Next %@ · %@ · %@";
+"search_next_loading" = "Checking the next departure…";
+"search_next_unavailable" = "Next departure unavailable";
+"search_next_departures_capped" = "Next departures are shown for the first 20 matching stops.";
+"search_next_cached" = "Cached departure fetched at %@";
 "search_route_a11y" = "Route %@";
 "search_route_mode_a11y" = "Route %@, %@";
 "favourites_title" = "Favourites";

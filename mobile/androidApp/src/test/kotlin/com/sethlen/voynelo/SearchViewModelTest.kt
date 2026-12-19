@@ -2,6 +2,10 @@ package com.sethlen.voynelo // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
+import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
@@ -47,7 +51,10 @@ class SearchViewModelTest {
     @Test
     fun cachedSearchKeepsTheFetchTimestamp() =
         runTest {
-            val vm = SearchViewModel(SearchScheduleFetchUseCase(FakeSearchSchedule(cached = true)))
+            val vm = SearchViewModel(
+                SearchScheduleFetchUseCase(FakeSearchSchedule(cached = true)),
+                GetStopDeparturesUseCase(FakeSearchSchedule(cached = true)),
+            )
             vm.onQueryChange("B1")
             advanceTimeBy(250)
             runCurrent()
@@ -56,10 +63,39 @@ class SearchViewModelTest {
         assertEquals(1_700_000_000_000L, state.fetchedAtEpochMs)
             assertEquals("B1", state.result.routes.first().shortName)
         }
+
+    @Test
+    fun searchStopShowsThePublishedNextDeparture() =
+        runTest {
+            val repo = FakeSearchSchedule(includeStop = true)
+            val vm = SearchViewModel(SearchScheduleFetchUseCase(repo), GetStopDeparturesUseCase(repo))
+            vm.onQueryChange("College")
+            advanceTimeBy(250)
+            runCurrent()
+            val state = vm.state.value as SearchUiState.Content
+            val next = state.nextDepartures["xx-aurora.transit/schedules/aurora:college-green"] as SearchStopNext.Ready
+            assertEquals("23:45:00", next.next?.departureTime)
+            assertEquals("SCHEDULED", next.next?.freshness)
+            assertEquals("2026-12-19T23:45:00Z", next.next?.plannedDepartureAt)
+        }
+
+    @Test
+    fun failedSearchDepartureStaysUnavailable() =
+        runTest {
+            val repo = FakeSearchSchedule(includeStop = true, failDepartures = true)
+            val vm = SearchViewModel(SearchScheduleFetchUseCase(repo), GetStopDeparturesUseCase(repo))
+            vm.onQueryChange("College")
+            advanceTimeBy(250)
+            runCurrent()
+            val state = vm.state.value as SearchUiState.Content
+            assertTrue(state.nextDepartures["xx-aurora.transit/schedules/aurora:college-green"] is SearchStopNext.Unavailable)
+        }
 }
 
 private class FakeSearchSchedule(
     private val cached: Boolean = false, // pragma: allowlist secret
+    private val includeStop: Boolean = false, // pragma: allowlist secret
+    private val failDepartures: Boolean = false, // pragma: allowlist secret
 ) : ScheduleRepository {
     override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
         Result.failure(UnsupportedOperationException())
@@ -82,6 +118,19 @@ private class FakeSearchSchedule(
                 data =
                     SearchResponse(
                         query = q,
+                        stops =
+                            if (includeStop) {
+                                listOf(
+                                    SearchStopHit(
+                                        id = "xx-aurora.transit/schedules/aurora:college-green",
+                                        name = "Aurora College Green",
+                                        providerId = "xx-aurora.transit",
+                                        feedId = "schedules",
+                                    ),
+                                )
+                            } else {
+                                emptyList()
+                            },
                         routes =
                             listOf(
                                 SearchRouteHit(
@@ -126,8 +175,38 @@ private class FakeSearchSchedule(
         shapeOffset: Int,
     ): Result<TripDetail> = Result.failure(UnsupportedOperationException())
 
-    override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> =
-        Result.failure(UnsupportedOperationException())
+    override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> {
+        if (failDepartures || !includeStop) return Result.failure(UnsupportedOperationException())
+        return Result.success(
+            ScheduleFetch(
+                data =
+                    StopDeparturesResponse(
+                        stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                        stopName = "Aurora College Green",
+                        serviceDate = "2026-12-19",
+                        timeZone = "Europe/Dublin",
+                        freshness = "SCHEDULED",
+                        departures =
+                            listOf(
+                                ScheduledDeparture(
+                                    tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                                    routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                                    routeShortName = "B1",
+                                    headsign = "Harbour",
+                                    departureTime = "23:45:00",
+                                    departureTimeSeconds = 23 * 3600 + 45 * 60,
+                                    stopSequence = 1,
+                                    serviceId = "aurora:overnight",
+                                    freshness = "SCHEDULED",
+                                    plannedDepartureAt = "2026-12-19T23:45:00Z",
+                                ),
+                            ),
+                    ),
+                source = ScheduleDataSource.NETWORK,
+                fetchedAtEpochMs = 0L,
+            ),
+        )
+    }
 
     override suspend fun stopDetail(
         providerId: String,
