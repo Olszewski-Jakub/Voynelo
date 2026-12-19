@@ -637,17 +637,29 @@ struct JourneyPlannerScreen: View {
                                     }
                                     if let stopId = leg.fromCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
                                         NavigationLink {
-                                            StopDetailScreen(stopId: stopId, stopName: leg.fromName)
+                                            StopDetailScreen(
+                                                stopId: stopId,
+                                                stopName: leg.fromName,
+                                                serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
+                                            )
                                         } label: {
                                             Text(L10n.t("plan_open_board_stop"))
                                         }
                                     }
                                     ForEach(leg.intermediateStops ?? [], id: \.stopSequence) { stop in
-                                        intermediateStopRow(stop, timeZone: leg.timeZone)
+                                        intermediateStopRow(
+                                            stop,
+                                            timeZone: leg.timeZone,
+                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
+                                        )
                                     }
                                     if let stopId = leg.toCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
                                         NavigationLink {
-                                            StopDetailScreen(stopId: stopId, stopName: leg.toName)
+                                            StopDetailScreen(
+                                                stopId: stopId,
+                                                stopName: leg.toName,
+                                                serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
+                                            )
                                         } label: {
                                             Text(L10n.t("plan_open_alight_stop"))
                                         }
@@ -746,7 +758,11 @@ struct JourneyPlannerScreen: View {
                                 )
                                 if let routeId = leg.canonicalRouteId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
                                     NavigationLink {
-                                        RouteDetailScreen(routeId: routeId, titleHint: leg.routeShortName)
+                                        RouteDetailScreen(
+                                            routeId: routeId,
+                                            titleHint: leg.routeShortName,
+                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
+                                        )
                                     } label: {
                                         Text(L10n.t("plan_open_route"))
                                     }
@@ -817,7 +833,7 @@ struct JourneyPlannerScreen: View {
 
 
     @ViewBuilder
-    private func intermediateStopRow(_ stop: JourneyIntermediateStop, timeZone: String?) -> some View {
+    private func intermediateStopRow(_ stop: JourneyIntermediateStop, timeZone: String?, serviceDate: String?) -> some View {
         let clock = publishedIntermediateClock(stop)
         if let clock {
             Text(L10n.format("plan_intermediate_stop", stop.name, clock))
@@ -890,7 +906,7 @@ struct JourneyPlannerScreen: View {
         let stopId = stop.id.trimmingCharacters(in: .whitespacesAndNewlines)
         if !stopId.isEmpty {
             NavigationLink {
-                StopDetailScreen(stopId: stopId, stopName: stop.name)
+                StopDetailScreen(stopId: stopId, stopName: stop.name, serviceDate: serviceDate)
             } label: {
                 Text(L10n.format("plan_open_intermediate_stop", stop.name))
             }

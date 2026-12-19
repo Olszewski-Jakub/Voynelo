@@ -6,8 +6,15 @@ struct StopDeparturesScreen: View {
 
     @State private var phase: LoadPhase<DeparturesScheduleBoard> = .loading
     @State private var favourites = DeviceFavouritesStore.shared
-    @State private var boardDate = ""
+    @State private var boardDate: String
     @State private var dateError: String?
+
+    init(stopId: String, stopName: String, serviceDate: String? = nil) {
+        self.stopId = stopId
+        self.stopName = stopName
+        let requested = serviceDate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        _boardDate = State(initialValue: isAgencyServiceDate(requested) ? requested : "")
+    }
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Departures board plus SharedSdk schedule provenance (NETWORK / CACHE / STALE).

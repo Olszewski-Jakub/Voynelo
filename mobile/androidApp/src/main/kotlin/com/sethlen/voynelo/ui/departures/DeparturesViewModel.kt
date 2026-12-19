@@ -73,6 +73,7 @@ class DeparturesViewModel(
     private val favouritesRepository: FavouritesRepository,
     private val stopIdRaw: String,
     private val stopNameHint: String?,
+    private val initialServiceDate: String? = null,
     private val clock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
     private val stopId = CanonicalId.parse(stopIdRaw)
@@ -87,6 +88,7 @@ class DeparturesViewModel(
     val dateError: StateFlow<String?> = _dateError.asStateFlow()
 
     init {
+        publishedInitialServiceDate(initialServiceDate)?.let { _boardDate.value = it }
         refresh()
     }
 
@@ -265,4 +267,10 @@ private fun remainingBoardDepartures(
             }
         }
     }
+}
+
+internal fun publishedInitialServiceDate(raw: String?): String? {
+    val trimmed = raw?.trim().orEmpty()
+    if (trimmed.isEmpty()) return null
+    return runCatching { java.time.LocalDate.parse(trimmed).toString() }.getOrNull()
 }

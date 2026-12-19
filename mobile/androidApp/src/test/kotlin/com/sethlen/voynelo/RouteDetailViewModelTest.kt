@@ -42,6 +42,37 @@ class RouteDetailViewModelTest {
     }
 
     @Test
+    fun openedServiceDateRequestsThatRoutePattern() {
+        val repository = FakeRouteSchedule()
+        val vm =
+            RouteDetailViewModel(
+                getRouteDetail = GetRouteDetailFetchUseCase(repository),
+                getRouteDepartures = GetRouteDeparturesFetchUseCase(repository),
+                routeIdRaw = "xx-aurora.transit/schedules/aurora:bus1",
+                initialServiceDate = "2026-12-18",
+            )
+
+        assertEquals("2026-12-18", repository.lastServiceDate)
+        assertEquals("2026-12-18", repository.lastTimetableDate)
+        assertEquals("2026-12-18", vm.routeDate.value)
+    }
+
+    @Test
+    fun invalidOpenedServiceDateKeepsTheCurrentRoute() {
+        val repository = FakeRouteSchedule()
+        val vm =
+            RouteDetailViewModel(
+                getRouteDetail = GetRouteDetailFetchUseCase(repository),
+                getRouteDepartures = GetRouteDeparturesFetchUseCase(repository),
+                routeIdRaw = "xx-aurora.transit/schedules/aurora:bus1",
+                initialServiceDate = "18/12/2026",
+            )
+
+        assertEquals(null, repository.lastServiceDate)
+        assertEquals("", vm.routeDate.value)
+    }
+
+    @Test
     fun chosenDateRequestsThatRoutePattern() {
         val repository = FakeRouteSchedule()
         val vm =

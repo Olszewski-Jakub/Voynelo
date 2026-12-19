@@ -3,6 +3,7 @@ import SwiftUI
 struct StopDetailScreen: View {
     let stopId: String
     var stopName: String? = nil
+    var serviceDate: String? = nil
 
     @State private var phase: LoadPhase<StopDetailResponse> = .loading
     @State private var favourites = DeviceFavouritesStore.shared
@@ -107,7 +108,7 @@ struct StopDetailScreen: View {
                         )
                     }
                     NavigationLink {
-                        StopDeparturesScreen(stopId: stop.id, stopName: stop.name)
+                        StopDeparturesScreen(stopId: stop.id, stopName: stop.name, serviceDate: serviceDate)
                     } label: {
                         Text(L10n.t("departure_board"))
                     }
@@ -126,7 +127,8 @@ struct StopDetailScreen: View {
                             NavigationLink {
                                 RouteDetailScreen(
                                     routeId: route.id,
-                                    titleHint: route.shortName ?? route.longName
+                                    titleHint: route.shortName ?? route.longName,
+                                    serviceDate: serviceDate
                                 )
                             } label: {
                                 VStack(alignment: .leading, spacing: 2) {

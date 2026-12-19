@@ -6,8 +6,15 @@ struct RouteDetailScreen: View {
     var titleHint: String? = nil
 
     @State private var phase: LoadPhase<RouteDetailResponse> = .loading
-    @State private var routeDate = ""
+    @State private var routeDate: String
     @State private var dateError: String?
+
+    init(routeId: String, titleHint: String? = nil, serviceDate: String? = nil) {
+        self.routeId = routeId
+        self.titleHint = titleHint
+        let requested = serviceDate?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        _routeDate = State(initialValue: isAgencyServiceDate(requested) ? requested : "")
+    }
     @State private var timetable: RouteDeparturesResponse?
     @State private var loadingMoreDirections = false // pragma: allowlist secret
     @State private var loadingShapeTripId: String?

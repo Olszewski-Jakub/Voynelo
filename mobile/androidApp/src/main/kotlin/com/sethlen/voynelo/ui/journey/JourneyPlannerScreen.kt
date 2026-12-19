@@ -89,8 +89,8 @@ fun JourneyPlannerScreen(
     modifier: Modifier = Modifier,
     viewModel: JourneyPlannerViewModel = koinViewModel(),
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit = { _, _ -> },
-    onOpenStop: (stopId: String, stopName: String) -> Unit = { _, _ -> },
-    onOpenRoute: (routeId: String) -> Unit = {},
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit = { _, _, _ -> },
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsState()
     val form by viewModel.form.collectAsState()
@@ -409,8 +409,8 @@ private fun JourneyResult(
     ui: JourneyUiState.Result,
     disruptions: PlannerDisruptionState,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
-    onOpenStop: (stopId: String, stopName: String) -> Unit,
-    onOpenRoute: (routeId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (ui.response.status) {
@@ -559,8 +559,8 @@ private fun ItineraryCard(
     index: Int,
     itinerary: JourneyItinerary,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
-    onOpenStop: (stopId: String, stopName: String) -> Unit,
-    onOpenRoute: (routeId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String, serviceDate: String?) -> Unit,
+    onOpenRoute: (routeId: String, serviceDate: String?) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
     Column(
@@ -1001,7 +1001,13 @@ private fun ItineraryCard(
                 }
                 stop.id.trim().takeIf { it.isNotEmpty() }?.let { stopId ->
                     OutlinedButton(
-                        onClick = { onOpenStop(stopId, stop.name) },
+                        onClick = {
+                            onOpenStop(
+                                stopId,
+                                stop.name,
+                                leg.serviceDate ?: itineraryServiceDate(leg.startTime ?: itinerary.startTime, leg.timeZone ?: itineraryClockTimeZone(itinerary)),
+                            )
+                        },
                         modifier = Modifier.padding(top = 2.dp),
                     ) {
                         Text(stringResource(R.string.plan_open_intermediate_stop, stop.name))
@@ -1133,9 +1139,10 @@ private fun ItineraryCard(
         }
     }
         itinerary.legs.forEach { leg ->
+            val serviceDate = leg.serviceDate ?: itineraryServiceDate(leg.startTime ?: itinerary.startTime, leg.timeZone ?: itineraryClockTimeZone(itinerary))
             leg.fromCanonicalStopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
                 OutlinedButton(
-                    onClick = { onOpenStop(stopId, leg.fromName ?: stopId) },
+                    onClick = { onOpenStop(stopId, leg.fromName ?: stopId, serviceDate) },
                     modifier = Modifier.padding(top = 4.dp),
                 ) {
                     Text(stringResource(R.string.plan_open_board_stop))
@@ -1143,7 +1150,7 @@ private fun ItineraryCard(
             }
             leg.toCanonicalStopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
                 OutlinedButton(
-                    onClick = { onOpenStop(stopId, leg.toName ?: stopId) },
+                    onClick = { onOpenStop(stopId, leg.toName ?: stopId, serviceDate) },
                     modifier = Modifier.padding(top = 4.dp),
                 ) {
                     Text(stringResource(R.string.plan_open_alight_stop))
@@ -1151,14 +1158,13 @@ private fun ItineraryCard(
             }
             leg.canonicalRouteId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
                 OutlinedButton(
-                    onClick = { onOpenRoute(routeId) },
+                    onClick = { onOpenRoute(routeId, serviceDate) },
                     modifier = Modifier.padding(top = 4.dp),
                 ) {
                     Text(stringResource(R.string.plan_open_route))
                 }
             }
             val canonicalTripId = leg.canonicalTripId?.takeIf { it.isNotBlank() } ?: return@forEach
-            val serviceDate = leg.serviceDate ?: itineraryServiceDate(leg.startTime ?: itinerary.startTime, leg.timeZone ?: itineraryClockTimeZone(itinerary))
             OutlinedButton(
                 onClick = { onOpenTrip(canonicalTripId, serviceDate) },
                 modifier = Modifier.padding(top = 4.dp),

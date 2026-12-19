@@ -85,8 +85,9 @@ fun DeparturesScreen(
     onOpenRoute: (routeId: String) -> Unit,
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     modifier: Modifier = Modifier,
+    serviceDate: String? = null,
     viewModel: DeparturesViewModel =
-        koinViewModel(parameters = { parametersOf(stopId, stopName) }),
+        koinViewModel(parameters = { parametersOf(stopId, stopName, serviceDate) }),
 ) {
     val state by viewModel.state.collectAsState()
     val boardDate by viewModel.boardDate.collectAsState()

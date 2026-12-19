@@ -44,6 +44,7 @@ class RouteDetailViewModel(
     private val getRouteDetail: GetRouteDetailFetchUseCase,
     private val getRouteDepartures: GetRouteDeparturesFetchUseCase,
     private val routeIdRaw: String,
+    private val initialServiceDate: String? = null,
 ) : ViewModel() {
     private val routeId = CanonicalId.parse(routeIdRaw)
 
@@ -57,6 +58,7 @@ class RouteDetailViewModel(
     val dateError: StateFlow<String?> = _dateError.asStateFlow()
 
     init {
+        publishedInitialServiceDate(initialServiceDate)?.let { _routeDate.value = it }
         refresh()
     }
 
@@ -281,4 +283,10 @@ private fun RouteDetailUiState.Content.withRoutePage(page: ScheduleFetch<RouteDe
         routeCacheStale = routeCacheStale || page.source == ScheduleDataSource.STALE,
         routeFetchedAtEpochMs = if (routeFetchedAtEpochMs > 0L) routeFetchedAtEpochMs else page.fetchedAtEpochMs,
     )
+}
+
+private fun publishedInitialServiceDate(raw: String?): String? {
+    val trimmed = raw?.trim().orEmpty()
+    if (trimmed.isEmpty()) return null
+    return runCatching { java.time.LocalDate.parse(trimmed).toString() }.getOrNull()
 }

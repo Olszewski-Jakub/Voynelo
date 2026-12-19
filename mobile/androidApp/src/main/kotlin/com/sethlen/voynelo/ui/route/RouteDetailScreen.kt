@@ -80,7 +80,8 @@ fun RouteDetailScreen(
     onOpenTrip: (tripId: String, serviceDate: String?) -> Unit,
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: RouteDetailViewModel = koinViewModel(parameters = { parametersOf(routeId) }),
+    serviceDate: String? = null,
+    viewModel: RouteDetailViewModel = koinViewModel(parameters = { parametersOf(routeId, serviceDate) }),
 ) {
     val state by viewModel.state.collectAsState()
     val routeDate by viewModel.routeDate.collectAsState()

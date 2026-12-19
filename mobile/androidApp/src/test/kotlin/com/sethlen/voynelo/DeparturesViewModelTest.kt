@@ -121,6 +121,56 @@ class DeparturesViewModelTest {
     }
 
     @Test
+    fun openedServiceDateRequestsThatTimetable() {
+        val schedule =
+            FakeDeparturesSchedule(
+                ScheduleDataSource.NETWORK,
+                fetchedAtEpochMs = 1_700_000_000_000L,
+                departures =
+                    listOf(
+                        sampleDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out",
+                            departureTime = "09:06:00",
+                            departureTimeSeconds = 9 * 3600 + 6 * 60,
+                            freshness = "CANCELLED",
+                        ),
+                    ),
+            )
+        val vm =
+            DeparturesViewModel(
+                getStopDepartures = GetStopDeparturesUseCase(schedule),
+                favouritesRepository = InMemoryFavouritesRepository(),
+                stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
+                stopNameHint = "College Green",
+                initialServiceDate = "2026-12-18",
+                clock = Clock.fixed(Instant.parse("2026-12-19T13:50:00Z"), ZoneOffset.UTC),
+            )
+
+        assertEquals("2026-12-18", schedule.lastServiceDate)
+        assertEquals("2026-12-18", vm.boardDate.value)
+    }
+
+    @Test
+    fun invalidOpenedServiceDateKeepsTheCurrentBoard() {
+        val schedule =
+            FakeDeparturesSchedule(
+                ScheduleDataSource.NETWORK,
+                fetchedAtEpochMs = 1_700_000_000_000L,
+                departures = listOf(sampleDeparture()),
+            )
+        DeparturesViewModel(
+            getStopDepartures = GetStopDeparturesUseCase(schedule),
+            favouritesRepository = InMemoryFavouritesRepository(),
+            stopIdRaw = "xx-aurora.transit/schedules/aurora:college-green",
+            stopNameHint = "College Green",
+            initialServiceDate = "18/12/2026",
+            clock = Clock.fixed(Instant.parse("2026-12-19T12:00:00Z"), ZoneOffset.UTC),
+        )
+
+        assertEquals(null, schedule.lastServiceDate)
+    }
+
+    @Test
     fun chosenDateRequestsThatTimetableAndKeepsEarlierRows() {
         val schedule =
             FakeDeparturesSchedule(

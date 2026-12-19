@@ -134,11 +134,11 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     onOpenTrip = { tripId, serviceDate ->
                         navController.navigate(tripDetailRoute(tripId, serviceDate))
                     },
-                    onOpenStop = { stopId, stopName ->
-                        navController.navigate(stopDetailRoute(stopId, stopName))
+                    onOpenStop = { stopId, stopName, serviceDate ->
+                        navController.navigate(stopDetailRoute(stopId, stopName, serviceDate))
                     },
-                    onOpenRoute = { routeId ->
-                        navController.navigate(routeDetailRoute(routeId))
+                    onOpenRoute = { routeId, serviceDate ->
+                        navController.navigate(routeDetailRoute(routeId, serviceDate))
                     },
                 )
             }
@@ -179,7 +179,7 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                 )
             }
             composable(
-                route = "stop/{stopId}?name={name}",
+                route = "stop/{stopId}?name={name}&serviceDate={serviceDate}",
                 arguments =
                     listOf(
                         navArgument("stopId") { type = NavType.StringType },
@@ -188,24 +188,30 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                             nullable = true
                             defaultValue = null
                         },
+                        navArgument("serviceDate") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
                     ),
             ) { entry ->
                 val stopId = entry.arguments?.getString("stopId")?.decode() ?: return@composable
                 val name = entry.arguments?.getString("name")?.decode()
+                val serviceDate = entry.arguments?.getString("serviceDate")?.decode()
                 StopDetailScreen(
                     stopId = stopId,
                     stopName = name,
                     onBack = { navController.popBackStack() },
                     onOpenDepartures = { id, stopName ->
-                        navController.navigate(departuresRoute(id, stopName))
+                        navController.navigate(departuresRoute(id, stopName, serviceDate))
                     },
                     onOpenRoute = { routeId ->
-                        navController.navigate(routeDetailRoute(routeId))
+                        navController.navigate(routeDetailRoute(routeId, serviceDate))
                     },
                 )
             }
             composable(
-                route = "departures/{stopId}?name={name}",
+                route = "departures/{stopId}?name={name}&serviceDate={serviceDate}",
                 arguments =
                     listOf(
                         navArgument("stopId") { type = NavType.StringType },
@@ -214,13 +220,20 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                             nullable = true
                             defaultValue = null
                         },
+                        navArgument("serviceDate") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
                     ),
             ) { entry ->
                 val stopId = entry.arguments?.getString("stopId")?.decode() ?: return@composable
                 val name = entry.arguments?.getString("name")?.decode()
+                val serviceDate = entry.arguments?.getString("serviceDate")?.decode()
                 DeparturesScreen(
                     stopId = stopId,
                     stopName = name,
+                    serviceDate = serviceDate,
                     onBack = { navController.popBackStack() },
                     onOpenRoute = { routeId ->
                         navController.navigate(routeDetailRoute(routeId))
@@ -231,12 +244,22 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                 )
             }
             composable(
-                route = "route/{routeId}",
-                arguments = listOf(navArgument("routeId") { type = NavType.StringType }),
+                route = "route/{routeId}?serviceDate={serviceDate}",
+                arguments =
+                    listOf(
+                        navArgument("routeId") { type = NavType.StringType },
+                        navArgument("serviceDate") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
             ) { entry ->
                 val routeId = entry.arguments?.getString("routeId")?.decode() ?: return@composable
+                val serviceDate = entry.arguments?.getString("serviceDate")?.decode()
                 RouteDetailScreen(
                     routeId = routeId,
+                    serviceDate = serviceDate,
                     onBack = { navController.popBackStack() },
                     onOpenTrip = { tripId, serviceDate ->
                         navController.navigate(tripDetailRoute(tripId, serviceDate))
@@ -279,14 +302,30 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
 private fun stopDetailRoute(
     stopId: String,
     stopName: String,
-): String = "stop/${stopId.encode()}?name=${stopName.encode()}"
+    serviceDate: String? = null,
+): String {
+    val base = "stop/${stopId.encode()}?name=${stopName.encode()}"
+    return if (serviceDate.isNullOrBlank()) base else "$base&serviceDate=${serviceDate.encode()}"
+}
 
 private fun departuresRoute(
     stopId: String,
     stopName: String,
-): String = "departures/${stopId.encode()}?name=${stopName.encode()}"
+    serviceDate: String? = null,
+): String {
+    val base = "departures/${stopId.encode()}?name=${stopName.encode()}"
+    return if (serviceDate.isNullOrBlank()) base else "$base&serviceDate=${serviceDate.encode()}"
+}
 
-private fun routeDetailRoute(routeId: String): String = "route/${routeId.encode()}"
+private fun routeDetailRoute(
+    routeId: String,
+    serviceDate: String? = null,
+): String =
+    if (serviceDate.isNullOrBlank()) {
+        "route/${routeId.encode()}"
+    } else {
+        "route/${routeId.encode()}?serviceDate=${serviceDate.encode()}"
+    }
 
 private fun tripDetailRoute(
     tripId: String,
