@@ -379,3 +379,18 @@ data class RouteDeparturesResponse(
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
 )
+
+/** Published route identity for an informed alert route. Missing schedule fields stay null. */
+data class PublishedRouteIdentity(
+    val id: String,
+    val shortName: String?,
+    val mode: String?,
+    val color: String?,
+    val textColor: String?,
+)
+
+/** Published stop identity for an informed alert stop. A missing name stays null. */
+data class PublishedStopIdentity(
+    val id: String,
+    val name: String?,
+)

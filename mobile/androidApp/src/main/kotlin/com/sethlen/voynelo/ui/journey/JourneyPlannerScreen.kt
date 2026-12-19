@@ -51,6 +51,8 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.routeDisplayLabels // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.stopDisplayLabels // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -443,6 +445,20 @@ private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
                             alert.headerText ?: alert.entityId,
                             style = MaterialTheme.typography.bodyMedium,
                         )
+                        val routeLabels = alert.routeDisplayLabels()
+                        val stopLabels = alert.stopDisplayLabels()
+                        if (routeLabels.isNotEmpty()) {
+                            Text(
+                                stringResource(R.string.routes_list, routeLabels.joinToString()),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        if (stopLabels.isNotEmpty()) {
+                            Text(
+                                stringResource(R.string.stops_list, stopLabels.joinToString()),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                         alert.effect?.let {
                             Text(stringResource(R.string.plan_effect, it), style = MaterialTheme.typography.bodySmall)
                         }

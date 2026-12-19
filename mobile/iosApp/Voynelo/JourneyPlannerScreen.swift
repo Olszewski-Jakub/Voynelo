@@ -380,6 +380,16 @@ struct JourneyPlannerScreen: View {
                         ForEach(matchedAlerts) { alert in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(alert.headerText ?? alert.entityId)
+                                if !alert.routeDisplayLabels.isEmpty {
+                                    Text(L10n.format("routes_list", alert.routeDisplayLabels.joined(separator: ", ")))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if !alert.stopDisplayLabels.isEmpty {
+                                    Text(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if let effect = alert.effect {
                                     Text(L10n.format("plan_effect", effect))
                                         .font(.caption)

@@ -993,6 +993,60 @@ class ScheduleQueryService(
         return ShapeLoad(points.take(MAX_SHAPE_POINTS), truncated)
     }
 
+    /**
+     * Published route short name, mode, and colours only. Missing or invalid ids stay null.
+     * This does not load directions or shapes.
+     */
+    fun publishedRouteIdentity(id: String): PublishedRouteIdentity? {
+        val canonical = runCatching { CanonicalId.parse(id) }.getOrNull() ?: return null
+        val rows =
+            jdbcTemplate.query(
+                """
+                SELECT r.canonical_id, r.route_short_name, r.route_type, r.route_color, r.route_text_color
+                FROM gtfs_routes r
+                JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND r.canonical_id = ?
+                LIMIT 1
+                """.trimIndent(),
+                { rs, _ ->
+                    PublishedRouteIdentity(
+                        id = rs.getString("canonical_id"),
+                        shortName = rs.getString("route_short_name")?.trim()?.takeIf { it.isNotEmpty() },
+                        mode = GtfsRouteMode.of(rs.getInt("route_type")),
+                        color = publishedRouteColor(rs.getString("route_color")),
+                        textColor = publishedRouteColor(rs.getString("route_text_color")),
+                    )
+                },
+                canonical.value,
+            )
+        return rows.firstOrNull()
+    }
+
+    /** Published stop name only. Missing or invalid ids stay null. This does not load serving routes. */
+    fun publishedStopIdentity(id: String): PublishedStopIdentity? {
+        val canonical = runCatching { CanonicalId.parse(id) }.getOrNull() ?: return null
+        val rows =
+            jdbcTemplate.query(
+                """
+                SELECT s.canonical_id, s.stop_name
+                FROM gtfs_stops s
+                JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND s.canonical_id = ?
+                LIMIT 1
+                """.trimIndent(),
+                { rs, _ ->
+                    PublishedStopIdentity(
+                        id = rs.getString("canonical_id"),
+                        name = rs.getString("stop_name")?.trim()?.takeIf { it.isNotEmpty() },
+                    )
+                },
+                canonical.value,
+            )
+        return rows.firstOrNull()
+    }
+
     private fun routeDetailMapper(): RowMapper<RouteDetailResponse> =
         RowMapper { rs: ResultSet, _: Int ->
             RouteDetailResponse(

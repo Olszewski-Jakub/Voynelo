@@ -2,6 +2,7 @@ package com.sethlen.voynelo.realtime // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import org.springframework.stereotype.Service
 import java.time.Instant
 
@@ -10,6 +11,7 @@ class AlertQueryService(
     private val store: RealtimeFeedStore,
     private val providerScope: RealtimeProviderScope = RealtimeProviderScope { emptyList() },
     private val activityClock: AlertActivityClock = AlertActivityClock { Instant.now() },
+    private val scheduleQueryService: ScheduleQueryService? = null,
 ) {
     fun alerts(
         providerId: String,
@@ -50,26 +52,30 @@ class AlertQueryService(
                         omittedOutsideWindow += 1
                         return@mapNotNull null
                     }
+                    val routeIds =
+                        alert.informedRouteExternalIds.map {
+                            CanonicalId.of(providerId, staticFeed, it).value
+                        }
+                    val stopIds =
+                        alert.informedStopExternalIds.map {
+                            CanonicalId.of(providerId, staticFeed, it).value
+                        }
                     ServiceAlertDto(
                         entityId = alert.entityId,
                         cause = alert.cause,
                         effect = alert.effect,
                         headerText = alert.headerText,
                         descriptionText = alert.descriptionText,
-                        routeIds =
-                            alert.informedRouteExternalIds.map {
-                                CanonicalId.of(providerId, staticFeed, it).value
-                            },
-                        stopIds =
-                            alert.informedStopExternalIds.map {
-                                CanonicalId.of(providerId, staticFeed, it).value
-                            },
+                        routeIds = routeIds,
+                        stopIds = stopIds,
                         activeStart = alert.activeStart,
                         activeEnd = alert.activeEnd,
                         freshness = freshness.name,
                         sourceTimestamp = feed.headerTimestamp,
                         receivedAt = feed.receivedAt,
                         provenance = PROVENANCE_SERVICE_ALERT,
+                        informedRoutes = informedRoutes(routeIds),
+                        informedStops = informedStops(stopIds),
                     )
                 }
             }
@@ -156,6 +162,8 @@ class AlertQueryService(
                         sourceTimestamp = alert.sourceTimestamp,
                         receivedAt = alert.receivedAt,
                         provenance = alert.provenance,
+                        informedRoutes = alert.informedRoutes,
+                        informedStops = alert.informedStops,
                     )
             }
         }
@@ -189,6 +197,32 @@ class AlertQueryService(
         if (preferred.isEmpty()) return all
         val preferredLoaded = all.filter { it.providerId in preferred }
         return preferredLoaded.ifEmpty { all }
+    }
+
+
+    private fun informedRoutes(routeIds: List<String>): List<AlertInformedRoute> {
+        val schedule = scheduleQueryService ?: return emptyList()
+        return routeIds.map { id ->
+            val published = runCatching { schedule.publishedRouteIdentity(id) }.getOrNull()
+            AlertInformedRoute(
+                id = id,
+                shortName = published?.shortName,
+                mode = published?.mode,
+                color = published?.color,
+                textColor = published?.textColor,
+            )
+        }
+    }
+
+    private fun informedStops(stopIds: List<String>): List<AlertInformedStop> {
+        val schedule = scheduleQueryService ?: return emptyList()
+        return stopIds.map { id ->
+            val published = runCatching { schedule.publishedStopIdentity(id) }.getOrNull()
+            AlertInformedStop(
+                id = id,
+                name = published?.name,
+            )
+        }
     }
 
     companion object {

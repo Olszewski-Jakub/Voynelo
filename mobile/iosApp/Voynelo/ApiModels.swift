@@ -769,8 +769,45 @@ struct ServiceAlert: Decodable, Identifiable, Sendable {
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
     var provenance: String? = nil
+    var informedRoutes: [AlertInformedRoute]? = nil
+    var informedStops: [AlertInformedStop]? = nil
 
     var id: String { entityId }
+
+    var routeDisplayLabels: [String] {
+        let routes = informedRoutes ?? []
+        if !routes.isEmpty {
+            return routes.map { route in
+                let name = route.shortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return name.isEmpty ? route.id : name
+            }
+        }
+        return routeIds ?? []
+    }
+
+    var stopDisplayLabels: [String] {
+        let stops = informedStops ?? []
+        if !stops.isEmpty {
+            return stops.map { stop in
+                let name = stop.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return name.isEmpty ? stop.id : name
+            }
+        }
+        return stopIds ?? []
+    }
+}
+
+struct AlertInformedRoute: Decodable, Sendable {
+    let id: String
+    let shortName: String?
+    let mode: String?
+    let color: String?
+    let textColor: String?
+}
+
+struct AlertInformedStop: Decodable, Sendable {
+    let id: String
+    let name: String?
 }
 
 struct RealtimeFeedSummary: Decodable, Sendable {
@@ -908,6 +945,8 @@ struct DisruptionAlert: Decodable, Sendable {
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
     var provenance: String? = nil
+    var informedRoutes: [AlertInformedRoute]? = nil
+    var informedStops: [AlertInformedStop]? = nil
 
     var asServiceAlert: ServiceAlert {
         ServiceAlert(
@@ -923,7 +962,9 @@ struct DisruptionAlert: Decodable, Sendable {
             freshness: freshness,
             sourceTimestamp: sourceTimestamp,
             receivedAt: receivedAt,
-            provenance: provenance
+            provenance: provenance,
+            informedRoutes: informedRoutes,
+            informedStops: informedStops
         )
     }
 }

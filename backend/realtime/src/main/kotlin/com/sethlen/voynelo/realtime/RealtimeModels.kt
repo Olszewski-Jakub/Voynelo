@@ -143,6 +143,10 @@ data class ServiceAlertDto(
     val receivedAt: Instant? = null,
     /** Data origin of the alert observation. */
     val provenance: String? = null,
+    /** Informed routes with published schedule identity when the schedule match exists. */
+    val informedRoutes: List<AlertInformedRoute> = emptyList(),
+    /** Informed stops with a published name when the schedule match exists. */
+    val informedStops: List<AlertInformedStop> = emptyList(),
 )
 
 data class RealtimeFeedSummary(
@@ -211,6 +215,8 @@ data class DisruptionAlertDto(
     val receivedAt: Instant? = null,
     /** Data origin of the alert observation. */
     val provenance: String? = null,
+    val informedRoutes: List<AlertInformedRoute> = emptyList(),
+    val informedStops: List<AlertInformedStop> = emptyList(),
 )
 
 data class DisruptionsResponse(
@@ -243,3 +249,17 @@ fun ParsedRtFeed.toHistorySamples(): List<PublicVehicleHistorySample> {
     }
 }
 
+/** Informed route on a service alert. Published schedule fields stay null when the route is unmatched. */
+data class AlertInformedRoute(
+    val id: String,
+    val shortName: String? = null,
+    val mode: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
+)
+
+/** Informed stop on a service alert. A published name stays null when the stop is unmatched. */
+data class AlertInformedStop(
+    val id: String,
+    val name: String? = null,
+)

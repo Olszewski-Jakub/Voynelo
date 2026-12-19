@@ -6,6 +6,8 @@ import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allo
 import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetViewportVehiclesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ViewportBbox // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.routeDisplayLabels // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.stopDisplayLabels // pragma: allowlist secret
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -69,6 +71,10 @@ class RealtimeRepositoryTest {
             assertEquals("2026-03-16T12:00:00Z", response.alerts.single().sourceTimestamp)
             assertEquals("2026-03-16T12:00:01Z", response.alerts.single().receivedAt)
             assertEquals("gtfs-rt-service-alert", response.alerts.single().provenance)
+            assertEquals("B1", response.alerts.single().informedRoutes.single().shortName)
+            assertEquals("1F6FEB", response.alerts.single().informedRoutes.single().color)
+            assertEquals(listOf("B1"), response.alerts.single().routeDisplayLabels())
+            assertEquals(listOf("Aurora Harbour Terminal"), response.alerts.single().stopDisplayLabels())
         }
 
     @Test
@@ -104,6 +110,8 @@ class RealtimeRepositoryTest {
             assertEquals("STOP_MOVED", response.alerts.single().effect)
             assertEquals("LIVE_OPERATOR", response.freshness)
             assertEquals("2026-03-16T12:00:00Z", response.alerts.single().sourceTimestamp)
+            assertEquals("B1", response.alerts.single().toServiceAlert().informedRoutes.single().shortName)
+            assertEquals("Aurora Harbour Terminal", response.alerts.single().toServiceAlert().stopDisplayLabels().single())
             val unloaded =
                 GetDisruptionsUseCase(repository(HttpStatusCode.OK, DISRUPTIONS_UNLOADED_JSON))().getOrThrow()
             assertTrue(unloaded.alerts.isEmpty())
@@ -202,6 +210,8 @@ class RealtimeRepositoryTest {
                   "descriptionText":"Temporary stop relocation",
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
+                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","mode":"BUS","color":"1F6FEB","textColor":"FFFFFF"}],
+                  "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal"}],
                   "activeStart":"2026-03-16T08:00:00Z",
                   "activeEnd":null,
                   "freshness":"LIVE_OPERATOR",
@@ -256,6 +266,8 @@ class RealtimeRepositoryTest {
                   "headerText":"Harbour works",
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
+                  "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","color":"1F6FEB","textColor":"FFFFFF"}],
+                  "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal"}],
                   "freshness":"LIVE_OPERATOR",
                   "sourceTimestamp":"2026-03-16T12:00:00Z",
                   "receivedAt":"2026-03-16T12:00:01Z"

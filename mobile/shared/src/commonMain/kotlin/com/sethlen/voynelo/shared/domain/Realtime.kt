@@ -72,7 +72,40 @@ data class ServiceAlert(
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
     val provenance: String? = null,
+    val informedRoutes: List<AlertInformedRoute> = emptyList(),
+    val informedStops: List<AlertInformedStop> = emptyList(),
 )
+
+@Serializable
+data class AlertInformedRoute(
+    val id: String,
+    val shortName: String? = null,
+    val mode: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
+)
+
+@Serializable
+data class AlertInformedStop(
+    val id: String,
+    val name: String? = null,
+)
+
+/** Published short names when present. An unmatched route keeps its published id and does not invent a name. */
+fun ServiceAlert.routeDisplayLabels(): List<String> =
+    if (informedRoutes.isNotEmpty()) {
+        informedRoutes.map { route -> route.shortName?.trim()?.takeIf { it.isNotEmpty() } ?: route.id }
+    } else {
+        routeIds
+    }
+
+/** Published stop names when present. An unmatched stop keeps its published id and does not invent a name. */
+fun ServiceAlert.stopDisplayLabels(): List<String> =
+    if (informedStops.isNotEmpty()) {
+        informedStops.map { stop -> stop.name?.trim()?.takeIf { it.isNotEmpty() } ?: stop.id }
+    } else {
+        stopIds
+    }
 
 @Serializable
 data class RealtimeFeedSummary(
@@ -171,6 +204,8 @@ data class DisruptionAlert(
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
     val provenance: String? = null,
+    val informedRoutes: List<AlertInformedRoute> = emptyList(),
+    val informedStops: List<AlertInformedStop> = emptyList(),
 ) {
     fun toServiceAlert(): ServiceAlert =
         ServiceAlert(
@@ -187,6 +222,8 @@ data class DisruptionAlert(
             sourceTimestamp = sourceTimestamp,
             receivedAt = receivedAt,
             provenance = provenance,
+            informedRoutes = informedRoutes,
+            informedStops = informedStops,
         )
 }
 

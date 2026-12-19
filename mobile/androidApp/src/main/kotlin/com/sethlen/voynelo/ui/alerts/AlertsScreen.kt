@@ -5,6 +5,8 @@ import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +40,9 @@ import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.routeDisplayLabels // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.stopDisplayLabels // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.StaleBanner // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
@@ -179,6 +184,7 @@ private fun AlertsContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AlertRow(alert: ServiceAlert) {
     val freshness = parseFreshness(alert.freshness)
@@ -191,14 +197,16 @@ private fun AlertRow(alert: ServiceAlert) {
             append(stringResource(R.string.alert_a11y, header, freshness.catalogLabel()))
             alert.descriptionText?.takeIf { it.isNotBlank() }?.let { append(" $it") }
             alert.effect?.let { append(" "); append(stringResource(R.string.plan_effect, it)); append(".") }
-            if (alert.routeIds.isNotEmpty()) {
+            val routeLabels = alert.routeDisplayLabels()
+            val stopLabels = alert.stopDisplayLabels()
+            if (routeLabels.isNotEmpty()) {
                 append(" ")
-                append(stringResource(R.string.routes_list, alert.routeIds.joinToString()))
+                append(stringResource(R.string.routes_list, routeLabels.joinToString()))
                 append(".")
             }
-            if (alert.stopIds.isNotEmpty()) {
+            if (stopLabels.isNotEmpty()) {
                 append(" ")
-                append(stringResource(R.string.stops_list, alert.stopIds.joinToString()))
+                append(stringResource(R.string.stops_list, stopLabels.joinToString()))
                 append(".")
             }
         }
@@ -234,17 +242,37 @@ private fun AlertRow(alert: ServiceAlert) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (alert.routeIds.isNotEmpty() || alert.stopIds.isNotEmpty()) {
+        val informedRoutes = alert.informedRoutes
+        if (informedRoutes.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                informedRoutes.forEach { route ->
+                    val shortName = route.shortName?.trim()?.takeIf { it.isNotEmpty() }
+                    if (shortName != null) {
+                        RouteBadge(label = shortName, color = route.color, textColor = route.textColor)
+                    } else {
+                        Text(route.id, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+        val routeLabels = alert.routeDisplayLabels()
+        val stopLabels = alert.stopDisplayLabels()
+        val routeStopCaption =
+            buildString {
+                if (informedRoutes.isEmpty() && routeLabels.isNotEmpty()) {
+                    append(stringResource(R.string.routes_list, routeLabels.joinToString()))
+                }
+                if (stopLabels.isNotEmpty()) {
+                    if (isNotEmpty()) append(" · ")
+                    append(stringResource(R.string.stops_list, stopLabels.joinToString()))
+                }
+            }
+        if (routeStopCaption.isNotEmpty()) {
             Text(
-                buildString {
-                    if (alert.routeIds.isNotEmpty()) {
-                        append(stringResource(R.string.routes_list, alert.routeIds.joinToString()))
-                    }
-                    if (alert.stopIds.isNotEmpty()) {
-                        if (isNotEmpty()) append(" · ")
-                        append(stringResource(R.string.stops_list, alert.stopIds.joinToString()))
-                    }
-                },
+                routeStopCaption,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

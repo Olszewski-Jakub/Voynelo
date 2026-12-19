@@ -194,14 +194,28 @@ private struct AlertRow: View {
                     metaChip(effect)
                 }
             }
-            if let routes = alert.routeIds, !routes.isEmpty {
-                Text(L10n.format("routes_list", routes.joined(separator: ", ")))
+            let informedRoutes = alert.informedRoutes ?? []
+            if !informedRoutes.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(informedRoutes, id: \.id) { route in
+                        let shortName = route.shortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                        if !shortName.isEmpty {
+                            RouteBadge(label: shortName, color: route.color, textColor: route.textColor)
+                        } else {
+                            Text(route.id)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } else if !alert.routeDisplayLabels.isEmpty {
+                Text(L10n.format("routes_list", alert.routeDisplayLabels.joined(separator: ", ")))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
-            if let stops = alert.stopIds, !stops.isEmpty {
-                Text(L10n.format("stops_list", stops.joined(separator: ", ")))
+            if !alert.stopDisplayLabels.isEmpty {
+                Text(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
