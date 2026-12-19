@@ -301,6 +301,10 @@ struct TripDetailScreen: View {
                                     }
                                 }
                                 Spacer()
+                                if let countdown = departureCountdownLabel(stop, tripFreshness: trip.freshness) {
+                                    Text(countdown)
+                                        .font(.caption.weight(.semibold))
+                                }
                                 Text(stop.departureTime ?? stop.arrivalTime ?? "—")
                                     .monospacedDigit()
                                 if let arrival = publishedDistinctArrival(stop.arrivalTime, stop.departureTime) {

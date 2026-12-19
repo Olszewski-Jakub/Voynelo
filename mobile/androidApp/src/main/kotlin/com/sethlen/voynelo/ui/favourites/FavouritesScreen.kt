@@ -62,6 +62,8 @@ import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: a
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
@@ -396,7 +398,7 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
             val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() }
             val routeLabel = if (headsign == null) route else "$route · $headsign"
-            val time =
+            val clock =
                 departureBoardTimeLabel(
                     departureTime = next.departureTime,
                     scheduledDepartureTime = next.scheduledDepartureTime,
@@ -404,6 +406,17 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
                     freshness = next.freshness,
                     copy = scheduleCopy(),
                 )
+            val countdown =
+                departureCountdownLabel(
+                    departureCountdownMinutes(
+                        freshness = next.freshness,
+                        plannedDepartureAt = next.plannedDepartureAt,
+                        estimatedDepartureAt = next.estimatedDepartureAt,
+                        nowEpochMs = System.currentTimeMillis(),
+                    ),
+                    scheduleCopy(),
+                )
+            val time = if (countdown == null) clock else "$countdown · $clock"
             stringResource(R.string.favourite_next_departure, routeLabel, time, next.freshness)
         }
     board.next?.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
@@ -613,7 +626,7 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
             stringResource(R.string.nearby_no_remaining)
         } else {
             val headsign = next.headsign?.takeIf { it.isNotBlank() } ?: next.stopHeadsign?.takeIf { it.isNotBlank() } ?: next.routeShortName ?: next.routeId.substringAfterLast('/')
-            val time =
+            val clock =
                 departureBoardTimeLabel(
                     departureTime = next.departureTime,
                     scheduledDepartureTime = next.scheduledDepartureTime,
@@ -621,6 +634,17 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
                     freshness = next.freshness,
                     copy = scheduleCopy(),
                 )
+            val countdown =
+                departureCountdownLabel(
+                    departureCountdownMinutes(
+                        freshness = next.freshness,
+                        plannedDepartureAt = next.plannedDepartureAt,
+                        estimatedDepartureAt = next.estimatedDepartureAt,
+                        nowEpochMs = System.currentTimeMillis(),
+                    ),
+                    scheduleCopy(),
+                )
+            val time = if (countdown == null) clock else "$countdown · $clock"
             stringResource(R.string.favourite_next_departure, headsign, time, next.freshness)
         }
     board.next?.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->

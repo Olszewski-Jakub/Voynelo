@@ -387,7 +387,7 @@ struct FavouritesScreen: View {
             if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
                 RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
             }
-            Text(L10n.format("favourite_next_departure", headsign, departureBoardTimeLabel(next), next.freshness))
+            Text(L10n.format("favourite_next_departure", headsign, favouriteDepartureTimeLabel(next), next.freshness))
                 .font(.caption)
             if let longName = publishedRouteLongName(next.routeLongName) {
                 Text(longName)
@@ -569,7 +569,7 @@ struct FavouritesScreen: View {
             if let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
                 RouteBadge(label: shortName, color: next.color, textColor: next.textColor)
             }
-            Text(L10n.format("favourite_next_departure", routeLabel, departureBoardTimeLabel(next), next.freshness))
+            Text(L10n.format("favourite_next_departure", routeLabel, favouriteDepartureTimeLabel(next), next.freshness))
                 .font(.caption)
             if let longName = publishedRouteLongName(next.routeLongName) {
                 Text(longName)

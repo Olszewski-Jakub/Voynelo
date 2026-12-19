@@ -53,6 +53,8 @@ import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.publishedAgencyLang // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureCountdownMinutes // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
@@ -458,6 +460,22 @@ private fun TripDetailContent(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                if (!cancelled) {
+                    departureCountdownLabel(
+                        departureCountdownMinutes(
+                            freshness = stop.freshness ?: trip.freshness,
+                            plannedDepartureAt = stop.plannedDepartureAt ?: stop.plannedArrivalAt,
+                            estimatedDepartureAt = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt,
+                            nowEpochMs = System.currentTimeMillis(),
+                        ),
+                        scheduleCopy(),
+                    )?.let { countdown ->
+                        Text(
+                            countdown,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
                 publishedDistinctArrival(stop.arrivalTime, stop.departureTime)?.let { arrival ->
                     Text(
                         stringResource(R.string.arrival_differs, arrival),

@@ -903,6 +903,22 @@ private fun RouteDirectionBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (stop.freshness != "CANCELLED") {
+            departureCountdownLabel(
+                departureCountdownMinutes(
+                    freshness = stop.freshness ?: "SCHEDULED",
+                    plannedDepartureAt = stop.plannedDepartureAt ?: stop.plannedArrivalAt,
+                    estimatedDepartureAt = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt,
+                    nowEpochMs = System.currentTimeMillis(),
+                ),
+                scheduleCopy(),
+            )?.let { countdown ->
+                Text(
+                    countdown,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
         stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
             Text(
                 stringResource(R.string.timezone_value, zone),

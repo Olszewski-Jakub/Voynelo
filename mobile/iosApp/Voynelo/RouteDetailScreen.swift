@@ -507,6 +507,10 @@ struct RouteDetailScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                if let countdown = departureCountdownLabel(stop) {
+                                    Text(countdown)
+                                        .font(.caption.weight(.semibold))
+                                }
                                 if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
                                     Text(L10n.format("timezone_value", timeZone))
                                         .font(.caption)

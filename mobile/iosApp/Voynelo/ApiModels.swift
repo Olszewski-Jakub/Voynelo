@@ -194,6 +194,46 @@ func departureCountdownLabel(_ row: ScheduledDeparture, now: Date = Date()) -> S
     return L10n.format("nearby_in_minutes", minutes)
 }
 
+func departureCountdownLabel(_ stop: TripStopTime, tripFreshness: String, now: Date = Date()) -> String? {
+    if stop.freshness?.uppercased() == "CANCELLED" || tripFreshness.uppercased() == "CANCELLED" {
+        return nil
+    }
+    let estimated = (stop.estimatedDepartureAt ?? stop.estimatedArrivalAt)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let planned = (stop.plannedDepartureAt ?? stop.plannedArrivalAt)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let raw = [estimated, planned].compactMap { $0 }.first { !$0.isEmpty }
+    guard let raw, let instant = parsePublishedInstant(raw) else { return nil }
+    let delta = instant.timeIntervalSince(now)
+    if delta < 0 { return nil }
+    let minutes = Int(delta / 60)
+    if minutes > 90 { return nil }
+    if minutes == 0 { return L10n.t("nearby_due") }
+    if minutes == 1 { return L10n.t("nearby_in_one_min") }
+    return L10n.format("nearby_in_minutes", minutes)
+}
+
+func departureCountdownLabel(_ stop: RouteStopCall, now: Date = Date()) -> String? {
+    if stop.freshness?.uppercased() == "CANCELLED" {
+        return nil
+    }
+    let estimated = (stop.estimatedDepartureAt ?? stop.estimatedArrivalAt)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let planned = (stop.plannedDepartureAt ?? stop.plannedArrivalAt)?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let raw = [estimated, planned].compactMap { $0 }.first { !$0.isEmpty }
+    guard let raw, let instant = parsePublishedInstant(raw) else { return nil }
+    let delta = instant.timeIntervalSince(now)
+    if delta < 0 { return nil }
+    let minutes = Int(delta / 60)
+    if minutes > 90 { return nil }
+    if minutes == 0 { return L10n.t("nearby_due") }
+    if minutes == 1 { return L10n.t("nearby_in_one_min") }
+    return L10n.format("nearby_in_minutes", minutes)
+}
+
+func favouriteDepartureTimeLabel(_ next: ScheduledDeparture) -> String {
+    let clock = departureBoardTimeLabel(next)
+    guard let countdown = departureCountdownLabel(next) else { return clock }
+    return "\(countdown) · \(clock)"
+}
+
 func parsePublishedInstant(_ raw: String) -> Date? {
     let formatter = ISO8601DateFormatter()
     formatter.formatOptions = [.withInternetDateTime]
