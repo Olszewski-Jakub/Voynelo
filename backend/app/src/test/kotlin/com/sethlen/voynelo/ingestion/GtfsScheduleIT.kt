@@ -107,6 +107,14 @@ class GtfsScheduleIT {
                 assertThat(next.path("agencyName").asText(null)).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
                 assertThat(next.path("agencyUrl").asText(null)).isEqualTo("https://example.invalid/aurora")
                 assertThat(next.path("agencyLang").asText(null)).isEqualTo("en")
+                assertThat(next.path("serviceStartDate").asText(null)).isEqualTo("2026-01-01")
+                assertThat(next.path("serviceEndDate").asText(null)).isEqualTo("2026-12-31")
+                assertThat(next.path("serviceDays").isArray).isTrue()
+                assertThat(next.path("serviceDays").size()).isGreaterThan(0)
+                if (next.path("tripId").asText("").endsWith("aurora:bus1:owl:out")) {
+                    assertThat(next.path("serviceDays").map { it.asText() })
+                        .containsExactly("monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
+                }
             }
         }
     }
@@ -633,7 +641,10 @@ class GtfsScheduleIT {
         assertThat(dstBridge.departures.map { it.tripId }.none { it.contains(":sa:") }).isTrue()
         assertThat(dstBridge.departures.any { it.tripId.endsWith("aurora:bus1:dst:out") }).isTrue()
         assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:dst:out") }.serviceException).isEqualTo(1)
+        assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:dst:out") }.serviceDays).isNull()
         assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:owl:out") }.serviceException).isNull()
+        assertThat(dstBridge.departures.first { it.tripId.endsWith("aurora:bus1:owl:out") }.serviceDays)
+            .containsExactly("monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
 
         val saturdayFirst =
             scheduleQueryService.stopDepartures(
@@ -674,6 +685,10 @@ class GtfsScheduleIT {
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.departures[0].agencyLang") { value("en") }
+                jsonPath("$.departures[0].serviceDays[0]") { value("monday") }
+                jsonPath("$.departures[0].serviceDays.length()") { value(6) }
+                jsonPath("$.departures[0].serviceStartDate") { value("2026-01-01") }
+                jsonPath("$.departures[0].serviceEndDate") { value("2026-12-31") }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-OWL") }
                 jsonPath("$.departures[0].blockId") { value("SYN-BLOCK-B1") }
                 jsonPath("$.departures[0].timepoint") { value(1) }

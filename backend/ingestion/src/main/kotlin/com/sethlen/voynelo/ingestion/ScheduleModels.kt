@@ -93,6 +93,10 @@ data class NearbyNextDeparture(
     val bikesAllowed: Int? = null,
     /** Published GTFS calendar_dates exception 1 or 2 for this service date. Missing stays null. */
     val serviceException: Int? = null,
+    /** Published calendar weekdays. A missing calendar row stays null. */
+    val serviceDays: List<String>? = null,
+    val serviceStartDate: String? = null,
+    val serviceEndDate: String? = null,
     /** Published GTFS arrival time at the boarded stop. Blank stays null. */
     val arrivalTime: String? = null,
     val arrivalTimeSeconds: Int? = null,
@@ -533,6 +537,12 @@ data class ScheduledDeparture(
     val translatedStopName: String? = null,
     /** Published GTFS calendar_dates exception 1 or 2 for this row's service date. Missing stays null. */
     val serviceException: Int? = null,
+    /** Published calendar weekdays for this trip's service. A missing calendar row stays null. */
+    val serviceDays: List<String>? = null,
+    /** Published calendar start date as ISO. Null when the snapshot has no calendar row. */
+    val serviceStartDate: String? = null,
+    /** Published calendar end date as ISO. Null when the snapshot has no calendar row. */
+    val serviceEndDate: String? = null,
 )
 
 data class RouteDeparturesResponse(

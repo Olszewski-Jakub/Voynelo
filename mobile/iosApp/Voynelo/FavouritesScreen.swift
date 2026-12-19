@@ -367,6 +367,16 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let label = publishedServiceDaysLabel(next.serviceDays) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let label = publishedServiceDatesLabel(next.serviceStartDate, next.serviceEndDate) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let arrival = publishedDistinctArrival(next.arrivalTime, next.departureTime) {
                 Text(L10n.format("arrival_differs", arrival))
                     .font(.caption)
@@ -520,6 +530,16 @@ struct FavouritesScreen: View {
                     .foregroundStyle(.secondary)
             }
             if let label = publishedServiceExceptionLabel(next.serviceException) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let label = publishedServiceDaysLabel(next.serviceDays) {
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let label = publishedServiceDatesLabel(next.serviceStartDate, next.serviceEndDate) {
                 Text(label)
                     .font(.caption)
                     .foregroundStyle(.secondary)

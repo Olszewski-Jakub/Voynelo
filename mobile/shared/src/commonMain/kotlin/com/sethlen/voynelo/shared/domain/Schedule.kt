@@ -63,6 +63,9 @@ data class NearbyNextDeparture(
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
     val serviceException: Int? = null,
+    val serviceDays: List<String>? = null,
+    val serviceStartDate: String? = null,
+    val serviceEndDate: String? = null,
     val arrivalTime: String? = null,
     val arrivalTimeSeconds: Int? = null,
 )
@@ -726,6 +729,9 @@ data class ScheduledDeparture(
     val bikesAllowed: Int? = null,
     val translatedStopName: String? = null,
     val serviceException: Int? = null,
+    val serviceDays: List<String>? = null,
+    val serviceStartDate: String? = null,
+    val serviceEndDate: String? = null,
 )
 
 @Serializable

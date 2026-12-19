@@ -470,6 +470,16 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let label = publishedServiceDaysLabel(stop.nextDeparture?.serviceDays) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let label = publishedServiceDatesLabel(stop.nextDeparture?.serviceStartDate, stop.nextDeparture?.serviceEndDate) {
+                        Text(label)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let arrival = publishedDistinctArrival(stop.nextDeparture?.arrivalTime, stop.nextDeparture?.departureTime) {
                         Text(L10n.format("arrival_differs", arrival))
                             .font(.caption)
@@ -624,6 +634,16 @@ struct NearbyStopsScreen: View {
                                 .foregroundStyle(.secondary)
                         }
                         if let label = publishedServiceExceptionLabel(stop.nextDeparture?.serviceException) {
+                            Text(label)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let label = publishedServiceDaysLabel(stop.nextDeparture?.serviceDays) {
+                            Text(label)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let label = publishedServiceDatesLabel(stop.nextDeparture?.serviceStartDate, stop.nextDeparture?.serviceEndDate) {
                             Text(label)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)

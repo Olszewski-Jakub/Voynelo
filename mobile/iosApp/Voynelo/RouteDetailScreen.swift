@@ -251,6 +251,16 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let label = publishedServiceDaysLabel(row.serviceDays) {
+                                Text(label)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if let label = publishedServiceDatesLabel(row.serviceStartDate, row.serviceEndDate) {
+                                Text(label)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let label = publishedBikesLabel(row.bikesAllowed) {
                                 Text(label)
                                     .font(.caption)

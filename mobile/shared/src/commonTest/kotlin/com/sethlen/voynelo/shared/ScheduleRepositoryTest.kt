@@ -748,6 +748,9 @@ class ScheduleRepositoryTest {
             assertEquals("https://example.invalid/aurora", fetch.data.departures.first().agencyUrl)
             assertEquals("en", fetch.data.departures.first().agencyLang)
             assertEquals("en", publishedAgencyLang(fetch.data.departures.first().agencyLang))
+            assertEquals(listOf("monday", "tuesday", "wednesday", "thursday", "friday", "saturday"), fetch.data.departures.first().serviceDays)
+            assertEquals("Monday, Tuesday, Wednesday, Thursday, Friday, Saturday", publishedServiceDayNames(fetch.data.departures.first().serviceDays))
+            assertEquals("2026-01-01" to "2026-12-31", publishedServiceDates(fetch.data.departures.first().serviceStartDate, fetch.data.departures.first().serviceEndDate))
             assertEquals("SYN-OWL", fetch.data.departures.first().tripShortName)
             assertEquals("SYN-BLOCK-B1", fetch.data.departures.first().blockId)
             assertEquals(1, fetch.data.departures.first().timepoint)
@@ -1560,6 +1563,9 @@ class ScheduleRepositoryTest {
                   "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
                   "agencyUrl": "https://example.invalid/aurora",
                   "agencyLang": "en",
+                  "serviceDays": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
+                  "serviceStartDate": "2026-01-01",
+                  "serviceEndDate": "2026-12-31",
                   "tripShortName": "SYN-OWL",
                   "blockId": "SYN-BLOCK-B1",
                   "timepoint": 1,

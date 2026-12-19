@@ -250,6 +250,16 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if let label = publishedServiceDaysLabel(row.serviceDays) {
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let label = publishedServiceDatesLabel(row.serviceStartDate, row.serviceEndDate) {
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let pickup = publishedPickupLabel(row.pickupType) {
                     Text(pickup)
                         .font(.caption)

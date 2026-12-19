@@ -49,6 +49,8 @@ import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
@@ -492,6 +494,20 @@ private fun DepartureRow(
             publishedServiceExceptionLabel(departure.serviceException, scheduleCopy())?.let { label ->
                 Text(
                     label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedServiceDayNames(departure.serviceDays)?.let { names ->
+                Text(
+                    stringResource(R.string.service_days, names),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedServiceDates(departure.serviceStartDate, departure.serviceEndDate)?.let { dates ->
+                Text(
+                    stringResource(R.string.service_dates, dates.first, dates.second),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -456,6 +456,20 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedServiceDayNames(departure.serviceDays)?.let { names ->
+            Text(
+                stringResource(R.string.service_days, names),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedServiceDates(departure.serviceStartDate, departure.serviceEndDate)?.let { dates ->
+            Text(
+                stringResource(R.string.service_dates, dates.first, dates.second),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedPickupLabel(departure.pickupType, scheduleCopy())?.let { pickup ->
             Text(
                 pickup,

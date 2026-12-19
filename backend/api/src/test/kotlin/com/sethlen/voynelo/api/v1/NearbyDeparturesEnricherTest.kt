@@ -60,6 +60,9 @@ class NearbyDeparturesEnricherTest {
                             directionId = 0,
                             wheelchairAccessible = 1,
                             bikesAllowed = 1,
+                            serviceDays = listOf("monday", "tuesday", "wednesday", "thursday", "friday", "saturday"),
+                            serviceStartDate = "2026-01-01",
+                            serviceEndDate = "2026-12-31",
                         ),
                     ),
             )
@@ -87,6 +90,9 @@ class NearbyDeparturesEnricherTest {
         assertThat(next.bikesAllowed).isEqualTo(1)
         assertThat(next.dropOffType).isEqualTo(0)
         assertThat(next.directionId).isEqualTo(0)
+        assertThat(next.serviceDays).containsExactly("monday", "tuesday", "wednesday", "thursday", "friday", "saturday")
+        assertThat(next.serviceStartDate).isEqualTo("2026-01-01")
+        assertThat(next.serviceEndDate).isEqualTo("2026-12-31")
         assertThat(next.stopHeadsign).isNull()
     }
 

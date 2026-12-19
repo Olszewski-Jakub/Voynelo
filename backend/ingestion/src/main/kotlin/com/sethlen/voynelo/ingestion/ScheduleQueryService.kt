@@ -529,7 +529,7 @@ class ScheduleQueryService(
             serviceDate = date,
             timeZone = zone.id,
             freshness = "SCHEDULED",
-            departures = departures,
+            departures = withPublishedCalendar(route.snapshotId, departures),
         ).withDepartureInstants()
     }
 
@@ -1014,7 +1014,7 @@ class ScheduleQueryService(
             serviceDate = date,
             timeZone = stop.timeZone,
             freshness = "SCHEDULED",
-            departures = departures,
+            departures = withPublishedCalendar(stop.snapshotId, departures),
             platformCode = stop.platformCode,
             stopCode = stop.stopCode,
             translatedStopName = stop.translatedStopName,
@@ -1476,6 +1476,22 @@ class ScheduleQueryService(
     private fun publishedAccessFlag(raw: Any?): Int? {
         val value = (raw as? Number)?.toInt() ?: return null
         return value.takeIf { it == 1 || it == 2 }
+    }
+
+    /** Attach stored calendar weekdays and dates. A missing calendar row stays null. */
+    private fun withPublishedCalendar(
+        snapshotId: UUID,
+        departures: List<ScheduledDeparture>,
+    ): List<ScheduledDeparture> {
+        val calendars = mutableMapOf<String, PublishedServiceCalendar?>()
+        return departures.map { row ->
+            val calendar = calendars.getOrPut(row.serviceId) { publishedCalendar(snapshotId, row.serviceId) }
+            row.copy(
+                serviceDays = calendar?.days,
+                serviceStartDate = calendar?.startDate,
+                serviceEndDate = calendar?.endDate,
+            )
+        }
     }
 
     private fun publishedCalendar(
