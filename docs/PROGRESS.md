@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — planner can pick published stops or a one-shot device origin <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — planner shows matching service alerts on itineraries <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Planner disruptions:** Plan results load the relevant service-alerts feed and show alerts whose route or stop local GTFS ids match the itinerary or the selected stops. Journey legs now include OTP graph `routeId` / `fromStopId` / `toStopId` when OTP returns them. An unloaded Ireland alerts feed is shown as unavailable, not as all-clear. Default plans still use labelled Aurora demo alerts.
 - **Planner endpoints:** Android and iOS Plan screens keep the labelled demo pins, can search published stops for origin and destination, and can use a one-shot device location as origin. Stops without coordinates cannot be selected. Permission is requested only after the user taps location; denial keeps the selected stop or demo pin. The fix is not stored as travel history. Default search still returns Aurora stops on this stack. A stop outside the loaded Aurora graph returns `NO_ROUTE`.
 - **Planner time controls:** Android and iOS Plan screens offer leave now, depart at, arrive by, and swap. The API returns OTP start/end times, transfer counts, and leg route short names when OTP provides them. Missing times stay null. Demo pins stay labelled, not GPS. This remains Aurora demo routing.
 - **Local journey planning:** `make stack` builds the synthetic Aurora OTP graph if missing, starts Compose profile `otp` on loopback `:8081`, and enables the API adapter. `POST /v1/journeys/plan` returns real OTP itineraries or `NO_ROUTE`. The OTP client stays on HTTP/1.1 because OTP 2.10 times out on Java's default h2c upgrade. This is demo routing, not an Ireland graph. Live NTA polling stays off. `make dev` still starts PostGIS only.
@@ -111,6 +112,14 @@ Updated: 19 December 2026 (Europe/Dublin) — planner can pick published stops o
 | `gitleaks detect --no-git` | PASS — no leaks |
 | iOS `xcodebuild` (planner endpoints) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (planner endpoints) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `:routing:test` OTP leg ids | PASS — GraphQL parse maps route and stop gtfsIds |
+| `JourneyDisruptionMatchTest` + `JourneyRepositoryTest` | PASS — canonical alert ids match OTP graph ids; missing ids do not invent a match |
+| `:androidApp:assembleDebug` (planner disruptions) | PASS |
+| Compose plan + Aurora alerts | PASS — BUS B1 leg returned `aurora:aurora:bus1` / harbour stop ids; harbour-works alert matched; walk-only matched via selected demo stop ids; `ie.nta` alerts stayed `UNKNOWN` with no feed loaded |
+| `scripts/check-ios-pbxproj.sh` (planner disruptions) | PASS — 28 Swift sources |
+| iOS `xcodebuild` (planner disruptions) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (planner disruptions) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers

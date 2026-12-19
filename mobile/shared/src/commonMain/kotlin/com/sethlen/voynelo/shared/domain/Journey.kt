@@ -44,4 +44,7 @@ data class JourneyLeg(
     val routeShortName: String? = null,
     val startTime: String? = null,
     val endTime: String? = null,
+    val routeId: String? = null,
+    val fromStopId: String? = null,
+    val toStopId: String? = null,
 )

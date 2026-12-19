@@ -97,6 +97,9 @@ class JourneyController(
             routeShortName = routeShortName,
             startTime = startTime,
             endTime = endTime,
+            routeId = routeId,
+            fromStopId = fromStopId,
+            toStopId = toStopId,
         )
 }
 
@@ -143,4 +146,7 @@ data class JourneyLegHttp(
     val routeShortName: String? = null,
     val startTime: String? = null,
     val endTime: String? = null,
+    val routeId: String? = null,
+    val fromStopId: String? = null,
+    val toStopId: String? = null,
 )

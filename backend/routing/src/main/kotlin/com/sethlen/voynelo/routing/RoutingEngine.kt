@@ -45,6 +45,10 @@ data class JourneyLeg(
     val routeShortName: String? = null,
     val startTime: String? = null,
     val endTime: String? = null,
+    /** OTP graph gtfsId when OTP returns a route. Not rewritten into a canonical id. */
+    val routeId: String? = null,
+    val fromStopId: String? = null,
+    val toStopId: String? = null,
 )
 
 data class RoutingEngineHealth(

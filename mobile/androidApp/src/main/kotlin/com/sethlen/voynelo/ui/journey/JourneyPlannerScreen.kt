@@ -54,6 +54,7 @@ fun JourneyPlannerScreen(
     val state by viewModel.state.collectAsState()
     val form by viewModel.form.collectAsState()
     val search by viewModel.search.collectAsState()
+    val disruptions by viewModel.disruptions.collectAsState()
     var picking by remember { mutableStateOf<EndpointTarget?>(null) }
     var stopQuery by remember { mutableStateOf("") }
     val (location, requestLocation) =
@@ -179,7 +180,11 @@ fun JourneyPlannerScreen(
                         )
                     }
                 is JourneyUiState.Result ->
-                    JourneyResult(ui, modifier = Modifier.padding(top = 16.dp))
+                    JourneyResult(
+                        ui,
+                        disruptions = disruptions,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
             }
         }
     }
@@ -258,6 +263,7 @@ private enum class EndpointTarget { FROM, TO }
 @Composable
 private fun JourneyResult(
     ui: JourneyUiState.Result,
+    disruptions: PlannerDisruptionState,
     modifier: Modifier = Modifier,
 ) {
     when (ui.response.status) {
@@ -286,6 +292,7 @@ private fun JourneyResult(
                     modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    DisruptionBlock(disruptions)
                     ui.response.itineraries.forEachIndexed { index, itinerary ->
                         ItineraryCard(index + 1, itinerary)
                     }
@@ -298,6 +305,45 @@ private fun JourneyResult(
                 onRetry = null,
                 modifier = modifier,
             )
+    }
+}
+
+@Composable
+private fun DisruptionBlock(disruptions: PlannerDisruptionState) {
+    when (disruptions) {
+        PlannerDisruptionState.Idle -> Unit
+        PlannerDisruptionState.Loading ->
+            Text("Loading disruptions…", style = MaterialTheme.typography.bodySmall)
+        is PlannerDisruptionState.Unavailable ->
+            Text(disruptions.message, style = MaterialTheme.typography.bodySmall)
+        is PlannerDisruptionState.Ready ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Disruptions", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "${disruptions.feedNote} Freshness ${disruptions.freshness}.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (disruptions.matched.isEmpty()) {
+                    Text(
+                        if (disruptions.loadedCount == 0) {
+                            "The loaded feed has no structured alerts. Absence is not claimed as all-clear."
+                        } else {
+                            "No loaded alerts matched this itinerary. Absence is not claimed as all-clear."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                } else {
+                    disruptions.matched.forEach { alert ->
+                        Text(
+                            alert.headerText ?: alert.entityId,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        alert.effect?.let {
+                            Text("Effect $it", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
     }
 }
 

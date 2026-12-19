@@ -2,15 +2,20 @@ package com.sethlen.voynelo.ui.journey // pragma: allowlist secret
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sethlen.voynelo.data.DemoRealtimeFeeds // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetServiceAlertsUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.JourneyDisruptionMatch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyPlanRequest // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyPlanResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.PlanJourneyUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RealtimeFeedProbe // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -51,7 +56,24 @@ data class PlannerEndpoint(
     val lat: Double,
     val lon: Double,
     val note: String,
+    val stopId: String? = null,
+    val providerId: String? = null,
 )
+
+sealed interface PlannerDisruptionState {
+    data object Idle : PlannerDisruptionState
+
+    data object Loading : PlannerDisruptionState
+
+    data class Unavailable(val message: String) : PlannerDisruptionState
+
+    data class Ready(
+        val feedNote: String,
+        val freshness: String,
+        val matched: List<ServiceAlert>,
+        val loadedCount: Int,
+    ) : PlannerDisruptionState
+}
 
 data class JourneyPlannerForm(
     val fromPin: PlannerEndpoint = DemoPins.CollegeGreen.toEndpoint(),
@@ -76,6 +98,7 @@ sealed interface PlannerSearchState {
 class JourneyPlannerViewModel(
     private val planJourney: PlanJourneyUseCase,
     private val searchSchedule: SearchScheduleUseCase,
+    private val getServiceAlerts: GetServiceAlertsUseCase,
 ) : ViewModel() {
     private val _form = MutableStateFlow(JourneyPlannerForm())
     val form: StateFlow<JourneyPlannerForm> = _form.asStateFlow()
@@ -87,21 +110,27 @@ class JourneyPlannerViewModel(
     val search: StateFlow<PlannerSearchState> = _search.asStateFlow()
     private var searchJob: Job? = null
 
+    private val _disruptions = MutableStateFlow<PlannerDisruptionState>(PlannerDisruptionState.Idle)
+    val disruptions: StateFlow<PlannerDisruptionState> = _disruptions.asStateFlow()
+
     fun swapEnds() {
         _form.update { current ->
             current.copy(fromPin = current.toPin, toPin = current.fromPin, clockError = null)
         }
         _state.value = JourneyUiState.Idle
+        _disruptions.value = PlannerDisruptionState.Idle
     }
 
     fun setFrom(endpoint: PlannerEndpoint) {
         _form.update { it.copy(fromPin = endpoint, clockError = null) }
         _state.value = JourneyUiState.Idle
+        _disruptions.value = PlannerDisruptionState.Idle
     }
 
     fun setTo(endpoint: PlannerEndpoint) {
         _form.update { it.copy(toPin = endpoint, clockError = null) }
         _state.value = JourneyUiState.Idle
+        _disruptions.value = PlannerDisruptionState.Idle
     }
 
     fun searchStops(query: String) {
@@ -162,8 +191,14 @@ class JourneyPlannerViewModel(
             }
         viewModelScope.launch {
             _state.value = JourneyUiState.Loading
+            _disruptions.value = PlannerDisruptionState.Idle
             planJourney(request).fold(
-                onSuccess = { _state.value = JourneyUiState.Result(it) },
+                onSuccess = { response ->
+                    _state.value = JourneyUiState.Result(response)
+                    if (response.status == "ITINERARIES") {
+                        loadDisruptions(response)
+                    }
+                },
                 onFailure = { throwable ->
                     val error =
                         (throwable as? RepositoryException)?.error
@@ -175,6 +210,68 @@ class JourneyPlannerViewModel(
                         )
                 },
             )
+        }
+    }
+
+    private suspend fun loadDisruptions(response: JourneyPlanResponse) {
+        _disruptions.value = PlannerDisruptionState.Loading
+        val feed = alertsFeed()
+        getServiceAlerts(feed.providerId, feed.feedId).fold(
+            onSuccess = { alerts ->
+                if (RealtimeFeedProbe.isUnloaded(alerts)) {
+                    _disruptions.value =
+                        PlannerDisruptionState.Unavailable(
+                            "No service-alerts feed is loaded for ${feed.providerId}. " +
+                                "This is not an all-clear.",
+                        )
+                    return
+                }
+                val extraStops = listOfNotNull(_form.value.fromPin.stopId, _form.value.toPin.stopId)
+                val matched =
+                    response.itineraries.flatMap { itinerary ->
+                        JourneyDisruptionMatch.matchingAlerts(alerts.alerts, itinerary.legs, extraStops)
+                    }.distinctBy { it.entityId }
+                _disruptions.value =
+                    PlannerDisruptionState.Ready(
+                        feedNote = feed.note,
+                        freshness = alerts.freshness,
+                        matched = matched,
+                        loadedCount = alerts.alerts.size,
+                    )
+            },
+            onFailure = { throwable ->
+                val message =
+                    (throwable as? RepositoryException)?.error?.let { error ->
+                        when (error) {
+                            is AppError.Network -> error.message
+                            is AppError.Offline -> error.message
+                            is AppError.Http -> "HTTP ${error.status}"
+                            is AppError.Serialization -> error.message
+                            is AppError.NotFound -> error.message
+                            is AppError.Unknown -> error.message
+                        }
+                    } ?: (throwable.message ?: "Could not load disruptions")
+                _disruptions.value = PlannerDisruptionState.Unavailable(message)
+            },
+        )
+    }
+
+    private fun alertsFeed(): DemoRealtimeFeeds.FeedRef {
+        val providers =
+            listOfNotNull(_form.value.fromPin.providerId, _form.value.toPin.providerId).distinct()
+        val operators = providers.filterNot(ScheduleHonesty::looksSyntheticProvider)
+        val operatorId = operators.singleOrNull()
+        return if (operatorId != null) {
+            DemoRealtimeFeeds.FeedRef(
+                providerId = operatorId,
+                feedId = "service-alerts",
+                label = "$operatorId service alerts",
+                note =
+                    "Alerts requested for $operatorId. " +
+                        "An unloaded feed is shown as unavailable, not as all-clear.",
+            )
+        } else {
+            DemoRealtimeFeeds.alerts
         }
     }
 }
@@ -211,7 +308,14 @@ internal fun dublinInstant(
 }
 
 internal fun DemoPins.Pin.toEndpoint(): PlannerEndpoint =
-    PlannerEndpoint(label = label, lat = lat, lon = lon, note = note)
+    PlannerEndpoint(
+        label = label,
+        lat = lat,
+        lon = lon,
+        note = note,
+        stopId = stopId,
+        providerId = providerId,
+    )
 
 internal fun SearchStopHit.toEndpoint(): PlannerEndpoint? {
     val stopLat = lat ?: return null
@@ -224,6 +328,8 @@ internal fun SearchStopHit.toEndpoint(): PlannerEndpoint? {
         lat = stopLat,
         lon = stopLon,
         note = "Stop coordinates from the published schedule. $source",
+        stopId = id,
+        providerId = providerId,
     )
 }
 

@@ -126,6 +126,9 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     let routeShortName: String?
     let startTime: String?
     let endTime: String?
+    let routeId: String?
+    let fromStopId: String?
+    let toStopId: String?
 
     var id: String { "\(mode)-\(routeShortName ?? "")-\(fromName ?? "")-\(toName ?? "")-\(startTime ?? "")-\(durationSeconds)" }
 }

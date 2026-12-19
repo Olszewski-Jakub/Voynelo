@@ -26,6 +26,7 @@ to Voynelo’s native shells without copying competitor branding. <!-- pragma: a
   Material arrow icons; Vehicles copy points at Nearby Google Maps (no MapLibre leftover). <!-- pragma: allowlist secret -->
 - Nearby/search origin copy uses a fixed demo pin (not GPS). After results load, captions follow published provider ids. <!-- pragma: allowlist secret -->
 - Plan can keep the labelled demo pins, pick a published stop from search, or use a one-shot device origin. Stops without coordinates cannot be selected. The default OTP graph remains the Aurora demo.
+- Plan results show service alerts that match the itinerary route or stops. An unloaded alerts feed is labelled unavailable, not all-clear.
 
 ## Follow-ups <!-- pragma: allowlist secret -->
 

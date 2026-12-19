@@ -21,14 +21,18 @@ enum ApiEnvironment {
     static let demoOrigin = DemoCoordinate(
         lat: 53.34440,
         lon: -6.25970,
-        label: "College Green (demo origin)"
+        label: "College Green (demo origin)",
+        stopId: "xx-aurora.transit/schedules/aurora:college-green",
+        providerId: "xx-aurora.transit"
     )
 
     /// Harbour demo canvas for planner destination presets — not live GPS.
     static let demoDestination = DemoCoordinate(
         lat: 53.34750,
         lon: -6.25000,
-        label: "Harbour Terminal (demo pin)"
+        label: "Harbour Terminal (demo pin)",
+        stopId: "xx-aurora.transit/schedules/aurora:harbour",
+        providerId: "xx-aurora.transit"
     )
 
     static let demoBanner =
@@ -61,6 +65,35 @@ struct DemoCoordinate: Equatable {
     let lat: Double
     let lon: Double
     let label: String
+    var stopId: String? = nil
+    var providerId: String? = nil
+}
+
+enum JourneyDisruptionMatch {
+    static func localGtfsId(_ raw: String?) -> String? {
+        let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty else { return nil }
+        let afterSlash = trimmed.split(separator: "/").last.map(String.init) ?? trimmed
+        let local = afterSlash.split(separator: ":").last.map(String.init) ?? afterSlash
+        return local.isEmpty ? nil : local
+    }
+
+    static func matchingAlerts(
+        _ alerts: [ServiceAlert],
+        legs: [JourneyLeg],
+        extraStopIds: [String]
+    ) -> [ServiceAlert] {
+        let routeLocals = Set(legs.compactMap { localGtfsId($0.routeId) })
+        let stopLocals = Set(
+            (legs.flatMap { [$0.fromStopId, $0.toStopId] } + extraStopIds.map { Optional($0) })
+                .compactMap { localGtfsId($0) }
+        )
+        guard !routeLocals.isEmpty || !stopLocals.isEmpty else { return [] }
+        return alerts.filter { alert in
+            (alert.routeIds ?? []).contains { routeLocals.contains(localGtfsId($0) ?? "") } ||
+                (alert.stopIds ?? []).contains { stopLocals.contains(localGtfsId($0) ?? "") }
+        }
+    }
 }
 
 enum ScheduleHonesty {

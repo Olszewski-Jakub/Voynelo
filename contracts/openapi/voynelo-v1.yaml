@@ -178,7 +178,8 @@ paths:
           description: >
             ITINERARIES or NO_ROUTE. Itineraries include OTP start/end times,
             transfer count, and leg route short names when OTP returns them.
-            Missing times stay null; the API does not invent clocks.
+            Legs also include OTP graph route and stop gtfsIds when OTP returns them.
+            Those ids are not rewritten into canonical namespace ids. Missing ids stay null.
         "400":
           description: Invalid coordinates or conflicting departAt/arriveBy
         "503":

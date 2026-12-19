@@ -30,6 +30,7 @@ class OtpGtfsGraphQlTest {
         assertThat(query).contains("-6.25")
         assertThat(query).contains("date: \"2026-03-16\"")
         assertThat(query).contains("time: \"07:50:00\"")
+        assertThat(query).contains("stop { gtfsId }")
         assertThat(query).contains("arriveBy: false") // pragma: allowlist secret
         assertThat(query).doesNotContain("fabricate")
     }
@@ -53,8 +54,8 @@ class OtpGtfsGraphQlTest {
                           "startTime": 1797670800000,
                           "endTime": 1797670920000,
                           "duration": 120,
-                          "from": {"name": "Origin"},
-                          "to": {"name": "Aurora College Green"},
+                          "from": {"name": "Origin", "stop": null},
+                          "to": {"name": "Aurora College Green", "stop": {"gtfsId": "aurora:aurora:college-green"}},
                           "route": null
                         },
                         {
@@ -62,9 +63,9 @@ class OtpGtfsGraphQlTest {
                           "startTime": 1797670920000,
                           "endTime": 1797671700000,
                           "duration": 780,
-                          "from": {"name": "Aurora College Green"},
-                          "to": {"name": "Aurora Harbour Terminal"},
-                          "route": {"gtfsId": "aurora:bus1", "shortName": "B1"}
+                          "from": {"name": "Aurora College Green", "stop": {"gtfsId": "aurora:aurora:college-green"}},
+                          "to": {"name": "Aurora Harbour Terminal", "stop": {"gtfsId": "aurora:aurora:harbour"}},
+                          "route": {"gtfsId": "aurora:aurora:bus1", "shortName": "B1"}
                         }
                       ]
                     }
@@ -87,6 +88,10 @@ class OtpGtfsGraphQlTest {
         assertThat(itineraries[0].endTime).isEqualTo("2026-12-19T09:15:00Z")
         assertThat(itineraries[0].numberOfTransfers).isEqualTo(0)
         assertThat(itineraries[0].legs[1].routeShortName).isEqualTo("B1")
+        assertThat(itineraries[0].legs[1].routeId).isEqualTo("aurora:aurora:bus1")
+        assertThat(itineraries[0].legs[1].fromStopId).isEqualTo("aurora:aurora:college-green")
+        assertThat(itineraries[0].legs[1].toStopId).isEqualTo("aurora:aurora:harbour")
+        assertThat(itineraries[0].legs[0].fromStopId).isNull()
         assertThat(itineraries[0].legs[0].startTime).isEqualTo("2026-12-19T09:00:00Z")
         assertThat(itineraries[0].legs[1].endTime).isEqualTo("2026-12-19T09:15:00Z")
     }

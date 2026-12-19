@@ -93,6 +93,8 @@ struct JourneyPlannerScreen: View {
     @State private var when = JourneyPlannerScreen.defaultPlanDate()
     @State private var phase: LoadPhase<JourneyPlanResponse>? = nil
     @State private var picking: EndpointTarget?
+    @State private var disruptionNote: String?
+    @State private var matchedAlerts: [ServiceAlert] = []
     @StateObject private var location = LocationPermissionModel()
 
     var body: some View {
@@ -109,7 +111,13 @@ struct JourneyPlannerScreen: View {
                 PlannerStopPicker(title: target == .from ? "Choose origin stop" : "Choose destination stop") { stop in
                     guard let lat = stop.lat, let lon = stop.lon else { return }
                     let note = stopNote(stop)
-                    let place = DemoCoordinate(lat: lat, lon: lon, label: stop.name)
+                    let place = DemoCoordinate(
+                        lat: lat,
+                        lon: lon,
+                        label: stop.name,
+                        stopId: stop.id,
+                        providerId: stop.providerId
+                    )
                     if target == .from {
                         from = place
                         fromNote = note
@@ -126,6 +134,8 @@ struct JourneyPlannerScreen: View {
                 from = origin
                 fromNote = "One-shot device fix for this plan only. Not stored as travel history."
                 phase = nil
+                disruptionNote = nil
+                matchedAlerts = []
             }
         }
     }
@@ -249,6 +259,28 @@ struct JourneyPlannerScreen: View {
                 )
             } else {
                 List {
+                    Section("Disruptions") {
+                        if let disruptionNote {
+                            Text(disruptionNote)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if matchedAlerts.isEmpty, disruptionNote != nil, disruptionNote?.contains("Loading") != true {
+                            Text("Absence is not claimed as all-clear.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        ForEach(matchedAlerts) { alert in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(alert.headerText ?? alert.entityId)
+                                if let effect = alert.effect {
+                                    Text("Effect \(effect)")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
                     ForEach(Array(response.itineraries.enumerated()), id: \.offset) { index, itinerary in
                         Section(itineraryTitle(index: index, itinerary: itinerary)) {
                             if let window = clockWindow(start: itinerary.startTime, end: itinerary.endTime) {
@@ -351,6 +383,8 @@ struct JourneyPlannerScreen: View {
     @MainActor
     private func plan() async {
         phase = .loading
+        disruptionNote = nil
+        matchedAlerts = []
         let instant = planWhen == .leaveNow ? nil : ISO8601DateFormatter().string(from: when)
         do {
             let response = try await JourneyService.shared.plan(
@@ -362,6 +396,9 @@ struct JourneyPlannerScreen: View {
                 arriveBy: planWhen == .arriveBy ? instant : nil
             )
             phase = .content(response)
+            if response.status.uppercased() == "ITINERARIES" {
+                await loadDisruptions(response)
+            }
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)
         } catch {
@@ -372,6 +409,49 @@ struct JourneyPlannerScreen: View {
             } else {
                 phase = .error(message)
             }
+        }
+    }
+
+    @MainActor
+    private func loadDisruptions(_ response: JourneyPlanResponse) async {
+        disruptionNote = "Loading disruptions…"
+        let providers = [from.providerId, to.providerId].compactMap { $0 }
+        let operators = providers.filter { !ScheduleHonesty.looksSyntheticProvider($0) }
+        let providerId = operators.count == 1 ? operators[0] : ApiEnvironment.demoRealtimeProviderId
+        let feedNote =
+            operators.count == 1
+            ? "Alerts requested for \(providerId). An unloaded feed is shown as unavailable, not as all-clear."
+            : "Labelled Aurora demo alerts. The default Ireland provider has no configured service-alerts feed."
+        do {
+            let alerts = try await RealtimeService.shared.serviceAlerts(
+                providerId: providerId,
+                feedId: ApiEnvironment.demoAlertsFeedId
+            )
+            let unloaded =
+                alerts.freshness.uppercased() == "UNKNOWN" &&
+                (alerts.sourceTimestamp == nil || alerts.sourceTimestamp?.isEmpty == true) &&
+                (alerts.notes ?? []).contains { $0.hasPrefix("No GTFS-RT") }
+            if unloaded {
+                disruptionNote = "No service-alerts feed is loaded for \(providerId). This is not an all-clear."
+                matchedAlerts = []
+                return
+            }
+            let extraStops = [from.stopId, to.stopId].compactMap { $0 }
+            var seen = Set<String>()
+            matchedAlerts = response.itineraries.flatMap { itinerary in
+                JourneyDisruptionMatch.matchingAlerts(alerts.alerts, legs: itinerary.legs, extraStopIds: extraStops)
+            }.filter { seen.insert($0.entityId).inserted }
+            if matchedAlerts.isEmpty {
+                disruptionNote =
+                    alerts.alerts.isEmpty
+                    ? "\(feedNote) Freshness \(alerts.freshness). The loaded feed has no structured alerts."
+                    : "\(feedNote) Freshness \(alerts.freshness). No loaded alerts matched this itinerary."
+            } else {
+                disruptionNote = "\(feedNote) Freshness \(alerts.freshness)."
+            }
+        } catch {
+            disruptionNote = error.localizedDescription
+            matchedAlerts = []
         }
     }
 

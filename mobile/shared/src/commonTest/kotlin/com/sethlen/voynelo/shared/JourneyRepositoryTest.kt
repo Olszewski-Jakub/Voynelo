@@ -56,6 +56,8 @@ class JourneyRepositoryTest {
             assertEquals("BUS", response.itineraries[0].legs[1].mode)
             assertEquals(600L, response.itineraries[0].durationSeconds)
             assertEquals("B1", response.itineraries[0].legs[1].routeShortName)
+            assertEquals("aurora:aurora:bus1", response.itineraries[0].legs[1].routeId)
+            assertEquals("aurora:aurora:harbour", response.itineraries[0].legs[1].toStopId)
             assertEquals("2026-12-19T09:00:00Z", response.itineraries[0].startTime)
             assertEquals(0, response.itineraries[0].numberOfTransfers)
         }
@@ -130,7 +132,7 @@ class JourneyRepositoryTest {
                   "numberOfTransfers":0,
                   "legs":[
                     {"mode":"WALK","fromName":"Origin","toName":"Stop","durationSeconds":120},
-                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z"}
+                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z"}
                   ]
                 }
               ]

@@ -11,6 +11,8 @@ object DemoPins {
         val lat: Double,
         val lon: Double,
         val note: String,
+        val stopId: String? = null,
+        val providerId: String? = null,
     )
 
     /** College Green canvas used by the default demo pack and Dublin nearby queries. */
@@ -20,6 +22,8 @@ object DemoPins {
             lat = 53.34440,
             lon = -6.25970,
             note = "Fixed demo pin — not live GPS.",
+            stopId = "xx-aurora.transit/schedules/aurora:college-green",
+            providerId = "xx-aurora.transit",
         )
 
     /** Harbour canvas for journey planner destination presets. */
@@ -29,5 +33,7 @@ object DemoPins {
             lat = 53.34750,
             lon = -6.25000,
             note = "Fixed demo pin — not live GPS.",
+            stopId = "xx-aurora.transit/schedules/aurora:harbour",
+            providerId = "xx-aurora.transit",
         )
 }
