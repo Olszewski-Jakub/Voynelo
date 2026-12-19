@@ -60,6 +60,7 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.color).isEqualTo("1F6FEB")
         assertThat(observation?.textColor).isEqualTo("FFFFFF")
         assertThat(observation?.agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
+        assertThat(observation?.agencyUrl).isEqualTo("https://example.invalid/aurora")
         assertThat(observation?.tripShortName).isEqualTo("SYN-SA-OUT")
         assertThat(observation?.directionId).isEqualTo(0)
         assertThat(observation?.fromPickupType).isEqualTo(0)
@@ -159,6 +160,29 @@ class JourneyLegObservationServiceTest {
         assertThat(service.observe(null, "2026-12-19T09:00:00Z", null, null)).isNull()
     }
 
+    @Test
+    fun `non-http agency url stays absent on the planner leg`() {
+        val tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out"
+        every { schedule.tripById(tripId, null) } returns
+            trip(serviceDate = LocalDate.parse("2026-12-19"), freshness = "SCHEDULED")
+        every { merge.tripById(tripId, LocalDate.parse("2026-12-19")) } returns
+            trip(
+                serviceDate = LocalDate.parse("2026-12-19"),
+                freshness = "SCHEDULED",
+                agencyUrl = "javascript:alert(1)",
+            )
+
+        val observation =
+            service.observe(
+                canonicalTripId = tripId,
+                startTime = "2026-12-19T09:00:00Z",
+                fromStopId = "aurora:aurora:college-green",
+                toStopId = "aurora:aurora:harbour",
+            )
+
+        assertThat(observation?.agencyUrl).isNull()
+    }
+
     private fun trip(
         serviceDate: LocalDate,
         freshness: String,
@@ -169,6 +193,7 @@ class JourneyLegObservationServiceTest {
         provenance: String = "gtfs-schedule",
         wheelchairAccessible: Int? = 1,
         bikesAllowed: Int? = 1,
+        agencyUrl: String? = "https://example.invalid/aurora",
     ) = TripDetailResponse(
         id = "xx-aurora.transit/schedules/aurora:bus1",
         externalId = "aurora:bus1",
@@ -193,6 +218,7 @@ class JourneyLegObservationServiceTest {
         color = "1F6FEB",
         textColor = "FFFFFF",
         agencyName = "Aurora Transit (SYNTHETIC DEMO)",
+        agencyUrl = agencyUrl,
         blockId = "SYN-BLOCK-B1",
         wheelchairAccessible = wheelchairAccessible,
         bikesAllowed = bikesAllowed,

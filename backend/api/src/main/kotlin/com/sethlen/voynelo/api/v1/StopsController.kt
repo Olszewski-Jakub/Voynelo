@@ -56,7 +56,8 @@ class StopsController(
                 "routesTruncated is true when more serving routes exist past this page. " +
                 "The stop timezone is published only when the serving agencies agree, or when the snapshot has one agency. A stop served by agencies with different timezones leaves the stop timezone null. Each serving route includes that route agency timezone. " +
                 "Each serving route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null. " +
-                "Each serving route includes the published agency name when the route agency is in the snapshot. Missing name stays null.",
+                "Each serving route includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
+                "Each serving route includes the agency URL when it is http or https. Blank, missing, and other schemes stay null.",
     )
     fun stop(
         @PathVariable providerId: String,

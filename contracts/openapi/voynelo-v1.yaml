@@ -109,7 +109,7 @@ paths:
           schema: { type: integer, default: 0, minimum: 0, maximum: 10000 }
       responses:
         "200":
-          description: Matching stops and routes. stopsTruncated and routesTruncated are true when more matches exist past the requested page.
+          description: Matching stops and routes. stopsTruncated and routesTruncated are true when more matches exist past the requested page. Each route agencyUrl is the published operator URL when it is http or https. Blank, missing, and other schemes stay null.
         "400":
           description: Invalid query
   /v1/routes/{providerId}/{feedId}/{externalId}:
@@ -274,6 +274,7 @@ paths:
         platformCode is returned when the published snapshot includes
         platform_code. Missing platform stays null and is never invented.
         Serving routes include mode derived from the published GTFS route_type.
+        Serving route agencyUrl is the published operator URL when it is http or https. Blank, missing, and other schemes stay null.
         Serving routes are ordered by short name and returned 40 at a time.
         routeOffset skips earlier serving routes. routesTruncated is true when
         more serving routes exist past this page.
@@ -364,6 +365,7 @@ paths:
       description: >
         Returns real OTP itinerary legs when the routing engine is enabled and reachable.
         Never fabricates itineraries. Empty OTP results are NO_ROUTE; disabled/down OTP is UNAVAILABLE.
+        A matched published trip agencyUrl is the operator URL when it is http or https. Blank, missing, and other schemes stay null.
       requestBody:
         required: true
         content:

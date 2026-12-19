@@ -39,6 +39,7 @@ import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
@@ -236,6 +237,13 @@ fun SearchScreen(
                                     publishedAgencyName(route.agencyName)?.let { agencyName ->
                                         Text(
                                             agencyName,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    publishedAgencyUrl(route.agencyUrl)?.let { agencyUrl ->
+                                        Text(
+                                            stringResource(R.string.agency_url_value, agencyUrl),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

@@ -153,6 +153,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.routes[0].shortName") { value("B1") }
                 jsonPath("$.routes[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
+                jsonPath("$.routes[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.routes[0].color") { value("1F6FEB") }
                 jsonPath("$.routes[0].textColor") { value("FFFFFF") }
             }
@@ -170,6 +171,7 @@ class GtfsScheduleIT {
                 jsonPath("$.routes.length()") { value(1) }
                 jsonPath("$.stops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.routes[0].shortName") { value("T1") }
+                jsonPath("$.routes[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.stopsTruncated") { value(true) }
                 jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
             }
@@ -368,6 +370,7 @@ class GtfsScheduleIT {
                 jsonPath("$.routes[0].id") { value(org.hamcrest.Matchers.containsString("aurora:")) }
                 jsonPath("$.routes[0].shortName") { value("B1") }
                 jsonPath("$.routes[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
+                jsonPath("$.routes[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.routes[0].mode") { value("BUS") }
                 jsonPath("$.routes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.routes[0].color") { value("1F6FEB") }
@@ -383,6 +386,7 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.routes.length()") { value(1) }
                 jsonPath("$.routes[0].shortName") { value("T1") }
+                jsonPath("$.routes[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
             }
 

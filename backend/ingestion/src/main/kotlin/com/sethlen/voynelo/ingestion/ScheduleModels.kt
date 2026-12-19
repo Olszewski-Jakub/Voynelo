@@ -122,6 +122,8 @@ data class StopRouteHit(
     val textColor: String? = null,
     /** Published agency name for this route. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
 )
 
 data class SearchResponse(
@@ -166,6 +168,8 @@ data class SearchRouteHit(
     val textColor: String? = null,
     /** Published agency name for this route. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL when it is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
 )
 
 data class RouteDetailResponse(

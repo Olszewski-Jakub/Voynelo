@@ -491,6 +491,11 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let agencyUrl = publishedAgencyUrl(leg.agencyUrl) {
+                                        Text(L10n.format("agency_url_value", agencyUrl))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let tripName = publishedTripShortName(leg.tripShortName) {
                                         Text(tripName)
                                             .font(.caption)

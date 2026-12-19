@@ -50,6 +50,7 @@ class JourneyController(
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
                 "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
+                "A matched published trip also carries the agency URL when it is http or https. Blank, missing, and other schemes stay null. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
     )
@@ -156,6 +157,7 @@ class JourneyController(
             color = observation?.color,
             textColor = observation?.textColor,
             agencyName = observation?.agencyName,
+            agencyUrl = observation?.agencyUrl,
             tripShortName = observation?.tripShortName,
             directionId = observation?.directionId,
             fromPickupType = observation?.fromPickupType,
@@ -244,6 +246,8 @@ data class JourneyLegHttp(
     val textColor: String? = null,
     /** Published agency name from the matched trip. Blank or missing stays null. */
     val agencyName: String? = null,
+    /** Published agency URL from the matched trip when it is http or https. Blank, missing, and other schemes stay null. */
+    val agencyUrl: String? = null,
     /** Published GTFS trip short name from the matched trip. Blank or missing stays null. */
     val tripShortName: String? = null,
     /** Published GTFS direction of the matched trip. Null when unmatched or omitted. */

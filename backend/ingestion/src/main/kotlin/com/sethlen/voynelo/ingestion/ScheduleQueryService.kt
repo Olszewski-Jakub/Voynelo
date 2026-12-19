@@ -250,6 +250,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
+                       (SELECT a.agency_url FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_url,
                        snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
@@ -290,6 +293,7 @@ class ScheduleQueryService(
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
+                        agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                     )
                 },
                 *routeArgs.toTypedArray(),
@@ -715,6 +719,9 @@ class ScheduleQueryService(
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
+                       (SELECT a.agency_url FROM gtfs_agencies a
+                         WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
+                         LIMIT 1) AS agency_url,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
                            WHERE a.snapshot_id = r.snapshot_id
@@ -748,6 +755,7 @@ class ScheduleQueryService(
                         color = publishedRouteColor(rs.getString("route_color")),
                         textColor = publishedRouteColor(rs.getString("route_text_color")),
                         agencyName = publishedPlatform(rs.getString("agency_name")),
+                        agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                     )
                 },
                 snapshotId,

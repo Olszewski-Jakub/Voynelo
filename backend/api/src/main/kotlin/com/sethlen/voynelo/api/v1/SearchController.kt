@@ -27,7 +27,8 @@ class SearchController(
                 "Each stop includes the published platform when the snapshot has one. Missing platform stays null. " +
                 "Each route includes the route agency timezone. A stop timezone is published only when the serving agencies agree, or when the snapshot has one agency. A stop served by agencies with different timezones leaves the stop timezone null. " +
                 "Each route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null. " +
-                "Each route includes the published agency name when the route agency is in the snapshot. Missing name stays null.",
+                "Each route includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
+                "Each route includes the agency URL when it is http or https. Blank, missing, and other schemes stay null.",
     )
     fun search(
         @RequestParam q: String,

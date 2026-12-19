@@ -256,6 +256,8 @@ class ScheduleRepositoryTest {
             assertEquals("1F6FEB", search.routes.first().color)
             assertEquals("FFFFFF", search.routes.first().textColor)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", search.routes.first().agencyName)
+            assertEquals("https://example.invalid/aurora", search.routes.first().agencyUrl)
+            assertEquals("https://example.invalid/aurora", publishedAgencyUrl(search.routes.first().agencyUrl))
             assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
@@ -616,6 +618,7 @@ class ScheduleRepositoryTest {
             assertEquals("1F6FEB", stop.routes.first().color)
             assertEquals("FFFFFF", stop.routes.first().textColor)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", stop.routes.first().agencyName)
+            assertEquals("https://example.invalid/aurora", stop.routes.first().agencyUrl)
             assertEquals(false, stop.routesTruncated) // pragma: allowlist secret
         }
 
@@ -1188,7 +1191,8 @@ class ScheduleRepositoryTest {
                   "timeZone": "Europe/Dublin",
                   "color": "1F6FEB",
                   "textColor": "FFFFFF",
-                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)"
+                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
+                  "agencyUrl": "https://example.invalid/aurora"
                 }
               ]
             }
@@ -1308,7 +1312,8 @@ class ScheduleRepositoryTest {
                   "timeZone": "Europe/Dublin",
                   "color": "1F6FEB",
                   "textColor": "FFFFFF",
-                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)"
+                  "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
+                  "agencyUrl": "https://example.invalid/aurora"
                 }
               ]
             }
