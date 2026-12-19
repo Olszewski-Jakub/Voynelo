@@ -215,6 +215,20 @@ private fun TripDetailContent(
             listOfNotNull(trip.routeShortName, trip.headsign).joinToString(" · ").ifBlank { trip.externalId },
             style = MaterialTheme.typography.headlineSmall,
         )
+        trip.routeLongName?.trim()?.takeIf { it.isNotEmpty() }?.let { longName ->
+            Text(
+                longName,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        trip.tripShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { tripName ->
+            Text(
+                tripName,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             trip.id,
             style = MaterialTheme.typography.bodySmall,
@@ -228,6 +242,12 @@ private fun TripDetailContent(
         )
         trip.serviceDate?.let {
             Text(stringResource(R.string.service_date_named, it), style = MaterialTheme.typography.bodySmall)
+        }
+        trip.directionId?.let { directionId ->
+            Text(
+                stringResource(R.string.route_direction, directionId.toString()),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
         TextButton(onClick = { onOpenRoute(trip.routeId) }) {
             Text(stringResource(R.string.trip_open_route_named, trip.routeShortName ?: trip.routeId))

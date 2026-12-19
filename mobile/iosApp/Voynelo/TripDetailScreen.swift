@@ -90,6 +90,15 @@ struct TripDetailScreen: View {
                     }
                     Text(trip.headsign ?? trip.routeLongName ?? trip.externalId)
                         .font(.title2.weight(.semibold))
+                    if let longName = trip.routeLongName?.trimmingCharacters(in: .whitespacesAndNewlines), !longName.isEmpty {
+                        Text(longName)
+                            .font(.body)
+                    }
+                    if let tripName = trip.tripShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !tripName.isEmpty {
+                        Text(tripName)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     labeled(L10n.t("label_canonical_id"), trip.id)
                     RouteBadge(label: trip.routeShortName ?? trip.routeId, color: trip.color, textColor: trip.textColor)
                     labeled(L10n.t("label_route"), trip.routeShortName ?? trip.routeId)
@@ -97,6 +106,10 @@ struct TripDetailScreen: View {
                     labeled(L10n.t("label_mode"), trip.mode ?? L10n.t("mode_unknown"))
                     if let serviceDate = trip.serviceDate, !serviceDate.isEmpty {
                         labeled(L10n.t("label_service_date"), serviceDate)
+                    }
+                    if let directionId = trip.directionId {
+                        Text(L10n.format("route_direction", String(directionId)))
+                            .font(.body)
                     }
                     NavigationLink(L10n.t("trip_open_route")) {
                         RouteDetailScreen(routeId: trip.routeId, titleHint: trip.routeShortName)

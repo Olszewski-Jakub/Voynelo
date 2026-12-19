@@ -498,6 +498,9 @@ class ScheduleRepositoryTest {
                     "aurora:bus1:owl:out",
                 ).getOrThrow()
             assertEquals("Harbour Night Owl (>24:00)", trip.headsign)
+            assertEquals("Harbour Loop", trip.routeLongName)
+            assertEquals(0, trip.directionId)
+            assertEquals(null, trip.tripShortName)
             assertEquals("BUS", trip.mode)
             assertEquals("1F6FEB", trip.color)
             assertEquals("FFFFFF", trip.textColor)
