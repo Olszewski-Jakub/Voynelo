@@ -1066,6 +1066,9 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
     var serviceException: Int? = nil
+    var serviceDays: [String]? = nil
+    var serviceStartDate: String? = nil
+    var serviceEndDate: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

@@ -12,6 +12,8 @@ import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowli
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -95,6 +97,10 @@ class JourneyRepositoryTest {
             assertEquals(1, response.itineraries[0].legs[1].bikesAllowed)
             assertEquals(1, response.itineraries[0].legs[1].serviceException)
             assertEquals(null, response.itineraries[0].legs[0].serviceException)
+            assertEquals("Saturday", publishedServiceDayNames(response.itineraries[0].legs[1].serviceDays))
+            assertEquals("2026-01-01" to "2026-12-31", publishedServiceDates(response.itineraries[0].legs[1].serviceStartDate, response.itineraries[0].legs[1].serviceEndDate))
+            assertEquals(null, publishedServiceDayNames(response.itineraries[0].legs[0].serviceDays))
+            assertEquals(null, publishedServiceDates(response.itineraries[0].legs[0].serviceStartDate, response.itineraries[0].legs[0].serviceEndDate))
             assertEquals("Added by calendar exception", publishedServiceExceptionLabel(response.itineraries[0].legs[1].serviceException))
             assertEquals(null, response.itineraries[0].legs[0].wheelchairAccessible)
             assertEquals("Wheelchair accessible", publishedWheelchairLabel(response.itineraries[0].legs[1].wheelchairAccessible))
@@ -238,7 +244,7 @@ class JourneyRepositoryTest {
                   "numberOfTransfers":0,
                   "legs":[
                     {"mode":"WALK","fromName":"Origin","toName":"Stop","durationSeconds":120},
-                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","fromStopCode":"SYN-CG","toStopCode":"SYN-HARBOUR","fromTranslatedStopName":"Coláiste Aurora (SYNTHETIC)","toTranslatedStopName":"Críochfort Cuain Aurora (SYNTHETIC)","headsign":"Harbour via Trinity","routeLongName":"College Green City Loop (SYNTHETIC)","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","agencyUrl":"https://example.invalid/aurora","tripShortName":"SYN-SA-OUT","directionId":0,"fromPickupType":0,"fromDropOffType":1,"toPickupType":0,"toDropOffType":0,"blockId":"SYN-BLOCK-B1","fromTimepoint":0,"toTimepoint":1,"wheelchairAccessible":1,"bikesAllowed":1,"serviceException":1,"operatesOnServiceDate":true,"geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
+                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","fromStopCode":"SYN-CG","toStopCode":"SYN-HARBOUR","fromTranslatedStopName":"Coláiste Aurora (SYNTHETIC)","toTranslatedStopName":"Críochfort Cuain Aurora (SYNTHETIC)","headsign":"Harbour via Trinity","routeLongName":"College Green City Loop (SYNTHETIC)","provenance":"gtfs-rt-trip-update","timeZone":"Europe/Dublin","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","agencyUrl":"https://example.invalid/aurora","tripShortName":"SYN-SA-OUT","directionId":0,"fromPickupType":0,"fromDropOffType":1,"toPickupType":0,"toDropOffType":0,"blockId":"SYN-BLOCK-B1","fromTimepoint":0,"toTimepoint":1,"wheelchairAccessible":1,"bikesAllowed":1,"serviceException":1,"serviceDays":["saturday"],"serviceStartDate":"2026-01-01","serviceEndDate":"2026-12-31","operatesOnServiceDate":true,"geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
                   ]
                 }
               ]

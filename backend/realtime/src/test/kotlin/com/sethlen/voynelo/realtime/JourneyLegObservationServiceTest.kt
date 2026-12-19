@@ -28,6 +28,9 @@ class JourneyLegObservationServiceTest {
                 sourceTimestamp = Instant.parse("2024-12-16T16:00:00Z"),
                 receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
                 provenance = "gtfs-rt-trip-update",
+                serviceDays = listOf("saturday"),
+                serviceStartDate = "2026-01-01",
+                serviceEndDate = "2026-12-31",
                 stops =
                     listOf(
                         stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)"),
@@ -75,6 +78,9 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.wheelchairAccessible).isEqualTo(1)
         assertThat(observation?.bikesAllowed).isEqualTo(1)
         assertThat(observation?.serviceException).isEqualTo(1)
+        assertThat(observation?.serviceDays).containsExactly("saturday")
+        assertThat(observation?.serviceStartDate).isEqualTo("2026-01-01")
+        assertThat(observation?.serviceEndDate).isEqualTo("2026-12-31")
     }
 
     @Test
@@ -137,6 +143,9 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.wheelchairAccessible).isNull()
         assertThat(observation?.bikesAllowed).isNull()
         assertThat(observation?.serviceException).isNull()
+        assertThat(observation?.serviceDays).isNull()
+        assertThat(observation?.serviceStartDate).isNull()
+        assertThat(observation?.serviceEndDate).isNull()
     }
 
     @Test
@@ -233,6 +242,9 @@ class JourneyLegObservationServiceTest {
         bikesAllowed: Int? = 1,
         agencyUrl: String? = "https://example.invalid/aurora",
         serviceException: Int? = 1,
+        serviceDays: List<String>? = null,
+        serviceStartDate: String? = null,
+        serviceEndDate: String? = null,
     ) = TripDetailResponse(
         id = "xx-aurora.transit/schedules/aurora:bus1",
         externalId = "aurora:bus1",
@@ -262,6 +274,9 @@ class JourneyLegObservationServiceTest {
         wheelchairAccessible = wheelchairAccessible,
         bikesAllowed = bikesAllowed,
         serviceException = serviceException,
+        serviceDays = serviceDays,
+        serviceStartDate = serviceStartDate,
+        serviceEndDate = serviceEndDate,
         stopTimes = stops,
         shape = emptyList(),
     )

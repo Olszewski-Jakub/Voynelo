@@ -59,6 +59,8 @@ import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowl
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
@@ -729,6 +731,20 @@ private fun ItineraryCard(
             publishedServiceExceptionLabel(leg.serviceException, scheduleCopy())?.let { label ->
                 Text(
                     label,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedServiceDayNames(leg.serviceDays)?.let { names ->
+                Text(
+                    stringResource(R.string.service_days, names),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedServiceDates(leg.serviceStartDate, leg.serviceEndDate)?.let { dates ->
+                Text(
+                    stringResource(R.string.service_dates, dates.first, dates.second),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

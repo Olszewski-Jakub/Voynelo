@@ -49,7 +49,7 @@ class JourneyController(
                 "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. " +
                 "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
-                "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. " +
+                "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. A matched published trip also carries published calendar weekdays and start and end dates when the snapshot has a calendar row. A missing calendar row stays null. Walk legs leave these fields absent. The API does not invent weekdays from calendar exceptions. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
                 "A matched published trip also carries the agency URL when it is http or https. Blank, missing, and other schemes stay null. " +
                 "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
@@ -173,6 +173,9 @@ class JourneyController(
             wheelchairAccessible = observation?.wheelchairAccessible,
             bikesAllowed = observation?.bikesAllowed,
             serviceException = observation?.serviceException,
+            serviceDays = observation?.serviceDays,
+            serviceStartDate = observation?.serviceStartDate,
+            serviceEndDate = observation?.serviceEndDate,
         )
     }
 }
@@ -280,6 +283,12 @@ data class JourneyLegHttp(
     val bikesAllowed: Int? = null,
     /** Published GTFS calendar_dates exception 1 or 2 for the matched trip. Missing stays null. */
     val serviceException: Int? = null,
+    /** Published calendar weekdays from the matched trip. Missing calendar row or no set day stays null. */
+    val serviceDays: List<String>? = null,
+    /** Published calendar start date from the matched trip. Missing calendar row stays null. */
+    val serviceStartDate: String? = null,
+    /** Published calendar end date from the matched trip. Missing calendar row stays null. */
+    val serviceEndDate: String? = null,
 )
 
 data class JourneyGeometryPointHttp(

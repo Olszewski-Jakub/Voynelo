@@ -71,6 +71,9 @@ class JourneyLegObservationService(
             wheelchairAccessible = detail.wheelchairAccessible?.takeIf { it == 1 || it == 2 },
             bikesAllowed = detail.bikesAllowed?.takeIf { it == 1 || it == 2 },
             serviceException = detail.serviceException?.takeIf { it == 1 || it == 2 },
+            serviceDays = detail.serviceDays?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() },
+            serviceStartDate = detail.serviceStartDate?.trim()?.takeIf { it.isNotEmpty() },
+            serviceEndDate = detail.serviceEndDate?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
 
@@ -168,6 +171,12 @@ data class JourneyLegObservation(
     val bikesAllowed: Int? = null,
     /** Published GTFS calendar_dates exception 1 or 2 for the matched trip. Missing stays null. */
     val serviceException: Int? = null,
+    /** Published calendar weekdays from the matched trip. Missing calendar row or no set day stays null. */
+    val serviceDays: List<String>? = null,
+    /** Published calendar start date from the matched trip. Missing calendar row stays null. */
+    val serviceStartDate: String? = null,
+    /** Published calendar end date from the matched trip. Missing calendar row stays null. */
+    val serviceEndDate: String? = null,
     /** Published Irish boarding stop name. Missing or identical to the published name stays null. */
     val fromTranslatedStopName: String? = null,
     /** Published Irish alighting stop name. Missing or identical to the published name stays null. */
