@@ -189,6 +189,10 @@ class GtfsScheduleIT {
                 jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
                 jsonPath("$.directions[0].stops[0].plannedDepartureAt") { value("2026-12-19T09:00:00Z") }
                 jsonPath("$.directions[0].stops[0].timeZone") { value("Europe/Dublin") }
+                jsonPath("$.directions[0].freshness") { value("SCHEDULED") }
+                jsonPath("$.directions[0].stops[0].freshness") { value("SCHEDULED") }
+                jsonPath("$.directions[0].stops[0].provenance") { value("gtfs-schedule") }
+                jsonPath("$.directions[0].stops[0].estimatedDepartureAt") { doesNotExist() }
                 jsonPath("$.directions[0].stops[1].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
             }
 

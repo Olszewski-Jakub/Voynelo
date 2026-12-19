@@ -412,6 +412,12 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
     let stopsTruncated: Bool?
     let shape: [RouteShapePoint]?
     let shapeTruncated: Bool?
+    var freshness: String? = nil
+    var provenance: String? = nil
+    var sourceTimestamp: String? = nil
+    var receivedAt: String? = nil
+    var realtimeApplied: Bool? = nil
+    var realtimeStaleRejected: Bool? = nil
 
     var id: String { tripId }
 
@@ -426,7 +432,13 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             stops: stops,
             stopsTruncated: stopsTruncated,
             shape: shape,
-            shapeTruncated: truncated
+            shapeTruncated: truncated,
+            freshness: freshness,
+            provenance: provenance,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            realtimeApplied: realtimeApplied,
+            realtimeStaleRejected: realtimeStaleRejected
         )
     }
 
@@ -441,7 +453,13 @@ struct RouteDirection: Decodable, Identifiable, Sendable {
             stops: stops,
             stopsTruncated: truncated,
             shape: shape,
-            shapeTruncated: shapeTruncated
+            shapeTruncated: shapeTruncated,
+            freshness: freshness,
+            provenance: provenance,
+            sourceTimestamp: sourceTimestamp,
+            receivedAt: receivedAt,
+            realtimeApplied: realtimeApplied,
+            realtimeStaleRejected: realtimeStaleRejected
         )
     }
 }
@@ -580,6 +598,11 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     var plannedArrivalAt: String? = nil
     var plannedDepartureAt: String? = nil
     var timeZone: String? = nil
+    var delaySeconds: Int? = nil
+    var freshness: String? = nil
+    var provenance: String? = nil
+    var estimatedArrivalAt: String? = nil
+    var estimatedDepartureAt: String? = nil
 }
 
 struct RouteShapePoint: Decodable, Sendable {

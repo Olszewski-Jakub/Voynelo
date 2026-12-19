@@ -262,6 +262,12 @@ data class RouteDirection(
     val stopsTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
+    val freshness: String? = null,
+    val provenance: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val realtimeApplied: Boolean? = null,
+    val realtimeStaleRejected: Boolean? = null,
 )
 
 @Serializable
@@ -335,6 +341,11 @@ data class RouteStopCall(
     val plannedArrivalAt: String? = null,
     val plannedDepartureAt: String? = null,
     val timeZone: String? = null,
+    val delaySeconds: Int? = null,
+    val freshness: String? = null,
+    val provenance: String? = null,
+    val estimatedArrivalAt: String? = null,
+    val estimatedDepartureAt: String? = null,
 )
 
 @Serializable

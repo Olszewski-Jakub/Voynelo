@@ -471,6 +471,28 @@ private fun RouteDirectionBlock(
             style = MaterialTheme.typography.bodySmall,
         )
     }
+    direction.freshness?.trim()?.takeIf { it.isNotEmpty() }?.let { freshness ->
+        FreshnessBadge(parseFreshness(freshness))
+    }
+    publishedProvenanceLabel(direction.provenance, scheduleCopy())?.let { provenance ->
+        Text(
+            provenance,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    direction.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+        Text(
+            stringResource(
+                R.string.source_received,
+                source,
+                direction.receivedAt?.takeIf { it.isNotBlank() }
+                    ?: stringResource(R.string.freshness_unknown).lowercase(),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     val canonicalTripId = direction.canonicalTripId
     if (!canonicalTripId.isNullOrBlank()) {
         TextButton(onClick = { onOpenTrip(canonicalTripId, serviceDate) }) {
@@ -539,6 +561,36 @@ private fun RouteDirectionBlock(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        stop.freshness?.trim()?.takeIf { it.isNotEmpty() }?.let { freshness ->
+            FreshnessBadge(parseFreshness(freshness))
+        }
+        publishedProvenanceLabel(stop.provenance, scheduleCopy())?.let { provenance ->
+            Text(
+                provenance,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        val cancelled = stop.freshness == "CANCELLED" || direction.freshness == "CANCELLED"
+        val estimated = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt
+        if (cancelled) {
+            Text(
+                stringResource(R.string.trip_stop_cancelled),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        } else if (!estimated.isNullOrBlank()) {
+            Text(
+                stringResource(R.string.estimated_named, estimated),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            stop.delaySeconds?.let { delay ->
+                Text(
+                    stringResource(R.string.trip_stop_delay, delay),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
     if (direction.stopsTruncated) {

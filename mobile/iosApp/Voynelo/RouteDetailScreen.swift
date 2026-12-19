@@ -254,6 +254,19 @@ struct RouteDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let freshness = direction.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
+                        FreshnessBadge(freshness: ObservationFreshness(raw: freshness))
+                    }
+                    if let provenance = publishedProvenanceLabel(direction.provenance) {
+                        Text(provenance)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let source = direction.sourceTimestamp, !source.isEmpty {
+                        Text(L10n.format("source_received", source, direction.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                     if let canonicalTripId = direction.canonicalTripId {
                         NavigationLink(L10n.t("open_trip_timetable")) {
                             TripDetailScreen(tripId: canonicalTripId, serviceDate: route.serviceDate)
@@ -306,6 +319,28 @@ struct RouteDetailScreen: View {
                                     Text(L10n.format("timezone_value", timeZone))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                }
+                                if let freshness = stop.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
+                                    FreshnessBadge(freshness: ObservationFreshness(raw: freshness))
+                                }
+                                if let provenance = publishedProvenanceLabel(stop.provenance) {
+                                    Text(provenance)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if stop.freshness == "CANCELLED" || direction.freshness == "CANCELLED" {
+                                    Text(L10n.t("trip_stop_cancelled"))
+                                        .font(.caption)
+                                        .foregroundStyle(.red)
+                                } else if let estimated = stop.estimatedDepartureAt ?? stop.estimatedArrivalAt, !estimated.isEmpty {
+                                    Text(L10n.format("estimated_named", estimated))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    if let delay = stop.delaySeconds {
+                                        Text(L10n.format("trip_stop_delay", delay))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                         }

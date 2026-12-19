@@ -180,6 +180,33 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.stopTimes[1].departureTime") { value("08:06:00") }
                 jsonPath("$.stopTimes[1].estimatedDepartureAt") { doesNotExist() }
             }
+
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                param("serviceDate", "2026-12-18")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.directions[?(@.tripId=='aurora:bus1:wd:out')].freshness") { value(hasItem("LIVE_OPERATOR")) }
+                jsonPath("$.directions[?(@.tripId=='aurora:bus1:wd:out')].stops[0].departureTime") { value(hasItem("08:00:00")) }
+                jsonPath("$.directions[?(@.tripId=='aurora:bus1:wd:out')].stops[0].delaySeconds") { value(hasItem(180)) }
+                jsonPath("$.directions[?(@.tripId=='aurora:bus1:wd:out')].stops[0].estimatedDepartureAt") {
+                    value(hasItem("2026-12-18T08:03:00Z"))
+                }
+            }
+
+        mockMvc
+            .get("/v1/routes/xx-aurora.transit/schedules/aurora:bus1") {
+                param("serviceDate", "2026-12-19")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.directions[0].tripId") { value("aurora:bus1:sa:out") }
+                jsonPath("$.directions[0].freshness") { value("CANCELLED") }
+                jsonPath("$.directions[0].stops[0].freshness") { value("CANCELLED") }
+                jsonPath("$.directions[0].stops[0].departureTime") { value("09:00:00") }
+                jsonPath("$.directions[0].stops[0].estimatedDepartureAt") { doesNotExist() }
+            }
     }
 
     @Test

@@ -2,10 +2,8 @@ package com.sethlen.voynelo.realtime // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
-import com.sethlen.voynelo.ingestion.GtfsServiceInstant // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.TripDetailResponse // pragma: allowlist secret
-import com.sethlen.voynelo.ingestion.TripStopTime // pragma: allowlist secret
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
@@ -84,14 +82,11 @@ class TripDetailMergeService(
             )
         }
 
-        val cancelled =
-            update.scheduleRelationship.equals("CANCELED", ignoreCase = true) ||
-                update.scheduleRelationship.equals("CANCELLED", ignoreCase = true)
-        val fallbackDelay =
-            update.stopTimeUpdates.mapNotNull { it.departureDelaySeconds ?: it.arrivalDelaySeconds }.maxOrNull()
+        val cancelled = TripStopUpdateMerge.isCancelled(update)
+        val fallbackDelay = TripStopUpdateMerge.fallbackDelay(update)
         val stops =
             scheduled.stopTimes.map { stop ->
-                mergeStop(stop, update, cancelled, fallbackDelay, date, scheduled.timeZone)
+                TripStopUpdateMerge.apply(stop, update, cancelled, fallbackDelay, date, scheduled.timeZone)
             }
         val freshness =
             when {
@@ -107,55 +102,6 @@ class TripDetailMergeService(
             receivedAt = receivedAt,
             realtimeApplied = true,
             stopTimes = stops,
-        )
-    }
-
-    private fun mergeStop(
-        stop: TripStopTime,
-        update: com.sethlen.voynelo.realtime.TripUpdateObservation, // pragma: allowlist secret
-        cancelled: Boolean,
-        fallbackDelay: Int?,
-        serviceDate: LocalDate,
-        timeZone: String,
-    ): TripStopTime {
-        if (cancelled) {
-            return stop.copy(
-                freshness = FreshnessState.CANCELLED.name,
-                provenance = DeparturesMergeService.PROVENANCE_TRIP_UPDATE,
-                estimatedArrivalAt = null,
-                estimatedDepartureAt = null,
-                delaySeconds = null,
-            )
-        }
-        val stopUpdate =
-            update.stopTimeUpdates.firstOrNull {
-                it.stopExternalId == stop.externalId ||
-                    (it.stopSequence != null && it.stopSequence == stop.stopSequence)
-            }
-        val delay =
-            stopUpdate?.departureDelaySeconds
-                ?: stopUpdate?.arrivalDelaySeconds
-                ?: fallbackDelay
-        if (delay == null) {
-            return stop.copy(
-                freshness = FreshnessState.LIVE_OPERATOR.name, // pragma: allowlist secret
-                provenance = DeparturesMergeService.PROVENANCE_TRIP_UPDATE,
-            )
-        }
-        val arrivalDelay = stopUpdate?.arrivalDelaySeconds ?: delay
-        val departureDelay = stopUpdate?.departureDelaySeconds ?: delay
-        return stop.copy(
-            delaySeconds = delay,
-            freshness = FreshnessState.LIVE_OPERATOR.name, // pragma: allowlist secret
-            provenance = DeparturesMergeService.PROVENANCE_TRIP_UPDATE,
-            estimatedArrivalAt =
-                stop.arrivalTimeSeconds?.let {
-                    GtfsServiceInstant.at(serviceDate, timeZone, (it + arrivalDelay).coerceAtLeast(0))
-                },
-            estimatedDepartureAt =
-                stop.departureTimeSeconds?.let {
-                    GtfsServiceInstant.at(serviceDate, timeZone, (it + departureDelay).coerceAtLeast(0))
-                },
         )
     }
 }

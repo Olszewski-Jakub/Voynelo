@@ -3,8 +3,8 @@ package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.RouteDetailResponse // pragma: allowlist secret
-import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.DeparturesMergeService // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.RouteDetailMergeService // pragma: allowlist secret
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.format.annotation.DateTimeFormat
@@ -19,8 +19,8 @@ import java.time.LocalDate
 @RequestMapping("/v1")
 @Tag(name = "Routes")
 class RoutesController(
-    private val scheduleQueryService: ScheduleQueryService,
     private val departuresMergeService: DeparturesMergeService,
+    private val routeDetailMergeService: RouteDetailMergeService,
 ) {
     @GetMapping("/routes/{providerId}/{feedId}/{externalId}")
     @Operation(
@@ -34,7 +34,8 @@ class RoutesController(
                 "Stop calls are returned 400 at a time. stopOffset skips earlier stops on each returned pattern. " +
                 "directionsTruncated, shapeTruncated, and stopsTruncated stay true when more published rows exist past this page. " +
                 "Each pattern stop includes the published platform and published arrival or departure time when the snapshot has them. Missing values stay null. GTFS times beyond 24:00 stay on the service date. " +
-                "Each pattern stop includes the agency timezone used to interpret its published clocks.",
+                "Each pattern stop includes the agency timezone used to interpret its published clocks. " +
+                "A fresh matching trip update adds official delay, estimated ISO times, or cancellation when the representative trip operates on the requested service date. Published times stay unchanged. Stale trip updates are rejected.",
     )
     fun route(
         @PathVariable providerId: String,
@@ -48,7 +49,7 @@ class RoutesController(
         @RequestParam(defaultValue = "0") stopOffset: Int,
     ): RouteDetailResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
-        return scheduleQueryService.routeById(id, serviceDate, directionOffset, shapeOffset, stopOffset)
+        return routeDetailMergeService.routeById(id, serviceDate, directionOffset, shapeOffset, stopOffset)
     }
 
     @GetMapping("/routes/{providerId}/{feedId}/{externalId}/departures")

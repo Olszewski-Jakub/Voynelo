@@ -163,6 +163,13 @@ data class RouteDirection(
     /** Published GTFS shape points only. Empty when the trip has no shape. */
     val shape: List<RouteShapePoint>,
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
+    /** SCHEDULED, LIVE_OPERATOR, CANCELLED, or STALE after trip-update merge. */
+    val freshness: String = "SCHEDULED",
+    val provenance: String = "gtfs-schedule",
+    val sourceTimestamp: Instant? = null,
+    val receivedAt: Instant? = null,
+    val realtimeApplied: Boolean = false, // pragma: allowlist secret
+    val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
 )
 
 data class TripDetailResponse(
@@ -251,6 +258,14 @@ data class RouteStopCall(
     val plannedDepartureAt: Instant? = null,
     /** Agency timezone used to interpret the published stop clocks. */
     val timeZone: String? = null,
+    /** Official delay in seconds when a fresh trip update applies. Null otherwise. */
+    val delaySeconds: Int? = null,
+    val freshness: String = "SCHEDULED",
+    val provenance: String = "gtfs-schedule",
+    /** Estimated arrival from published time plus official delay. Null without delay evidence. */
+    val estimatedArrivalAt: Instant? = null,
+    /** Estimated departure from published time plus official delay. Null without delay evidence. */
+    val estimatedDepartureAt: Instant? = null,
 )
 
 data class RouteShapePoint(

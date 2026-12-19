@@ -344,6 +344,8 @@ class ScheduleRepositoryTest {
             assertEquals("08:00:00", route.directions.first().stops.first().departureTime)
             assertEquals("2026-12-18T08:00:00Z", route.directions.first().stops.first().plannedDepartureAt)
             assertEquals("Europe/Dublin", route.directions.first().stops.first().timeZone)
+            assertEquals("SCHEDULED", route.directions.first().stops.first().freshness)
+            assertEquals("gtfs-schedule", route.directions.first().stops.first().provenance)
             assertEquals(true, route.directions.first().operatesOnServiceDate)
             assertEquals("Aurora College Green", route.directions.first().stops.first().name)
             assertEquals(2, route.directions.first().shape.size)
@@ -1131,7 +1133,9 @@ class ScheduleRepositoryTest {
                       "stopSequence": 1,
                       "departureTime": "08:00:00",
                       "plannedDepartureAt": "2026-12-18T08:00:00Z",
-                      "timeZone": "Europe/Dublin"
+                      "timeZone": "Europe/Dublin",
+                      "freshness": "SCHEDULED",
+                      "provenance": "gtfs-schedule"
                     }
                   ],
                   "shape": [
