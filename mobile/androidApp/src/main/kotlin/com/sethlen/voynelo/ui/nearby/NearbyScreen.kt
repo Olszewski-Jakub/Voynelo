@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -626,6 +627,15 @@ private fun SelectedStopCard(
                         contentDescription = nextDepartureLabel
                     },
             )
+            stop.nextDeparture?.let { next ->
+                departureInstantCaption(next.plannedDepartureAt, next.estimatedDepartureAt, scheduleCopy())?.let { caption ->
+                    Text(
+                        caption,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             stop.nextDeparture?.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
                 Text(
                     stringResource(
@@ -745,6 +755,15 @@ private fun NearbyStopRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            stop.nextDeparture?.let { next ->
+                departureInstantCaption(next.plannedDepartureAt, next.estimatedDepartureAt, scheduleCopy())?.let { caption ->
+                    Text(
+                        caption,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             stop.nextDeparture?.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
                 Text(
                     stringResource(

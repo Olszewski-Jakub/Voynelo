@@ -172,6 +172,11 @@ struct RouteDetailScreen: View {
                             )
                             .font(.body)
                             FreshnessBadge(freshness: freshness)
+                            if let caption = departureInstantCaption(plannedDepartureAt: row.plannedDepartureAt, estimatedDepartureAt: row.estimatedDepartureAt) {
+                                Text(caption)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                     .accessibilityLabel(

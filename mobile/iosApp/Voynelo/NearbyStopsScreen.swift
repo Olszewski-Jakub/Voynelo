@@ -384,6 +384,11 @@ struct NearbyStopsScreen: View {
                     DistanceLabel(meters: stop.distanceM)
                     Text(nearbyNextDepartureLabel(stop))
                         .font(.caption)
+                    if let caption = departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt) {
+                        Text(caption)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                     if let source = stop.nextDeparture?.sourceTimestamp, !source.isEmpty {
                         Text(L10n.format("source_received", source, stop.nextDeparture?.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
                             .font(.caption2)
@@ -441,6 +446,11 @@ struct NearbyStopsScreen: View {
                         Text(nearbyNextDepartureLabel(stop))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        if let caption = departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt) {
+                            Text(caption)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                         if let source = stop.nextDeparture?.sourceTimestamp, !source.isEmpty {
                             Text(L10n.format("source_received", source, stop.nextDeparture?.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
                                 .font(.caption2)

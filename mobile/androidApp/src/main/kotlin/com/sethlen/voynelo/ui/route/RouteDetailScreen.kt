@@ -32,6 +32,7 @@ import com.sethlen.voynelo.shared.domain.RouteDirection // pragma: allowlist sec
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduledDeparture // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.catalogLabel // pragma: allowlist secret
@@ -244,15 +245,25 @@ private fun RouteTimetableRow(
     val stopName = departure.stopName ?: departure.stopId ?: ""
     val freshness = parseFreshness(departure.freshness).catalogLabel()
     val label = stringResource(R.string.route_timetable_row, timeLabel, headsign, stopName)
-    Text(
-        "$label · $freshness",
-        style = MaterialTheme.typography.bodyMedium,
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clickable { onOpenTrip(departure.tripId, departure.serviceDate ?: serviceDate) }
                 .padding(top = 8.dp),
-    )
+    ) {
+        Text(
+            "$label · $freshness",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt, scheduleCopy())?.let { caption ->
+            Text(
+                caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable
