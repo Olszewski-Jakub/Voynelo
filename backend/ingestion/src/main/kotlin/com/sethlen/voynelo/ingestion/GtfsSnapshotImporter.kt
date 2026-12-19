@@ -103,6 +103,7 @@ class GtfsSnapshotImporter(
         stats["agencies"] = insertAgencies(snapshotId, tableSet)
         stats["feed_info"] = insertFeedInfo(snapshotId, tableSet)
         stats["stops"] = insertStops(snapshotId, providerId, request.feedId, tableSet)
+        stats["translations"] = insertStopNameTranslations(snapshotId, tableSet)
         stats["routes"] = insertRoutes(snapshotId, providerId, request.feedId, tableSet)
         stats["calendar"] = insertCalendar(snapshotId, tableSet)
         stats["calendar_dates"] = insertCalendarDates(snapshotId, tableSet)
@@ -282,6 +283,52 @@ class GtfsSnapshotImporter(
                 optional(row, "platform_code"),
             )
         }
+    }
+
+    private fun insertStopNameTranslations(
+        snapshotId: UUID,
+        tableSet: GtfsTableSet,
+    ): Int {
+        val input = tableSet.openTable("translations.txt") ?: return 0
+        val stopIds =
+            jdbcTemplate.query(
+                "SELECT stop_id FROM gtfs_stops WHERE snapshot_id = ?",
+                { rs, _ -> rs.getString("stop_id") },
+                snapshotId,
+            ).toHashSet()
+        val pending = LinkedHashMap<String, String>()
+        input.use { stream ->
+            GtfsCsv.forEachRow(stream) { row ->
+                if (pending.size >= MAX_STOP_NAME_TRANSLATIONS) return@forEachRow
+                if (!row["table_name"].orEmpty().trim().equals("stops", ignoreCase = true)) return@forEachRow
+                if (!row["field_name"].orEmpty().trim().equals("stop_name", ignoreCase = true)) return@forEachRow
+                if (irishLanguage(row["language"]) == null) return@forEachRow
+                val stopId = optional(row, "record_id") ?: return@forEachRow
+                if (stopId !in stopIds) return@forEachRow
+                val translation = optional(row, "translation") ?: return@forEachRow
+                pending.putIfAbsent(stopId, translation)
+            }
+        }
+        if (pending.isEmpty()) return 0
+        val batch =
+            pending.entries.map { (stopId, translation) ->
+                arrayOf<Any?>(snapshotId, stopId, "ga", translation)
+            }
+        jdbcTemplate.batchUpdate(
+            """
+            INSERT INTO gtfs_stop_name_translations (snapshot_id, stop_id, language, translation)
+            VALUES (?, ?, ?, ?)
+            """.trimIndent(),
+            batch,
+        )
+        return pending.size
+    }
+
+    private fun irishLanguage(raw: String?): String? {
+        val value = raw?.trim()?.lowercase().orEmpty()
+        if (value.isEmpty()) return null
+        val primary = value.substringBefore('-').substringBefore('_')
+        return primary.takeIf { it == "ga" }
     }
 
     private fun insertRoutes(
@@ -560,6 +607,7 @@ class GtfsSnapshotImporter(
 
     companion object {
         private const val INSERT_BATCH_SIZE = 500
+        private const val MAX_STOP_NAME_TRANSLATIONS = 50_000
     }
 
     private fun required(

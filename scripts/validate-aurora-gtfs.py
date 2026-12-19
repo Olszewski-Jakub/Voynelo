@@ -23,6 +23,7 @@ REQUIRED_FILES = (
     "calendar_dates.txt",
     "shapes.txt",
     "feed_info.txt",
+    "translations.txt",
 )
 
 
@@ -88,6 +89,7 @@ def main() -> int:
         calendar_dates = load_table("calendar_dates.txt")
         shapes = load_table("shapes.txt")
         feed_info = load_table("feed_info.txt")
+        translations = load_table("translations.txt")
     except Exception as exc:  # noqa: BLE001 — report parse issues as FAIL
         fail(f"CSV parse error: {exc}")
         return 1
@@ -120,6 +122,31 @@ def main() -> int:
         if "synthetic" not in version.lower():
             fail("feed_version should include 'synthetic'")
             errors += 1
+
+    translated_stops: set[str] = set()
+    for row in translations:
+        if row.get("table_name") != "stops" or row.get("field_name") != "stop_name":
+            fail("translations must be stops stop_name rows")
+            errors += 1
+            continue
+        if row.get("language") != "ga":
+            fail("Aurora translations must use language ga")
+            errors += 1
+        stop_id = row.get("record_id", "")
+        translation = row.get("translation", "")
+        if stop_id not in stop_ids:
+            fail(f"translation record_id {stop_id} is not a published stop")
+            errors += 1
+        if not translation or "SYNTHETIC" not in translation.upper():
+            fail(f"translation for {stop_id} must be labelled SYNTHETIC")
+            errors += 1
+        if stop_id in translated_stops:
+            fail(f"duplicate Irish translation for {stop_id}")
+            errors += 1
+        translated_stops.add(stop_id)
+    if translated_stops != stop_ids:
+        fail("every Aurora stop needs one labelled Irish stop_name translation")
+        errors += 1
 
     # Stops: valid lat/lon near College Green canvas
     for stop in stops:

@@ -24,6 +24,7 @@ REQUIRED=(
   calendar_dates.txt
   shapes.txt
   feed_info.txt
+  translations.txt
 )
 
 mkdir -p "$OUT_DIR"

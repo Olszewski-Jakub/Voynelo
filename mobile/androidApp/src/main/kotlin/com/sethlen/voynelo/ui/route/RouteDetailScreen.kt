@@ -36,6 +36,7 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -485,6 +486,13 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        publishedTranslatedStopName(departure.stopName, departure.translatedStopName)?.let { translated ->
+            Text(
+                stringResource(R.string.translated_stop_name, translated),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedStopCodeLabel(departure.stopCode, scheduleCopy())?.let { code ->
             Text(
                 code,
@@ -705,10 +713,15 @@ private fun RouteDirectionBlock(
     direction.stops.forEach { stop ->
         val stopA11y = stringResource(R.string.search_stop_a11y, stop.name)
         val publishedTime = stop.departureTime ?: stop.arrivalTime
+        val translatedLabel =
+            publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
+                stringResource(R.string.translated_stop_name, it)
+            }
         Text(
             listOfNotNull(
                 "${stop.stopSequence}. ${stop.name}",
                 publishedTime?.takeIf { it.isNotBlank() },
+                translatedLabel,
                 publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
                 publishedPlatformLabel(stop.platformCode, scheduleCopy()),
                 publishedStopHeadsignLabel(stop.stopHeadsign, scheduleCopy()),

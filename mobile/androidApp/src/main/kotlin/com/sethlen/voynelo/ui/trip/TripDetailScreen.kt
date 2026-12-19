@@ -31,6 +31,7 @@ import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
@@ -370,6 +371,13 @@ private fun TripDetailContent(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
+                    Text(
+                        stringResource(R.string.translated_stop_name, translated),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
                     Text(
                         code,

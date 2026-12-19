@@ -1,0 +1,6 @@
+table_name,field_name,language,translation,record_id,record_sub_id,field_value
+stops,stop_name,ga,Coláiste Aurora (SYNTHETIC),aurora:college-green,,
+stops,stop_name,ga,Geata na Tríonóide Aurora (SYNTHETIC),aurora:trinity,,
+stops,stop_name,ga,Cé Aurora (SYNTHETIC),aurora:temple-bar,,
+stops,stop_name,ga,Críochfort Cuain Aurora (SYNTHETIC),aurora:harbour,,
+stops,stop_name,ga,Stad Músaem Aurora (SYNTHETIC),aurora:museum,,

@@ -24,6 +24,8 @@ data class NearbyStop(
     val platformCode: String? = null,
     /** Published GTFS stop_code. Null when the snapshot omits it. */
     val stopCode: String? = null,
+    /** Published Irish stop_name translation. Missing or identical to name stays null. */
+    val translatedStopName: String? = null,
     /** Agency timezone used to interpret the next departure. */
     val timeZone: String? = null,
     /**
@@ -104,6 +106,8 @@ data class StopDetailResponse(
     val feedId: String,
     /** Agreed serving-agency timezone. Null when serving agencies disagree or none is published. */
     val timeZone: String?,
+    /** Published Irish stop_name translation. Missing or identical to name stays null. */
+    val translatedStopName: String? = null,
     /** Published routes that call at this stop. Empty when none are published. */
     val routes: List<StopRouteHit> = emptyList(),
     val routesTruncated: Boolean = false, // pragma: allowlist secret
@@ -151,6 +155,8 @@ data class SearchStopHit(
     val stopCode: String? = null,
     /** Agency timezone from the published snapshot. */
     val timeZone: String? = null,
+    /** Published Irish stop_name translation. Missing or identical to name stays null. */
+    val translatedStopName: String? = null,
 )
 
 data class SearchRouteHit(
@@ -324,6 +330,8 @@ data class TripStopTime(
     val dropOffType: Int? = null,
     /** Published GTFS timepoint 0 or 1. Missing or unknown stays null. Blank stays null. */
     val timepoint: Int? = null,
+    /** Published Irish stop_name translation. Missing or identical to name stays null. */
+    val translatedStopName: String? = null,
 )
 
 data class RouteStopCall(
@@ -369,6 +377,8 @@ data class RouteStopCall(
     val dropOffType: Int? = null,
     /** Published GTFS timepoint 0 or 1. Missing or unknown stays null. Blank stays null. */
     val timepoint: Int? = null,
+    /** Published Irish stop_name translation. Missing or identical to name stays null. */
+    val translatedStopName: String? = null,
 )
 
 data class RouteShapePoint(
@@ -389,6 +399,8 @@ data class StopDeparturesResponse(
     val platformCode: String? = null,
     /** Published GTFS stop_code. Blank or missing stays null. */
     val stopCode: String? = null,
+    /** Published Irish stop_name translation. Missing or identical to the published name stays null. */
+    val translatedStopName: String? = null,
     /** GTFS-RT feed header timestamp when trip updates were applied; null for schedule-only. */
     val sourceTimestamp: Instant? = null,
     /** When the RT feed was read from disk / received. */
@@ -470,6 +482,8 @@ data class ScheduledDeparture(
     val wheelchairAccessible: Int? = null,
     /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
     val bikesAllowed: Int? = null,
+    /** Published Irish stop_name translation for the boarded stop. Missing or identical stays null. */
+    val translatedStopName: String? = null,
 )
 
 data class RouteDeparturesResponse(
@@ -505,4 +519,6 @@ data class PublishedStopIdentity(
     val id: String,
     val name: String?,
     val stopCode: String? = null,
+    /** Published Irish stop_name translation. Missing or identical to the published name stays null. */
+    val translatedStopName: String? = null,
 )

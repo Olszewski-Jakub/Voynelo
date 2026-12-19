@@ -51,6 +51,7 @@ import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma:
 import com.sethlen.voynelo.shared.domain.searchCacheTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
@@ -349,6 +350,13 @@ fun JourneyPlannerScreen(
                                                 .semantics { contentDescription = useStopA11y },
                                     ) {
                                         Text(stop.name, style = MaterialTheme.typography.titleSmall)
+                                        publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
+                                            Text(
+                                                stringResource(R.string.translated_stop_name, translated),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
                                         publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
                                             Text(
                                                 code,

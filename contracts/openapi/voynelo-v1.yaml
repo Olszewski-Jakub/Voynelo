@@ -85,8 +85,9 @@ paths:
             departures stay null. When the next departure was updated by a
             matching trip observation, the row also carries that observation
             source and receipt time. A schedule-only next departure leaves those
-            times null. platformCode is included when the snapshot publishes
-            platform_code.
+            times null.             platformCode is included when the snapshot publishes
+            platform_code. translatedStopName is the published Irish
+            stop_name translation when it differs from the published name.
         "400":
           description: Invalid coordinates or radius
   /v1/search:
@@ -109,7 +110,7 @@ paths:
           schema: { type: integer, default: 0, minimum: 0, maximum: 10000 }
       responses:
         "200":
-          description: Matching stops and routes. stopsTruncated and routesTruncated are true when more matches exist past the requested page. Each route agencyUrl is the published operator URL when it is http or https. Blank, missing, and other schemes stay null.
+          description: Matching stops and routes. stopsTruncated and routesTruncated are true when more matches exist past the requested page. Each route agencyUrl is the published operator URL when it is http or https. Blank, missing, and other schemes stay null. Each stop translatedStopName is the published Irish stop_name translation when it differs from the published name. Search also matches that translation. A missing or identical translation stays null.
         "400":
           description: Invalid query
   /v1/routes/{providerId}/{feedId}/{externalId}:

@@ -151,6 +151,10 @@ struct StopDeparturesScreen: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+            if let translated = publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName) {
+                Text(translated)
+                    .font(.caption)
+            }
             if let platform = publishedPlatformLabel(board.platformCode) {
                 Text(platform)
                     .font(.caption)

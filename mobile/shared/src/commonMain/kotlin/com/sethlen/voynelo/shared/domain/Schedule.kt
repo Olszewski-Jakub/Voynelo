@@ -22,6 +22,7 @@ data class NearbyStop(
     val feedId: String,
     val platformCode: String? = null,
     val stopCode: String? = null,
+    val translatedStopName: String? = null,
     val timeZone: String? = null,
     val nextDeparture: NearbyNextDeparture? = null,
 )
@@ -180,6 +181,16 @@ fun publishedStopCodeLabel(
 /** Published agency name. Blank or missing stays absent. */
 fun publishedAgencyName(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
 
+/** Published Irish stop name. Blank, missing, or identical to the published name stays absent. */
+fun publishedTranslatedStopName(
+    publishedName: String?,
+    translated: String?,
+): String? {
+    val value = translated?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (value == publishedName?.trim()) return null
+    return value
+}
+
 /** Published agency URL only when it is http or https and has no whitespace. */
 fun publishedAgencyUrl(raw: String?): String? {
     val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -317,6 +328,7 @@ data class StopDetail(
     val providerId: String,
     val feedId: String,
     val timeZone: String? = null,
+    val translatedStopName: String? = null,
     val routes: List<StopRouteHit> = emptyList(),
     val routesTruncated: Boolean = false, // pragma: allowlist secret
 )
@@ -370,6 +382,7 @@ data class SearchStopHit(
     val platformCode: String? = null,
     val stopCode: String? = null,
     val timeZone: String? = null,
+    val translatedStopName: String? = null,
 )
 
 @Serializable
@@ -504,6 +517,7 @@ data class TripStopTime(
     val pickupType: Int? = null,
     val dropOffType: Int? = null,
     val timepoint: Int? = null,
+    val translatedStopName: String? = null,
 )
 
 @Serializable
@@ -534,6 +548,7 @@ data class RouteStopCall(
     val pickupType: Int? = null,
     val dropOffType: Int? = null,
     val timepoint: Int? = null,
+    val translatedStopName: String? = null,
 )
 
 @Serializable
@@ -556,6 +571,7 @@ data class StopDeparturesResponse(
     val receivedAt: String? = null,
     val platformCode: String? = null,
     val stopCode: String? = null,
+    val translatedStopName: String? = null,
 )
 
 @Serializable
@@ -602,6 +618,7 @@ data class ScheduledDeparture(
     val timepoint: Int? = null,
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
+    val translatedStopName: String? = null,
 )
 
 @Serializable

@@ -225,6 +225,7 @@ class AlertQueryService(
                 id = id,
                 name = published?.name,
                 stopCode = published?.stopCode,
+                translatedStopName = published?.translatedStopName,
             )
         }
     }

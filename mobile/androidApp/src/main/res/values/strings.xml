@@ -704,4 +704,5 @@
     <string name="settings_published_schedule_line">%1$s · %2$s/%3$s</string>
     <string name="settings_published_feed_version">Feed version %1$s</string>
     <string name="settings_published_feed_dates">Feed dates %1$s to %2$s</string>
+    <string name="translated_stop_name">Irish name: %1$s</string>
 </resources>

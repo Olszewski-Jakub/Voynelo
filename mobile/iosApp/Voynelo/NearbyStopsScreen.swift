@@ -386,6 +386,11 @@ struct NearbyStopsScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(stop.name)
                         .font(.headline)
+                    if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
+                        Text(translated)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let code = publishedStopCodeLabel(stop.stopCode) {
                         Text(code)
                             .font(.caption)
@@ -520,6 +525,11 @@ struct NearbyStopsScreen: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(stop.name)
                             .font(.headline)
+                        if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
+                            Text(translated)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         if let code = publishedStopCodeLabel(stop.stopCode) {
                             Text(code)
                                 .font(.caption)

@@ -57,6 +57,11 @@ private struct PlannerStopPicker: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(stop.name)
+                                if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
+                                    Text(translated)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if let code = publishedStopCodeLabel(stop.stopCode) {
                                     Text(code)
                                         .font(.caption)

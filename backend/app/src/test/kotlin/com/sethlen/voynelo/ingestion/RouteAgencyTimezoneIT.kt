@@ -73,6 +73,7 @@ class RouteAgencyTimezoneIT {
         val westStop = scheduleQueryService.stopById("ie.nta/schedules/west-stop")
         val shared = scheduleQueryService.stopById("ie.nta/schedules/shared-stop")
         assertThat(westStop.timeZone).isEqualTo("Europe/Dublin")
+        assertThat(westStop.translatedStopName).isNull()
         assertThat(westStop.routes.single().timeZone).isEqualTo("Europe/Dublin")
         assertThat(westStop.routes.single().agencyUrl).isEqualTo("https://example.invalid/west")
         assertThat(shared.timeZone).isNull()

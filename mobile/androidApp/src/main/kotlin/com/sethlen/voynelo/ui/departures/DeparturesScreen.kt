@@ -51,6 +51,7 @@ import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowl
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
@@ -169,6 +170,14 @@ fun DeparturesScreen(
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
+                    publishedTranslatedStopName(ui.stopName, ui.translatedStopName)?.let { translated ->
+                        Text(
+                            stringResource(R.string.translated_stop_name, translated),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     publishedStopCodeLabel(ui.stopCode, scheduleCopy())?.let { code ->
                         Text(
                             code,
@@ -249,6 +258,14 @@ stringResource(
                     publishedPlatformLabel(ui.platformCode, scheduleCopy())?.let { platform ->
                         Text(
                             platform,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    publishedTranslatedStopName(ui.stopName, ui.translatedStopName)?.let { translated ->
+                        Text(
+                            stringResource(R.string.translated_stop_name, translated),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp),

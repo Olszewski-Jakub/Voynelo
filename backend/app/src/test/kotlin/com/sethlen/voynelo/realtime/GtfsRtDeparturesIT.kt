@@ -236,6 +236,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures[0].stopName") { value("Aurora College Green") }
                 jsonPath("$.departures[0].platformCode") { value("CG1") }
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
+                jsonPath("$.departures[0].translatedStopName") { value("Coláiste Aurora (SYNTHETIC)") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.departures[0].tripShortName") { value("SYN-SA-OUT") }
@@ -528,6 +529,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].informedRoutes[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.alerts[0].informedStops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.alerts[0].informedStops[0].stopCode") { value("SYN-HARBOUR") }
+                jsonPath("$.alerts[0].informedStops[0].translatedStopName") { value("Críochfort Cuain Aurora (SYNTHETIC)") }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }
             }
 

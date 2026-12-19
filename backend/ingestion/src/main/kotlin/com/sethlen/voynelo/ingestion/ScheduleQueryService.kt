@@ -98,6 +98,7 @@ class ScheduleQueryService(
                 """
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon,
                        s.platform_code, s.stop_code, snap.provider_id, snap.feed_id,
+                       ${translatedStopNameSql()} AS translated_stop_name,
                        coalesce(
                        (
                          SELECT CASE
@@ -149,6 +150,7 @@ class ScheduleQueryService(
                         feedId = rs.getString("feed_id"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
+                        translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                         timeZone = rs.getString("time_zone"),
                     )
                 },
@@ -173,7 +175,7 @@ class ScheduleQueryService(
         val (providerClause, providerArgs) = publishedScheduleScope.sqlAndArgs()
 
         val fetchLimit = limit + 1
-        val stopArgs = mutableListOf<Any>(like, like, like, like)
+        val stopArgs = mutableListOf<Any>(like, like, like, like, like)
         stopArgs.addAll(providerArgs)
         stopArgs += fetchLimit
         stopArgs += stopOffset
@@ -183,6 +185,7 @@ class ScheduleQueryService(
                 """
                 SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code, s.stop_code,
                        snap.provider_id, snap.feed_id,
+                       ${translatedStopNameSql()} AS translated_stop_name,
                        coalesce(
                        (
                          SELECT CASE
@@ -216,6 +219,7 @@ class ScheduleQueryService(
                     OR lower(s.stop_id) LIKE ?
                     OR lower(s.canonical_id) LIKE ?
                     OR lower(coalesce(s.stop_code, '')) LIKE ?
+                    OR lower(coalesce(${translatedStopNameSql()}, '')) LIKE ?
                   )
                   $providerClause
                 ORDER BY s.stop_name ASC
@@ -232,6 +236,7 @@ class ScheduleQueryService(
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         timeZone = rs.getString("time_zone"),
+                        translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                     )
                 },
                 *stopArgs.toTypedArray(),
@@ -442,6 +447,7 @@ class ScheduleQueryService(
                        t.service_id,
                        s.canonical_id AS stop_canonical_id,
                        s.stop_name,
+                       ${translatedStopNameSql()} AS translated_stop_name,
                        s.platform_code,
                        s.stop_code,
                        st.pickup_type,
@@ -483,6 +489,7 @@ class ScheduleQueryService(
                         serviceDate = date,
                         stopId = rs.getString("stop_canonical_id"),
                         stopName = rs.getString("stop_name"),
+                        translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         color = publishedRouteColor(rs.getString("route_color")),
@@ -658,6 +665,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_code, s.platform_code, s.stop_desc,
+                       ${translatedStopNameSql()} AS translated_stop_name,
                        s.stop_lat, s.stop_lon, s.location_type, s.parent_station,
                        snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
                        coalesce(
@@ -706,6 +714,7 @@ class ScheduleQueryService(
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
                         timeZone = rs.getString("time_zone"),
+                        translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                     ) to rs.getObject("snapshot_id", UUID::class.java)
                 },
                 canonical.value,
@@ -789,6 +798,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT s.stop_name, s.platform_code, s.stop_code, s.snapshot_id, snap.provider_id, snap.feed_id,
+                       ${translatedStopNameSql()} AS translated_stop_name,
                        coalesce(
                        (
                          SELECT CASE
@@ -827,6 +837,7 @@ class ScheduleQueryService(
                         timeZone = rs.getString("time_zone"),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
+                        translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                     )
                 },
                 canonical.value,
@@ -850,6 +861,7 @@ class ScheduleQueryService(
                 departures = emptyList(),
                 platformCode = stop.platformCode,
                 stopCode = stop.stopCode,
+                translatedStopName = stop.translatedStopName,
             )
         }
 
@@ -969,6 +981,7 @@ class ScheduleQueryService(
             departures = departures,
             platformCode = stop.platformCode,
             stopCode = stop.stopCode,
+            translatedStopName = stop.translatedStopName,
         ).withDepartureInstants()
     }
 
@@ -1124,7 +1137,8 @@ class ScheduleQueryService(
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
                        s.platform_code, s.stop_code, st.stop_headsign, st.pickup_type, st.drop_off_type,
                        st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds,
-                       st.timepoint
+                       st.timepoint,
+                       ${translatedStopNameSql()} AS translated_stop_name
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
                   ON s.snapshot_id = st.snapshot_id AND s.stop_id = st.stop_id
@@ -1151,6 +1165,7 @@ class ScheduleQueryService(
                         pickupType = publishedBoardType(rs.getObject("pickup_type")),
                         dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
                         timepoint = publishedTimepoint(rs.getObject("timepoint")),
+                        translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                     ).withPlannedInstants(serviceDate, timeZone)
                 },
                 route.snapshotId,
@@ -1175,7 +1190,8 @@ class ScheduleQueryService(
                 SELECT st.stop_sequence, st.stop_id, s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon,
                        s.platform_code, s.stop_code, st.stop_headsign, st.pickup_type, st.drop_off_type,
                        st.arrival_time, st.arrival_time_seconds, st.departure_time, st.departure_time_seconds,
-                       st.timepoint
+                       st.timepoint,
+                       ${translatedStopNameSql()} AS translated_stop_name
                 FROM gtfs_stop_times st
                 JOIN gtfs_stops s
                   ON s.snapshot_id = st.snapshot_id AND s.stop_id = st.stop_id
@@ -1202,6 +1218,7 @@ class ScheduleQueryService(
                         pickupType = publishedBoardType(rs.getObject("pickup_type")),
                         dropOffType = publishedBoardType(rs.getObject("drop_off_type")),
                         timepoint = publishedTimepoint(rs.getObject("timepoint")),
+                        translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                     ).withPlannedInstants(serviceDate, timeZone)
                 },
                 snapshotId,
@@ -1292,7 +1309,8 @@ class ScheduleQueryService(
         val rows =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_name, s.stop_code
+                SELECT s.canonical_id, s.stop_name, s.stop_code,
+                       ${translatedStopNameSql()} AS translated_stop_name
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
                 WHERE snap.status = 'PUBLISHED'
@@ -1304,6 +1322,7 @@ class ScheduleQueryService(
                         id = rs.getString("canonical_id"),
                         name = rs.getString("stop_name")?.trim()?.takeIf { it.isNotEmpty() },
                         stopCode = publishedPlatform(rs.getString("stop_code")),
+                        translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                     )
                 },
                 canonical.value,
@@ -1339,7 +1358,28 @@ class ScheduleQueryService(
         val timeZone: String?,
         val platformCode: String?,
         val stopCode: String?,
+        val translatedStopName: String?,
     )
+
+    private fun translatedStopNameSql(): String =
+        """
+        (SELECT tr.translation
+           FROM gtfs_stop_name_translations tr
+          WHERE tr.snapshot_id = s.snapshot_id
+            AND tr.stop_id = s.stop_id
+            AND tr.language = 'ga'
+          LIMIT 1)
+        """.trimIndent()
+
+    /** Publish an Irish stop name only when the snapshot has one that differs from the published name. */
+    private fun publishedTranslatedStopName(
+        publishedName: String?,
+        translated: String?,
+    ): String? {
+        val value = translated?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        if (value == publishedName?.trim()) return null
+        return value
+    }
 
     private fun publishedPlatform(raw: String?): String? = raw?.trim()?.takeIf { it.isNotEmpty() }
 

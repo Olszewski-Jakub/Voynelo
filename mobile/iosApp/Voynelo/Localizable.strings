@@ -703,3 +703,4 @@
 "settings_published_schedule_line" = "%@ · %@/%@";
 "settings_published_feed_version" = "Feed version %@";
 "settings_published_feed_dates" = "Feed dates %@ to %@";
+"translated_stop_name" = "Irish name: %@";

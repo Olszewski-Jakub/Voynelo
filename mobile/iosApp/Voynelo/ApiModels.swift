@@ -23,6 +23,7 @@ struct NearbyStop: Decodable, Identifiable, Sendable, Hashable {
     let feedId: String
     let platformCode: String?
     var stopCode: String? = nil
+    var translatedStopName: String? = nil
     let timeZone: String?
     let nextDeparture: NearbyNextDeparture?
 }
@@ -41,6 +42,7 @@ struct StopDetailResponse: Decodable, Sendable {
     let providerId: String
     let feedId: String
     let timeZone: String?
+    var translatedStopName: String? = nil
     let routes: [StopRouteHit]
     let routesTruncated: Bool?
 }
@@ -263,6 +265,19 @@ func publishedAgencyUrl(_ raw: String?) -> String? {
     return value
 }
 
+func publishedTranslatedStopName(_ publishedName: String?, _ translated: String?) -> String? {
+    let value = translated?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if value.isEmpty { return nil }
+    let published = publishedName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if value == published { return nil }
+    return value
+}
+
+func publishedTranslatedStopNameLabel(_ publishedName: String?, _ translated: String?) -> String? {
+    guard let value = publishedTranslatedStopName(publishedName, translated) else { return nil }
+    return L10n.format("translated_stop_name", value)
+}
+
 func publishedStopCodeLabel(_ stopCode: String?) -> String? {
     let code = stopCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return code.isEmpty ? nil : L10n.format("stop_code_value", code)
@@ -332,7 +347,8 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
             sourceTimestamp: board.sourceTimestamp,
             receivedAt: board.receivedAt,
             platformCode: board.platformCode,
-            stopCode: board.stopCode
+            stopCode: board.stopCode,
+            translatedStopName: board.translatedStopName
         )
     }
     let zone = TimeZone(identifier: boardZone) ?? TimeZone(secondsFromGMT: 0)!
@@ -377,7 +393,8 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
         sourceTimestamp: board.sourceTimestamp,
         receivedAt: board.receivedAt,
         platformCode: board.platformCode,
-        stopCode: board.stopCode
+        stopCode: board.stopCode,
+        translatedStopName: board.translatedStopName
     )
 }
 
@@ -454,6 +471,7 @@ struct StopDeparturesResponse: Decodable, Sendable {
     var receivedAt: String? = nil
     var platformCode: String? = nil
     var stopCode: String? = nil
+    var translatedStopName: String? = nil
 }
 
 struct ScheduledDeparture: Decodable, Identifiable, Sendable {
@@ -497,6 +515,7 @@ struct ScheduledDeparture: Decodable, Identifiable, Sendable {
     var timepoint: Int? = nil
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
+    var translatedStopName: String? = nil
 
     var id: String { "\(tripId)#\(stopSequence)#\(departureTimeSeconds)" }
 }
@@ -533,6 +552,7 @@ struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {
     var platformCode: String? = nil
     var stopCode: String? = nil
     var timeZone: String? = nil
+    var translatedStopName: String? = nil
 }
 
 struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
@@ -821,6 +841,7 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     var pickupType: Int? = nil
     var dropOffType: Int? = nil
     var timepoint: Int? = nil
+    var translatedStopName: String? = nil
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {
@@ -850,6 +871,7 @@ struct RouteStopCall: Decodable, Identifiable, Sendable {
     var pickupType: Int? = nil
     var dropOffType: Int? = nil
     var timepoint: Int? = nil
+    var translatedStopName: String? = nil
 }
 
 struct RouteShapePoint: Decodable, Sendable {
@@ -1038,7 +1060,10 @@ struct ServiceAlert: Decodable, Identifiable, Sendable {
                 let name = stop.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                 let label = name.isEmpty ? stop.id : name
                 let code = stop.stopCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                return code.isEmpty ? label : "\(label) (\(code))"
+                let labelled = code.isEmpty ? label : "\(label) (\(code))"
+                let translated = stop.translatedStopName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                if translated.isEmpty || translated == label { return labelled }
+                return "\(labelled) · \(translated)"
             }
         }
         return stopIds ?? []
@@ -1060,6 +1085,7 @@ struct AlertInformedStop: Decodable, Sendable {
     let id: String
     let name: String?
     var stopCode: String? = nil
+    var translatedStopName: String? = nil
 }
 
 struct RealtimeFeedSummary: Decodable, Sendable {

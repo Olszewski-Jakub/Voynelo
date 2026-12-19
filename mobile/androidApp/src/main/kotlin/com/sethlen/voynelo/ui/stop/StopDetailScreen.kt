@@ -26,6 +26,7 @@ import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopRouteHit // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
@@ -128,6 +129,13 @@ private fun StopDetailContent(
     ) {
         CachedStopHonesty(fromCache, scheduleCacheStale, fetchedAtEpochMs, stop.timeZone)
         Text(stop.name, style = MaterialTheme.typography.headlineSmall)
+        publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
+            Text(
+                stringResource(R.string.translated_stop_name, translated),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         Text(
             stop.id,
             style = MaterialTheme.typography.bodySmall,

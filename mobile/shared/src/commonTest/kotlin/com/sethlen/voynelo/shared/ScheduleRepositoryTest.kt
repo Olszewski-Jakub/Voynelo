@@ -30,6 +30,7 @@ import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: all
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyUrlLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -63,6 +64,10 @@ class ScheduleRepositoryTest {
             assertEquals(ScheduleDataSource.NETWORK, fetch.source)
             assertEquals("Aurora College Green", fetch.data.stops.first().name)
             assertEquals("SYN-CG", fetch.data.stops.first().stopCode)
+            assertEquals("Coláiste Aurora (SYNTHETIC)", fetch.data.stops.first().translatedStopName)
+            assertEquals("Coláiste Aurora", publishedTranslatedStopName("Aurora College Green", "Coláiste Aurora"))
+            assertEquals(null, publishedTranslatedStopName("Aurora College Green", "Aurora College Green"))
+            assertEquals(null, publishedTranslatedStopName("Aurora College Green", "  "))
             assertEquals("xx-aurora", fetch.data.stops.first().providerId)
             assertEquals("Europe/Dublin", fetch.data.stops.first().timeZone)
             assertEquals(
@@ -1160,6 +1165,7 @@ class ScheduleRepositoryTest {
                   "providerId": "xx-aurora",
                   "feedId": "transit",
                   "stopCode": "SYN-CG",
+                  "translatedStopName": "Coláiste Aurora (SYNTHETIC)",
                   "timeZone": "Europe/Dublin"
                 }
               ]

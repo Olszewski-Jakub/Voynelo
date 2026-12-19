@@ -57,6 +57,10 @@ struct StopDetailScreen: View {
                     Text(stop.name)
                         .font(.title2.weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
+                    if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
+                        Text(translated)
+                            .font(.body)
+                    }
                     labeled(L10n.t("label_canonical_id"), stop.id)
                     if let code = stop.stopCode, !code.isEmpty {
                         labeled(L10n.t("label_stop_code"), code)
@@ -258,6 +262,7 @@ struct StopDetailScreen: View {
                     providerId: current.providerId,
                     feedId: current.feedId,
                     timeZone: current.timeZone,
+                    translatedStopName: current.translatedStopName,
                     routes: merged,
                     routesTruncated: page.data.routesTruncated == true && merged.count < 10_000
                 )

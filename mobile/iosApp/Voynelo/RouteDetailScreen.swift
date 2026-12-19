@@ -277,6 +277,11 @@ struct RouteDetailScreen: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
+                            if let translated = publishedTranslatedStopNameLabel(row.stopName, row.translatedStopName) {
+                                Text(translated)
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let code = publishedStopCodeLabel(row.stopCode) {
                                 Text(code)
                                     .font(.caption2)
@@ -401,7 +406,7 @@ struct RouteDetailScreen: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(
-                                    [ "\(stop.stopSequence). \(stop.name)", publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
+                                    [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
                                         .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                                         .filter { !$0.isEmpty }
                                         .joined(separator: " · ")

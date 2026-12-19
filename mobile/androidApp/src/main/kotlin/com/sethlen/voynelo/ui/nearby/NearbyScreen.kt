@@ -64,6 +64,7 @@ import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: all
 import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyRouteLongNameLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyAgencyNameLabel // pragma: allowlist secret
@@ -639,6 +640,13 @@ private fun SelectedStopCard(
         val closeDetailsDescription = stringResource(R.string.nearby_close_details)
         Column(modifier = Modifier.padding(16.dp)) {
             Text(stop.name, style = MaterialTheme.typography.titleMedium)
+            publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
+                Text(
+                    stringResource(R.string.translated_stop_name, translated),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
                 Text(
                     code,
@@ -893,6 +901,13 @@ private fun NearbyStopRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(stop.name, style = MaterialTheme.typography.titleMedium)
+            publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
+                Text(
+                    stringResource(R.string.translated_stop_name, translated),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
                 Text(
                     code,
