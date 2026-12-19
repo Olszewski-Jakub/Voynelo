@@ -111,8 +111,11 @@ struct JourneyPlanResponse: Decodable, Sendable {
 struct JourneyItinerary: Decodable, Identifiable, Sendable {
     let durationSeconds: Int64
     let legs: [JourneyLeg]
+    let startTime: String?
+    let endTime: String?
+    let numberOfTransfers: Int?
 
-    var id: String { "\(durationSeconds)-\(legs.map(\.mode).joined(separator: "-"))" }
+    var id: String { "\(durationSeconds)-\(startTime ?? "")-\(legs.map(\.mode).joined(separator: "-"))" }
 }
 
 struct JourneyLeg: Decodable, Identifiable, Sendable {
@@ -120,8 +123,11 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     let fromName: String?
     let toName: String?
     let durationSeconds: Int64
+    let routeShortName: String?
+    let startTime: String?
+    let endTime: String?
 
-    var id: String { "\(mode)-\(fromName ?? "")-\(toName ?? "")-\(durationSeconds)" }
+    var id: String { "\(mode)-\(routeShortName ?? "")-\(fromName ?? "")-\(toName ?? "")-\(startTime ?? "")-\(durationSeconds)" }
 }
 
 // MARK: - Vehicles (GPS-only; never invent coordinates)

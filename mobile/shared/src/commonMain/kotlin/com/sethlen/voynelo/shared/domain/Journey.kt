@@ -30,6 +30,9 @@ data class JourneyPlanResponse(
 data class JourneyItinerary(
     val durationSeconds: Long,
     val legs: List<JourneyLeg> = emptyList(),
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val numberOfTransfers: Int? = null,
 )
 
 @Serializable
@@ -38,4 +41,7 @@ data class JourneyLeg(
     val fromName: String? = null,
     val toName: String? = null,
     val durationSeconds: Long,
+    val routeShortName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
 )

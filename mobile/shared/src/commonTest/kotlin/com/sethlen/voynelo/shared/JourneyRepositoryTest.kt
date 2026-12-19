@@ -55,6 +55,9 @@ class JourneyRepositoryTest {
             assertEquals(2, response.itineraries[0].legs.size)
             assertEquals("BUS", response.itineraries[0].legs[1].mode)
             assertEquals(600L, response.itineraries[0].durationSeconds)
+            assertEquals("B1", response.itineraries[0].legs[1].routeShortName)
+            assertEquals("2026-12-19T09:00:00Z", response.itineraries[0].startTime)
+            assertEquals(0, response.itineraries[0].numberOfTransfers)
         }
 
     @Test
@@ -122,9 +125,12 @@ class JourneyRepositoryTest {
               "itineraries":[
                 {
                   "durationSeconds":600,
+                  "startTime":"2026-12-19T09:00:00Z",
+                  "endTime":"2026-12-19T09:10:00Z",
+                  "numberOfTransfers":0,
                   "legs":[
                     {"mode":"WALK","fromName":"Origin","toName":"Stop","durationSeconds":120},
-                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480}
+                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z"}
                   ]
                 }
               ]

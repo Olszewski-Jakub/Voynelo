@@ -83,6 +83,9 @@ class JourneyController(
         JourneyItineraryHttp(
             durationSeconds = durationSeconds,
             legs = legs.map { it.toHttp() },
+            startTime = startTime,
+            endTime = endTime,
+            numberOfTransfers = numberOfTransfers,
         )
 
     private fun JourneyLeg.toHttp() =
@@ -91,6 +94,9 @@ class JourneyController(
             fromName = fromName,
             toName = toName,
             durationSeconds = durationSeconds,
+            routeShortName = routeShortName,
+            startTime = startTime,
+            endTime = endTime,
         )
 }
 
@@ -124,6 +130,9 @@ data class JourneyPlanHttpResponse(
 data class JourneyItineraryHttp(
     val durationSeconds: Long,
     val legs: List<JourneyLegHttp>,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val numberOfTransfers: Int? = null,
 )
 
 data class JourneyLegHttp(
@@ -131,4 +140,7 @@ data class JourneyLegHttp(
     val fromName: String?,
     val toName: String?,
     val durationSeconds: Long,
+    val routeShortName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
 )

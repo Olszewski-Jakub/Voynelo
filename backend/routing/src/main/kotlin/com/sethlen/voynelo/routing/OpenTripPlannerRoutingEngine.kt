@@ -164,10 +164,14 @@ object OtpGtfsGraphQl {
                 transportModes: [{mode: WALK}, {mode: TRANSIT}]
               ) {
                 itineraries {
+                  start
+                  end
                   duration
                   numberOfTransfers
                   legs {
                     mode
+                    startTime
+                    endTime
                     duration
                     from { name }
                     to { name }
@@ -218,6 +222,9 @@ object OtpGtfsGraphQl {
                     JourneyItinerary(
                         durationSeconds = itin.path("duration").asLong(0L),
                         legs = legsNode.map { leg -> mapLeg(leg) },
+                        startTime = timeOrNull(itin, "start"),
+                        endTime = timeOrNull(itin, "end"),
+                        numberOfTransfers = itin.path("numberOfTransfers").takeIf { it.isNumber }?.asInt(),
                     )
                 }
             }
@@ -238,7 +245,26 @@ object OtpGtfsGraphQl {
             fromName = textOrNull(leg.path("from"), "name"),
             toName = textOrNull(leg.path("to"), "name"),
             durationSeconds = leg.path("duration").asLong(0L),
+            routeShortName = textOrNull(leg.path("route"), "shortName"),
+            startTime = timeOrNull(leg, "startTime"),
+            endTime = timeOrNull(leg, "endTime"),
         )
+    }
+
+    /** OTP 2.10 returns itinerary start/end as ISO strings and leg times as epoch millis. */
+    private fun timeOrNull(
+        node: JsonNode,
+        field: String,
+    ): String? {
+        val value = node.path(field)
+        if (value.isMissingNode || value.isNull) {
+            return null
+        }
+        if (value.isNumber) {
+            return Instant.ofEpochMilli(value.asLong()).toString()
+        }
+        val text = value.asText()
+        return text.takeIf { it.isNotBlank() }
     }
 
     private fun textOrNull(

@@ -32,6 +32,9 @@ sealed class JourneyPlanResult {
 data class JourneyItinerary(
     val durationSeconds: Long,
     val legs: List<JourneyLeg>,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val numberOfTransfers: Int? = null,
 )
 
 data class JourneyLeg(
@@ -39,6 +42,9 @@ data class JourneyLeg(
     val fromName: String?,
     val toName: String?,
     val durationSeconds: Long,
+    val routeShortName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
 )
 
 data class RoutingEngineHealth(

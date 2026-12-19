@@ -2,6 +2,8 @@ package com.sethlen.voynelo.ui.journey // pragma: allowlist secret
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -22,6 +27,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -37,6 +45,7 @@ fun JourneyPlannerScreen(
     viewModel: JourneyPlannerViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val form by viewModel.form.collectAsState()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -57,17 +66,40 @@ fun JourneyPlannerScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "From: ${viewModel.fromPin.label}",
+                "From: ${form.fromPin.label}",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 16.dp),
             )
-            Text(viewModel.fromPin.note, style = MaterialTheme.typography.bodySmall)
+            Text(form.fromPin.note, style = MaterialTheme.typography.bodySmall)
             Text(
-                "To: ${viewModel.toPin.label}",
+                "To: ${form.toPin.label}",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 12.dp),
             )
-            Text(viewModel.toPin.note, style = MaterialTheme.typography.bodySmall)
+            Text(form.toPin.note, style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(
+                onClick = viewModel::swapEnds,
+                modifier =
+                    Modifier
+                        .padding(top = 8.dp)
+                        .semantics { contentDescription = "Swap origin and destination" },
+            ) {
+                Text("Swap")
+            }
+            PlanWhenChips(form.planWhen, viewModel::setPlanWhen)
+            if (form.planWhen != PlanWhen.LEAVE_NOW) {
+                OutlinedTextField(
+                    value = form.clock,
+                    onValueChange = viewModel::setClock,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    label = { Text("Europe/Dublin time (HH:mm)") },
+                    isError = form.clockError != null,
+                    supportingText = {
+                        Text(form.clockError ?: "Uses today's date in Europe/Dublin.")
+                    },
+                    singleLine = true,
+                )
+            }
 
             Button(
                 onClick = viewModel::plan,
@@ -76,7 +108,7 @@ fun JourneyPlannerScreen(
                         .padding(top = 16.dp)
                         .semantics {
                             contentDescription =
-                                "Plan journey from ${viewModel.fromPin.label} to ${viewModel.toPin.label}"
+                                "Plan journey from ${form.fromPin.label} to ${form.toPin.label}"
                         },
             ) {
                 Text("Plan journey")
@@ -163,17 +195,81 @@ private fun ItineraryCard(
                 .fillMaxWidth()
                 .semantics(mergeDescendants = true) {},
     ) {
+        val transfers = itinerary.numberOfTransfers?.let { " · $it transfers" }.orEmpty()
         Text(
-            "Option $index · ${itinerary.durationSeconds / 60} min · ${itinerary.legs.size} legs",
+            "Option $index · ${formatDuration(itinerary.durationSeconds)}$transfers · ${itinerary.legs.size} legs",
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() },
         )
-        itinerary.legs.forEach { leg ->
+        val window = listOfNotNull(formatClock(itinerary.startTime), formatClock(itinerary.endTime))
+        if (window.size == 2) {
             Text(
-                "${leg.mode}: ${leg.fromName ?: "?"} → ${leg.toName ?: "?"} (${leg.durationSeconds}s)",
+                "${window[0]} – ${window[1]} Europe/Dublin",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        itinerary.legs.forEach { leg ->
+            val route = leg.routeShortName?.let { " $it" }.orEmpty()
+            val times =
+                listOfNotNull(formatClock(leg.startTime), formatClock(leg.endTime))
+                    .takeIf { it.size == 2 }
+                    ?.let { " · ${it[0]}–${it[1]}" }
+                    .orEmpty()
+            Text(
+                "${leg.mode}$route: ${leg.fromName ?: "?"} → ${leg.toName ?: "?"} · ${formatDuration(leg.durationSeconds)}$times",
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlanWhenChips(
+    selected: PlanWhen,
+    onSelect: (PlanWhen) -> Unit,
+) {
+    FlowRow(
+        modifier = Modifier.padding(top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        PlanWhen.entries.forEach { option ->
+            val label =
+                when (option) {
+                    PlanWhen.LEAVE_NOW -> "Leave now"
+                    PlanWhen.DEPART_AT -> "Depart at"
+                    PlanWhen.ARRIVE_BY -> "Arrive by"
+                }
+            FilterChip(
+                selected = selected == option,
+                onClick = { onSelect(option) },
+                label = { Text(label) },
+            )
+        }
+    }
+}
+
+private val dublinClock: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private val dublinZone: ZoneId = ZoneId.of("Europe/Dublin")
+
+internal fun formatClock(raw: String?): String? {
+    if (raw.isNullOrBlank()) return null
+    return try {
+        dublinClock.format(Instant.parse(raw).atZone(dublinZone))
+    } catch (_: Exception) {
+        null
+    }
+}
+
+internal fun formatDuration(seconds: Long): String {
+    val minutes = seconds / 60
+    val rem = seconds % 60
+    return when {
+        minutes >= 60 -> "${minutes / 60} h ${minutes % 60} min"
+        minutes > 0 && rem == 0L -> "$minutes min"
+        minutes > 0 -> "$minutes min $rem s"
+        else -> "$rem s"
     }
 }

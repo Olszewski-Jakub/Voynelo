@@ -20,7 +20,9 @@ struct JourneyServiceBackend {
         fromLat: Double,
         fromLon: Double,
         toLat: Double,
-        toLon: Double
+        toLon: Double,
+        departAt: String? = nil,
+        arriveBy: String? = nil
     ) async throws -> JourneyPlanResponse {
         #if canImport(VoyneloShared) // pragma: allowlist secret
         // Room-backed SharedSdk (favouritesDatabaseBuilder) — same host as favourites/coverage.
@@ -32,8 +34,8 @@ struct JourneyServiceBackend {
                 fromLon: fromLon,
                 toLat: toLat,
                 toLon: toLon,
-                departAt: nil as String?,
-                arriveBy: nil as String?
+                departAt: departAt,
+                arriveBy: arriveBy
             ) { payload, error in
                 if let error {
                     continuation.resume(
@@ -77,8 +79,8 @@ struct JourneyServiceBackend {
             fromLon: fromLon,
             toLat: toLat,
             toLon: toLon,
-            departAt: nil,
-            arriveBy: nil
+            departAt: departAt,
+            arriveBy: arriveBy
         )
         return try await VoyneloApiClient.shared.planJourney(body) // pragma: allowlist secret
         #endif

@@ -43,11 +43,15 @@ class OtpGtfsGraphQlTest {
                 "plan": {
                   "itineraries": [
                     {
+                      "start": "2026-12-19T09:00:00Z",
+                      "end": "2026-12-19T09:15:00Z",
                       "duration": 900,
                       "numberOfTransfers": 0,
                       "legs": [
                         {
                           "mode": "WALK",
+                          "startTime": 1797670800000,
+                          "endTime": 1797670920000,
                           "duration": 120,
                           "from": {"name": "Origin"},
                           "to": {"name": "Aurora College Green"},
@@ -55,6 +59,8 @@ class OtpGtfsGraphQlTest {
                         },
                         {
                           "mode": "BUS",
+                          "startTime": 1797670920000,
+                          "endTime": 1797671700000,
                           "duration": 780,
                           "from": {"name": "Aurora College Green"},
                           "to": {"name": "Aurora Harbour Terminal"},
@@ -77,6 +83,12 @@ class OtpGtfsGraphQlTest {
         assertThat(itineraries[0].legs[0].mode).isEqualTo("WALK")
         assertThat(itineraries[0].legs[1].mode).isEqualTo("BUS")
         assertThat(itineraries[0].legs[1].fromName).isEqualTo("Aurora College Green")
+        assertThat(itineraries[0].startTime).isEqualTo("2026-12-19T09:00:00Z")
+        assertThat(itineraries[0].endTime).isEqualTo("2026-12-19T09:15:00Z")
+        assertThat(itineraries[0].numberOfTransfers).isEqualTo(0)
+        assertThat(itineraries[0].legs[1].routeShortName).isEqualTo("B1")
+        assertThat(itineraries[0].legs[0].startTime).isEqualTo("2026-12-19T09:00:00Z")
+        assertThat(itineraries[0].legs[1].endTime).isEqualTo("2026-12-19T09:15:00Z")
     }
 
     @Test

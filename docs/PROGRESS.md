@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — local stack plans journeys on the Aurora OTP graph <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — planner supports leave now, depart at, and arrive by <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Planner time controls:** Android and iOS Plan screens offer leave now, depart at, arrive by, and swap. The API returns OTP start/end times, transfer counts, and leg route short names when OTP provides them. Missing times stay null. Demo pins stay labelled, not GPS. This remains Aurora demo routing.
 - **Local journey planning:** `make stack` builds the synthetic Aurora OTP graph if missing, starts Compose profile `otp` on loopback `:8081`, and enables the API adapter. `POST /v1/journeys/plan` returns real OTP itineraries or `NO_ROUTE`. The OTP client stays on HTTP/1.1 because OTP 2.10 times out on Java's default h2c upgrade. This is demo routing, not an Ireland graph. Live NTA polling stays off. `make dev` still starts PostGIS only.
 - **Mobile vehicle feed selection:** Live vehicles prefer a loaded `ie.nta` GTFS-RT feed and otherwise fall back to the labelled Aurora demo. Nearby maps do not overlay Aurora vehicles on operator stops. Ireland still has no configured service-alerts feed; alerts stay labelled Aurora demo.
 - **Mobile schedule honesty:** Nearby/search copy follows published provider ids. Fixed College Green / Harbour pins stay labelled as demo origins, not GPS. Aurora/`xx-*` results keep the synthetic pack caption; `ie.nta` results are published operator schedule, not live NTA.
@@ -97,6 +98,11 @@ Updated: 19 December 2026 (Europe/Dublin) — local stack plans journeys on the 
 | Android `:androidApp:assembleDebug` (Plan copy) | PASS |
 | iOS `xcodebuild` (Plan copy) | NOT RUN on Linux — deferred to macOS CI |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `:routing:test` itinerary times | PASS — GraphQL parse maps OTP start/end, transfers, and route `B1` |
+| `JourneyPlanClockTest` + `JourneyRepositoryTest` | PASS — Dublin depart/arrive clocks; new itinerary fields decode |
+| `:androidApp:assembleDebug` (planner controls) | PASS |
+| Compose plan depart 09:00Z | PASS — WALK and BUS B1 with OTP start/end; arrive-by 09:30Z returned itineraries; London OD `NO_ROUTE` |
+| iOS `xcodebuild` (planner controls) | NOT RUN on Linux — deferred to macOS CI |
 
 ## Human blockers
 

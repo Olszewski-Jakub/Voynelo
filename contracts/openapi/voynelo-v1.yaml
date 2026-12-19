@@ -175,7 +175,10 @@ paths:
                 arriveBy: { type: string, format: date-time }
       responses:
         "200":
-          description: ITINERARIES or NO_ROUTE
+          description: >
+            ITINERARIES or NO_ROUTE. Itineraries include OTP start/end times,
+            transfer count, and leg route short names when OTP returns them.
+            Missing times stay null; the API does not invent clocks.
         "400":
           description: Invalid coordinates or conflicting departAt/arriveBy
         "503":
