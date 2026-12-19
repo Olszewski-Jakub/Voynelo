@@ -45,6 +45,7 @@ class FavouriteStopBoardTest {
                                     ),
                                 platformCode = "CG1",
                                 stopCode = "SYN-CG",
+                                translatedStopName = "Coláiste Aurora (SYNTHETIC)",
                             ),
                         source = ScheduleDataSource.CACHE,
                         fetchedAtEpochMs = 1_700_000_000_000L,
@@ -59,6 +60,7 @@ class FavouriteStopBoardTest {
         assertEquals("Europe/Dublin", favouriteTimeZoneLabel(board))
         assertEquals("CG1", board.platformCode)
         assertEquals("SYN-CG", board.stopCode)
+        assertEquals("Coláiste Aurora (SYNTHETIC)", board.translatedStopName)
         assertEquals("SYN-BLOCK-B1", favouriteBlockIdLabel(board))
         assertEquals(null, favouriteApproximateTimepointLabel(board))
         assertEquals("Approximate time", publishedApproximateTimepointLabel(0))
@@ -80,6 +82,7 @@ class FavouriteStopBoardTest {
                                 departures = emptyList(),
                                 platformCode = "CG1",
                                 stopCode = "SYN-CG",
+                                translatedStopName = "Coláiste Aurora (SYNTHETIC)",
                             ),
                         source = ScheduleDataSource.NETWORK,
                         fetchedAtEpochMs = 1_700_000_000_000L,
@@ -92,6 +95,7 @@ class FavouriteStopBoardTest {
         assertEquals(null, favouriteApproximateTimepointLabel(board))
         assertEquals("CG1", board.platformCode)
         assertEquals("SYN-CG", board.stopCode)
+        assertEquals("Coláiste Aurora (SYNTHETIC)", board.translatedStopName)
         assertEquals("Europe/Dublin", favouriteTimeZoneLabel(board))
         assertEquals(null, favouriteTimeZoneLabel(board.copy(timeZone = "  ")))
         assertTrue(board.fromCache.not())

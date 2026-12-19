@@ -42,6 +42,7 @@ class JourneyController(
                 "A matched published trip also carries the trip-detail freshness, service date, official delay, and estimated times. " +
                 "Boarding and alighting platforms come from the matched published stop times. Missing platform stays null. " +
                 "Boarding and alighting stop codes come from the matched published stop times. Missing stop code stays null. " +
+                "Boarding and alighting Irish stop names come from the matched published stop times when the translation differs from the published name. Missing or identical translations stay null. Walk legs leave these names absent. " +
                 "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "A matched published trip also carries its published GTFS trip short name. Missing name stays null. " +
                 "A matched published trip also carries its published direction when the trip has one. " +
@@ -150,6 +151,8 @@ class JourneyController(
             toPlatformCode = observation?.toPlatformCode,
             fromStopCode = observation?.fromStopCode,
             toStopCode = observation?.toStopCode,
+            fromTranslatedStopName = observation?.fromTranslatedStopName,
+            toTranslatedStopName = observation?.toTranslatedStopName,
             headsign = observation?.headsign,
             routeLongName = observation?.routeLongName,
             provenance = observation?.provenance,
@@ -238,6 +241,10 @@ data class JourneyLegHttp(
     val toPlatformCode: String? = null,
     val fromStopCode: String? = null,
     val toStopCode: String? = null,
+    /** Published Irish boarding stop name. Missing or identical to the published name stays null. */
+    val fromTranslatedStopName: String? = null,
+    /** Published Irish alighting stop name. Missing or identical to the published name stays null. */
+    val toTranslatedStopName: String? = null,
     val headsign: String? = null,
     val routeLongName: String? = null,
     val provenance: String? = null,

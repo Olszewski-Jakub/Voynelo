@@ -563,6 +563,16 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let translated = publishedTranslatedStopNameLabel(leg.fromName, leg.fromTranslatedStopName) {
+                                        Text(translated)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let translated = publishedTranslatedStopNameLabel(leg.toName, leg.toTranslatedStopName) {
+                                        Text(translated)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let directionId = leg.directionId {
                                         Text(L10n.format("route_direction", String(directionId)))
                                             .font(.caption)

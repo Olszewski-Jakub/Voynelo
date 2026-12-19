@@ -54,6 +54,7 @@ import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allo
 import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCodeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedTranslatedStopName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
@@ -252,6 +253,13 @@ private fun FavouriteStopRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(stop.name, style = MaterialTheme.typography.titleMedium)
+                publishedTranslatedStopName(stop.name, board?.translatedStopName)?.let { translated ->
+                    Text(
+                        stringResource(R.string.translated_stop_name, translated),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
                     stop.stopId,
                     style = MaterialTheme.typography.bodySmall,
@@ -669,6 +677,13 @@ private fun FavouriteDestinationRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(destination.name, style = MaterialTheme.typography.titleMedium)
+                publishedTranslatedStopName(destination.name, board?.translatedStopName)?.let { translated ->
+                    Text(
+                        stringResource(R.string.translated_stop_name, translated),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
                     destination.stopId ?: destination.destinationId,
                     style = MaterialTheme.typography.bodySmall,
@@ -752,6 +767,13 @@ private fun FavouriteRouteRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.titleMedium)
+                publishedTranslatedStopName(board?.next?.stopName, board?.translatedStopName)?.let { translated ->
+                    Text(
+                        stringResource(R.string.translated_stop_name, translated),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 val subtitle =
                     listOfNotNull(route.longName?.takeIf { it != label }, route.routeId)
                         .joinToString(" · ")

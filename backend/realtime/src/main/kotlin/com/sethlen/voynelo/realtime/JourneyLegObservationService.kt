@@ -49,6 +49,8 @@ class JourneyLegObservationService(
             toPlatformCode = toStop?.platformCode,
             fromStopCode = fromStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
             toStopCode = toStop?.stopCode?.trim()?.takeIf { it.isNotEmpty() },
+            fromTranslatedStopName = publishedIrishStopName(fromStop),
+            toTranslatedStopName = publishedIrishStopName(toStop),
             headsign = detail.headsign?.trim()?.takeIf { it.isNotEmpty() },
             routeLongName = detail.routeLongName?.trim()?.takeIf { it.isNotEmpty() },
             provenance = detail.provenance.trim().takeIf { it.isNotEmpty() },
@@ -163,7 +165,19 @@ data class JourneyLegObservation(
     val wheelchairAccessible: Int? = null,
     /** Published GTFS bikes_allowed 1 or 2. Blank, 0, and unknown stay null. */
     val bikesAllowed: Int? = null,
+    /** Published Irish boarding stop name. Missing or identical to the published name stays null. */
+    val fromTranslatedStopName: String? = null,
+    /** Published Irish alighting stop name. Missing or identical to the published name stays null. */
+    val toTranslatedStopName: String? = null,
 )
+
+/** Irish stop name only when the matched stop publishes one that differs from its published name. */
+private fun publishedIrishStopName(stop: TripStopTime?): String? {
+    if (stop == null) return null
+    val value = stop.translatedStopName?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (value == stop.name.trim()) return null
+    return value
+}
 
 /** GTFS timepoint is 0 approximate or 1 exact. Blank, missing, and other values stay unpublished. */
 private fun publishedTimepoint(value: Int?): Int? = value?.takeIf { it == 0 || it == 1 }

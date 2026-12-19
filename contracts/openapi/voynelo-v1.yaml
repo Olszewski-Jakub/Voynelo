@@ -367,6 +367,7 @@ paths:
         Returns real OTP itinerary legs when the routing engine is enabled and reachable.
         Never fabricates itineraries. Empty OTP results are NO_ROUTE; disabled/down OTP is UNAVAILABLE.
         A matched published trip agencyUrl is the operator URL when it is http or https. Blank, missing, and other schemes stay null.
+        A matched published trip also carries fromTranslatedStopName and toTranslatedStopName when the snapshot publishes an Irish stop_name that differs from the published name. Walk legs and missing translations stay null.
       requestBody:
         required: true
         content:

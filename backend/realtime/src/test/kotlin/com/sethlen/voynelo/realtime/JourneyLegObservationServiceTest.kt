@@ -30,8 +30,8 @@ class JourneyLegObservationServiceTest {
                 provenance = "gtfs-rt-trip-update",
                 stops =
                     listOf(
-                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0),
-                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1),
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1", stopCode = "SYN-CG", pickupType = 0, dropOffType = 1, timepoint = 0, translatedStopName = "Coláiste Aurora (SYNTHETIC)"),
+                        stop("aurora:harbour", 3, delay = null, estimatedArrival = null, stopCode = "SYN-HARBOUR", pickupType = 0, dropOffType = 0, timepoint = 1, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)"),
                     ),
             )
 
@@ -53,6 +53,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.toPlatformCode).isNull()
         assertThat(observation?.fromStopCode).isEqualTo("SYN-CG")
         assertThat(observation?.toStopCode).isEqualTo("SYN-HARBOUR")
+        assertThat(observation?.fromTranslatedStopName).isEqualTo("Coláiste Aurora (SYNTHETIC)")
+        assertThat(observation?.toTranslatedStopName).isEqualTo("Críochfort Cuain Aurora (SYNTHETIC)")
         assertThat(observation?.headsign).isEqualTo("Harbour")
         assertThat(observation?.routeLongName).isEqualTo("Harbour")
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
@@ -183,6 +185,39 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.agencyUrl).isNull()
     }
 
+    @Test
+    fun `identical irish stop name stays absent on the planner leg`() {
+        val tripId = "xx-aurora.transit/schedules/aurora:bus1:sa:out"
+        every { schedule.tripById(tripId, null) } returns
+            trip(serviceDate = LocalDate.parse("2026-12-19"), freshness = "SCHEDULED")
+        every { merge.tripById(tripId, LocalDate.parse("2026-12-19")) } returns
+            trip(
+                serviceDate = LocalDate.parse("2026-12-19"),
+                freshness = "SCHEDULED",
+                stops =
+                    listOf(
+                        stop(
+                            "aurora:college-green",
+                            1,
+                            delay = null,
+                            translatedStopName = "aurora:college-green",
+                        ),
+                        stop("aurora:harbour", 3, delay = null, translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)"),
+                    ),
+            )
+
+        val observation =
+            service.observe(
+                canonicalTripId = tripId,
+                startTime = "2026-12-19T09:00:00Z",
+                fromStopId = "aurora:aurora:college-green",
+                toStopId = "aurora:aurora:harbour",
+            )
+
+        assertThat(observation?.fromTranslatedStopName).isNull()
+        assertThat(observation?.toTranslatedStopName).isEqualTo("Críochfort Cuain Aurora (SYNTHETIC)")
+    }
+
     private fun trip(
         serviceDate: LocalDate,
         freshness: String,
@@ -237,6 +272,7 @@ class JourneyLegObservationServiceTest {
         pickupType: Int? = null,
         dropOffType: Int? = null,
         timepoint: Int? = null,
+        translatedStopName: String? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
@@ -256,5 +292,6 @@ class JourneyLegObservationServiceTest {
         pickupType = pickupType,
         dropOffType = dropOffType,
         timepoint = timepoint,
+        translatedStopName = translatedStopName,
     )
 }

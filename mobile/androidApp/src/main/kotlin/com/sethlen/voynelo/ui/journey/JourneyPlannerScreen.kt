@@ -774,6 +774,20 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            publishedTranslatedStopName(leg.fromName, leg.fromTranslatedStopName)?.let { translated ->
+                Text(
+                    stringResource(R.string.translated_stop_name, translated),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedTranslatedStopName(leg.toName, leg.toTranslatedStopName)?.let { translated ->
+                Text(
+                    stringResource(R.string.translated_stop_name, translated),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             leg.directionId?.let { directionId ->
                 Text(
                     stringResource(R.string.route_direction, directionId.toString()),

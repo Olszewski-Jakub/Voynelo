@@ -10,6 +10,7 @@ private struct FavouriteStopBoard {
     var timeZone: String?
     var platformCode: String? = nil
     var stopCode: String? = nil
+    var translatedStopName: String? = nil
 }
 
 struct FavouritesScreen: View {
@@ -103,7 +104,8 @@ struct FavouritesScreen: View {
                 fetchedAtEpochMs: fetch.fetchedAtEpochMs,
                 timeZone: remaining.timeZone,
                 platformCode: remaining.departures.first?.platformCode ?? remaining.platformCode,
-                stopCode: remaining.departures.first?.stopCode ?? remaining.stopCode
+                stopCode: remaining.departures.first?.stopCode ?? remaining.stopCode,
+                translatedStopName: remaining.translatedStopName
             )
         } catch {
             return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
@@ -138,7 +140,8 @@ struct FavouritesScreen: View {
                 fetchedAtEpochMs: fetch.fetchedAtEpochMs,
                 timeZone: fetch.data.timeZone,
                 platformCode: remaining.first?.platformCode,
-                stopCode: remaining.first?.stopCode
+                stopCode: remaining.first?.stopCode,
+                translatedStopName: remaining.first?.translatedStopName
             )
         } catch {
             return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
@@ -168,6 +171,11 @@ struct FavouritesScreen: View {
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stop.name).font(.headline)
+                    if let translated = publishedTranslatedStopNameLabel(stop.name, stopBoards[stop.id]?.translatedStopName) {
+                        Text(translated)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(stop.id)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -208,6 +216,11 @@ struct FavouritesScreen: View {
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(route.displayName).font(.headline)
+                    if let translated = publishedTranslatedStopNameLabel(routeBoards[route.id]?.next?.stopName, routeBoards[route.id]?.translatedStopName) {
+                        Text(translated)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(route.id)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -249,6 +262,11 @@ struct FavouritesScreen: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(destination.name).font(.headline)
+                        if let translated = publishedTranslatedStopNameLabel(destination.name, destinationBoards[destination.id]?.translatedStopName) {
+                            Text(translated)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         Text(stopId)
                             .font(.caption)
                             .foregroundStyle(.secondary)

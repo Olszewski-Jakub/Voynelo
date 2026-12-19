@@ -785,6 +785,7 @@ data class FavouriteStopBoard(
     val timeZone: String? = null,
     val platformCode: String? = null,
     val stopCode: String? = null,
+    val translatedStopName: String? = null,
 )
 
 /** Published favourite-board timezone. Blank or missing stays absent. */
@@ -825,6 +826,7 @@ fun favouriteRouteBoard(
         timeZone = fetch.data.timeZone,
         platformCode = remaining.firstOrNull()?.platformCode,
         stopCode = remaining.firstOrNull()?.stopCode,
+        translatedStopName = remaining.firstOrNull()?.translatedStopName,
     )
 }
 
@@ -848,5 +850,6 @@ fun favouriteStopBoard(
         timeZone = fetch.data.timeZone,
         platformCode = remaining.firstOrNull()?.platformCode ?: fetch.data.platformCode,
         stopCode = remaining.firstOrNull()?.stopCode ?: fetch.data.stopCode,
+        translatedStopName = fetch.data.translatedStopName,
     )
 }
