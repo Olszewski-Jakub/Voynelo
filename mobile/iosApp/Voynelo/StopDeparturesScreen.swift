@@ -195,6 +195,11 @@ struct StopDeparturesScreen: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(accessibilitySize ? nil : 2)
+                if let arrival = publishedDistinctArrival(row.arrivalTime, row.departureTime) {
+                    Text(L10n.format("arrival_differs", arrival))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let longName = publishedRouteLongName(row.routeLongName), longName != (row.headsign ?? "") {
                     Text(longName)
                         .font(.caption)

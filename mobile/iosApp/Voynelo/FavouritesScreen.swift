@@ -362,6 +362,11 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let arrival = publishedDistinctArrival(next.arrivalTime, next.departureTime) {
+                Text(L10n.format("arrival_differs", arrival))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let label = publishedBikesLabel(next.bikesAllowed) {
                 Text(label)
                     .font(.caption)
@@ -506,6 +511,11 @@ struct FavouritesScreen: View {
             }
             if let label = publishedServiceExceptionLabel(next.serviceException) {
                 Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let arrival = publishedDistinctArrival(next.arrivalTime, next.departureTime) {
+                Text(L10n.format("arrival_differs", arrival))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

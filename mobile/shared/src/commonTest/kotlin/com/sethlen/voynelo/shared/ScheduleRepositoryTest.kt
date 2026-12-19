@@ -27,6 +27,7 @@ import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTripShortNameLabel // pragma: allowlist secret
@@ -613,6 +614,10 @@ class ScheduleRepositoryTest {
             assertEquals("Monday, Tuesday, Wednesday, Thursday, Friday, Saturday", publishedServiceDayNames(trip.serviceDays))
             assertEquals("2026-01-01" to "2026-12-31", publishedServiceDates(trip.serviceStartDate, trip.serviceEndDate))
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
+            assertEquals(null, publishedDistinctArrival(trip.stopTimes.first().arrivalTime, trip.stopTimes.first().departureTime))
+            assertEquals("06:39:30", publishedDistinctArrival("06:39:30", "06:42:30"))
+            assertEquals(null, publishedDistinctArrival("  ", "06:42:30"))
+            assertEquals(null, publishedDistinctArrival("06:39:30", null))
             assertEquals("2026-12-20T01:15:00Z", trip.stopTimes.last().plannedDepartureAt)
             assertEquals("gtfs-schedule", trip.stopTimes.first().provenance)
             assertEquals("Europe/Dublin", trip.stopTimes.first().timeZone)

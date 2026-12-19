@@ -91,6 +91,9 @@ data class NearbyNextDeparture(
     val bikesAllowed: Int? = null,
     /** Published GTFS calendar_dates exception 1 or 2 for this service date. Missing stays null. */
     val serviceException: Int? = null,
+    /** Published GTFS arrival time at the boarded stop. Blank stays null. */
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
 )
 
 data class StopDetailResponse(

@@ -40,6 +40,7 @@ import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -405,6 +406,13 @@ private fun TripDetailContent(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                publishedDistinctArrival(stop.arrivalTime, stop.departureTime)?.let { arrival ->
+                    Text(
+                        stringResource(R.string.arrival_differs, arrival),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let { translated ->
                     Text(
                         stringResource(R.string.translated_stop_name, translated),

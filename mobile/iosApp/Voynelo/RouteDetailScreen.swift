@@ -196,6 +196,11 @@ struct RouteDetailScreen: View {
                                 )
                             )
                             .font(.body)
+                            if let arrival = publishedDistinctArrival(row.arrivalTime, row.departureTime) {
+                                Text(L10n.format("arrival_differs", arrival))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let longName = publishedRouteLongName(row.routeLongName) {
                                 Text(longName)
                                     .font(.caption)
@@ -431,7 +436,7 @@ struct RouteDetailScreen: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(
-                                    [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
+                                    [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedDistinctArrival(stop.arrivalTime, stop.departureTime).map { L10n.format("arrival_differs", $0) }, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
                                         .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                                         .filter { !$0.isEmpty }
                                         .joined(separator: " · ")

@@ -283,6 +283,11 @@ struct TripDetailScreen: View {
                                 Spacer()
                                 Text(stop.departureTime ?? stop.arrivalTime ?? "—")
                                     .monospacedDigit()
+                                if let arrival = publishedDistinctArrival(stop.arrivalTime, stop.departureTime) {
+                                    Text(L10n.format("arrival_differs", arrival))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         }
                     }

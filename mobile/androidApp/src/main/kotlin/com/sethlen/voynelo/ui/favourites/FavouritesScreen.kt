@@ -45,6 +45,7 @@ import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
@@ -404,6 +405,13 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    publishedDistinctArrival(board.next?.arrivalTime, board.next?.departureTime)?.let { arrival ->
+        Text(
+            stringResource(R.string.arrival_differs, arrival),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedBlockIdLabel(board.next?.blockId, scheduleCopy())?.let { block ->
         Text(
             block,
@@ -568,6 +576,13 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
     publishedServiceExceptionLabel(board.next?.serviceException, scheduleCopy())?.let { label ->
         Text(
             label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedDistinctArrival(board.next?.arrivalTime, board.next?.departureTime)?.let { arrival ->
+        Text(
+            stringResource(R.string.arrival_differs, arrival),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

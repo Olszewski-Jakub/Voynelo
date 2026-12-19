@@ -465,6 +465,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let arrival = publishedDistinctArrival(stop.nextDeparture?.arrivalTime, stop.nextDeparture?.departureTime) {
+                        Text(L10n.format("arrival_differs", arrival))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     Text(nearbyNextDepartureLabel(stop))
                         .font(.caption)
                     if let caption = departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt) {
@@ -610,6 +615,11 @@ struct NearbyStopsScreen: View {
                         }
                         if let label = publishedServiceExceptionLabel(stop.nextDeparture?.serviceException) {
                             Text(label)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let arrival = publishedDistinctArrival(stop.nextDeparture?.arrivalTime, stop.nextDeparture?.departureTime) {
+                            Text(L10n.format("arrival_differs", arrival))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

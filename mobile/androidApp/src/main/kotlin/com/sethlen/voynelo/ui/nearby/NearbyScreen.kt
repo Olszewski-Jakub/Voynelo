@@ -78,6 +78,7 @@ import com.sethlen.voynelo.shared.domain.nearbyWheelchairLabel // pragma: allowl
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
@@ -754,6 +755,13 @@ private fun SelectedStopCard(
             publishedDropOffLabel(stop.nextDeparture?.dropOffType, scheduleCopy())?.let { dropOff ->
                 Text(
                     dropOff,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            publishedDistinctArrival(stop.nextDeparture?.arrivalTime, stop.nextDeparture?.departureTime)?.let { arrival ->
+                Text(
+                    stringResource(R.string.arrival_differs, arrival),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

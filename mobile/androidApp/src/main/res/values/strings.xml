@@ -712,4 +712,5 @@
     <string name="service_removed">Removed by calendar exception</string>
     <string name="service_days">Runs %1$s</string>
     <string name="service_dates">Service dates %1$s to %2$s</string>
+    <string name="arrival_differs">Arrives %1$s</string>
 </resources>

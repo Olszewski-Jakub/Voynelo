@@ -62,6 +62,8 @@ data class NearbyNextDeparture(
     val wheelchairAccessible: Int? = null,
     val bikesAllowed: Int? = null,
     val serviceException: Int? = null,
+    val arrivalTime: String? = null,
+    val arrivalTimeSeconds: Int? = null,
 )
 
 /** Honest nearby-row copy for the next published departure. */
@@ -257,6 +259,18 @@ fun publishedServiceExceptionLabel(
         2 -> copy.serviceRemoved
         else -> null
     }
+
+/** Arrival time only when it is published and differs from the departure time. */
+fun publishedDistinctArrival(
+    arrivalTime: String?,
+    departureTime: String?,
+): String? {
+    val arrival = arrivalTime?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val departure = departureTime?.trim().orEmpty()
+    if (departure.isNotEmpty() && arrival == departure) return null
+    if (departure.isEmpty()) return null
+    return arrival
+}
 
 /** Published calendar weekday names. Unknown tokens stay unmarked. */
 fun publishedServiceDayNames(days: List<String>?): String? {

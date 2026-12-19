@@ -94,6 +94,8 @@ struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     var wheelchairAccessible: Int? = nil
     var bikesAllowed: Int? = nil
     var serviceException: Int? = nil
+    var arrivalTime: String? = nil
+    var arrivalTimeSeconds: Int? = nil
 }
 
 func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
@@ -235,6 +237,13 @@ func publishedServiceExceptionLabel(_ value: Int?) -> String? {
     case 2: return L10n.t("service_removed")
     default: return nil
     }
+}
+
+func publishedDistinctArrival(_ arrivalTime: String?, _ departureTime: String?) -> String? {
+    let arrival = arrivalTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let departure = departureTime?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    guard !arrival.isEmpty, !departure.isEmpty, arrival != departure else { return nil }
+    return arrival
 }
 
 func publishedServiceDayNames(_ days: [String]?) -> String? {

@@ -51,6 +51,7 @@ import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDayNames // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceDates // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
@@ -373,6 +374,13 @@ private fun RouteTimetableRow(
             "$label · $freshness",
             style = MaterialTheme.typography.bodyMedium,
         )
+        publishedDistinctArrival(departure.arrivalTime, departure.departureTime)?.let { arrival ->
+            Text(
+                stringResource(R.string.arrival_differs, arrival),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedRouteLongName(departure.routeLongName)?.let { longName ->
             Text(
                 longName,
@@ -758,10 +766,15 @@ private fun RouteDirectionBlock(
             publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
                 stringResource(R.string.translated_stop_name, it)
             }
+        val arrivalLabel =
+            publishedDistinctArrival(stop.arrivalTime, stop.departureTime)?.let {
+                stringResource(R.string.arrival_differs, it)
+            }
         Text(
             listOfNotNull(
                 "${stop.stopSequence}. ${stop.name}",
                 publishedTime?.takeIf { it.isNotBlank() },
+                arrivalLabel,
                 translatedLabel,
                 publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
                 publishedPlatformLabel(stop.platformCode, scheduleCopy()),

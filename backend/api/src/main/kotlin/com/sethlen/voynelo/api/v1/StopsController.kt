@@ -34,7 +34,7 @@ class StopsController(
                 "including a previous-day overnight trip whose GTFS time is still remaining after midnight. " +
                 "Missing departures stay null; times are not invented. " +
                 "The next departure includes the published platform of the boarded stop when the snapshot has one. Missing platform stays null. " +
-                "The next departure includes the published drop-off type, stop headsign, trip direction, block id, timepoint, wheelchair access, and bike access when those values are published. Missing values stay null. The next departure includes published GTFS calendar_dates exception_type 1 or 2 for that trip on the row service date. A missing exception stays null. " +
+                "The next departure includes the published drop-off type, stop headsign, trip direction, block id, timepoint, wheelchair access, and bike access when those values are published. Missing values stay null. The next departure includes published GTFS calendar_dates exception_type 1 or 2 for that trip on the row service date. A missing exception stays null. The next departure includes the published arrival time at the boarded stop. A blank arrival stays null. " +
                 "The next departure includes the published route colour when it is six hex digits. Blank or invalid colour stays null. The next departure includes the agency URL when it is http or https. Blank, missing, and other schemes stay null. A stop time with published pickup_type 1 is not used as the next departure. " +
                 "translatedStopName is the published Irish stop_name translation when the snapshot has one that differs from the published name. A missing or identical translation stays null.",
     )

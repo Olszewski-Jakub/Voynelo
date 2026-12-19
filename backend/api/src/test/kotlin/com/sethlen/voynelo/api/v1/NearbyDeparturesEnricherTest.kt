@@ -44,8 +44,8 @@ class NearbyDeparturesEnricherTest {
                             headsign = "Harbour Night Owl (>24:00)",
                             departureTime = "23:45:00",
                             departureTimeSeconds = 23 * 3600 + 45 * 60,
-                            arrivalTime = "23:45:00",
-                            arrivalTimeSeconds = 23 * 3600 + 45 * 60,
+                            arrivalTime = "23:42:00",
+                            arrivalTimeSeconds = 23 * 3600 + 42 * 60,
                             stopSequence = 1,
                             serviceId = "aurora:overnight",
                             freshness = "SCHEDULED",
@@ -68,6 +68,8 @@ class NearbyDeparturesEnricherTest {
         assertThat(next).isNotNull
         assertThat(next!!.routeShortName).isEqualTo("B1")
         assertThat(next.departureTime).isEqualTo("23:45:00")
+        assertThat(next.arrivalTime).isEqualTo("23:42:00")
+        assertThat(next.arrivalTimeSeconds).isEqualTo(23 * 3600 + 42 * 60)
         assertThat(next.minutesUntil).isEqualTo(7 * 60 + 45)
         assertThat(next.freshness).isEqualTo("SCHEDULED")
         assertThat(next.serviceDate).isEqualTo("2026-12-19")

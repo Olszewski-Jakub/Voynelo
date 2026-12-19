@@ -48,6 +48,7 @@ import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allow
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedServiceExceptionLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDistinctArrival // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
@@ -417,6 +418,13 @@ private fun DepartureRow(
                 textColor = departure.textColor,
             )
             Text(title, style = MaterialTheme.typography.titleMedium)
+            publishedDistinctArrival(departure.arrivalTime, departure.departureTime)?.let { arrival ->
+                Text(
+                    stringResource(R.string.arrival_differs, arrival),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             publishedRouteLongName(departure.routeLongName)?.let { longName ->
                 Text(
                     longName,

@@ -92,6 +92,7 @@ class GtfsScheduleIT {
         val next = nearbyJson["stops"][0]["nextDeparture"]
         if (next != null && !next.isNull) {
             assertThat(next["departureTime"].asText()).isNotBlank()
+            assertThat(next.path("arrivalTime").asText(null)).isEqualTo(next["departureTime"].asText())
             assertThat(next["freshness"].asText()).isIn("SCHEDULED", "LIVE_OPERATOR", "PREDICTED", "STALE", "CANCELLED", "UNKNOWN")
             assertThat(next["minutesUntil"].asInt()).isGreaterThanOrEqualTo(0)
             assertThat(next["routeId"].asText()).contains("aurora:")

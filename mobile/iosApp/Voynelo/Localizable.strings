@@ -711,3 +711,4 @@
 "service_removed" = "Removed by calendar exception";
 "service_days" = "Runs %@";
 "service_dates" = "Service dates %@ to %@";
+"arrival_differs" = "Arrives %@";
