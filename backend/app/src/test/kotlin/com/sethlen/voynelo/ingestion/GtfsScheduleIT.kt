@@ -106,6 +106,21 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.stops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.routes[0].shortName") { value("T1") }
+                jsonPath("$.stopsTruncated") { value(false) } // pragma: allowlist secret
+                jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
+            }
+
+        mockMvc
+            .get("/v1/search") {
+                param("q", "a")
+                param("limit", "1")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.stops.length()") { value(1) }
+                jsonPath("$.routes.length()") { value(1) }
+                jsonPath("$.stopsTruncated") { value(true) }
+                jsonPath("$.routesTruncated") { value(true) }
             }
 
         mockMvc

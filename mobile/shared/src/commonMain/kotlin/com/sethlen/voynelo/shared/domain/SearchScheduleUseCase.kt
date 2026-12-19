@@ -8,7 +8,7 @@ class SearchScheduleUseCase(
 ) {
     suspend operator fun invoke(
         q: String,
-        limit: Int = 25,
+        limit: Int = DEFAULT_LIMIT,
     ): Result<SearchResponse> =
         repository.search(q, limit).fold(
             onSuccess = { Result.success(it) },
@@ -19,4 +19,9 @@ class SearchScheduleUseCase(
                 Result.failure(RepositoryException(error, throwable))
             },
         )
+
+    companion object {
+        /** Shared search page size for Android and iOS. The API default remains 25. */
+        const val DEFAULT_LIMIT = 100
+    }
 }

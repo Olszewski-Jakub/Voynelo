@@ -165,6 +165,8 @@ data class SearchResponse(
     val query: String,
     val stops: List<SearchStopHit> = emptyList(),
     val routes: List<SearchRouteHit> = emptyList(),
+    val stopsTruncated: Boolean = false, // pragma: allowlist secret
+    val routesTruncated: Boolean = false, // pragma: allowlist secret
 )
 
 @Serializable

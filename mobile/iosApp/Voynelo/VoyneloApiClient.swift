@@ -91,7 +91,7 @@ actor VoyneloApiClient { // pragma: allowlist secret
         return try await get(components.url!)
     }
 
-    func search(query: String, limit: Int = 25) async throws -> SearchResponse {
+    func search(query: String, limit: Int = 100) async throws -> SearchResponse {
         var components = URLComponents(url: apiURL("v1/search"), resolvingAgainstBaseURL: false)! // pragma: allowlist secret
         components.queryItems = [
             URLQueryItem(name: "q", value: query),

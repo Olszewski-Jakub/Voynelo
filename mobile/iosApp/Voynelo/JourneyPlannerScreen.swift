@@ -12,6 +12,7 @@ private struct PlannerStopPicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var stops: [SearchStopHit] = []
+    @State private var stopsTruncated = false // pragma: allowlist secret
     @State private var message = L10n.t("plan_min_chars")
     @State private var searchTask: Task<Void, Never>?
 
@@ -29,6 +30,11 @@ private struct PlannerStopPicker: View {
                     Text(message)
                         .foregroundStyle(.secondary)
                 } else {
+                    if stopsTruncated {
+                        Text(L10n.t("search_stops_truncated"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     ForEach(stops) { stop in
                         Button {
                             onPick(stop)
@@ -58,6 +64,7 @@ private struct PlannerStopPicker: View {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count >= 2 else {
             stops = []
+            stopsTruncated = false // pragma: allowlist secret
             message = L10n.t("plan_min_chars")
             return
         }
@@ -66,11 +73,13 @@ private struct PlannerStopPicker: View {
             try await Task.sleep(nanoseconds: 250_000_000)
             let response = try await VoyneloApiClient.shared.search(query: trimmed) // pragma: allowlist secret
             stops = response.stops.filter { $0.lat != nil && $0.lon != nil }
+            stopsTruncated = response.stopsTruncated == true
             message = stops.isEmpty ? L10n.format("plan_no_stop_match", trimmed) : ""
         } catch is CancellationError {
             return
         } catch {
             stops = []
+            stopsTruncated = false // pragma: allowlist secret
             message = error.localizedDescription
         }
     }

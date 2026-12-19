@@ -96,7 +96,10 @@ sealed interface PlannerSearchState {
 
     data class Error(val message: String) : PlannerSearchState
 
-    data class Results(val stops: List<SearchStopHit>) : PlannerSearchState
+    data class Results(
+        val stops: List<SearchStopHit>,
+        val stopsTruncated: Boolean = false, // pragma: allowlist secret
+    ) : PlannerSearchState
 }
 
 class JourneyPlannerViewModel(
@@ -189,7 +192,10 @@ class JourneyPlannerViewModel(
                             if (stops.isEmpty()) {
                                 PlannerSearchState.Empty(trimmed)
                             } else {
-                                PlannerSearchState.Results(stops)
+                                PlannerSearchState.Results(
+                                    stops = stops,
+                                    stopsTruncated = response.stopsTruncated,
+                                )
                             }
                     },
                     onFailure = { throwable ->

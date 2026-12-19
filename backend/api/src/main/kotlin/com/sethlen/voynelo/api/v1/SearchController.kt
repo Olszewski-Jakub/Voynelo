@@ -20,7 +20,9 @@ class SearchController(
         summary = "Search published stops and routes by name or id",
         description =
             "Prefers published snapshots for the default region's providers when any exist; " +
-                "otherwise falls back to other published snapshots.",
+                "otherwise falls back to other published snapshots. " +
+                "Stops and routes are each capped by limit (1 to 100). " +
+                "stopsTruncated and routesTruncated are true when more matches exist.",
     )
     fun search(
         @RequestParam q: String,

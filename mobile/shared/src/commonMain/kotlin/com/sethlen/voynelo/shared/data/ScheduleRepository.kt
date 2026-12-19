@@ -10,6 +10,7 @@ import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
@@ -26,7 +27,7 @@ interface ScheduleRepository {
 
     suspend fun search(
         q: String,
-        limit: Int = 25,
+        limit: Int = SearchScheduleUseCase.DEFAULT_LIMIT,
     ): Result<SearchResponse>
 
     suspend fun routeDetail(

@@ -466,6 +466,8 @@
 "search_placeholder" = "e.g. Harbour, B1";
 "search_idle" = "Search published schedule stops and routes.";
 "search_failed" = "Search failed";
+"search_stops_truncated" = "More matching stops exist than this list shows. Try a more specific name.";
+"search_routes_truncated" = "More matching routes exist than this list shows. Try a more specific name.";
 "live_section_realtime" = "Realtime";
 "live_vehicles_subtitle" = "GPS positions only when the feed reports LIVE_OPERATOR coordinates";
 "open_live_vehicles" = "Open live vehicles";

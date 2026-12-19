@@ -251,6 +251,8 @@ struct SearchResponse: Decodable, Sendable {
     let query: String
     let stops: [SearchStopHit]
     let routes: [SearchRouteHit]
+    let stopsTruncated: Bool?
+    let routesTruncated: Bool?
 }
 
 struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {

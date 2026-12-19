@@ -81,6 +81,18 @@ struct SearchScreen: View {
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
+                if response.stopsTruncated == true {
+                    Text(L10n.t("search_stops_truncated"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
+                if response.routesTruncated == true {
+                    Text(L10n.t("search_routes_truncated"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
                 if !response.stops.isEmpty {
                     Section(L10n.t("section_stops")) {
                         ForEach(response.stops) { stop in

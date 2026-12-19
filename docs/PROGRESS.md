@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — explicit timetables page past the first rows <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — search marks truncated stop and route matches <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Search truncation honesty:** `GET /v1/search` returns `stopsTruncated` and `routesTruncated` when more published matches exist past the requested limit. Android and iOS search now request 100 matches, and the search and planner screens say when the list is incomplete. Live Aurora search `q=a&limit=1` returns College Green and B1 with both flags set. `q=Harbour` and `q=a&limit=100` stay untruncated. Shared unit tests 74 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. Catalogs 647/647. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Explicit timetable paging:** `GET /v1/stops/.../departures` accepts `offset` when `serviceDate` or `afterSeconds` is set. A current board with `offset` and no date stays 400. Saturday College Green `limit=1&offset=1` returns Night Owl `23:45:00` after cancelled `09:00:00`. Android and iOS departure requests now use limit 200, and an explicit service date reads later pages until a short page or 2000 rows. Shared `ScheduleRepositoryTest` joins a full 200-row page with the next row. Shared unit tests 73 PASS. Android unit tests 65 PASS. `assembleDebug` PASS. `GtfsScheduleIT` 8 PASS. iOS `xcodebuild` and Android emulator UI NOT RUN on this Linux agent. `NTA_API_KEY` remains unset.
 - **Current board page scan:** The default current departure board and nearby next departure now read later schedule pages when earlier rows are already past. One schedule page stays capped at 200 rows, and the current-board scan stops at 2000 rows. A unit test with 200 past Saturday rows still returns Night Owl `23:45:00` from the next page. `GtfsScheduleIT` reads the second Saturday College Green row with offset 1. Saturday afternoon live boards stay Night Owl `23:45:00` at College Green and overnight `25:15:00` at Harbour. `DeparturesMergeServiceTest` 2 PASS. `GtfsScheduleIT` 8 PASS. `GtfsRtDeparturesIT` 7 PASS. Live NTA polling stays off.
 - **Nearby delayed next departure:** `GET /v1/stops/nearby` now takes the next row from the same current remaining board as departures. A delayed trip stays the next departure until its predicted time. Friday 2026-12-18 08:01 College Green previously skipped delayed B1 `08:03:00` and returned the 08:10 tram, because nearby filtered the published 08:00 schedule time. The integration test now keeps delayed B1 at 08:01 and drops it at 08:04. Saturday afternoon nearby still returns Night Owl `23:45:00` at College Green and overnight `25:15:00` at Harbour. `NearbyDeparturesEnricherTest` 5 PASS. `GtfsRtDeparturesIT` 7 PASS. Live NTA polling stays off.
@@ -96,6 +97,16 @@ Updated: 19 December 2026 (Europe/Dublin) — explicit timetables page past the 
 
 | Gate | Result |
 | --- | --- |
+| `GtfsScheduleIT` (search truncation) | PASS — 8 tests, 0 failures; `q=a&limit=1` sets `stopsTruncated` and `routesTruncated`; Harbour search leaves both unset |
+| Shared `ScheduleRepositoryTest` (search truncation) | PASS — default search requests limit 100 and maps both truncation flags |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (search truncation) | PASS — shared 74 / Android 65, 0 failures |
+| `scripts/check-string-catalogs.sh` (search truncation) | PASS — 647 Android keys and 647 iOS keys |
+| `scripts/check-ios-pbxproj.sh` (search truncation) | PASS — 32 Swift sources |
+| Compose search truncation | PASS — live `q=a&limit=1` returns College Green and B1 with both flags; `q=a&limit=100` returns 5 stops and 2 routes without truncation; OTP UP; live polling off |
+| `gitleaks detect --no-git` (search truncation) | PASS — no leaks |
+| iOS `xcodebuild` (search truncation) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (search truncation) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `GtfsScheduleIT` (explicit timetable paging) | PASS — 8 tests, 0 failures; Saturday College Green `limit=1&offset=1` returns `23:45:00`; current-board `offset` without a date is 400 |
 | Shared `ScheduleRepositoryTest` (explicit timetable paging) | PASS — a full 200-row explicit timetable requests `offset=200` and keeps the next row; default departure limit is 200 |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (explicit timetable paging) | PASS — shared 73 / Android 65, 0 failures |

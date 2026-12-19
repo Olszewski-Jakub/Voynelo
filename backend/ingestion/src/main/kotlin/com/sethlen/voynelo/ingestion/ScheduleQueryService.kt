@@ -143,11 +143,12 @@ class ScheduleQueryService(
         val like = "%${q.lowercase()}%"
         val (providerClause, providerArgs) = publishedScheduleScope.sqlAndArgs()
 
+        val fetchLimit = limit + 1
         val stopArgs = mutableListOf<Any>(like, like, like)
         stopArgs.addAll(providerArgs)
-        stopArgs += limit
+        stopArgs += fetchLimit
 
-        val stops =
+        val stopRows =
             jdbcTemplate.query(
                 """
                 SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, snap.provider_id, snap.feed_id
@@ -178,9 +179,9 @@ class ScheduleQueryService(
 
         val routeArgs = mutableListOf<Any>(like, like, like, like)
         routeArgs.addAll(providerArgs)
-        routeArgs += limit
+        routeArgs += fetchLimit
 
-        val routes =
+        val routeRows =
             jdbcTemplate.query(
                 """
                 SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
@@ -212,7 +213,13 @@ class ScheduleQueryService(
                 *routeArgs.toTypedArray(),
             )
 
-        return SearchResponse(query = q, stops = stops, routes = routes)
+        return SearchResponse(
+            query = q,
+            stops = stopRows.take(limit),
+            routes = routeRows.take(limit),
+            stopsTruncated = stopRows.size > limit,
+            routesTruncated = routeRows.size > limit,
+        )
     }
 
     fun routeById(

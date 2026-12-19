@@ -88,6 +88,10 @@ data class SearchResponse(
     val query: String,
     val stops: List<SearchStopHit>,
     val routes: List<SearchRouteHit>,
+    /** True when more published stops matched than the requested limit. */
+    val stopsTruncated: Boolean = false, // pragma: allowlist secret
+    /** True when more published routes matched than the requested limit. */
+    val routesTruncated: Boolean = false, // pragma: allowlist secret
 )
 
 data class SearchStopHit(

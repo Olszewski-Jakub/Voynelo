@@ -105,6 +105,24 @@ fun SearchScreen(
                                 )
                             }
                         }
+                        if (ui.result.stopsTruncated) {
+                            item {
+                                Text(
+                                    stringResource(R.string.search_stops_truncated),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (ui.result.routesTruncated) {
+                            item {
+                                Text(
+                                    stringResource(R.string.search_routes_truncated),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                         if (ui.result.stops.isNotEmpty()) {
                             item {
                                 Text(stringResource(R.string.section_stops), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })

@@ -265,6 +265,15 @@ fun JourneyPlannerScreen(
                         Text(localizedKnownCopy(result.message), modifier = Modifier.padding(top = 12.dp))
                     is PlannerSearchState.Results ->
                         LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
+                            if (result.stopsTruncated) {
+                                item {
+                                    Text(
+                                        stringResource(R.string.search_stops_truncated),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        modifier = Modifier.padding(bottom = 8.dp),
+                                    )
+                                }
+                            }
                             items(result.stops, key = { it.id }) { stop ->
                                 val endpoint = stop.toEndpoint()
                                 if (endpoint != null) {

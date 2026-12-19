@@ -143,6 +143,8 @@
     <string name="search_no_matches">No matches</string>
     <string name="search_empty_body">Nothing matched “%1$s” in the published schedule snapshot.</string>
     <string name="search_failed">Search failed</string>
+    <string name="search_stops_truncated">More matching stops exist than this list shows. Try a more specific name.</string>
+    <string name="search_routes_truncated">More matching routes exist than this list shows. Try a more specific name.</string>
     <string name="search_stop_a11y">Stop %1$s</string>
     <string name="search_route_a11y">Route %1$s</string>
     <string name="favourites_title">Favourites</string>

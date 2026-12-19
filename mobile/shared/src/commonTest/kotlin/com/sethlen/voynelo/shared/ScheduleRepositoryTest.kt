@@ -163,6 +163,36 @@ class ScheduleRepositoryTest {
             assertEquals("B1", search.query)
             assertEquals(1, search.routes.size)
             assertEquals("B1", search.routes.first().shortName)
+            assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
+            assertEquals(false, search.routesTruncated) // pragma: allowlist secret
+        }
+
+    @Test
+    fun `default search requests one hundred matches and keeps truncation flags`() =
+        runTest {
+            var requestedLimit: String? = null
+            val engine =
+                MockEngine { request ->
+                    requestedLimit = request.url.parameters["limit"]
+                    respond(
+                        content = SEARCH_TRUNCATED_JSON,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            val client =
+                HttpClient(engine) {
+                    install(ContentNegotiation) {
+                        json(Json { ignoreUnknownKeys = true })
+                    }
+                }
+            val search =
+                SearchScheduleUseCase(
+                    KtorScheduleRepository(client, InMemoryScheduleCache(), clock),
+                )("Harbour").getOrThrow()
+            assertEquals("100", requestedLimit)
+            assertEquals(true, search.stopsTruncated)
+            assertEquals(true, search.routesTruncated)
         }
 
     @Test
@@ -601,6 +631,17 @@ class ScheduleRepositoryTest {
                   "feedId": "transit"
                 }
               ]
+            }
+            """.trimIndent()
+
+        private val SEARCH_TRUNCATED_JSON =
+            """
+            {
+              "query": "Harbour",
+              "stopsTruncated": true,
+              "routesTruncated": true,
+              "stops": [],
+              "routes": []
             }
             """.trimIndent()
 
