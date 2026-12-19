@@ -3,6 +3,7 @@ package com.sethlen.voynelo.ui.favourites // pragma: allowlist secret
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.FavouriteDestination // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +17,7 @@ sealed interface FavouritesUiState {
     data object Loading : FavouritesUiState
 
     data class Empty(
-        val message: String = "Star a stop from Nearby or Departures. Favourites stay on this device only.",
+        val message: String = "Star a stop, route, or destination. Favourites stay on this device only.",
     ) : FavouritesUiState
 
     data class Error(
@@ -26,6 +27,7 @@ sealed interface FavouritesUiState {
     data class Content(
         val stops: List<FavouriteStop>,
         val routes: List<FavouriteRoute>,
+        val destinations: List<FavouriteDestination>,
     ) : FavouritesUiState
 }
 
@@ -40,11 +42,16 @@ class FavouritesViewModel(
             combine(
                 favouritesRepository.observeStops(),
                 favouritesRepository.observeRoutes(),
-            ) { stops, routes ->
-                if (stops.isEmpty() && routes.isEmpty()) {
+                favouritesRepository.observeDestinations(),
+            ) { stops, routes, destinations ->
+                if (stops.isEmpty() && routes.isEmpty() && destinations.isEmpty()) {
                     FavouritesUiState.Empty()
                 } else {
-                    FavouritesUiState.Content(stops = stops, routes = routes)
+                    FavouritesUiState.Content(
+                        stops = stops,
+                        routes = routes,
+                        destinations = destinations,
+                    )
                 }
             }.catch { throwable ->
                 emit(
@@ -99,6 +106,40 @@ class FavouritesViewModel(
                 _state.value =
                     FavouritesUiState.Error(
                         message = throwable.message ?: "Could not reorder stops",
+                    )
+            }
+        }
+    }
+
+    fun removeDestination(destinationId: String) {
+        viewModelScope.launch {
+            runCatching { favouritesRepository.removeDestination(destinationId) }
+                .onFailure { throwable ->
+                    _state.value =
+                        FavouritesUiState.Error(
+                            message = throwable.message ?: "Could not remove destination",
+                        )
+                }
+        }
+    }
+
+    fun moveDestination(
+        destinationId: String,
+        delta: Int,
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                val destinations = favouritesRepository.listDestinations()
+                val ids = destinations.map { it.destinationId }.toMutableList()
+                val index = ids.indexOf(destinationId)
+                val target = index + delta
+                if (index < 0 || target !in ids.indices) return@runCatching
+                ids[index] = ids[target].also { ids[target] = ids[index] }
+                favouritesRepository.reorderDestinations(ids)
+            }.onFailure { throwable ->
+                _state.value =
+                    FavouritesUiState.Error(
+                        message = throwable.message ?: "Could not reorder destinations",
                     )
             }
         }

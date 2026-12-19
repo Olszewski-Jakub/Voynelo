@@ -23,6 +23,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,10 @@ fun JourneyPlannerScreen(
     val form by viewModel.form.collectAsState()
     val search by viewModel.search.collectAsState()
     val disruptions by viewModel.disruptions.collectAsState()
+    val destinationFavourite by viewModel.destinationFavourite.collectAsState()
+    LaunchedEffect(form.toPin.stopId) {
+        viewModel.refreshDestinationFavourite()
+    }
     var picking by remember { mutableStateOf<EndpointTarget?>(null) }
     var stopQuery by remember { mutableStateOf("") }
     val (location, requestLocation) =
@@ -126,6 +131,24 @@ fun JourneyPlannerScreen(
                 },
                 modifier = Modifier.padding(top = 4.dp),
             ) { Text("Choose destination stop") }
+            if (!form.toPin.stopId.isNullOrBlank()) {
+                OutlinedButton(
+                    onClick = viewModel::toggleDestinationFavourite,
+                    modifier =
+                        Modifier
+                            .padding(top = 4.dp)
+                            .semantics {
+                                contentDescription =
+                                    if (destinationFavourite) {
+                                        "Remove ${form.toPin.label} from destination favourites"
+                                    } else {
+                                        "Save ${form.toPin.label} as a destination favourite"
+                                    }
+                            },
+                ) {
+                    Text(if (destinationFavourite) "Remove destination favourite" else "Save destination")
+                }
+            }
             OutlinedButton(
                 onClick = viewModel::swapEnds,
                 modifier =

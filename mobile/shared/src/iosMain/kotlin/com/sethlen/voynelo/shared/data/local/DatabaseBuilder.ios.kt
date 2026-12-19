@@ -12,7 +12,7 @@ fun favouritesDatabaseBuilder(): RoomDatabase.Builder<VoyneloDatabase> { // prag
     val dbFilePath = documentPath(LOCAL_DB_FILENAME)
     return Room.databaseBuilder<VoyneloDatabase>( // pragma: allowlist secret
         name = dbFilePath,
-    )
+    ).addMigrations(FAVOURITE_DESTINATIONS_MIGRATION_1_2)
 }
 
 @OptIn(ExperimentalForeignApi::class)

@@ -22,7 +22,7 @@ val androidModule =
         viewModel { NearbyViewModel(get(), get(), get()) }
         viewModel { FavouritesViewModel(get()) }
         viewModel { SearchViewModel(get()) }
-        viewModel { JourneyPlannerViewModel(get(), get(), get()) }
+        viewModel { JourneyPlannerViewModel(get(), get(), get(), get()) }
         viewModel { VehiclesViewModel(get()) }
         viewModel { AlertsViewModel(get()) }
         viewModel { SettingsViewModel(get(), get()) }
@@ -37,6 +37,7 @@ val androidModule =
         viewModel { params ->
             StopDetailViewModel(
                 getStopDetail = get(),
+                favouritesRepository = get(),
                 stopIdRaw = params.get(),
             )
         }

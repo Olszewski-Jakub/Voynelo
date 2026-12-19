@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.shared // pragma: allowlist secret
 
 import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.FavouriteDestination // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +27,12 @@ class FavouritesIosFacade(
     fun observeRoutes(onChange: (List<FavouriteRoute>) -> Unit) {
         scope.launch {
             repository.observeRoutes().collectLatest(onChange)
+        }
+    }
+
+    fun observeDestinations(onChange: (List<FavouriteDestination>) -> Unit) {
+        scope.launch {
+            repository.observeDestinations().collectLatest(onChange)
         }
     }
 
@@ -119,6 +126,43 @@ class FavouritesIosFacade(
             runCatching { repository.reorderRoutes(orderedIds) }
                 .onSuccess { callback(null) }
                 .onFailure { callback(Exception(it.message ?: "reorderRoutes failed")) }
+        }
+    }
+
+    fun addDestination(
+        destinationId: String,
+        name: String,
+        stopId: String?,
+        lat: Double?,
+        lon: Double?,
+        callback: (Exception?) -> Unit,
+    ) {
+        scope.launch {
+            runCatching { repository.addDestination(destinationId, name, stopId, lat, lon) }
+                .onSuccess { callback(null) }
+                .onFailure { callback(Exception(it.message ?: "addDestination failed")) }
+        }
+    }
+
+    fun removeDestination(
+        destinationId: String,
+        callback: (Exception?) -> Unit,
+    ) {
+        scope.launch {
+            runCatching { repository.removeDestination(destinationId) }
+                .onSuccess { callback(null) }
+                .onFailure { callback(Exception(it.message ?: "removeDestination failed")) }
+        }
+    }
+
+    fun reorderDestinations(
+        orderedIds: List<String>,
+        callback: (Exception?) -> Unit,
+    ) {
+        scope.launch {
+            runCatching { repository.reorderDestinations(orderedIds) }
+                .onSuccess { callback(null) }
+                .onFailure { callback(Exception(it.message ?: "reorderDestinations failed")) }
         }
     }
 }

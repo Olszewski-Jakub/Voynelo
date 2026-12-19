@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.DemoRealtimeFeeds // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.data.RepositoryException // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetDisruptionsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyDisruptionMatch // pragma: allowlist secret
@@ -100,7 +101,10 @@ class JourneyPlannerViewModel(
     private val planJourney: PlanJourneyUseCase,
     private val searchSchedule: SearchScheduleUseCase,
     private val getDisruptions: GetDisruptionsUseCase,
+    private val favouritesRepository: FavouritesRepository,
 ) : ViewModel() {
+    private val _destinationFavourite = MutableStateFlow(false) // pragma: allowlist secret
+    val destinationFavourite: StateFlow<Boolean> = _destinationFavourite.asStateFlow()
     private val _form = MutableStateFlow(JourneyPlannerForm())
     val form: StateFlow<JourneyPlannerForm> = _form.asStateFlow()
 
@@ -113,6 +117,37 @@ class JourneyPlannerViewModel(
 
     private val _disruptions = MutableStateFlow<PlannerDisruptionState>(PlannerDisruptionState.Idle)
     val disruptions: StateFlow<PlannerDisruptionState> = _disruptions.asStateFlow()
+
+    fun refreshDestinationFavourite() {
+        viewModelScope.launch {
+            val stopId = _form.value.toPin.stopId
+            _destinationFavourite.value =
+                if (stopId.isNullOrBlank()) {
+                    false // pragma: allowlist secret
+                } else {
+                    favouritesRepository.isDestinationFavourite(stopId)
+                }
+        }
+    }
+
+    fun toggleDestinationFavourite() {
+        val pin = _form.value.toPin
+        val stopId = pin.stopId ?: return
+        viewModelScope.launch {
+            if (favouritesRepository.isDestinationFavourite(stopId)) {
+                favouritesRepository.removeDestination(stopId)
+            } else {
+                favouritesRepository.addDestination(
+                    destinationId = stopId,
+                    name = pin.label,
+                    stopId = stopId,
+                    lat = pin.lat,
+                    lon = pin.lon,
+                )
+            }
+            _destinationFavourite.value = favouritesRepository.isDestinationFavourite(stopId)
+        }
+    }
 
     fun swapEnds() {
         _form.update { current ->

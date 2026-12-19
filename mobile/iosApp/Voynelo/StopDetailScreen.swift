@@ -5,6 +5,7 @@ struct StopDetailScreen: View {
     var stopName: String? = nil
 
     @State private var phase: LoadPhase<StopDetailResponse> = .loading
+    @State private var favourites = DeviceFavouritesStore.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -70,6 +71,22 @@ struct StopDetailScreen: View {
                     Text("Platform is not published by this schedule snapshot.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if let lat = stop.lat, let lon = stop.lon {
+                        Button(favourites.containsDestination(stop.id) ? "Remove destination favourite" : "Save destination") {
+                            favourites.toggleDestination(
+                                id: stop.id,
+                                name: stop.name,
+                                stopId: stop.id,
+                                lat: lat,
+                                lon: lon
+                            )
+                        }
+                        .accessibilityLabel(
+                            favourites.containsDestination(stop.id)
+                                ? "Remove \(stop.name) from destination favourites"
+                                : "Save \(stop.name) as a destination favourite"
+                        )
+                    }
                     NavigationLink {
                         StopDeparturesScreen(stopId: stop.id, stopName: stop.name)
                     } label: {

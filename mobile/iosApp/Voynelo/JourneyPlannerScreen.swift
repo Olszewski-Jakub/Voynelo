@@ -85,6 +85,7 @@ private enum PlanWhen: String, CaseIterable, Identifiable {
 }
 
 struct JourneyPlannerScreen: View {
+    @State private var favourites = DeviceFavouritesStore.shared
     @State private var from = ApiEnvironment.demoOrigin
     @State private var to = ApiEnvironment.demoDestination
     @State private var fromNote = "Fixed demo pin — not live GPS."
@@ -162,6 +163,22 @@ struct JourneyPlannerScreen: View {
             }
             endpointCard(title: "To", coordinate: to, note: toNote)
             Button("Choose destination stop") { picking = .to }
+            if let stopId = to.stopId, !stopId.isEmpty {
+                Button(favourites.containsDestination(stopId) ? "Remove destination favourite" : "Save destination") {
+                    favourites.toggleDestination(
+                        id: stopId,
+                        name: to.label,
+                        stopId: stopId,
+                        lat: to.lat,
+                        lon: to.lon
+                    )
+                }
+                .accessibilityLabel(
+                    favourites.containsDestination(stopId)
+                        ? "Remove \(to.label) from destination favourites"
+                        : "Save \(to.label) as a destination favourite"
+                )
+            }
             Button {
                 swap(&from, &to)
                 swap(&fromNote, &toNote)

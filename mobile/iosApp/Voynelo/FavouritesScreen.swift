@@ -10,7 +10,7 @@ struct FavouritesScreen: View {
                 if store.isEmpty {
                     EmptyStateView(
                         title: "No favourites yet",
-                        detail: "Star a stop from Nearby or Search. Favourites are stored on this device only and survive app restarts."
+                        detail: "Star a stop, route, or destination. Favourites are stored on this device only and survive app restarts."
                     )
                 } else {
                     List {
@@ -31,6 +31,13 @@ struct FavouritesScreen: View {
                             Section("Routes") {
                                 ForEach(Array(store.routes.enumerated()), id: \.element.id) { index, route in
                                     routeRow(route: route, index: index)
+                                }
+                            }
+                        }
+                        if !store.destinations.isEmpty {
+                            Section("Destinations") {
+                                ForEach(Array(store.destinations.enumerated()), id: \.element.id) { index, destination in
+                                    destinationRow(destination: destination, index: index)
                                 }
                             }
                         }
@@ -114,6 +121,56 @@ struct FavouritesScreen: View {
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(role: .destructive) {
                 store.removeRoute(id: route.id)
+            } label: {
+                Label("Remove", systemImage: "trash")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func destinationRow(destination: DeviceFavouritesStore.FavouriteDestination, index: Int) -> some View {
+        HStack(spacing: 8) {
+            if let stopId = destination.stopId, !stopId.isEmpty {
+                NavigationLink {
+                    StopDetailScreen(stopId: stopId, stopName: destination.name)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(destination.name).font(.headline)
+                        Text(stopId)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                .accessibilityLabel("Favourite destination \(destination.name)")
+                .accessibilityHint("Opens stop details. Swipe actions include Remove.")
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(destination.name).font(.headline)
+                    Text(destination.id)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .accessibilityLabel("Favourite destination \(destination.name)")
+            }
+
+            reorderControls(
+                canMoveUp: index > 0,
+                canMoveDown: index < store.destinations.count - 1,
+                name: destination.name,
+                onMoveUp: { store.moveDestination(id: destination.id, delta: -1) },
+                onMoveDown: { store.moveDestination(id: destination.id, delta: 1) }
+            )
+        }
+        .padding(.vertical, 4)
+        .voyneloGlass(in: RoundedRectangle(cornerRadius: 12, style: .continuous)) // pragma: allowlist secret
+        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                store.removeDestination(id: destination.id)
             } label: {
                 Label("Remove", systemImage: "trash")
             }

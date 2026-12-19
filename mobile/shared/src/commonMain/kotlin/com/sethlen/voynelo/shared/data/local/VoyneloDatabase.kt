@@ -9,6 +9,7 @@ import androidx.room.RoomDatabaseConstructor
     entities = [
         FavouriteStopEntity::class,
         FavouriteRouteEntity::class,
+        FavouriteDestinationEntity::class,
         CachedNearbyEntity::class,
         CachedDeparturesEntity::class,
     ],

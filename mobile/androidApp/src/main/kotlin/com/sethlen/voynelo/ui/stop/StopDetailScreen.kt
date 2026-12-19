@@ -83,8 +83,10 @@ fun StopDetailScreen(
             is StopDetailUiState.Content ->
                 StopDetailContent(
                     stop = ui.stop,
+                    destinationFavourite = ui.destinationFavourite,
                     onOpenDepartures = onOpenDepartures,
                     onOpenRoute = onOpenRoute,
+                    onToggleDestination = viewModel::toggleDestination,
                     modifier = Modifier.padding(padding),
                 )
         }
@@ -94,8 +96,10 @@ fun StopDetailScreen(
 @Composable
 private fun StopDetailContent(
     stop: StopDetail,
+    destinationFavourite: Boolean,
     onOpenDepartures: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
+    onToggleDestination: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -128,6 +132,22 @@ private fun StopDetailContent(
         }
         Text("Timezone: ${stop.timeZone}")
         Text("Platform is not published by this schedule snapshot.")
+        if (stop.lat != null && stop.lon != null) {
+            TextButton(
+                onClick = onToggleDestination,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription =
+                            if (destinationFavourite) {
+                                "Remove ${stop.name} from destination favourites"
+                            } else {
+                                "Save ${stop.name} as a destination favourite"
+                            }
+                    },
+            ) {
+                Text(if (destinationFavourite) "Remove destination favourite" else "Save destination")
+            }
+        }
         TextButton(
             onClick = { onOpenDepartures(stop.id, stop.name) },
             modifier =

@@ -3,6 +3,7 @@ package com.sethlen.voynelo.ui.stop // pragma: allowlist secret
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sethlen.voynelo.data.schedule.CanonicalId // pragma: allowlist secret
+import com.sethlen.voynelo.shared.data.local.FavouritesRepository // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
@@ -23,11 +24,13 @@ sealed interface StopDetailUiState {
 
     data class Content(
         val stop: StopDetail,
+        val destinationFavourite: Boolean,
     ) : StopDetailUiState
 }
 
 class StopDetailViewModel(
     private val getStopDetail: GetStopDetailUseCase,
+    private val favouritesRepository: FavouritesRepository,
     private val stopIdRaw: String,
 ) : ViewModel() {
     private val stopId = CanonicalId.parse(stopIdRaw)
@@ -51,7 +54,13 @@ class StopDetailViewModel(
             }
             _state.value = StopDetailUiState.Loading
             getStopDetail(stopId.providerId, stopId.feedId, stopId.externalId).fold(
-                onSuccess = { _state.value = StopDetailUiState.Content(it) },
+                onSuccess = { stop ->
+                    _state.value =
+                        StopDetailUiState.Content(
+                            stop = stop,
+                            destinationFavourite = favouritesRepository.isDestinationFavourite(stop.id),
+                        )
+                },
                 onFailure = { throwable ->
                     val error = throwable.toAppError()
                     _state.value =
@@ -61,6 +70,30 @@ class StopDetailViewModel(
                         )
                 },
             )
+        }
+    }
+
+    fun toggleDestination() {
+        val content = _state.value as? StopDetailUiState.Content ?: return
+        val stop = content.stop
+        val lat = stop.lat ?: return
+        val lon = stop.lon ?: return
+        viewModelScope.launch {
+            if (favouritesRepository.isDestinationFavourite(stop.id)) {
+                favouritesRepository.removeDestination(stop.id)
+            } else {
+                favouritesRepository.addDestination(
+                    destinationId = stop.id,
+                    name = stop.name,
+                    stopId = stop.id,
+                    lat = lat,
+                    lon = lon,
+                )
+            }
+            _state.value =
+                content.copy(
+                    destinationFavourite = favouritesRepository.isDestinationFavourite(stop.id),
+                )
         }
     }
 }

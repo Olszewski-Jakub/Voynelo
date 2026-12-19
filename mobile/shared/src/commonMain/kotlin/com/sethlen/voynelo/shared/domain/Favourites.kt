@@ -24,3 +24,17 @@ data class FavouriteRoute(
     val sortOrder: Int = 0,
     val savedAtEpochMs: Long = 0L,
 )
+
+/**
+ * Local-only favourite destination. Never synced to a server.
+ * Coordinates are published stop or labelled demo-pin coordinates, never a stored device fix.
+ */
+data class FavouriteDestination(
+    val destinationId: String,
+    val name: String,
+    val stopId: String? = null,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val sortOrder: Int = 0,
+    val savedAtEpochMs: Long = 0L,
+)

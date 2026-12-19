@@ -52,6 +52,42 @@ class FavouritesRepositoryTest {
         }
 
     @Test
+    fun `destination favourites reorder without server sync`() =
+        runTest {
+            val repo = InMemoryFavouritesRepository(clock)
+            repo.addDestination(
+                destinationId = "xx-aurora/transit/aurora:harbour",
+                name = "Aurora Harbour",
+                stopId = "xx-aurora/transit/aurora:harbour",
+                lat = 53.34750,
+                lon = -6.25000,
+            )
+            repo.addDestination(
+                destinationId = "xx-aurora/transit/aurora:college-green",
+                name = "Aurora College Green",
+                stopId = "xx-aurora/transit/aurora:college-green",
+                lat = 53.34440,
+                lon = -6.25970,
+            )
+            repo.reorderDestinations(
+                listOf(
+                    "xx-aurora/transit/aurora:college-green",
+                    "xx-aurora/transit/aurora:harbour",
+                ),
+            )
+            assertEquals(
+                listOf(
+                    "xx-aurora/transit/aurora:college-green",
+                    "xx-aurora/transit/aurora:harbour",
+                ),
+                repo.listDestinations().map { it.destinationId },
+            )
+            assertTrue(repo.isDestinationFavourite("xx-aurora/transit/aurora:harbour"))
+            repo.removeDestination("xx-aurora/transit/aurora:harbour")
+            assertFalse(repo.isDestinationFavourite("xx-aurora/transit/aurora:harbour")) // pragma: allowlist secret
+        }
+
+    @Test
     fun `observeStops emits after add`() =
         runTest {
             val repo = InMemoryFavouritesRepository(clock)

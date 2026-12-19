@@ -12,7 +12,7 @@ fun favouritesDatabaseBuilder(context: Context): RoomDatabase.Builder<VoyneloDat
         name = dbFile.absolutePath,
     ) {
         VoyneloDatabaseConstructor.initialize() // pragma: allowlist secret
-    }
+    }.addMigrations(FAVOURITE_DESTINATIONS_MIGRATION_1_2)
 }
 
 fun inMemoryVoyneloDatabaseBuilder(context: Context): RoomDatabase.Builder<VoyneloDatabase> = // pragma: allowlist secret

@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.shared.domain.FavouriteDestination // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteRoute // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -44,6 +45,7 @@ import org.koin.androidx.compose.koinViewModel
 fun FavouritesScreen(
     onOpenStop: (stopId: String, stopName: String) -> Unit,
     onOpenRoute: (routeId: String) -> Unit,
+    onOpenDestination: (stopId: String, stopName: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FavouritesViewModel = koinViewModel(),
 ) {
@@ -77,10 +79,13 @@ fun FavouritesScreen(
                     ui = ui,
                     onOpenStop = onOpenStop,
                     onOpenRoute = onOpenRoute,
+                    onOpenDestination = onOpenDestination,
                     onRemoveStop = viewModel::removeStop,
                     onRemoveRoute = viewModel::removeRoute,
+                    onRemoveDestination = viewModel::removeDestination,
                     onMoveStop = viewModel::moveStop,
                     onMoveRoute = viewModel::moveRoute,
+                    onMoveDestination = viewModel::moveDestination,
                     modifier = Modifier.padding(padding),
                 )
         }
@@ -92,10 +97,13 @@ private fun FavouritesContent(
     ui: FavouritesUiState.Content,
     onOpenStop: (String, String) -> Unit,
     onOpenRoute: (String) -> Unit,
+    onOpenDestination: (String, String) -> Unit,
     onRemoveStop: (String) -> Unit,
     onRemoveRoute: (String) -> Unit,
+    onRemoveDestination: (String) -> Unit,
     onMoveStop: (String, Int) -> Unit,
     onMoveRoute: (String, Int) -> Unit,
+    onMoveDestination: (String, Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -154,6 +162,31 @@ private fun FavouritesContent(
                 )
             }
         }
+        if (ui.destinations.isNotEmpty()) {
+            item {
+                Text(
+                    "Destinations",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                )
+            }
+            itemsIndexed(ui.destinations, key = { _, destination -> "d-${destination.destinationId}" }) { index, destination ->
+                FavouriteDestinationRow(
+                    destination = destination,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < ui.destinations.lastIndex,
+                    onOpen = {
+                        val stopId = destination.stopId
+                        if (!stopId.isNullOrBlank()) {
+                            onOpenDestination(stopId, destination.name)
+                        }
+                    },
+                    onRemove = { onRemoveDestination(destination.destinationId) },
+                    onMoveUp = { onMoveDestination(destination.destinationId, -1) },
+                    onMoveDown = { onMoveDestination(destination.destinationId, 1) },
+                )
+            }
+        }
     }
 }
 
@@ -182,7 +215,7 @@ private fun FavouriteStopRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = "open departures", onClick = onOpen)
+                    .clickable(onClickLabel = "open stop details", onClick = onOpen)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -223,6 +256,84 @@ private fun FavouriteStopRow(
                 modifier =
                     Modifier.semantics {
                         contentDescription = "Remove ${stop.name} from favourites"
+                    },
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Star,
+                    contentDescription = "Favourite",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FavouriteDestinationRow(
+    destination: FavouriteDestination,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onOpen: () -> Unit,
+    onRemove: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+) {
+    Surface(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .semantics {
+                    contentDescription = "Favourite destination ${destination.name}"
+                },
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = "open destination stop", onClick = onOpen)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(destination.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    destination.stopId ?: destination.destinationId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (canMoveUp) {
+                IconButton(
+                    onClick = onMoveUp,
+                    modifier = Modifier.semantics { contentDescription = "Move destination ${destination.name} up" },
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowUp,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (canMoveDown) {
+                IconButton(
+                    onClick = onMoveDown,
+                    modifier = Modifier.semantics { contentDescription = "Move destination ${destination.name} down" },
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            IconButton(
+                onClick = onRemove,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = "Remove destination ${destination.name} from favourites"
                     },
             ) {
                 Icon(
