@@ -42,6 +42,7 @@ import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
@@ -224,7 +225,11 @@ private fun VehiclesContent(
                     label = { Text(stringResource(R.string.all_routes)) },
                 )
                 routeIds.forEach { routeId ->
-                    val label = routeId.substringAfterLast('/').substringAfterLast(':').ifBlank { routeId }
+                    val label =
+                        publishedRouteFilterLabel(
+                            routeId,
+                            ui.vehicles.filter { it.routeId == routeId }.map { it.routeShortName },
+                        )
                     FilterChip(
                         selected = selectedRouteId == routeId,
                         onClick = { selectedRouteId = if (selectedRouteId == routeId) null else routeId },

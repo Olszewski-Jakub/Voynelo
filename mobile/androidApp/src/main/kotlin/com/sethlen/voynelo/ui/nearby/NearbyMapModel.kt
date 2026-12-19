@@ -24,6 +24,7 @@ data class VehicleMarker(
     val lat: Double,
     val lon: Double,
     val routeId: String? = null,
+    val routeShortName: String? = null,
 )
 
 data class MapBounds(
@@ -101,6 +102,7 @@ fun nearbyVehiclesState(
                     lat = vehicle.lat,
                     lon = vehicle.lon,
                     routeId = vehicle.routeId,
+                    routeShortName = vehicle.routeShortName,
                 )
             }
     return if (markers.isEmpty()) {

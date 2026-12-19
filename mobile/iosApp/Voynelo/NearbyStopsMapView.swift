@@ -23,6 +23,7 @@ struct NearbyVehicleMarker: Identifiable, Equatable, Sendable {
     let lat: Double
     let lon: Double
     let routeId: String?
+    var routeShortName: String? = nil
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: lat, longitude: lon)
@@ -83,7 +84,8 @@ enum NearbyVehicleHonesty {
                 label: vehicle.vehicleLabel ?? vehicle.vehicleId ?? vehicle.entityId,
                 lat: vehicle.lat,
                 lon: vehicle.lon,
-                routeId: vehicle.routeId
+                routeId: vehicle.routeId,
+                routeShortName: vehicle.routeShortName
             )
         }
         if markers.isEmpty {

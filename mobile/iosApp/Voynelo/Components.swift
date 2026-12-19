@@ -592,3 +592,20 @@ private func contrastingText(on background: Color) -> Color {
     let luminance = 0.2126 * resolved.red + 0.7152 * resolved.green + 0.0722 * resolved.blue
     return luminance > 0.55 ? .black : .white
 }
+
+func publishedRouteFilterLabel(routeId: String, shortNames: [String?]) -> String {
+    let published = Array(
+        Set(
+            shortNames.compactMap { raw -> String? in
+                let name = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return name.isEmpty ? nil : name
+            }
+        )
+    )
+    if published.count == 1 {
+        return published[0]
+    }
+    let tail = routeId.split(separator: "/").last.map(String.init) ?? routeId
+    let short = tail.split(separator: ":").last.map(String.init) ?? tail
+    return short.isEmpty ? routeId : short
+}

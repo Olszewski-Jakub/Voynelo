@@ -331,8 +331,13 @@ struct NearbyStopsScreen: View {
                     selectedRouteId = nil
                 }
                 ForEach(routeIds, id: \.self) { routeId in
-                    let label = routeId.split(separator: "/").last.map(String.init) ?? routeId
-                    let short = label.split(separator: ":").last.map(String.init) ?? label
+                    let shortNames: [String?] = {
+                        if case .shown(let markers, _, _) = vehiclesPhase {
+                            return markers.filter { $0.routeId == routeId }.map(\.routeShortName)
+                        }
+                        return []
+                    }()
+                    let short = publishedRouteFilterLabel(routeId: routeId, shortNames: shortNames)
                     routeChip(title: short, selected: selectedRouteId == routeId) {
                         selectedRouteId = selectedRouteId == routeId ? nil : routeId
                     }

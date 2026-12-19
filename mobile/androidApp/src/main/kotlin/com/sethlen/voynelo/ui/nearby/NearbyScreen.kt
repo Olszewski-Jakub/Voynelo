@@ -65,6 +65,7 @@ import com.sethlen.voynelo.shared.domain.departureInstantCaption // pragma: allo
 import com.sethlen.voynelo.shared.domain.nearbyPlatformLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -408,6 +409,12 @@ private fun NearbyMapPanel(
         if (routeIds.isNotEmpty()) {
             NearbyRouteFilterRow(
                 routeIds = routeIds,
+                routeLabels = routeIds.associateWith { routeId ->
+                    publishedRouteFilterLabel(
+                        routeId,
+                        vehicleMarkers.filter { it.routeId == routeId }.map { it.routeShortName },
+                    )
+                },
                 selectedRouteId = selectedRouteId,
                 onSelect = { selectedRouteId = it },
             )
@@ -489,6 +496,7 @@ stringResource(R.string.nearby_map_load_failed),
 @Composable
 private fun NearbyRouteFilterRow(
     routeIds: List<String>,
+    routeLabels: Map<String, String>,
     selectedRouteId: String?,
     onSelect: (String?) -> Unit,
 ) {
@@ -506,7 +514,7 @@ private fun NearbyRouteFilterRow(
             label = { Text(stringResource(R.string.all_routes)) },
         )
         routeIds.forEach { routeId ->
-            val label = routeId.substringAfterLast('/').substringAfterLast(':').ifBlank { routeId }
+            val label = routeLabels[routeId] ?: routeId
             FilterChip(
                 selected = selectedRouteId == routeId,
                 onClick = { onSelect(if (selectedRouteId == routeId) null else routeId) },

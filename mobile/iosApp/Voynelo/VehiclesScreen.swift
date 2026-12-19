@@ -191,8 +191,10 @@ struct VehiclesScreen: View {
                                 selectedRouteId = nil
                             }
                             ForEach(routeIds, id: \.self) { routeId in
-                                let label = routeId.split(separator: "/").last.map(String.init) ?? routeId
-                                let short = label.split(separator: ":").last.map(String.init) ?? label
+                                let short = publishedRouteFilterLabel(
+                                    routeId: routeId,
+                                    shortNames: gpsVehicles.filter { $0.routeId == routeId }.map(\.routeShortName)
+                                )
                                 vehicleRouteChip(title: short, selected: selectedRouteId == routeId) {
                                     selectedRouteId = selectedRouteId == routeId ? nil : routeId
                                 }
@@ -256,8 +258,10 @@ struct VehiclesScreen: View {
                     selectedRouteId = nil
                 }
                 ForEach(routeIds, id: \.self) { routeId in
-                    let label = routeId.split(separator: "/").last.map(String.init) ?? routeId
-                    let short = label.split(separator: ":").last.map(String.init) ?? label
+                    let short = publishedRouteFilterLabel(
+                        routeId: routeId,
+                        shortNames: gpsVehicles.filter { $0.routeId == routeId }.map(\.routeShortName)
+                    )
                     vehicleRouteChip(title: short, selected: selectedRouteId == routeId) {
                         selectedRouteId = selectedRouteId == routeId ? nil : routeId
                     }

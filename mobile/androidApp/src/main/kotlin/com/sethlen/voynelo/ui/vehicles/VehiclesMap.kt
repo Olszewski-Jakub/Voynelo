@@ -122,6 +122,7 @@ fun liveVehicleMarkers(
                 lat = vehicle.lat,
                 lon = vehicle.lon,
                 routeId = vehicle.routeId,
+                routeShortName = vehicle.routeShortName,
             )
         }
     }

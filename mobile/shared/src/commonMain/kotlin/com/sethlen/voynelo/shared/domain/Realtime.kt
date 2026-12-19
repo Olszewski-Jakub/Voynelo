@@ -266,3 +266,20 @@ object ViewportBbox {
 
     const val MAX_SPAN_DEGREES = 5.0
 }
+
+/**
+ * Filter-chip label for a vehicle route. A single published short name wins.
+ * Missing or conflicting short names fall back to the route id tail and do not invent a name.
+ */
+fun publishedRouteFilterLabel(
+    routeId: String,
+    shortNames: List<String?>,
+): String {
+    val published =
+        shortNames.mapNotNull { it?.trim()?.takeIf { name -> name.isNotEmpty() } }.distinct()
+    if (published.size == 1) {
+        return published.single()
+    }
+    val tail = routeId.substringAfterLast('/').substringAfterLast(':')
+    return tail.ifBlank { routeId }
+}
