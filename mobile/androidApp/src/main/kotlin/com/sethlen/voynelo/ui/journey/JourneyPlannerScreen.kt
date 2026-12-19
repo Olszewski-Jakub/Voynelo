@@ -578,6 +578,20 @@ private fun ItineraryCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            leg.fromPlatformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { platform ->
+                Text(
+                    stringResource(R.string.plan_board_platform, platform),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.toPlatformCode?.trim()?.takeIf { it.isNotEmpty() }?.let { platform ->
+                Text(
+                    stringResource(R.string.plan_alight_platform, platform),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             val legPlannedStart = leg.startTime?.trim().orEmpty()
             val legPlannedEnd = leg.endTime?.trim().orEmpty()
             if (legPlannedStart.isNotEmpty() && legPlannedEnd.isNotEmpty()) {

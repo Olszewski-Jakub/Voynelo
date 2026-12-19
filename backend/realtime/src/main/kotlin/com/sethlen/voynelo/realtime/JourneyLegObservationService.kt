@@ -45,6 +45,8 @@ class JourneyLegObservationService(
             operatesOnServiceDate = detail.operatesOnServiceDate,
             sourceTimestamp = detail.sourceTimestamp,
             receivedAt = detail.receivedAt,
+            fromPlatformCode = fromStop?.platformCode,
+            toPlatformCode = toStop?.platformCode,
         )
     }
 
@@ -94,4 +96,8 @@ data class JourneyLegObservation(
     val operatesOnServiceDate: Boolean?,
     val sourceTimestamp: Instant? = null,
     val receivedAt: Instant? = null,
+    /** Published boarding platform. Blank or missing stays null. */
+    val fromPlatformCode: String? = null,
+    /** Published alighting platform. Blank or missing stays null. */
+    val toPlatformCode: String? = null,
 )

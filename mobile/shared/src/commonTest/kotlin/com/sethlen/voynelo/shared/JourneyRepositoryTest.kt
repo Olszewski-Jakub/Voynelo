@@ -60,6 +60,9 @@ class JourneyRepositoryTest {
             assertEquals("aurora:aurora:bus1:sa:out", response.itineraries[0].legs[1].tripId)
             assertEquals("xx-aurora.transit/schedules/aurora:bus1:sa:out", response.itineraries[0].legs[1].canonicalTripId)
             assertEquals("CANCELLED", response.itineraries[0].legs[1].freshness)
+            assertEquals("CG1", response.itineraries[0].legs[1].fromPlatformCode)
+            assertEquals(null, response.itineraries[0].legs[1].toPlatformCode)
+            assertEquals(null, response.itineraries[0].legs[0].fromPlatformCode)
             assertEquals("2026-12-19", response.itineraries[0].legs[1].serviceDate)
             assertEquals("aurora:aurora:harbour", response.itineraries[0].legs[1].toStopId)
             assertEquals("2026-12-19T09:00:00Z", response.itineraries[0].startTime)
@@ -180,7 +183,7 @@ class JourneyRepositoryTest {
                   "numberOfTransfers":0,
                   "legs":[
                     {"mode":"WALK","fromName":"Origin","toName":"Stop","durationSeconds":120},
-                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
+                    {"mode":"BUS","fromName":"Stop","toName":"Harbour","durationSeconds":480,"routeShortName":"B1","routeId":"aurora:aurora:bus1","tripId":"aurora:aurora:bus1:sa:out","canonicalTripId":"xx-aurora.transit/schedules/aurora:bus1:sa:out","fromStopId":"aurora:aurora:college-green","toStopId":"aurora:aurora:harbour","startTime":"2026-12-19T09:02:00Z","endTime":"2026-12-19T09:10:00Z","serviceDate":"2026-12-19","freshness":"CANCELLED","fromPlatformCode":"CG1","geometry":[{"lat":53.3444,"lon":-6.2597},{"lat":53.3475,"lon":-6.25}]}
                   ]
                 }
               ]

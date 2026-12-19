@@ -62,6 +62,8 @@ data class JourneyLeg(
     val operatesOnServiceDate: Boolean? = null,
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    val fromPlatformCode: String? = null,
+    val toPlatformCode: String? = null,
 )
 
 @Serializable

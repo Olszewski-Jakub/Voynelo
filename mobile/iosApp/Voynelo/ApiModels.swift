@@ -619,6 +619,8 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     let operatesOnServiceDate: Bool?
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var fromPlatformCode: String? = nil
+    var toPlatformCode: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

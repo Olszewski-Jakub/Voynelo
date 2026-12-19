@@ -29,7 +29,7 @@ class JourneyLegObservationServiceTest {
                 receivedAt = Instant.parse("2024-12-16T16:00:30Z"),
                 stops =
                     listOf(
-                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null),
+                        stop("aurora:college-green", 1, delay = null, estimatedDeparture = null, platformCode = "CG1"),
                         stop("aurora:harbour", 3, delay = null, estimatedArrival = null),
                     ),
             )
@@ -48,6 +48,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.estimatedStartTime).isNull()
         assertThat(observation?.sourceTimestamp).isEqualTo(Instant.parse("2024-12-16T16:00:00Z"))
         assertThat(observation?.receivedAt).isEqualTo(Instant.parse("2024-12-16T16:00:30Z"))
+        assertThat(observation?.fromPlatformCode).isEqualTo("CG1")
+        assertThat(observation?.toPlatformCode).isNull()
     }
 
     @Test
@@ -157,6 +159,7 @@ class JourneyLegObservationServiceTest {
         delay: Int?,
         estimatedDeparture: Instant? = null,
         estimatedArrival: Instant? = null,
+        platformCode: String? = null,
     ) = TripStopTime(
         id = "xx-aurora.transit/schedules/$externalId",
         externalId = externalId,
@@ -171,5 +174,6 @@ class JourneyLegObservationServiceTest {
         delaySeconds = delay,
         estimatedArrivalAt = estimatedArrival,
         estimatedDepartureAt = estimatedDeparture,
+        platformCode = platformCode,
     )
 }
