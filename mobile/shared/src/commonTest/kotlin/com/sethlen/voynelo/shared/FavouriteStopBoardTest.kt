@@ -8,6 +8,9 @@ import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allow
 import com.sethlen.voynelo.shared.domain.favouriteRouteBoard // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteStopBoard // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.favouriteBlockIdLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.favouriteApproximateTimepointLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -30,7 +33,15 @@ class FavouriteStopBoardTest {
                                 departures =
                                     listOf(
                                         departure("09:00:00", 9 * 3600, "CANCELLED"),
-                                        departure("23:45:00", 23 * 3600 + 45 * 60, "SCHEDULED", platformCode = "CG1", stopCode = "SYN-CG"),
+                                        departure(
+                                            "23:45:00",
+                                            23 * 3600 + 45 * 60,
+                                            "SCHEDULED",
+                                            platformCode = "CG1",
+                                            stopCode = "SYN-CG",
+                                            blockId = "SYN-BLOCK-B1",
+                                            timepoint = 1,
+                                        ),
                                     ),
                                 platformCode = "CG1",
                                 stopCode = "SYN-CG",
@@ -48,6 +59,9 @@ class FavouriteStopBoardTest {
         assertEquals("Europe/Dublin", favouriteTimeZoneLabel(board))
         assertEquals("CG1", board.platformCode)
         assertEquals("SYN-CG", board.stopCode)
+        assertEquals("SYN-BLOCK-B1", favouriteBlockIdLabel(board))
+        assertEquals(null, favouriteApproximateTimepointLabel(board))
+        assertEquals("Approximate time", publishedApproximateTimepointLabel(0))
     }
 
     @Test
@@ -74,6 +88,8 @@ class FavouriteStopBoardTest {
                 afterSeconds = 9 * 3600,
             )
         assertNull(board.next)
+        assertEquals(null, favouriteBlockIdLabel(board))
+        assertEquals(null, favouriteApproximateTimepointLabel(board))
         assertEquals("CG1", board.platformCode)
         assertEquals("SYN-CG", board.stopCode)
         assertEquals("Europe/Dublin", favouriteTimeZoneLabel(board))
@@ -97,7 +113,15 @@ class FavouriteStopBoardTest {
                                 departures =
                                     listOf(
                                         departure("09:00:00", 9 * 3600, "CANCELLED"),
-                                        departure("23:45:00", 23 * 3600 + 45 * 60, "SCHEDULED", platformCode = "CG1", stopCode = "SYN-CG"),
+                                        departure(
+                                            "23:45:00",
+                                            23 * 3600 + 45 * 60,
+                                            "SCHEDULED",
+                                            platformCode = "CG1",
+                                            stopCode = "SYN-CG",
+                                            blockId = "SYN-BLOCK-B1",
+                                            timepoint = 1,
+                                        ),
                                     ),
                             ),
                         source = ScheduleDataSource.CACHE,
@@ -112,6 +136,8 @@ class FavouriteStopBoardTest {
         assertEquals("Europe/Dublin", board.timeZone)
         assertEquals("CG1", board.platformCode)
         assertEquals("SYN-CG", board.stopCode)
+        assertEquals("SYN-BLOCK-B1", favouriteBlockIdLabel(board))
+        assertEquals(null, favouriteApproximateTimepointLabel(board))
     }
 
     private fun departure(
@@ -120,6 +146,8 @@ class FavouriteStopBoardTest {
         freshness: String,
         platformCode: String? = null,
         stopCode: String? = null,
+        blockId: String? = null,
+        timepoint: Int? = null,
     ) = ScheduledDeparture(
         tripId = "aurora:bus1:sa:out",
         routeId = "xx-aurora.transit/schedules/aurora:bus1",
@@ -132,5 +160,7 @@ class FavouriteStopBoardTest {
         freshness = freshness,
         platformCode = platformCode,
         stopCode = stopCode,
+        blockId = blockId,
+        timepoint = timepoint,
     )
 }

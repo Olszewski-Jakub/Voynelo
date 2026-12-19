@@ -43,6 +43,11 @@ import com.sethlen.voynelo.shared.domain.publishedAgencyName // pragma: allowlis
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedWheelchairLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedBikesLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedBlockIdLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedApproximateTimepointLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedPickupLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopHeadsignLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedDropOffLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.departureBoardTimeLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteTimeZoneLabel // pragma: allowlist secret
@@ -375,6 +380,48 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    publishedBlockIdLabel(board.next?.blockId, scheduleCopy())?.let { block ->
+        Text(
+            block,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedApproximateTimepointLabel(board.next?.timepoint, scheduleCopy())?.let { timepoint ->
+        Text(
+            timepoint,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedPickupLabel(board.next?.pickupType, scheduleCopy())?.let { pickup ->
+        Text(
+            pickup,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    board.next?.directionId?.let { directionId ->
+        Text(
+            stringResource(R.string.route_direction, directionId.toString()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedStopHeadsignLabel(board.next?.stopHeadsign, scheduleCopy())?.let { stopHeadsign ->
+        Text(
+            stopHeadsign,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedDropOffLabel(board.next?.dropOffType, scheduleCopy())?.let { dropOff ->
+        Text(
+            dropOff,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedProvenanceLabel(board.next?.provenance, scheduleCopy())?.let { provenance ->
         Text(
             provenance,
@@ -483,6 +530,48 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
     publishedBikesLabel(board.next?.bikesAllowed, scheduleCopy())?.let { label ->
         Text(
             label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedBlockIdLabel(board.next?.blockId, scheduleCopy())?.let { block ->
+        Text(
+            block,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedApproximateTimepointLabel(board.next?.timepoint, scheduleCopy())?.let { timepoint ->
+        Text(
+            timepoint,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedPickupLabel(board.next?.pickupType, scheduleCopy())?.let { pickup ->
+        Text(
+            pickup,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    board.next?.directionId?.let { directionId ->
+        Text(
+            stringResource(R.string.route_direction, directionId.toString()),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedStopHeadsignLabel(board.next?.stopHeadsign, scheduleCopy())?.let { stopHeadsign ->
+        Text(
+            stopHeadsign,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    publishedDropOffLabel(board.next?.dropOffType, scheduleCopy())?.let { dropOff ->
+        Text(
+            dropOff,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

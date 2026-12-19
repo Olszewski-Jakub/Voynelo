@@ -339,6 +339,36 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let block = publishedBlockIdLabel(next.blockId) {
+                Text(block)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let timepoint = publishedApproximateTimepointLabel(next.timepoint) {
+                Text(timepoint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let pickup = publishedPickupLabel(next.pickupType) {
+                Text(pickup)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let directionId = next.directionId {
+                Text(L10n.format("route_direction", String(directionId)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let stopHeadsign = publishedStopHeadsignLabel(next.stopHeadsign) {
+                Text(stopHeadsign)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let dropOff = publishedDropOffLabel(next.dropOffType) {
+                Text(dropOff)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let provenance = publishedProvenanceLabel(board?.next?.provenance) {
                 Text(provenance)
                     .font(.caption)
@@ -443,6 +473,36 @@ struct FavouritesScreen: View {
             }
             if let label = publishedBikesLabel(next.bikesAllowed) {
                 Text(label)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let block = publishedBlockIdLabel(next.blockId) {
+                Text(block)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let timepoint = publishedApproximateTimepointLabel(next.timepoint) {
+                Text(timepoint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let pickup = publishedPickupLabel(next.pickupType) {
+                Text(pickup)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let directionId = next.directionId {
+                Text(L10n.format("route_direction", String(directionId)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let stopHeadsign = publishedStopHeadsignLabel(next.stopHeadsign) {
+                Text(stopHeadsign)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let dropOff = publishedDropOffLabel(next.dropOffType) {
+                Text(dropOff)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

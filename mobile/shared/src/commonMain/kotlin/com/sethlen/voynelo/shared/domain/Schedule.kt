@@ -756,6 +756,16 @@ data class FavouriteStopBoard(
 fun favouriteTimeZoneLabel(board: FavouriteStopBoard): String? =
     board.timeZone?.trim()?.takeIf { it.isNotEmpty() }
 
+/** Published favourite next-departure block id. Blank or missing stays absent. */
+fun favouriteBlockIdLabel(board: FavouriteStopBoard): String? =
+    publishedBlockId(board.next?.blockId)
+
+/** Favourite approximate timepoint. Exact or missing stays absent. */
+fun favouriteApproximateTimepointLabel(
+    board: FavouriteStopBoard,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? = publishedApproximateTimepointLabel(board.next?.timepoint, copy)
+
 /**
  * Next remaining departure for a saved route.
  * The route timetable keeps the full day, so the current agency date drops rows already past.
