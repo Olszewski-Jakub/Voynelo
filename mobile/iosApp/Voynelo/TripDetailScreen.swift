@@ -99,6 +99,20 @@ struct TripDetailScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if stop.freshness == "CANCELLED" || trip.freshness == "CANCELLED" {
+                                        Text(L10n.t("trip_stop_cancelled"))
+                                            .font(.caption)
+                                            .foregroundStyle(.red)
+                                    } else if let estimated = stop.estimatedDepartureAt ?? stop.estimatedArrivalAt, !estimated.isEmpty {
+                                        Text(L10n.format("estimated_named", estimated))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        if let delay = stop.delaySeconds {
+                                            Text(L10n.format("trip_stop_delay", delay))
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
                                 }
                                 Spacer()
                                 Text(stop.departureTime ?? stop.arrivalTime ?? "—")
@@ -106,7 +120,7 @@ struct TripDetailScreen: View {
                             }
                         }
                     }
-                    Text(L10n.format("schedule_only_live_updates", trip.freshness))
+                    Text(tripUpdateNote(trip.freshness))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -114,6 +128,19 @@ struct TripDetailScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .voyneloScreenBackground() // pragma: allowlist secret
+        }
+    }
+
+    private func tripUpdateNote(_ freshness: String) -> String {
+        switch freshness {
+        case "LIVE_OPERATOR":
+            return L10n.t("trip_updates_live")
+        case "CANCELLED":
+            return L10n.t("trip_updates_cancelled")
+        case "STALE":
+            return L10n.t("trip_updates_stale")
+        default:
+            return L10n.t("trip_updates_scheduled")
         }
     }
 

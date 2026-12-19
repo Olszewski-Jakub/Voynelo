@@ -240,6 +240,11 @@ data class TripDetail(
     val routeType: Int? = null,
     val mode: String? = null,
     val freshness: String = "SCHEDULED",
+    val provenance: String? = null,
+    val sourceTimestamp: String? = null,
+    val receivedAt: String? = null,
+    val realtimeApplied: Boolean = false, // pragma: allowlist secret
+    val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
     val stopTimes: List<TripStopTime> = emptyList(),
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
@@ -260,6 +265,11 @@ data class TripStopTime(
     val departureTimeSeconds: Int? = null,
     val plannedArrivalAt: String? = null,
     val plannedDepartureAt: String? = null,
+    val delaySeconds: Int? = null,
+    val freshness: String? = null,
+    val provenance: String? = null,
+    val estimatedArrivalAt: String? = null,
+    val estimatedDepartureAt: String? = null,
 )
 
 @Serializable

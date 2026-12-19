@@ -269,6 +269,11 @@ struct TripDetailResponse: Decodable, Sendable {
     let routeType: Int?
     let mode: String?
     let freshness: String
+    let provenance: String?
+    let sourceTimestamp: String?
+    let receivedAt: String?
+    let realtimeApplied: Bool?
+    let realtimeStaleRejected: Bool?
     let stopTimes: [TripStopTime]?
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
@@ -288,6 +293,11 @@ struct TripStopTime: Decodable, Identifiable, Sendable {
     let departureTimeSeconds: Int?
     let plannedArrivalAt: String?
     let plannedDepartureAt: String?
+    let delaySeconds: Int?
+    let freshness: String?
+    let provenance: String?
+    let estimatedArrivalAt: String?
+    let estimatedDepartureAt: String?
 }
 
 struct RouteStopCall: Decodable, Identifiable, Sendable {

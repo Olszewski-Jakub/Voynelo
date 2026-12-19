@@ -102,6 +102,12 @@
 "shape_missing" = "No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.";
 "stop_times_truncated" = "Stop times were truncated at the API bound.";
 "schedule_only_live_updates" = "Schedule snapshot only — %@. Live trip updates are not merged on this screen.";
+"trip_updates_live" = "Fresh official trip update applied. Published times stay unchanged.";
+"trip_updates_cancelled" = "This trip is cancelled by a fresh official trip update.";
+"trip_updates_stale" = "Trip update feed is stale. Showing the published schedule only.";
+"trip_updates_scheduled" = "No fresh matching trip update. Showing the published schedule.";
+"trip_stop_cancelled" = "Cancelled";
+"trip_stop_delay" = "Delay %d s";
 "schedule_only_not_live_eta" = "Schedule only — not a live ETA";
 "schedule_snapshot_no_tracking" = "Schedule snapshot only — no invented live vehicle tracking.";
 "routes_serving_stop" = "Routes serving this stop";

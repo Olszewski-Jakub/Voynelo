@@ -1,8 +1,8 @@
 package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
 
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
-import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.TripDetailResponse // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.TripDetailMergeService // pragma: allowlist secret
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.format.annotation.DateTimeFormat
@@ -17,16 +17,16 @@ import java.time.LocalDate
 @RequestMapping("/v1")
 @Tag(name = "Trips")
 class TripsController(
-    private val scheduleQueryService: ScheduleQueryService,
+    private val tripDetailMergeService: TripDetailMergeService,
 ) {
     @GetMapping("/trips/{providerId}/{feedId}/{externalId}")
     @Operation(
         summary = "Trip detail from the published schedule snapshot",
         description =
             "Canonical trip id is providerId/feedId/externalId. Returns published stop times " +
-                "and GTFS shape points. Missing shapes stay empty. Live trip updates are not merged. " +
-                "serviceDate defaults to the agency local date. Stop times include planned ISO instants; " +
-                "estimated times stay null because live trip updates are not merged.",
+                "and GTFS shape points. Missing shapes stay empty. A fresh matching trip update " +
+                "adds official delay, estimated ISO times, or cancellation. Published times stay unchanged. " +
+                "Stale trip updates are rejected. serviceDate defaults to the agency local date.",
     )
     fun trip(
         @PathVariable providerId: String,
@@ -37,6 +37,6 @@ class TripsController(
         serviceDate: LocalDate?,
     ): TripDetailResponse {
         val id = CanonicalId.of(providerId, feedId, externalId).value
-        return scheduleQueryService.tripById(id, serviceDate)
+        return tripDetailMergeService.tripById(id, serviceDate)
     }
 }

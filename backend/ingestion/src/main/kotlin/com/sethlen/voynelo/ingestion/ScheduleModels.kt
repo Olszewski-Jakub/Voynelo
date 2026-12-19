@@ -162,8 +162,13 @@ data class TripDetailResponse(
     val routeType: Int? = null,
     /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
     val mode: String? = null,
-    /** Schedule snapshot only. Live trip updates are not merged on this endpoint. */
+    /** SCHEDULED, LIVE_OPERATOR, CANCELLED, or STALE after trip-update merge. */
     val freshness: String = "SCHEDULED",
+    val provenance: String = "gtfs-schedule",
+    val sourceTimestamp: Instant? = null,
+    val receivedAt: Instant? = null,
+    val realtimeApplied: Boolean = false, // pragma: allowlist secret
+    val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
     val stopTimes: List<TripStopTime>,
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     /** Published GTFS shape points only. Empty when the trip has no shape. */
@@ -186,6 +191,14 @@ data class TripStopTime(
     val plannedArrivalAt: Instant? = null,
     /** Planned departure instant. Null when the published departure time is missing. */
     val plannedDepartureAt: Instant? = null,
+    /** Official delay in seconds when a fresh trip update applies. Null otherwise. */
+    val delaySeconds: Int? = null,
+    val freshness: String = "SCHEDULED",
+    val provenance: String = "gtfs-schedule",
+    /** Estimated arrival from published time plus official delay. Null without delay evidence. */
+    val estimatedArrivalAt: Instant? = null,
+    /** Estimated departure from published time plus official delay. Null without delay evidence. */
+    val estimatedDepartureAt: Instant? = null,
 )
 
 data class RouteStopCall(

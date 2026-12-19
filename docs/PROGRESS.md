@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — catalogued network, HTTP, and parse error details <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — trip detail merges fresh official trip updates <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Trip detail trip-update merge:** `GET /v1/trips/{id}` now merges a fresh matching GTFS-RT trip update. Published stop times stay unchanged. A delay adds `delaySeconds` and estimated ISO arrival and departure times. A cancellation marks the trip and its stops `CANCELLED` and leaves estimated times null. A stale feed is rejected and the timetable stays schedule-only with freshness `STALE`. Trips with no matching update stay `SCHEDULED`. Uncertainty stays absent. Android and iOS trip screens show the estimated time, delay, cancellation, and an honest freshness note.
 - **Network, HTTP, and parse error details:** Android and iOS now show catalog copy for known client fallbacks such as network failure, unknown error, and unreadable payloads. HTTP error bodies that publish a `message` field show that message instead of the raw JSON. Long or unreadable bodies become a catalog sentence. Platform network messages that are not a known fallback stay visible. ViewModel tests still assert the English source errors.
 - **Labelled demo delay and cancellation on current boards:** Aurora trip-update packs omit `start_date`, so the labelled +180s delay on `aurora:bus1:wd:out` and the cancellation of `aurora:bus1:sa:out` apply on the service dates those trips run. Vehicle-position `start_date` values stay unchanged. A current Friday Trinity board now shows the weekday trip as `LIVE_OPERATOR` with delay 180 and an estimated departure. A current Saturday Trinity board shows the Saturday trip as `CANCELLED` and keeps the later Night Owl `SCHEDULED`. Nearby next departure after the morning Saturday trip has passed remains the Night Owl. March 2026 boards still merge the same labelled states. Live NTA polling stays off.
 - **Settings privacy, capability warnings, and invalid ids:** Android Settings now maps the local-favourites privacy sentence and capability-unavailable warnings onto English catalog strings. Not-found and unknown screen errors also pass through the catalog mapper, including invalid stop, trip, and route ids. ViewModel tests still assert the English source strings.
@@ -74,6 +75,17 @@ Updated: 19 December 2026 (Europe/Dublin) — catalogued network, HTTP, and pars
 
 | Gate | Result |
 | --- | --- |
+| `TripDetailMergeServiceTest` (trip update merge) | PASS — weekday delay 180 keeps published `08:06:00` and estimates `2026-12-18T08:09:00Z`; Saturday trip `CANCELLED`; stale pack rejected |
+| `GtfsRtDeparturesIT` + `GtfsScheduleIT` (trip update merge) | PASS — live trip detail merges delay and cancellation; schedule-only owl trip stays `SCHEDULED` with Harbour `25:15:00` |
+| Compose trip detail (trip update merge) | PASS — Friday 2026-12-18 `aurora:bus1:wd:out` `LIVE_OPERATOR` Trinity estimated `2026-12-18T08:09:00Z`; Saturday 2026-12-19 `aurora:bus1:sa:out` `CANCELLED`; Night Owl remains `SCHEDULED`; OTP UP; live polling off |
+| `scripts/check-string-catalogs.sh` (trip update merge) | PASS — 619 Android keys and 619 iOS keys; identical key sets |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (trip update merge) | PASS — shared 59 / Android 54, 0 failures |
+| APK resource dump (trip update merge) | PASS — debug APK contains `trip_updates_live`, `trip_updates_cancelled`, `trip_updates_stale`, and `trip_stop_delay` |
+| `scripts/check-ios-pbxproj.sh` (trip update merge) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (trip update merge) | PASS — no leaks |
+| iOS `xcodebuild` (trip update merge) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (trip update merge) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | `scripts/check-string-catalogs.sh` (error details) | PASS — 613 Android keys and 613 iOS keys; identical key sets |
 | `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (error details) | PASS — shared 59 / Android 54, 0 failures |
 | `PublishedErrorMessageTest` (error details) | PASS — API JSON `message` extracted; plain text and invalid JSON unchanged |

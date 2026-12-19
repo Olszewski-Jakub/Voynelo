@@ -132,6 +132,28 @@ class GtfsRtDeparturesIT {
                     value(hasItem(180))
                 }
             }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:wd:out") {
+                param("serviceDate", "2026-12-18")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.freshness") { value("LIVE_OPERATOR") }
+                jsonPath("$.stopTimes[1].departureTime") { value("08:06:00") }
+                jsonPath("$.stopTimes[1].delaySeconds") { value(180) }
+                jsonPath("$.stopTimes[1].estimatedDepartureAt") { value("2026-12-18T08:09:00Z") }
+            }
+
+        mockMvc
+            .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:sa:out") {
+                param("serviceDate", "2026-12-19")
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.freshness") { value("CANCELLED") }
+                jsonPath("$.stopTimes[0].estimatedDepartureAt") { doesNotExist() }
+            }
     }
 
     @Test

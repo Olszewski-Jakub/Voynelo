@@ -130,7 +130,10 @@ paths:
       description: >
         Canonical trip id is providerId/feedId/externalId. Returns published stop
         times, including GTFS times beyond 24:00, and published GTFS shape points.
-        Missing shapes stay empty. This endpoint does not merge live trip updates.
+        Missing shapes stay empty. A fresh matching trip update adds official
+        delay, estimated ISO times, or cancellation. Published stop times stay
+        unchanged. Stale trip updates are rejected. Estimated times stay null
+        when there is no delay evidence.
       parameters:
         - name: providerId
           in: path
@@ -153,9 +156,10 @@ paths:
         "200":
           description: >
             Trip from the published snapshot with stop times and optional shape.
-            Stop times include plannedArrivalAt and plannedDepartureAt. Estimated
-            times stay null because live trip updates are not merged. mode is
-            derived from the published GTFS route_type.
+            Stop times include plannedArrivalAt and plannedDepartureAt. When a
+            fresh official delay applies, estimatedArrivalAt and
+            estimatedDepartureAt are present. Cancelled trips keep estimated
+            times null. mode is derived from the published GTFS route_type.
         "404":
           description: Unknown trip
   /v1/stops/{providerId}/{feedId}/{externalId}:

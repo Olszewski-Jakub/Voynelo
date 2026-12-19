@@ -77,6 +77,12 @@
     <string name="shape_missing">No published GTFS shape for this trip. Geometry is not inferred from stop coordinates.</string>
     <string name="stop_times_truncated">Stop times were truncated at the API bound.</string>
     <string name="schedule_only_live_updates">Schedule snapshot only — %1$s. Live trip updates are not merged on this screen.</string>
+    <string name="trip_updates_live">Fresh official trip update applied. Published times stay unchanged.</string>
+    <string name="trip_updates_cancelled">This trip is cancelled by a fresh official trip update.</string>
+    <string name="trip_updates_stale">Trip update feed is stale. Showing the published schedule only.</string>
+    <string name="trip_updates_scheduled">No fresh matching trip update. Showing the published schedule.</string>
+    <string name="trip_stop_cancelled">Cancelled</string>
+    <string name="trip_stop_delay">Delay %1$d s</string>
     <string name="schedule_only_not_live_eta">Schedule only — not a live ETA</string>
     <string name="schedule_snapshot_no_tracking">Schedule snapshot only — no invented live vehicle tracking.</string>
     <string name="routes_serving_stop">Routes serving this stop</string>

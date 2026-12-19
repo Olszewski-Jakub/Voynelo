@@ -175,21 +175,51 @@ private fun TripDetailContent(
         trip.stopTimes.forEach { stop ->
             val time = stop.departureTime ?: stop.arrivalTime ?: "—"
             val planned = stop.plannedDepartureAt ?: stop.plannedArrivalAt
-            Text(
-                if (planned.isNullOrBlank()) {
-                    "${stop.stopSequence}. ${stop.name}  $time"
-                } else {
-                    "${stop.stopSequence}. ${stop.name}  $time · $planned"
-                },
-                style = MaterialTheme.typography.bodyMedium,
+            val estimated = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt
+            val cancelled = stop.freshness == "CANCELLED" || trip.freshness == "CANCELLED"
+            Column(
                 modifier =
                     Modifier
                         .padding(top = 8.dp)
                         .clickable { onOpenStop(stop.id, stop.name) },
-            )
+            ) {
+                Text(
+                    if (planned.isNullOrBlank()) {
+                        "${stop.stopSequence}. ${stop.name}  $time"
+                    } else {
+                        "${stop.stopSequence}. ${stop.name}  $time · $planned"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (cancelled) {
+                    Text(
+                        stringResource(R.string.trip_stop_cancelled),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                } else if (!estimated.isNullOrBlank()) {
+                    Text(
+                        stringResource(R.string.estimated_named, estimated),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    stop.delaySeconds?.let { delay ->
+                        Text(
+                            stringResource(R.string.trip_stop_delay, delay),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
         }
         Text(
-            stringResource(R.string.schedule_only_live_updates, trip.freshness),
+            stringResource(
+                when (trip.freshness) {
+                    "LIVE_OPERATOR" -> R.string.trip_updates_live
+                    "CANCELLED" -> R.string.trip_updates_cancelled
+                    "STALE" -> R.string.trip_updates_stale
+                    else -> R.string.trip_updates_scheduled
+                },
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 16.dp),
