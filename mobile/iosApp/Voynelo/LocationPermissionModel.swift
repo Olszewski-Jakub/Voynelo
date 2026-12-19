@@ -2,7 +2,7 @@ import CoreLocation
 import Foundation
 
 /// Optional one-shot device location for the Nearby query origin. Permission is requested only
-/// after the user taps "Use my location"; denial or failure keeps the synthetic demo origin.
+/// after the user taps "Use my location"; denial or failure keeps the fixed demo origin.
 /// The fix is held in memory for the nearby query only — never stored or logged as history.
 final class LocationPermissionModel: NSObject, ObservableObject, CLLocationManagerDelegate {
     enum Status: Equatable {

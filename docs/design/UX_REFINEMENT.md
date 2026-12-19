@@ -15,7 +15,7 @@ to Voynelo’s native shells without copying competitor branding. <!-- pragma: a
    (no letter glyphs or emoji stars). <!-- pragma: allowlist secret -->
 5. **Maps are native** — Apple Maps on iOS, Google Maps on Android; list UI always works
    without a map key.
-6. **No fabricated live** — empty/offline/keyless states say so; demo/synthetic banners stay.
+6. **No fabricated live** — empty/offline/keyless states say so. Nearby/search captions follow published provider ids: labelled synthetic packs stay labelled; operator snapshots are not called synthetic.
 
 ## Shipped (this tip) <!-- pragma: allowlist secret -->
 
@@ -24,6 +24,7 @@ to Voynelo’s native shells without copying competitor branding. <!-- pragma: a
   and material on earlier OS; Reduce Transparency → opaque fill. <!-- pragma: allowlist secret -->
 - Android: Live hub tonal `surfaceContainerLow` sections; Favourites reorder uses
   Material arrow icons; Vehicles copy points at Nearby Google Maps (no MapLibre leftover). <!-- pragma: allowlist secret -->
+- Nearby/search origin copy uses a fixed demo pin (not GPS). After results load, captions follow published provider ids. <!-- pragma: allowlist secret -->
 
 ## Follow-ups <!-- pragma: allowlist secret -->
 

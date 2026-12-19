@@ -31,6 +31,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse // pragma: allowlist secret
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -129,6 +130,30 @@ class NearbyViewModelTest {
     }
 
     @Test
+    fun nearbyPinNoteKeepsSyntheticPackLabelWhenResultsAreDemoProviders() {
+        val vm = viewModel(realtime = FakeRealtime(Result.success(liveVehicles())))
+        val state = vm.state.value as NearbyUiState.Content
+        assertEquals("College Green (demo origin)", state.pinLabel)
+        assertTrue(state.pinNote.contains("Fixed demo pin — not live GPS."))
+        assertTrue(state.pinNote.contains("Labelled synthetic demo pack"))
+    }
+
+    @Test
+    fun nearbyPinNoteDoesNotCallPublishedOperatorStopsSynthetic() {
+        val vm =
+            NearbyViewModel(
+                getNearbyStops = GetNearbyStopsUseCase(FakeSchedule(ScheduleDataSource.NETWORK, operatorStops = true)),
+                favouritesRepository = InMemoryFavouritesRepository(),
+                getVehiclePositions = GetVehiclePositionsUseCase(FakeRealtime(Result.success(liveVehicles()))),
+            )
+        val state = vm.state.value as NearbyUiState.Content
+        assertEquals("College Green (demo origin)", state.pinLabel)
+        assertTrue(state.pinNote.contains("Fixed demo pin — not live GPS."))
+        assertTrue(state.pinNote.contains("Published operator schedule"))
+        assertFalse(state.pinNote.contains("synthetic", ignoreCase = true)) // pragma: allowlist secret
+    }
+
+    @Test
     fun setOriginSwitchesQueryPinWithoutInventingCoordinates() {
         val vm = viewModel(realtime = FakeRealtime(Result.success(liveVehicles())))
         val harbour = DemoPins.Harbour
@@ -144,7 +169,7 @@ class NearbyViewModelTest {
         source: ScheduleDataSource = ScheduleDataSource.NETWORK,
         realtime: FakeRealtime,
     ) = NearbyViewModel(
-        getNearbyStops = GetNearbyStopsUseCase(FakeSchedule(source)),
+        getNearbyStops = GetNearbyStopsUseCase(FakeSchedule(source, operatorStops = false)), // pragma: allowlist secret
         favouritesRepository = InMemoryFavouritesRepository(),
         getVehiclePositions = GetVehiclePositionsUseCase(realtime),
     )
@@ -165,9 +190,12 @@ class NearbyViewModelTest {
 
 private class FakeSchedule(
     private val source: ScheduleDataSource,
+    private val operatorStops: Boolean,
 ) : ScheduleRepository {
-    override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
-        Result.success(
+    override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> {
+        val providerId = if (operatorStops) "ie.nta" else "xx-aurora.transit"
+        val collegeName = if (operatorStops) "College Green" else "College Green (synthetic)"
+        return Result.success(
             ScheduleFetch(
                 data =
                     NearbyStopsResponse(
@@ -177,21 +205,21 @@ private class FakeSchedule(
                         stops =
                             listOf(
                                 NearbyStop(
-                                    id = "aurora:stop:college-green",
+                                    id = if (operatorStops) "ie.nta:stop:college-green" else "aurora:stop:college-green",
                                     externalId = "college-green",
-                                    name = "College Green (synthetic)",
+                                    name = collegeName,
                                     lat = 53.34440,
                                     lon = -6.25970,
                                     distanceM = 0.0,
-                                    providerId = "xx-aurora.transit",
+                                    providerId = providerId,
                                     feedId = "static",
                                 ),
                                 NearbyStop(
-                                    id = "aurora:stop:no-coords",
+                                    id = if (operatorStops) "ie.nta:stop:no-coords" else "aurora:stop:no-coords",
                                     externalId = "no-coords",
-                                    name = "Unmapped stop (synthetic)",
+                                    name = if (operatorStops) "Unmapped stop" else "Unmapped stop (synthetic)",
                                     distanceM = 120.0,
-                                    providerId = "xx-aurora.transit",
+                                    providerId = providerId,
                                     feedId = "static",
                                 ),
                             ),
@@ -200,6 +228,7 @@ private class FakeSchedule(
                 fetchedAtEpochMs = 0L,
             ),
         )
+    }
 
     override suspend fun search(
         q: String,

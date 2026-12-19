@@ -57,8 +57,8 @@ struct SearchScreen: View {
         switch phase {
         case nil:
             EmptyStateView(
-                title: "Search the demo network",
-                detail: "Try “Aurora”, “B1”, or “Harbour” against the synthetic fixture." // pragma: allowlist secret
+                title: "Search the published schedule",
+                detail: "Try a stop name, “B1”, or “Harbour” against the published snapshot."
             )
         case .loading:
             LoadingView(message: "Searching…")
@@ -74,6 +74,13 @@ struct SearchScreen: View {
             }
         case .content(let response):
             List {
+                let providerIds = response.stops.map(\.providerId) + response.routes.map(\.providerId)
+                if let note = ScheduleHonesty.scheduleSourceNote(providerIds) {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .listRowBackground(Color.clear)
+                }
                 if !response.stops.isEmpty {
                     Section("Stops") {
                         ForEach(response.stops) { stop in
@@ -158,7 +165,7 @@ struct SearchScreen: View {
                     if response.stops.isEmpty && response.routes.isEmpty {
                         phase = .empty(
                             title: "No matches",
-                            detail: "Nothing in the synthetic feed matched “\(trimmed)”."
+                            detail: "Nothing in the published schedule matched “\(trimmed)”."
                         )
                     } else {
                         phase = .content(response)

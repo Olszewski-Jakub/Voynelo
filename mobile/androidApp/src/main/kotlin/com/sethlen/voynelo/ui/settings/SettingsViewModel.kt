@@ -9,6 +9,7 @@ import com.sethlen.voynelo.shared.domain.CoverageProvider // pragma: allowlist s
 import com.sethlen.voynelo.shared.domain.CoverageRegion // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCapabilitiesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetCoverageUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -207,8 +208,4 @@ private fun CapabilitiesSnapshot.toSection(fallbackRegionId: String): SettingsCa
  * No country-specific hardcoding in reusable presentation helpers.
  */
 internal fun looksSynthetic(vararg values: String?): Boolean =
-    values.any { value ->
-        val normalized = value?.lowercase().orEmpty()
-        // Label from API id/name/licence strings only (e.g. xx-aurora, synthetic-*).
-        normalized.contains("synthetic") || normalized.startsWith("xx-")
-    }
+    ScheduleHonesty.looksSyntheticLabel(*values)

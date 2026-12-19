@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -63,7 +64,7 @@ fun SearchScreen(
             when (val ui = state) {
                 SearchUiState.Idle ->
                     Text(
-                        "Search published schedule stops and routes. Results come from the synthetic API only.",
+                        "Search published schedule stops and routes.",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 16.dp),
                     )
@@ -89,6 +90,17 @@ fun SearchScreen(
                         contentPadding = PaddingValues(vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
+                        val providerIds =
+                            ui.result.stops.map { it.providerId } + ui.result.routes.map { it.providerId }
+                        ScheduleHonesty.scheduleSourceNote(providerIds)?.let { note ->
+                            item {
+                                Text(
+                                    note,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                         if (ui.result.stops.isNotEmpty()) {
                             item {
                                 Text("Stops", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })

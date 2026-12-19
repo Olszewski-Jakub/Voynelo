@@ -63,7 +63,7 @@ struct SettingsScreen: View {
             )
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel("Synthetic demo only; live NTA disabled")
+            .accessibilityLabel("Default local builds use labelled demo packs; live NTA disabled")
             LabeledContent("API base", value: ApiEnvironment.baseURL.absoluteString)
         }
     }
@@ -76,7 +76,7 @@ struct SettingsScreen: View {
                     "They are not uploaded or synced to Voynelo servers." // pragma: allowlist secret
             )
             Text(
-                "Location is optional. When denied, use search or the synthetic demo pins. " +
+                "Location is optional. When denied, use search or the fixed demo pins. " +
                     "Precise travel histories are not collected by default."
             )
             .font(.footnote)

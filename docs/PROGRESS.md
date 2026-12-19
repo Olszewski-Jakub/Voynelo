@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — nearby/search prefer default-region published providers; schedule import ANALYZE before stop_times <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — mobile nearby/search labels follow published providers <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Mobile schedule honesty:** Nearby/search copy follows published provider ids. Fixed College Green / Harbour pins stay labelled as demo origins, not GPS. Aurora/`xx-*` results keep the synthetic pack caption; `ie.nta` results are published operator schedule, not live NTA.
 - **Default-region nearby/search:** When any published snapshot exists for providers in `VOYNELO_REGION` (default `ie`), nearby and search return only those providers. Otherwise they fall back to other published snapshots, including the labelled Aurora demo. Canonical route/stop lookups stay unscoped. <!-- pragma: allowlist secret -->
 - **Import stats before stop_times:** `GtfsSnapshotImporter` runs `ANALYZE` on `gtfs_stops` and `gtfs_trips` before inserting stop times so a later large pack does not crawl after a small published snapshot.
 - **Ireland GTFS import bounds:** TFI `GTFS_All.zip` measured 161406568 bytes compressed / 922517678 uncompressed; `stop_times.txt` 589214583 bytes. Fetch/import caps raised to 192/768/1280 MiB. Tables stream from ZIP; CSV rows batch-insert. Opt-in `IrelandGtfsImportIT` imported TFI `GTFS_Realtime.zip` into PostGIS (default CI skips). Live NTA auth still unverified without `NTA_API_KEY`.
@@ -78,6 +79,13 @@ Updated: 19 December 2026 (Europe/Dublin) — nearby/search prefer default-regio
 | Backend `./gradlew test` (this change) | PASS — 106 tests, 2 skipped, 0 failures |
 | TFI pack import after Aurora snapshot | PASS — `IrelandGtfsImportIT` published `ie.nta` after Aurora in 536s; nearby/search returned only `ie.nta` |
 | PR #4 CI @ e5e79be | **PASS** backend + mobile + security + **ios** |
+| Mobile schedule honesty unit | PASS — `ScheduleHonestyTest` (5), `NearbyViewModelTest` (9), `SettingsViewModelTest` (4) |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` | PASS |
+| `scripts/check-ios-pbxproj.sh` (honesty copy) | PASS — 28 Swift sources; helper lives in existing `ApiEnvironment.swift` |
+| Default Compose nearby/search | PASS — College Green nearby and Harbour search still `xx-aurora.transit` only; live NTA still off |
+| iOS `xcodebuild` (honesty copy) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers
 

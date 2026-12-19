@@ -129,7 +129,7 @@ struct StaleBannerView: View {
 /// Matches Android `OfflineBanner` for schedule CACHE / schedule-cache STALE surfaces.
 struct OfflineBannerView: View {
     var message: String =
-        "Offline — showing cached UI only. Connect to the synthetic API to load schedule data."
+        "Offline — showing cached UI only. Connect to the local API to load schedule data."
 
     @Environment(\.colorScheme) private var colorScheme
 

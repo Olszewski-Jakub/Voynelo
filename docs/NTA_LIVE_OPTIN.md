@@ -43,6 +43,9 @@ Nearby and search prefer published snapshots for the default region's providers
 Until then they fall back to other published snapshots, including the labelled Aurora demo.
 Canonical route and stop lookups stay available by id. Journey planning still uses the
 configured OTP graph; publishing an Ireland schedule snapshot does not by itself rebuild OTP.
+Mobile nearby/search copy follows the providers in the returned rows: Aurora/`xx-*` stays
+labelled synthetic; `ie.nta` rows are described as published operator schedule, not live GPS
+and not a live NTA feed.
 The importer refreshes planner statistics on stops and trips before loading stop times so a
 later large pack can follow the labelled Aurora snapshot without stalling.
 

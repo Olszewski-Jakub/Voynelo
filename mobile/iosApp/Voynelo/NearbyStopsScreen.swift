@@ -100,7 +100,7 @@ struct NearbyStopsScreen: View {
         .disabled(location.isBusy)
         .accessibilityLabel(location.deviceOrigin == nil ? "Use my location" : "Update my location")
         .accessibilityHint(
-            "Asks for location permission once. If denied, the synthetic demo origin stays in use."
+            "Asks for location permission once. If denied, the fixed demo origin stays in use."
         )
     }
 
@@ -114,6 +114,12 @@ struct NearbyStopsScreen: View {
             Text(String(format: "%.5f, %.5f · radius %d m", origin.lat, origin.lon, Self.radiusM))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if location.deviceOrigin == nil {
+                Text("Fixed demo pin — not live GPS.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            publishedSourceNote
             locationNotice
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -123,10 +129,20 @@ struct NearbyStopsScreen: View {
     }
 
     @ViewBuilder
+    private var publishedSourceNote: some View {
+        if case .content(let board) = phase,
+           let note = ScheduleHonesty.scheduleSourceNote(board.stops.map(\.providerId)) {
+            Text(note)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
     private var locationNotice: some View {
         switch location.status {
         case .notRequested:
-            Text("Location is optional. Stops are queried around the synthetic demo origin. No vehicle markers.")
+            Text("Location is optional. Stops are queried around the fixed demo origin. No vehicle markers.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         case .requesting, .locating:
@@ -143,14 +159,14 @@ struct NearbyStopsScreen: View {
                     location.useDemoOrigin()
                 }
                 .font(.caption2.weight(.semibold))
-                .accessibilityHint("Queries stops around the synthetic demo origin again")
+                .accessibilityHint("Queries stops around the fixed demo origin again")
             }
         case .denied, .restricted:
             HStack(spacing: 8) {
                 Text(
                     location.status == .denied
-                        ? "Location permission denied. Showing the synthetic demo origin; search still works."
-                        : "Location is restricted on this device. Showing the synthetic demo origin."
+                        ? "Location permission denied. Showing the fixed demo origin; search still works."
+                        : "Location is restricted on this device. Showing the fixed demo origin."
                 )
                 .font(.caption2)
                 .foregroundStyle(.orange)
@@ -162,7 +178,7 @@ struct NearbyStopsScreen: View {
                 }
             }
         case .failed(let message):
-            Text("Could not get a location fix (\(message)). Showing the synthetic demo origin.")
+            Text("Could not get a location fix (\(message)). Showing the fixed demo origin.")
                 .font(.caption2)
                 .foregroundStyle(.orange)
         }

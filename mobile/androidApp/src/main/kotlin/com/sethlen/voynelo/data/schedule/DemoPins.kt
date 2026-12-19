@@ -1,8 +1,9 @@
 package com.sethlen.voynelo.data.schedule // pragma: allowlist secret
 
 /**
- * Fixed synthetic Aurora demo coordinates for nearby / planner entry points.
+ * Fixed demo coordinates for nearby / planner entry points.
  * These are NOT device GPS and MUST NOT be presented as live user location.
+ * Nearby labels follow the published providers returned for the query.
  */
 object DemoPins {
     data class Pin(
@@ -12,21 +13,21 @@ object DemoPins {
         val note: String,
     )
 
-    /** Synthetic College Green stop used by Aurora GTFS + OTP tiny graph. */
+    /** College Green canvas used by the default demo pack and Dublin nearby queries. */
     val CollegeGreen =
         Pin(
-            label = "Aurora College Green (synthetic)",
+            label = "College Green (demo origin)",
             lat = 53.34440,
             lon = -6.25970,
-            note = "Fixed demo pin from synthetic Aurora pack — not live GPS.",
+            note = "Fixed demo pin — not live GPS.",
         )
 
-    /** Synthetic Harbour terminal for journey planner destination. */
+    /** Harbour canvas for journey planner destination presets. */
     val Harbour =
         Pin(
-            label = "Aurora Harbour Terminal (synthetic)",
+            label = "Harbour Terminal (demo pin)",
             lat = 53.34750,
             lon = -6.25000,
-            note = "Fixed demo pin from synthetic Aurora pack — not live GPS.",
+            note = "Fixed demo pin — not live GPS.",
         )
 }

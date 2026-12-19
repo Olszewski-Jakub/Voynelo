@@ -131,7 +131,7 @@ private fun LocationOriginBanner(
     ) {
         Text(
             text =
-                "Location is optional. Nearby defaults to the synthetic demo pin. " +
+                "Location is optional. Nearby defaults to the fixed demo pin. " +
                     "If permission is denied, Search still works.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -140,7 +140,7 @@ private fun LocationOriginBanner(
             LocationUiStatus.Denied ->
                 Text(
                     text =
-                        "Location permission denied. Showing the synthetic demo origin; " +
+                        "Location permission denied. Showing the fixed demo origin; " +
                             "Search still works.",
                     style = MaterialTheme.typography.bodyMedium,
                     modifier =
@@ -154,7 +154,7 @@ private fun LocationOriginBanner(
                     text =
                         "Could not get a location fix" +
                             (location.failureMessage?.let { " ($it)" } ?: "") +
-                            ". Showing the synthetic demo origin.",
+                            ". Showing the fixed demo origin.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             LocationUiStatus.Located ->
@@ -184,7 +184,7 @@ private fun LocationOriginBanner(
                 onClick = onUseDemo,
                 modifier =
                     Modifier.semantics {
-                        contentDescription = "Use synthetic demo origin"
+                        contentDescription = "Use fixed demo origin"
                     },
             ) {
                 Text("Use demo origin")

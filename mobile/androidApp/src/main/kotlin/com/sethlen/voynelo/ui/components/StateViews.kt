@@ -123,7 +123,7 @@ private fun StateMessage(
 
 @Composable
 fun OfflineBanner(
-    message: String = "Offline — showing cached UI only. Connect to the synthetic API to load schedule data.",
+    message: String = "Offline — showing cached UI only. Connect to the local API to load schedule data.",
     modifier: Modifier = Modifier,
 ) {
     NoticeBanner(

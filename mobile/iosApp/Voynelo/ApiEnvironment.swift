@@ -1,7 +1,7 @@
 import Foundation
 
-/// Demo / synthetic API base URL configuration for Phase 5 iOS.
-/// Defaults target a local Spring Boot API serving the labelled Aurora fixture. // pragma: allowlist secret
+/// Local API base URL and demo query pins for iOS.
+/// Defaults target a local Spring Boot API. Nearby/search labels follow published providers.
 /// Override with process environment `API_BASE_URL` (simulator / CI).
 enum ApiEnvironment {
     /// Simulator → host loopback. Android emulator uses 10.0.2.2; iOS uses 127.0.0.1.
@@ -17,22 +17,22 @@ enum ApiEnvironment {
         return defaultBaseURL
     }
 
-    /// Synthetic Aurora College Green — demo canvas only, not live GPS.
+    /// College Green demo canvas — not live GPS. Nearby labels follow published providers.
     static let demoOrigin = DemoCoordinate(
         lat: 53.34440,
         lon: -6.25970,
-        label: "Aurora College Green (synthetic demo)"
+        label: "College Green (demo origin)"
     )
 
-    /// Synthetic Aurora Harbour — planner destination preset.
+    /// Harbour demo canvas for planner destination presets — not live GPS.
     static let demoDestination = DemoCoordinate(
         lat: 53.34750,
         lon: -6.25000,
-        label: "Aurora Harbour Terminal (synthetic demo)"
+        label: "Harbour Terminal (demo pin)"
     )
 
     static let demoBanner =
-        "Synthetic / demo API. Schedule times from fixtures only — no invented live ETAs or GPS." // pragma: allowlist secret
+        "Published schedule snapshot. Live NTA polling stays off. No invented GPS or ETAs."
 
     /// Demo realtime provider/feed ids from `config/regions/xx-aurora.yaml` (synthetic only).
     /// Not Ireland/NTA — live polling stays disabled. Override via process env when needed.
@@ -53,4 +53,23 @@ struct DemoCoordinate: Equatable {
     let lat: Double
     let lon: Double
     let label: String
+}
+
+enum ScheduleHonesty {
+    static func looksSyntheticProvider(_ providerId: String) -> Bool {
+        let normalized = providerId.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return normalized.contains("synthetic") || normalized.hasPrefix("xx-")
+    }
+
+    static func scheduleSourceNote(_ providerIds: [String]) -> String? {
+        guard !providerIds.isEmpty else { return nil }
+        let synthetic = providerIds.filter(looksSyntheticProvider)
+        if synthetic.count == providerIds.count {
+            return "Labelled synthetic demo pack. Not a live operator feed."
+        }
+        if !synthetic.isEmpty {
+            return "Mixed published sources. Synthetic demo rows stay labelled; operator rows are schedule only."
+        }
+        return "Published operator schedule. Not live GPS and not a live NTA feed."
+    }
 }

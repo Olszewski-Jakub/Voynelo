@@ -18,7 +18,7 @@ import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret //
 
 /**
  * Optional one-shot device origin for Nearby. Permission is requested only after the user taps
- * "Use my location"; denial or failure keeps the synthetic demo pin. Device fixes are held in
+ * "Use my location"; denial or failure keeps the fixed demo pin. Device fixes are held in
  * memory for the query only — never persisted as travel history.
  */
 enum class LocationUiStatus {

@@ -12,6 +12,7 @@ import com.sethlen.voynelo.shared.domain.GetVehiclePositionsUseCase // pragma: a
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleHonesty // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,7 +110,12 @@ class NearbyViewModel(
                             NearbyUiState.Content(
                                 stops = fetch.data.stops,
                                 pinLabel = pin.label,
-                                pinNote = pin.note,
+                                pinNote =
+                                    ScheduleHonesty.nearbyOriginNote(
+                                        usingDeviceOrigin = usingDeviceOrigin,
+                                        baseNote = pin.note,
+                                        providerIds = fetch.data.stops.map { it.providerId },
+                                    ),
                                 pinLat = pin.lat,
                                 pinLon = pin.lon,
                                 radiusM = fetch.data.radiusM,
