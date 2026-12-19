@@ -59,7 +59,7 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Emulator → host loopback. Override: ./gradlew :androidApp:installDebug -PapiBaseUrl=http://10.0.2.2:8080 // pragma: allowlist secret
-        // Physical device on same LAN: -PapiBaseUrl=http://<host-lan-ip>:8080 // pragma: allowlist secret
+        // Physical device: adb reverse tcp:8080 tcp:8080, then -PapiBaseUrl=http://127.0.0.1:8080 // pragma: allowlist secret
         buildConfigField( // pragma: allowlist secret
             "String",
             "API_BASE_URL",

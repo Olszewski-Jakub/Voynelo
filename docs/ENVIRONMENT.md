@@ -118,7 +118,7 @@ Opt-in steps: `docs/NTA_LIVE_OPTIN.md`. **App Secrets** feed published web apps 
 | Android Emulator | `http://10.0.2.2:8080` | Host loopback alias. Override: `./gradlew :androidApp:installDebug -PapiBaseUrl=http://10.0.2.2:8080` | <!-- pragma: allowlist secret -->
 | Physical device | host via adb reverse | Prefer `adb reverse tcp:8080 tcp:8080` so the API can stay on loopback. Do not expose admin/DB/OTP. | <!-- pragma: allowlist secret -->
 
-iOS: open `mobile/iosApp/Voynelo.xcodeproj` after `make stack`. The **Stage VoyneloShared** build phase links/stages the KMP framework (including versioned `iphonesimulatorYY.Y` paths). <!-- pragma: allowlist secret -->
+iOS: open `mobile/iosApp/Voynelo.xcodeproj` after `make stack`. The **Stage VoyneloShared** build phase links/stages the KMP framework (simulator `iosSimulatorArm64`, device `iosArm64`, including versioned SDK paths). <!-- pragma: allowlist secret -->
 
 Android Studio: sync `mobile/`, run the `androidApp` debug configuration against the emulator while `make stack` is up.
 
