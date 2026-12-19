@@ -72,7 +72,27 @@ class GtfsScheduleIT {
                 jsonPath("$.stops.length()") { value(greaterThan(1)) }
                 jsonPath("$.stops[0].name") { value("Aurora College Green") }
                 jsonPath("$.stops[0].distanceM") { value(0.0) }
+                jsonPath("$.stops[0].timeZone") { value("Europe/Dublin") }
             }
+
+        val nearbyBody =
+            mockMvc
+                .get("/v1/stops/nearby") {
+                    param("lat", "53.34440")
+                    param("lon", "-6.25970")
+                    param("radiusM", "2000")
+                    accept = MediaType.APPLICATION_JSON
+                }.andReturn()
+                .response
+                .contentAsString
+        val nearbyJson = com.fasterxml.jackson.databind.ObjectMapper().readTree(nearbyBody)
+        val next = nearbyJson["stops"][0]["nextDeparture"]
+        if (next != null && !next.isNull) {
+            assertThat(next["departureTime"].asText()).isNotBlank()
+            assertThat(next["freshness"].asText()).isIn("SCHEDULED", "LIVE_OPERATOR", "PREDICTED", "STALE", "CANCELLED", "UNKNOWN")
+            assertThat(next["minutesUntil"].asInt()).isGreaterThanOrEqualTo(0)
+            assertThat(next["routeId"].asText()).contains("aurora:")
+        }
     }
 
     @Test

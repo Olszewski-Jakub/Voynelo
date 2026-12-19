@@ -20,7 +20,40 @@ data class NearbyStop(
     val distanceM: Double,
     val providerId: String,
     val feedId: String,
+    val timeZone: String? = null,
+    val nextDeparture: NearbyNextDeparture? = null,
 )
+
+@Serializable
+data class NearbyNextDeparture(
+    val tripId: String,
+    val routeId: String,
+    val routeShortName: String? = null,
+    val routeLongName: String? = null,
+    val headsign: String? = null,
+    val departureTime: String,
+    val departureTimeSeconds: Int,
+    val freshness: String,
+    val serviceDate: String,
+    val timeZone: String,
+    val minutesUntil: Int,
+    val delaySeconds: Int? = null,
+    val provenance: String? = null,
+)
+
+/** Honest nearby-row copy for the next published departure. */
+fun nearbyNextDepartureLabel(stop: NearbyStop): String {
+    val next = stop.nextDeparture ?: return "No remaining departure reported"
+    val route = next.routeShortName?.takeIf { it.isNotBlank() } ?: next.routeId.substringAfterLast('/')
+    val headsign = next.headsign?.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+    val countdown =
+        when {
+            next.minutesUntil <= 0 -> "due"
+            next.minutesUntil == 1 -> "in 1 min"
+            else -> "in ${next.minutesUntil} min"
+        }
+    return "$route$headsign · $countdown · ${next.departureTime} · ${next.freshness}"
+}
 
 @Serializable
 data class SearchResponse(

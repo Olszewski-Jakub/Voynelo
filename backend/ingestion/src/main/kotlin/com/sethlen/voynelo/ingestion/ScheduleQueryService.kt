@@ -39,6 +39,11 @@ class ScheduleQueryService(
                 """
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon,
                        snap.provider_id, snap.feed_id,
+                       coalesce(
+                         (SELECT a.agency_timezone FROM gtfs_agencies a
+                          WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
+                         'UTC'
+                       ) AS time_zone,
                        ST_Distance(s.location, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography) AS distance_m
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
@@ -63,6 +68,7 @@ class ScheduleQueryService(
                         distanceM = rs.getDouble("distance_m"),
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
+                        timeZone = rs.getString("time_zone"),
                     )
                 },
                 *nearbyArgs.toTypedArray(),

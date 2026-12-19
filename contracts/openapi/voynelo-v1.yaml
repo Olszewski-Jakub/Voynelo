@@ -72,7 +72,10 @@ paths:
           schema: { type: integer, default: 50 }
       responses:
         "200":
-          description: Distance-sorted stops from published schedule snapshots
+          description: >
+            Distance-sorted stops from published schedule snapshots. Each stop
+            includes timeZone and the next remaining departure for the current
+            agency service date when one exists. Missing departures stay null.
         "400":
           description: Invalid coordinates or radius
   /v1/search:

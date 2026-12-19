@@ -21,6 +21,46 @@ struct NearbyStop: Decodable, Identifiable, Sendable, Hashable {
     let distanceM: Double
     let providerId: String
     let feedId: String
+    let timeZone: String?
+    let nextDeparture: NearbyNextDeparture?
+}
+
+struct NearbyNextDeparture: Decodable, Sendable, Hashable {
+    let tripId: String
+    let routeId: String
+    let routeShortName: String?
+    let routeLongName: String?
+    let headsign: String?
+    let departureTime: String
+    let departureTimeSeconds: Int
+    let freshness: String
+    let serviceDate: String
+    let timeZone: String
+    let minutesUntil: Int
+    let delaySeconds: Int?
+    let provenance: String?
+}
+
+func nearbyNextDepartureLabel(_ stop: NearbyStop) -> String {
+    guard let next = stop.nextDeparture else {
+        return "No remaining departure reported"
+    }
+    let shortName = next.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let route =
+        shortName.isEmpty
+            ? (next.routeId.split(separator: "/").last.map(String.init) ?? next.routeId)
+            : shortName
+    let head = next.headsign?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let headsign = head.isEmpty ? "" : " · \(head)"
+    let countdown: String
+    if next.minutesUntil <= 0 {
+        countdown = "due"
+    } else if next.minutesUntil == 1 {
+        countdown = "in 1 min"
+    } else {
+        countdown = "in \(next.minutesUntil) min"
+    }
+    return "\(route)\(headsign) · \(countdown) · \(next.departureTime) · \(next.freshness)"
 }
 
 // MARK: - Departures

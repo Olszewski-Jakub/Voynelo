@@ -21,20 +21,24 @@ import java.time.LocalDate
 class StopsController(
     private val scheduleQueryService: ScheduleQueryService,
     private val departuresMergeService: DeparturesMergeService,
+    private val nearbyDeparturesEnricher: NearbyDeparturesEnricher,
 ) {
     @GetMapping("/stops/nearby")
     @Operation(
-        summary = "Nearest published stops by walking radius (schedule snapshot)",
+        summary = "Nearest published stops by walking radius",
         description =
             "Prefers published snapshots for the default region's providers when any exist; " +
-                "otherwise falls back to other published snapshots.",
+                "otherwise falls back to other published snapshots. Each stop includes the next " +
+                "remaining departure for the current agency service date when one exists. " +
+                "Missing departures stay null; times are not invented.",
     )
     fun nearby(
         @RequestParam lat: Double,
         @RequestParam lon: Double,
         @RequestParam(defaultValue = "500") radiusM: Int,
         @RequestParam(defaultValue = "50") limit: Int,
-    ): NearbyStopsResponse = scheduleQueryService.nearbyStops(lat, lon, radiusM, limit)
+    ): NearbyStopsResponse =
+        nearbyDeparturesEnricher.enrich(scheduleQueryService.nearbyStops(lat, lon, radiusM, limit))
 
     @GetMapping("/stops/{providerId}/{feedId}/{externalId}/departures")
     @Operation(

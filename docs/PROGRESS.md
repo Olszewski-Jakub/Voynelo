@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — nearby viewport vehicle markers and route filter <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — nearby next departure countdown <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Nearby next departure:** `GET /v1/stops/nearby` now includes agency `timeZone` and the next remaining departure for the current service date when one exists. The board skips departures already past, keeps GTFS times beyond 24:00, and leaves `nextDeparture` null when none remain. Android and iOS nearby rows show route, headsign, countdown, exact time, and freshness. Schedule-only rows stay labelled `SCHEDULED`.
 - **Nearby viewport vehicles and route filter:** Android and iOS nearby maps fetch `GET /v1/vehicles?bbox=` around the query origin. Markers require fresh `LIVE_OPERATOR` GPS inside the nearby radius. Aurora demo vehicles stay withheld on operator stops when that operator feed is not loaded. Both maps can filter visible markers by published route id. Stale or missing GPS still means no marker.
 - **Mobile bbox vehicles and disruptions:** Android and iOS vehicle, nearby, alerts, and planner disruption surfaces call `GET /v1/vehicles?bbox=` and `GET /v1/disruptions`. Markers still require finite GPS. Nearby maps still withhold Aurora demo vehicles when operator stops are shown and the operator vehicle feed is not loaded. An unloaded disruptions payload stays unavailable, not all-clear. Feed-scoped vehicle and alert clients remain for direct lookups.
 - **Viewport vehicles and disruptions:** `GET /v1/vehicles?bbox=` returns GPS markers inside `minLat,minLon,maxLat,maxLon`. Missing or invalid bbox is 400. Missing GPS means no marker. `GET /v1/disruptions` aggregates loaded service-alerts feeds and can filter by `routeId` or `stopId`. Both prefer loaded default-region feeds and otherwise fall back to the labelled Aurora demo. An unloaded alerts feed is `UNKNOWN` and unavailable, not all-clear. STALE feeds withhold markers and alerts. Feed-scoped `/v1/vehicles/{providerId}/{feedId}` and `/v1/alerts/{providerId}/{feedId}` stay in place.
@@ -168,6 +169,15 @@ Updated: 19 December 2026 (Europe/Dublin) — nearby viewport vehicle markers an
 | `gitleaks detect --no-git` | PASS — no leaks |
 | iOS `xcodebuild` (nearby vehicles) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (nearby vehicles) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `NearbyDeparturesEnricherTest` | PASS — 3 tests: countdown, missing board stays null, overnight 25:15 kept |
+| `GtfsScheduleIT` nearby timezone | PASS — College Green nearby includes `Europe/Dublin` |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (nearby departure) | PASS — shared 50 / Android 44, 0 failures |
+| Compose nearby next departure | PASS — College Green next is B1 Night Owl 23:45 `SCHEDULED`; Trinity 24:05; Harbour 25:15; Museum Stop has no remaining departure |
+| `scripts/check-ios-pbxproj.sh` (nearby departure) | PASS — 30 Swift sources |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| iOS `xcodebuild` (nearby departure) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (nearby departure) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers

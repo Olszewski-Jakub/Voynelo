@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStop // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
@@ -556,9 +557,17 @@ private fun SelectedStopCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(stop.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                "${stop.distanceM.toInt()} m · ${stop.providerId}/${stop.feedId} · schedule data",
+                "${stop.distanceM.toInt()} m · ${stop.providerId}/${stop.feedId}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                nearbyNextDepartureLabel(stop),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = nearbyNextDepartureLabel(stop)
+                    },
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -637,7 +646,8 @@ private fun NearbyStopRow(
                 .clickable(onClickLabel = "open departures", onClick = onOpen)
                 .padding(vertical = 8.dp)
                 .semantics {
-                    contentDescription = "${stop.name}, ${stop.distanceM.toInt()} metres away"
+                    contentDescription =
+                        "${stop.name}, ${stop.distanceM.toInt()} metres away, ${nearbyNextDepartureLabel(stop)}"
                 },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -645,6 +655,11 @@ private fun NearbyStopRow(
             Text(stop.name, style = MaterialTheme.typography.titleMedium)
             Text(
                 "${stop.distanceM.toInt()} m · ${stop.providerId}/${stop.feedId}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                nearbyNextDepartureLabel(stop),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

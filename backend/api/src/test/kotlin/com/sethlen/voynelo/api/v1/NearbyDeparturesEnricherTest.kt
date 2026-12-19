@@ -1,0 +1,158 @@
+package com.sethlen.voynelo.api.v1 // pragma: allowlist secret
+
+import com.sethlen.voynelo.ingestion.NearbyStop // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.NearbyStopsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleNotFoundException // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduledDeparture // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.realtime.DeparturesMergeService // pragma: allowlist secret
+import io.mockk.every
+import io.mockk.mockk
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+class NearbyDeparturesEnricherTest {
+    private val clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC)
+
+    @Test
+    fun `attaches the next remaining departure and countdown`() {
+        val merge = mockk<DeparturesMergeService>()
+        every {
+            merge.stopDepartures(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                serviceDate = LocalDate.of(2026, 12, 19),
+                afterSeconds = 16 * 3600,
+                limit = 5,
+            )
+        } returns
+            StopDeparturesResponse(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                stopName = "Aurora College Green",
+                serviceDate = LocalDate.of(2026, 12, 19),
+                timeZone = "UTC",
+                freshness = "SCHEDULED",
+                departures =
+                    listOf(
+                        ScheduledDeparture(
+                            tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                            routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                            routeShortName = "B1",
+                            routeLongName = "College Green City Loop",
+                            headsign = "Harbour Night Owl (>24:00)",
+                            departureTime = "23:45:00",
+                            departureTimeSeconds = 23 * 3600 + 45 * 60,
+                            arrivalTime = "23:45:00",
+                            arrivalTimeSeconds = 23 * 3600 + 45 * 60,
+                            stopSequence = 1,
+                            serviceId = "aurora:overnight",
+                            freshness = "SCHEDULED",
+                        ),
+                    ),
+            )
+
+        val enriched = NearbyDeparturesEnricher(merge).enrich(nearby(), clock)
+        val next = enriched.stops.single().nextDeparture
+        assertThat(next).isNotNull
+        assertThat(next!!.routeShortName).isEqualTo("B1")
+        assertThat(next.departureTime).isEqualTo("23:45:00")
+        assertThat(next.minutesUntil).isEqualTo(7 * 60 + 45)
+        assertThat(next.freshness).isEqualTo("SCHEDULED")
+        assertThat(next.serviceDate).isEqualTo("2026-12-19")
+    }
+
+    @Test
+    fun `missing stop board leaves next departure null`() {
+        val merge = mockk<DeparturesMergeService>()
+        every { merge.stopDepartures(any(), any(), any(), any()) } throws
+            ScheduleNotFoundException("missing")
+
+        val enriched = NearbyDeparturesEnricher(merge).enrich(nearby(), clock)
+        assertThat(enriched.stops.single().nextDeparture).isNull()
+    }
+
+    @Test
+    fun `overnight GTFS seconds stay on the service date`() {
+        val merge = mockk<DeparturesMergeService>()
+        every { merge.stopDepartures(any(), any(), any(), any()) } returns
+            harbourOwlBoard()
+
+        val next =
+            NearbyDeparturesEnricher(merge)
+                .enrich(
+                    NearbyStopsResponse(
+                        lat = 53.35,
+                        lon = -6.26,
+                        radiusM = 800,
+                        stops =
+                            listOf(
+                                NearbyStop(
+                                    id = "xx-aurora.transit/schedules/aurora:harbour",
+                                    externalId = "aurora:harbour",
+                                    name = "Aurora Harbour Terminal",
+                                    lat = 53.35,
+                                    lon = -6.26,
+                                    distanceM = 10.0,
+                                    providerId = "xx-aurora.transit",
+                                    feedId = "schedules",
+                                    timeZone = "UTC",
+                                ),
+                            ),
+                    ),
+                    clock,
+                ).stops
+                .single()
+                .nextDeparture
+        assertThat(next!!.departureTime).isEqualTo("25:15:00")
+        assertThat(next.minutesUntil).isEqualTo(9 * 60 + 15)
+    }
+
+    private fun nearby() =
+        NearbyStopsResponse(
+            lat = 53.34440,
+            lon = -6.25970,
+            radiusM = 800,
+            stops =
+                listOf(
+                    NearbyStop(
+                        id = "xx-aurora.transit/schedules/aurora:college-green",
+                        externalId = "aurora:college-green",
+                        name = "Aurora College Green",
+                        lat = 53.34440,
+                        lon = -6.25970,
+                        distanceM = 0.0,
+                        providerId = "xx-aurora.transit",
+                        feedId = "schedules",
+                        timeZone = "UTC",
+                    ),
+                ),
+        )
+
+    private fun harbourOwlBoard() =
+        StopDeparturesResponse(
+            stopId = "xx-aurora.transit/schedules/aurora:harbour",
+            stopName = "Aurora Harbour Terminal",
+            serviceDate = LocalDate.of(2026, 12, 19),
+            timeZone = "UTC",
+            freshness = "SCHEDULED",
+            departures =
+                listOf(
+                    ScheduledDeparture(
+                        tripId = "xx-aurora.transit/schedules/aurora:bus1:owl:out",
+                        routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                        routeShortName = "B1",
+                        routeLongName = null,
+                        headsign = "Harbour Night Owl (>24:00)",
+                        departureTime = "25:15:00",
+                        departureTimeSeconds = 25 * 3600 + 15 * 60,
+                        arrivalTime = "25:15:00",
+                        arrivalTimeSeconds = 25 * 3600 + 15 * 60,
+                        stopSequence = 4,
+                        serviceId = "aurora:overnight",
+                    ),
+                ),
+        )
+}

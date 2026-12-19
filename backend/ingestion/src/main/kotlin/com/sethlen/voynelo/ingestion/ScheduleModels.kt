@@ -20,6 +20,32 @@ data class NearbyStop(
     val distanceM: Double,
     val providerId: String,
     val feedId: String,
+    /** Agency timezone used to interpret the next departure. */
+    val timeZone: String? = null,
+    /**
+     * Next remaining departure at this stop for the current agency service date.
+     * Null when none remain or the board could not be read. Never invented.
+     */
+    val nextDeparture: NearbyNextDeparture? = null,
+)
+
+data class NearbyNextDeparture(
+    val tripId: String,
+    val routeId: String,
+    val routeShortName: String?,
+    val routeLongName: String?,
+    val headsign: String?,
+    /** GTFS wall-clock time; may be beyond 24:00. */
+    val departureTime: String,
+    val departureTimeSeconds: Int,
+    val freshness: String,
+    /** ISO local date in [timeZone]. */
+    val serviceDate: String,
+    val timeZone: String,
+    /** Whole minutes until departure at response time; 0 means due. */
+    val minutesUntil: Int,
+    val delaySeconds: Int? = null,
+    val provenance: String? = null,
 )
 
 data class SearchResponse(

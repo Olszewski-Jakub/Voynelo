@@ -44,7 +44,42 @@ class ScheduleRepositoryTest {
             assertEquals(ScheduleDataSource.NETWORK, fetch.source)
             assertEquals("Aurora College Green", fetch.data.stops.first().name)
             assertEquals("xx-aurora", fetch.data.stops.first().providerId)
+            assertEquals(null, fetch.data.stops.first().nextDeparture)
         }
+
+    @Test
+    fun `nearby next departure label stays honest when the board is missing`() {
+        val stop =
+            com.sethlen.voynelo.shared.domain.NearbyStop( // pragma: allowlist secret
+                id = "xx-aurora/transit/aurora:college-green",
+                externalId = "aurora:college-green",
+                name = "Aurora College Green",
+                distanceM = 12.5,
+                providerId = "xx-aurora",
+                feedId = "transit",
+            )
+        assertEquals("No remaining departure reported", com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(stop)) // pragma: allowlist secret
+        val withNext =
+            stop.copy(
+                nextDeparture =
+                    com.sethlen.voynelo.shared.domain.NearbyNextDeparture( // pragma: allowlist secret
+                        tripId = "trip",
+                        routeId = "xx-aurora/transit/aurora:bus1",
+                        routeShortName = "B1",
+                        headsign = "Harbour Night Owl (>24:00)",
+                        departureTime = "23:45:00",
+                        departureTimeSeconds = 85500,
+                        freshness = "SCHEDULED",
+                        serviceDate = "2026-12-19",
+                        timeZone = "Europe/Dublin",
+                        minutesUntil = 12,
+                    ),
+            )
+        assertEquals(
+            "B1 · Harbour Night Owl (>24:00) · in 12 min · 23:45:00 · SCHEDULED",
+            com.sethlen.voynelo.shared.domain.nearbyNextDepartureLabel(withNext), // pragma: allowlist secret
+        )
+    }
 
     @Test
     fun `nearby falls back to last-fetched cache on network failure`() =

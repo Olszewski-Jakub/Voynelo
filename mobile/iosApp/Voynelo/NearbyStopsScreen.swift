@@ -353,6 +353,8 @@ struct NearbyStopsScreen: View {
                     Text(stop.name)
                         .font(.headline)
                     DistanceLabel(meters: stop.distanceM)
+                    Text(nearbyNextDepartureLabel(stop))
+                        .font(.caption)
                     Text("Stop position as published by the API. Departures show schedule or feed status.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -398,13 +400,16 @@ struct NearbyStopsScreen: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                         DistanceLabel(meters: stop.distanceM)
+                        Text(nearbyNextDepartureLabel(stop))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
                     favouriteButton(stop)
                 }
                 .padding(.vertical, 4)
             }
-            .accessibilityLabel("\(stop.name), \(Int(stop.distanceM)) metres away")
+            .accessibilityLabel("\(stop.name), \(Int(stop.distanceM)) metres away, \(nearbyNextDepartureLabel(stop))")
             .accessibilityHint("Opens departures")
             .accessibilityAction(
                 named: favourites.contains(stop.id) ? "Remove from favourites" : "Add to favourites"
