@@ -24,6 +24,7 @@ class VehiclesController(
             "Returns only entities that include GPS coordinates. Missing position means no marker. " +
                 "STALE feeds yield an empty vehicle list. A start_date that does not match the " +
                 "agency service date is omitted. A trip that does not operate that day is omitted. " +
+                "Mode, headsign, and route short name are copied only from a published schedule match. " +
                 "Live NTA polling is disabled.",
     )
     fun vehicles(
@@ -38,6 +39,7 @@ class VehiclesController(
             "bbox is required as minLat,minLon,maxLat,maxLon. Returns only GPS markers inside the box. " +
                 "Missing GPS means no marker. STALE feeds withhold markers. A start_date that does not " +
                 "match the agency service date is omitted. A trip that does not operate that day is omitted. " +
+                "Mode, headsign, and route short name are copied only from a published schedule match. " +
                 "Prefers loaded default-region vehicle feeds and otherwise falls back to other loaded feeds, " +
                 "including the labelled Aurora demo.",
     )

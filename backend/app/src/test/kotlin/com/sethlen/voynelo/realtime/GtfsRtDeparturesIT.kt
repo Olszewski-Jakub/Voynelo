@@ -366,6 +366,10 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.vehicles.length()") { value(expectedGpsVehicles()) }
                 if (expectedGpsVehicles() == 1) {
                     jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
+                    jsonPath("$.vehicles[0].routeShortName") { value("B1") }
+                    jsonPath("$.vehicles[0].mode") { value("BUS") }
+                    jsonPath("$.vehicles[0].headsign") { value("Harbour via Trinity") }
+                    jsonPath("$.vehicles[0].provenance") { value("gtfs-rt-vehicle-position") }
                 } else {
                     jsonPath("$.notes") { value(hasItem(containsString("does not operate on the service date"))) }
                 }
@@ -394,6 +398,10 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.vehicles.length()") { value(expectedGpsVehicles()) }
                 if (expectedGpsVehicles() == 1) {
                     jsonPath("$.vehicles[0].vehicleId") { value("aurora:vehicle:1001") }
+                    jsonPath("$.vehicles[0].routeShortName") { value("B1") }
+                    jsonPath("$.vehicles[0].mode") { value("BUS") }
+                    jsonPath("$.vehicles[0].headsign") { value("Harbour via Trinity") }
+                    jsonPath("$.vehicles[0].provenance") { value("gtfs-rt-vehicle-position") }
                 } else {
                     jsonPath("$.notes") { value(hasItem(containsString("does not operate on the service date"))) }
                 }

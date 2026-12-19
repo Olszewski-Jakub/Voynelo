@@ -33,6 +33,11 @@ data class VehiclePosition(
     val currentStatus: String? = null,
     val freshness: String,
     val sourceTimestamp: String? = null,
+    val routeShortName: String? = null,
+    val mode: String? = null,
+    val headsign: String? = null,
+    val timeZone: String? = null,
+    val provenance: String? = null,
 )
 
 /**
@@ -103,6 +108,11 @@ data class BboxVehiclePosition(
     val currentStatus: String? = null,
     val freshness: String,
     val sourceTimestamp: String? = null,
+    val routeShortName: String? = null,
+    val mode: String? = null,
+    val headsign: String? = null,
+    val timeZone: String? = null,
+    val provenance: String? = null,
 ) {
     fun toVehiclePosition(): VehiclePosition =
         VehiclePosition(
@@ -119,6 +129,11 @@ data class BboxVehiclePosition(
             currentStatus = currentStatus,
             freshness = freshness,
             sourceTimestamp = sourceTimestamp,
+            routeShortName = routeShortName,
+            mode = mode,
+            headsign = headsign,
+            timeZone = timeZone,
+            provenance = provenance,
         )
 }
 

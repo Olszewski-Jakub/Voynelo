@@ -660,6 +660,11 @@ struct VehiclePosition: Decodable, Identifiable, Sendable {
     let currentStatus: String?
     let freshness: String
     let sourceTimestamp: String?
+    let routeShortName: String?
+    let mode: String?
+    let headsign: String?
+    let timeZone: String?
+    let provenance: String?
 
     var id: String { entityId }
 
@@ -742,6 +747,11 @@ struct BboxVehiclePosition: Decodable, Sendable {
     let currentStatus: String?
     let freshness: String
     let sourceTimestamp: String?
+    let routeShortName: String?
+    let mode: String?
+    let headsign: String?
+    let timeZone: String?
+    let provenance: String?
 
     var asVehiclePosition: VehiclePosition {
         VehiclePosition(
@@ -757,7 +767,12 @@ struct BboxVehiclePosition: Decodable, Sendable {
             stopId: stopId,
             currentStatus: currentStatus,
             freshness: freshness,
-            sourceTimestamp: sourceTimestamp
+            sourceTimestamp: sourceTimestamp,
+            routeShortName: routeShortName,
+            mode: mode,
+            headsign: headsign,
+            timeZone: timeZone,
+            provenance: provenance
         )
     }
 }

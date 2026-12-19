@@ -436,12 +436,21 @@ private struct VehicleRow: View {
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .labelStyle(.titleAndIcon)
+                if !publishedRoute.isEmpty {
+                    Text(publishedRoute)
+                        .font(.caption)
+                }
                 if let routeId = vehicle.routeId, !routeId.isEmpty {
                     Label(L10n.format("route_named", routeId), systemImage: "point.topleft.down.to.point.bottomright.curvepath")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .labelStyle(.titleAndIcon)
+                }
+                if let provenance = publishedProvenanceLabel(vehicle.provenance) {
+                    Text(provenance)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
                 if let status = vehicle.currentStatus, !status.isEmpty {
                     Text(status)
@@ -459,6 +468,13 @@ private struct VehicleRow: View {
         .accessibilityLabel(accessibilitySummary)
     }
 
+    private var publishedRoute: String {
+        [vehicle.routeShortName, vehicle.mode, vehicle.headsign]
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
+
     private var title: String {
         if let label = vehicle.vehicleLabel, !label.isEmpty {
             return L10n.format("vehicle_named", label)
@@ -471,6 +487,9 @@ private struct VehicleRow: View {
 
     private var accessibilitySummary: String {
         var parts = [title, String(format: "latitude %.5f longitude %.5f", vehicle.lat, vehicle.lon)]
+        if let route = vehicle.routeShortName, !route.isEmpty { parts.append(route) }
+        if let mode = vehicle.mode, !mode.isEmpty { parts.append(mode) }
+        if let headsign = vehicle.headsign, !headsign.isEmpty { parts.append(headsign) }
         if let routeId = vehicle.routeId { parts.append("route \(routeId)") }
         if let status = vehicle.currentStatus { parts.append(status) }
         parts.append(ObservationFreshness(raw: vehicle.freshness).accessibilityLabel)

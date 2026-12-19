@@ -41,6 +41,8 @@ import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.scheduleCopy // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
@@ -361,6 +363,10 @@ private fun VehicleRow(vehicle: VehiclePosition) {
     val rowA11y =
         buildString {
             append(stringResource(R.string.vehicle_row_a11y, title, vehicle.lat.toString(), vehicle.lon.toString()))
+            vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", $it") }
+            vehicle.mode?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", ")
+                append(stringResource(R.string.mode_named, it)) }
+            vehicle.headsign?.trim()?.takeIf { it.isNotEmpty() }?.let { append(", $it") }
             vehicle.routeId?.let { append(", ")
                 append(stringResource(R.string.route_id_named, it)) }
             vehicle.currentStatus?.let { append(", $it") }
@@ -384,6 +390,18 @@ private fun VehicleRow(vehicle: VehiclePosition) {
             stringResource(R.string.vehicle_lat_lon, vehicle.lat.toString(), vehicle.lon.toString()),
             style = MaterialTheme.typography.bodyMedium,
         )
+        val publishedRoute =
+            listOfNotNull(
+                vehicle.routeShortName?.trim()?.takeIf { it.isNotEmpty() },
+                vehicle.mode?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.mode_named, it) },
+                vehicle.headsign?.trim()?.takeIf { it.isNotEmpty() },
+            ).joinToString(" · ")
+        if (publishedRoute.isNotEmpty()) {
+            Text(
+                publishedRoute,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         val details =
             listOfNotNull(
                 vehicle.bearing?.let { stringResource(R.string.bearing_named, it.toString()) },
@@ -393,6 +411,13 @@ private fun VehicleRow(vehicle: VehiclePosition) {
         if (details.isNotEmpty()) {
             Text(
                 details,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        publishedProvenanceLabel(vehicle.provenance, scheduleCopy())?.let { provenance ->
+            Text(
+                provenance,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

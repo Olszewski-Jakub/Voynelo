@@ -101,6 +101,16 @@ data class VehiclePositionDto(
     val currentStatus: String?,
     val freshness: String,
     val sourceTimestamp: Instant?,
+    /** Published route short name when the schedule match is unique. Null otherwise. */
+    val routeShortName: String? = null,
+    /** Stable mode from the published route type. Null when unknown or unmatched. */
+    val mode: String? = null,
+    /** Published trip headsign. Null when the trip is unmatched or the headsign is blank. */
+    val headsign: String? = null,
+    /** Agency timezone from the matched schedule. Null when unmatched. */
+    val timeZone: String? = null,
+    /** Data origin of the GPS observation. */
+    val provenance: String? = null,
 )
 
 data class ServiceAlertsResponse(
@@ -153,6 +163,16 @@ data class BboxVehiclePositionDto(
     val currentStatus: String?,
     val freshness: String,
     val sourceTimestamp: Instant?,
+    /** Published route short name when the schedule match is unique. Null otherwise. */
+    val routeShortName: String? = null,
+    /** Stable mode from the published route type. Null when unknown or unmatched. */
+    val mode: String? = null,
+    /** Published trip headsign. Null when the trip is unmatched or the headsign is blank. */
+    val headsign: String? = null,
+    /** Agency timezone from the matched schedule. Null when unmatched. */
+    val timeZone: String? = null,
+    /** Data origin of the GPS observation. */
+    val provenance: String? = null,
 )
 
 data class BboxVehiclePositionsResponse(

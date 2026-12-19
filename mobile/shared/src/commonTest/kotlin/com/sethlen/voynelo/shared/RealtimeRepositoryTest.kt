@@ -33,6 +33,10 @@ class RealtimeRepositoryTest {
             assertEquals("aurora:vehicle:1001", response.vehicles.single().vehicleId)
             assertEquals(53.3450, response.vehicles.single().lat)
             assertEquals(-6.2580, response.vehicles.single().lon)
+            assertEquals("B1", response.vehicles.single().routeShortName)
+            assertEquals("BUS", response.vehicles.single().mode)
+            assertEquals("Harbour via Trinity", response.vehicles.single().headsign)
+            assertEquals("gtfs-rt-vehicle-position", response.vehicles.single().provenance)
             assertEquals("LIVE_OPERATOR", response.freshness)
         }
 
@@ -151,7 +155,12 @@ class RealtimeRepositoryTest {
                   "stopId":null,
                   "currentStatus":"IN_TRANSIT_TO",
                   "freshness":"LIVE_OPERATOR",
-                  "sourceTimestamp":"2026-03-16T12:00:00Z"
+                  "sourceTimestamp":"2026-03-16T12:00:00Z",
+                  "routeShortName":"B1",
+                  "mode":"BUS",
+                  "headsign":"Harbour via Trinity",
+                  "timeZone":"Europe/Dublin",
+                  "provenance":"gtfs-rt-vehicle-position"
                 }
               ],
               "notes":["Positions come from trusted local GTFS-RT protobuf only; live coverage is not claimed."]

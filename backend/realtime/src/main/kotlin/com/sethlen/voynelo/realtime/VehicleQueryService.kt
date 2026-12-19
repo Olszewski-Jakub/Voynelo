@@ -3,6 +3,8 @@ package com.sethlen.voynelo.realtime // pragma: allowlist secret
 import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.domain.FreshnessState // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.PublishedTripCalendar // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleNotFoundException // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import org.springframework.stereotype.Service
 
 /**
@@ -14,6 +16,7 @@ class VehicleQueryService(
     private val store: RealtimeFeedStore,
     private val providerScope: RealtimeProviderScope = RealtimeProviderScope { emptyList() },
     private val tripCalendar: PublishedTripCalendar? = null,
+    private val scheduleQueryService: ScheduleQueryService? = null,
 ) {
     fun positions(
         providerId: String,
@@ -55,16 +58,19 @@ class VehicleQueryService(
                         }
                         TripInstanceMatch.KEEP -> Unit
                     }
+                    val tripId =
+                        vehicle.tripExternalId?.let {
+                            CanonicalId.of(providerId, staticFeed, it).value
+                        }
+                    val routeId =
+                        vehicle.routeExternalId?.let {
+                            CanonicalId.of(providerId, staticFeed, it).value
+                        }
+                    val published = publishedSchedule(providerId, staticFeed, tripId, routeId)
                     VehiclePositionDto(
                         entityId = vehicle.entityId,
-                        tripId =
-                            vehicle.tripExternalId?.let {
-                                CanonicalId.of(providerId, staticFeed, it).value
-                            },
-                        routeId =
-                            vehicle.routeExternalId?.let {
-                                CanonicalId.of(providerId, staticFeed, it).value
-                            },
+                        tripId = tripId,
+                        routeId = routeId,
                         vehicleId = vehicle.vehicleId,
                         vehicleLabel = vehicle.vehicleLabel,
                         lat = pos.latitude,
@@ -78,6 +84,11 @@ class VehicleQueryService(
                         currentStatus = vehicle.currentStatus,
                         freshness = feed.freshness.name,
                         sourceTimestamp = vehicle.entityTimestamp ?: feed.headerTimestamp,
+                        routeShortName = published.routeShortName,
+                        mode = published.mode,
+                        headsign = published.headsign,
+                        timeZone = published.timeZone,
+                        provenance = PROVENANCE_VEHICLE_POSITION,
                     )
                 }
             }
@@ -173,15 +184,17 @@ class VehicleQueryService(
                 if (routeFilter != null && !idMatches(routeFilter, canonicalRoute, vehicle.routeExternalId)) {
                     continue
                 }
+                val tripId =
+                    vehicle.tripExternalId?.let {
+                        CanonicalId.of(feed.providerId, staticFeed, it).value
+                    }
+                val published = publishedSchedule(feed.providerId, staticFeed, tripId, canonicalRoute)
                 markers +=
                     BboxVehiclePositionDto(
                         providerId = feed.providerId,
                         feedId = feed.feedId,
                         entityId = vehicle.entityId,
-                        tripId =
-                            vehicle.tripExternalId?.let {
-                                CanonicalId.of(feed.providerId, staticFeed, it).value
-                            },
+                        tripId = tripId,
                         routeId = canonicalRoute,
                         vehicleId = vehicle.vehicleId,
                         vehicleLabel = vehicle.vehicleLabel,
@@ -196,6 +209,11 @@ class VehicleQueryService(
                         currentStatus = vehicle.currentStatus,
                         freshness = feed.freshness.name,
                         sourceTimestamp = vehicle.entityTimestamp ?: feed.headerTimestamp,
+                        routeShortName = published.routeShortName,
+                        mode = published.mode,
+                        headsign = published.headsign,
+                        timeZone = published.timeZone,
+                        provenance = PROVENANCE_VEHICLE_POSITION,
                     )
             }
         }
@@ -235,6 +253,48 @@ class VehicleQueryService(
         )
     }
 
+    private fun publishedSchedule(
+        providerId: String,
+        staticFeed: String,
+        tripId: String?,
+        routeId: String?,
+    ): PublishedVehicleSchedule {
+        val schedule = scheduleQueryService ?: return PublishedVehicleSchedule()
+        val serviceDate = tripCalendar?.currentServiceDate(providerId, staticFeed)
+        if (tripId != null) {
+            val trip =
+                try {
+                    schedule.tripById(tripId, serviceDate)
+                } catch (_: ScheduleNotFoundException) {
+                    null
+                }
+            if (trip != null) {
+                return PublishedVehicleSchedule(
+                    routeShortName = trip.routeShortName.publishedText(),
+                    mode = trip.mode.publishedText(),
+                    headsign = trip.headsign.publishedText(),
+                    timeZone = trip.timeZone.publishedText(),
+                )
+            }
+        }
+        if (routeId != null) {
+            val route =
+                try {
+                    schedule.routeById(routeId, serviceDate)
+                } catch (_: ScheduleNotFoundException) {
+                    null
+                }
+            if (route != null) {
+                return PublishedVehicleSchedule(
+                    routeShortName = route.shortName.publishedText(),
+                    mode = route.mode.publishedText(),
+                    timeZone = route.timeZone.publishedText(),
+                )
+            }
+        }
+        return PublishedVehicleSchedule()
+    }
+
     private fun tripInstanceMatch(
         providerId: String,
         staticFeed: String,
@@ -264,7 +324,15 @@ class VehicleQueryService(
 
     companion object {
         const val MAX_BBOX_VEHICLES = 200
+        const val PROVENANCE_VEHICLE_POSITION = "gtfs-rt-vehicle-position"
     }
+
+    private data class PublishedVehicleSchedule(
+        val routeShortName: String? = null,
+        val mode: String? = null,
+        val headsign: String? = null,
+        val timeZone: String? = null,
+    )
 
     private enum class TripInstanceMatch {
         KEEP,
@@ -272,6 +340,8 @@ class VehicleQueryService(
         NOT_OPERATING,
     }
 }
+
+private fun String?.publishedText(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
 internal fun ParsedRtFeed.toSummary(): RealtimeFeedSummary =
     RealtimeFeedSummary(
