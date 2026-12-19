@@ -158,7 +158,7 @@ struct VehiclesScreen: View {
                     .padding(.vertical, 8)
             }
             if !routeIds.isEmpty {
-                routeFilterRow(routeIds)
+                routeFilterRow(routeIds, gpsVehicles: gpsVehicles)
             }
             VehiclesLiveMapView(
                 vehicles: visibleVehicles,
@@ -251,7 +251,7 @@ struct VehiclesScreen: View {
         .listStyle(.insetGrouped)
     }
 
-    private func routeFilterRow(_ routeIds: [String]) -> some View {
+    private func routeFilterRow(_ routeIds: [String], gpsVehicles: [VehiclePosition]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) { // pragma: allowlist secret
             HStack(spacing: 8) {
                 vehicleRouteChip(title: L10n.t("all_routes"), selected: selectedRouteId == nil) {
