@@ -5,6 +5,7 @@ import com.sethlen.voynelo.shared.data.local.InMemoryFavouritesRepository // pra
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.RouteDeparturesResponse // pragma: allowlist secret
@@ -61,6 +62,7 @@ class FavouritesViewModelTest {
                     favouritesRepository = favourites,
                     getStopDepartures = GetStopDeparturesUseCase(FakeFavouriteSchedule()),
                     getRouteDepartures = GetRouteDeparturesFetchUseCase(FakeFavouriteSchedule()),
+                    getStopDetail = GetStopDetailFetchUseCase(FakeFavouriteSchedule()),
                     clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC),
                 )
 
@@ -85,6 +87,7 @@ class FavouritesViewModelTest {
                     favouritesRepository = favourites,
                     getStopDepartures = GetStopDeparturesUseCase(FakeFavouriteSchedule(fail = true)),
                     getRouteDepartures = GetRouteDeparturesFetchUseCase(FakeFavouriteSchedule(fail = true)),
+                    getStopDetail = GetStopDetailFetchUseCase(FakeFavouriteSchedule(fail = true)),
                     clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC),
                 )
 
@@ -110,6 +113,7 @@ class FavouritesViewModelTest {
                     favouritesRepository = favourites,
                     getStopDepartures = GetStopDeparturesUseCase(schedule),
                     getRouteDepartures = GetRouteDeparturesFetchUseCase(schedule),
+                    getStopDetail = GetStopDetailFetchUseCase(schedule),
                     clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC),
                 )
 
@@ -121,10 +125,58 @@ class FavouritesViewModelTest {
             assertEquals(1_700_000_000_000L, board.fetchedAtEpochMs)
             assertEquals("Europe/Dublin", board.timeZone)
         }
+
+    @Test
+    fun publishedFavouriteStopKeepsDetailCoordinates() =
+        runTest {
+            val favourites = InMemoryFavouritesRepository()
+            favourites.addStop(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                name = "College Green",
+            )
+            val schedule = FakeFavouriteSchedule(stopLat = 53.3444, stopLon = -6.2597)
+            val vm =
+                FavouritesViewModel(
+                    favouritesRepository = favourites,
+                    getStopDepartures = GetStopDeparturesUseCase(schedule),
+                    getRouteDepartures = GetRouteDeparturesFetchUseCase(schedule),
+                    getStopDetail = GetStopDetailFetchUseCase(schedule),
+                    clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC),
+                )
+
+            val state = vm.state.value as FavouritesUiState.Content
+            val coordinate = state.stopCoordinates.getValue("xx-aurora.transit/schedules/aurora:college-green")
+            assertEquals(53.3444, coordinate.first, 0.0)
+            assertEquals(-6.2597, coordinate.second, 0.0)
+        }
+
+    @Test
+    fun missingFavouriteStopCoordinatesStayOffTheMap() =
+        runTest {
+            val favourites = InMemoryFavouritesRepository()
+            favourites.addStop(
+                stopId = "xx-aurora.transit/schedules/aurora:college-green",
+                name = "College Green",
+            )
+            val schedule = FakeFavouriteSchedule(stopLat = 91.0, stopLon = -6.2597)
+            val vm =
+                FavouritesViewModel(
+                    favouritesRepository = favourites,
+                    getStopDepartures = GetStopDeparturesUseCase(schedule),
+                    getRouteDepartures = GetRouteDeparturesFetchUseCase(schedule),
+                    getStopDetail = GetStopDetailFetchUseCase(schedule),
+                    clock = Clock.fixed(Instant.parse("2026-12-19T16:00:00Z"), ZoneOffset.UTC),
+                )
+
+            val state = vm.state.value as FavouritesUiState.Content
+            assertTrue(state.stopCoordinates.isEmpty())
+        }
 }
 
 private class FakeFavouriteSchedule(
     private val fail: Boolean = false, // pragma: allowlist secret
+    private val stopLat: Double? = null,
+    private val stopLon: Double? = null,
 ) : ScheduleRepository {
     override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
         Result.failure(UnsupportedOperationException())
@@ -215,7 +267,22 @@ private class FakeFavouriteSchedule(
         feedId: String,
         externalId: String,
         routeOffset: Int,
-    ): Result<StopDetail> = Result.failure(UnsupportedOperationException())
+    ): Result<StopDetail> {
+        if (fail || stopLat == null || stopLon == null) {
+            return Result.failure(UnsupportedOperationException())
+        }
+        return Result.success(
+            StopDetail(
+                id = "xx-aurora.transit/schedules/aurora:college-green",
+                externalId = "aurora:college-green",
+                name = "College Green",
+                lat = stopLat,
+                lon = stopLon,
+                providerId = "xx-aurora.transit",
+                feedId = "schedules",
+            ),
+        )
+    }
 
     override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> {
         if (fail) return Result.failure(UnsupportedOperationException("offline"))

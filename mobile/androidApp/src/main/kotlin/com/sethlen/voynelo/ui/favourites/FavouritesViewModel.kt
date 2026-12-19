@@ -11,8 +11,10 @@ import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secr
 import com.sethlen.voynelo.shared.domain.FavouriteStopBoard // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDeparturesFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDetailFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteRouteBoard // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.favouriteStopBoard // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allowlist secret
 import java.time.Clock
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -42,6 +44,7 @@ sealed interface FavouritesUiState {
         val stopBoards: Map<String, FavouriteStopBoard> = emptyMap(),
         val routeBoards: Map<String, FavouriteStopBoard> = emptyMap(),
         val destinationBoards: Map<String, FavouriteStopBoard> = emptyMap(),
+        val stopCoordinates: Map<String, Pair<Double, Double>> = emptyMap(),
     ) : FavouritesUiState
 }
 
@@ -49,6 +52,7 @@ class FavouritesViewModel(
     private val favouritesRepository: FavouritesRepository,
     private val getStopDepartures: GetStopDeparturesUseCase,
     private val getRouteDepartures: GetRouteDeparturesFetchUseCase,
+    private val getStopDetail: GetStopDetailFetchUseCase,
     private val clock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
     private val _state = MutableStateFlow<FavouritesUiState>(FavouritesUiState.Loading)
@@ -103,6 +107,7 @@ class FavouritesViewModel(
                                 stopBoards = loadingStops,
                                 routeBoards = loadingRoutes,
                                 destinationBoards = loadingDestinations,
+                                stopCoordinates = previous?.stopCoordinates.orEmpty(),
                             )
                         refreshDepartures()
                     }
@@ -122,11 +127,18 @@ class FavouritesViewModel(
         boardJob =
             viewModelScope.launch {
                 val boards = current.stopBoards.toMutableMap()
+                val coordinates = current.stopCoordinates.toMutableMap()
                 for (stop in current.stops) {
                     boards[stop.stopId] = loadBoard(stop.stopId)
+                    val coordinate = loadStopCoordinate(stop.stopId)
+                    if (coordinate == null) {
+                        coordinates.remove(stop.stopId)
+                    } else {
+                        coordinates[stop.stopId] = coordinate
+                    }
                     if (generation != boardGeneration) return@launch
                     val latest = _state.value as? FavouritesUiState.Content ?: return@launch
-                    _state.value = latest.copy(stopBoards = boards.toMap())
+                    _state.value = latest.copy(stopBoards = boards.toMap(), stopCoordinates = coordinates.toMap())
                 }
                 val routeBoards = current.routeBoards.toMutableMap()
                 for (route in current.routes) {
@@ -144,6 +156,12 @@ class FavouritesViewModel(
                     _state.value = latest.copy(destinationBoards = destinationBoards.toMap())
                 }
             }
+    }
+
+    private suspend fun loadStopCoordinate(stopId: String): Pair<Double, Double>? {
+        val id = CanonicalId.parse(stopId) ?: return null
+        val stop = getStopDetail(id.providerId, id.feedId, id.externalId).getOrNull()?.data ?: return null
+        return publishedStopCoordinate(stop.lat, stop.lon)
     }
 
     private suspend fun loadBoard(stopId: String): FavouriteStopBoard {

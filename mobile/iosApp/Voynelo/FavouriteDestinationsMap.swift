@@ -18,12 +18,35 @@ func favouriteDestinationMarkers(_ destinations: [DeviceFavouritesStore.Favourit
         guard !id.isEmpty else { return nil }
         let stopId = destination.stopId?.trimmingCharacters(in: .whitespacesAndNewlines)
         return FavouriteDestinationMarker(
-            id: id,
+            id: "dest:\(id)",
             stopId: (stopId?.isEmpty == false) ? stopId : nil, // pragma: allowlist secret
             name: destination.name,
             coordinate: CLLocationCoordinate2D(latitude: coordinate.0, longitude: coordinate.1)
         )
     }
+}
+
+/// Builds map markers for favourite stops from published stop coordinates and for
+/// destinations from the coordinates saved with the destination.
+/// A stop whose detail has not loaded, or whose published coordinates are missing
+/// or invalid, stays off the map. The map never invents a location.
+func favouriteMapMarkers(
+    stops: [DeviceFavouritesStore.FavouriteStop],
+    destinations: [DeviceFavouritesStore.FavouriteDestination],
+    stopCoordinates: [String: (Double, Double)]
+) -> [FavouriteDestinationMarker] {
+    let stopMarkers = stops.compactMap { stop -> FavouriteDestinationMarker? in
+        let stopId = stop.id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !stopId.isEmpty, let stored = stopCoordinates[stopId] else { return nil }
+        guard let coordinate = publishedStopCoordinate(stored.0, stored.1) else { return nil }
+        return FavouriteDestinationMarker(
+            id: "stop:\(stopId)",
+            stopId: stopId,
+            name: stop.name,
+            coordinate: CLLocationCoordinate2D(latitude: coordinate.0, longitude: coordinate.1)
+        )
+    }
+    return stopMarkers + favouriteDestinationMarkers(destinations)
 }
 
 struct FavouriteDestinationsMap: View {

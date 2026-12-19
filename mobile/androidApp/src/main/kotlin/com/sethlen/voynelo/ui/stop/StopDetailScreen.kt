@@ -192,7 +192,7 @@ private fun StopDetailContent(
         } else {
             Text(stringResource(R.string.stop_platform_missing))
         }
-        if (stop.lat != null && stop.lon != null) {
+        if (publishedStopCoordinate(stop.lat, stop.lon) != null) {
             val destinationA11y =
                 if (destinationFavourite) {
                     stringResource(R.string.remove_destination_named, stop.name)

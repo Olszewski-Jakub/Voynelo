@@ -162,6 +162,43 @@ private fun FavouritesContent(
                 modifier = Modifier.semantics { contentDescription = localA11y },
             )
         }
+        val mapMarkers = favouriteMapMarkers(ui.stops, ui.destinations, ui.stopCoordinates)
+        if (mapMarkers.isNotEmpty()) {
+            item {
+                val mapsReady = com.sethlen.voynelo.data.map.MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true // pragma: allowlist secret
+                if (mapsReady) {
+                    var selectedMarkerId by remember(mapMarkers.map { it.id }) { mutableStateOf<String?>(null) }
+                    val selectedMarker = mapMarkers.firstOrNull { it.id == selectedMarkerId }
+                    FavouriteDestinationsMap(
+                        markers = mapMarkers,
+                        modifier = Modifier.fillMaxWidth().height(220.dp),
+                        onStopClick = { selectedMarkerId = it },
+                    )
+                    Text(
+                        stringResource(R.string.favourites_map_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (selectedMarker != null) {
+                        Text(selectedMarker.name, style = MaterialTheme.typography.titleSmall)
+                        selectedMarker.stopId?.let { stopId ->
+                            TextButton(onClick = { onOpenStop(stopId, selectedMarker.name) }) {
+                                Text(stringResource(R.string.map_open_stop))
+                            }
+                        }
+                        TextButton(onClick = { selectedMarkerId = null }) {
+                            Text(stringResource(R.string.action_close))
+                        }
+                    }
+                } else {
+                    Text(
+                        stringResource(R.string.favourites_maps_key, mapMarkers.size),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
         if (ui.stops.isNotEmpty()) {
             item {
                 Text(
@@ -219,43 +256,6 @@ private fun FavouritesContent(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                 )
-            }
-            val destinationMarkers = favouriteDestinationMarkers(ui.destinations)
-            if (destinationMarkers.isNotEmpty()) {
-                item {
-                    val mapsReady = com.sethlen.voynelo.data.map.MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true // pragma: allowlist secret
-                    if (mapsReady) {
-                        var selectedDestinationId by remember(ui.destinations) { mutableStateOf<String?>(null) }
-                        val selectedDestination = destinationMarkers.firstOrNull { it.id == selectedDestinationId }
-                        FavouriteDestinationsMap(
-                            markers = destinationMarkers,
-                            modifier = Modifier.fillMaxWidth().height(220.dp),
-                            onStopClick = { selectedDestinationId = it },
-                        )
-                        Text(
-                            stringResource(R.string.favourites_map_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (selectedDestination != null) {
-                            Text(selectedDestination.name, style = MaterialTheme.typography.titleSmall)
-                            selectedDestination.stopId?.let { stopId ->
-                                TextButton(onClick = { onOpenDestination(stopId, selectedDestination.name) }) {
-                                    Text(stringResource(R.string.map_open_stop))
-                                }
-                            }
-                            TextButton(onClick = { selectedDestinationId = null }) {
-                                Text(stringResource(R.string.action_close))
-                            }
-                        }
-                    } else {
-                        Text(
-                            stringResource(R.string.favourites_maps_key, destinationMarkers.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
             }
             itemsIndexed(ui.destinations, key = { _, destination -> "d-${destination.destinationId}" }) { index, destination ->
                 FavouriteDestinationRow(

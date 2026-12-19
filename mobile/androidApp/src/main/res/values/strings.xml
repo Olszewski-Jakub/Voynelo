@@ -49,9 +49,9 @@
     <string name="section_stops">Stops</string>
     <string name="section_routes">Routes</string>
     <string name="section_destinations">Destinations</string>
-    <string name="favourites_map_note">Destination map markers use the coordinates saved with the destination.</string>
-    <string name="favourites_map_a11y">Map of %1$d saved destinations with coordinates</string>
-    <string name="favourites_maps_key">%1$d saved destinations have coordinates. A Google Maps key is required to draw them; the list below still shows those destinations.</string>
+    <string name="favourites_map_note">Favourite stop markers use published stop coordinates. Destination markers use the coordinates saved with the destination.</string>
+    <string name="favourites_map_a11y">Map of %1$d saved places with coordinates</string>
+    <string name="favourites_maps_key">%1$d saved places have coordinates. A Google Maps key is required to draw them; the list below still shows those places.</string>
     <string name="label_external_id">External id</string>
     <string name="label_provider">Provider</string>
     <string name="label_feed">Feed</string>

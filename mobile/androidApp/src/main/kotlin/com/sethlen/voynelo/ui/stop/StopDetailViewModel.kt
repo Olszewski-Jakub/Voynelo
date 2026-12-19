@@ -9,6 +9,7 @@ import com.sethlen.voynelo.shared.domain.GetStopDetailFetchUseCase // pragma: al
 import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.toAppError // pragma: allowlist secret
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -115,8 +116,9 @@ class StopDetailViewModel(
     fun toggleDestination() {
         val content = _state.value as? StopDetailUiState.Content ?: return
         val stop = content.stop
-        val lat = stop.lat ?: return
-        val lon = stop.lon ?: return
+        val coordinate = publishedStopCoordinate(stop.lat, stop.lon) ?: return
+        val lat = coordinate.first
+        val lon = coordinate.second
         viewModelScope.launch {
             if (favouritesRepository.isDestinationFavourite(stop.id)) {
                 favouritesRepository.removeDestination(stop.id)

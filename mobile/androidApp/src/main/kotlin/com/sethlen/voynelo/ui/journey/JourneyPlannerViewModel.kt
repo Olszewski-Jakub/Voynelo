@@ -18,6 +18,7 @@ import com.sethlen.voynelo.shared.domain.ScheduleDataSource // pragma: allowlist
 import com.sethlen.voynelo.shared.domain.SearchScheduleFetchUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchScheduleUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.SearchStopHit // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.ServiceAlert // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.toServiceAlerts // pragma: allowlist secret
 import com.sethlen.voynelo.ui.isOffline // pragma: allowlist secret
@@ -151,16 +152,18 @@ class JourneyPlannerViewModel(
     fun toggleDestinationFavourite() {
         val pin = _form.value.toPin
         val stopId = pin.stopId ?: return
+        val coordinate = publishedStopCoordinate(pin.lat, pin.lon)
         viewModelScope.launch {
             if (favouritesRepository.isDestinationFavourite(stopId)) {
                 favouritesRepository.removeDestination(stopId)
             } else {
+                val saved = coordinate ?: return@launch
                 favouritesRepository.addDestination(
                     destinationId = stopId,
                     name = pin.label,
                     stopId = stopId,
-                    lat = pin.lat,
-                    lon = pin.lon,
+                    lat = saved.first,
+                    lon = saved.second,
                 )
             }
             _destinationFavourite.value = favouritesRepository.isDestinationFavourite(stopId)
@@ -202,7 +205,7 @@ class JourneyPlannerViewModel(
                 searchSchedule(trimmed).fold(
                     onSuccess = { fetch ->
                         val response = fetch.data
-                        val stops = response.stops.filter { it.lat != null && it.lon != null }
+                        val stops = response.stops.filter { publishedStopCoordinate(it.lat, it.lon) != null }
                         val fromCache = fetch.source != ScheduleDataSource.NETWORK
                         val stale = fetch.source == ScheduleDataSource.STALE
                         _search.value =
@@ -258,7 +261,7 @@ class JourneyPlannerViewModel(
                         if (plannerSearchQuery != query) return@fold
                         val response = fetch.data
                         val merged =
-                            (latest.stops + response.stops.filter { it.lat != null && it.lon != null })
+                            (latest.stops + response.stops.filter { publishedStopCoordinate(it.lat, it.lon) != null })
                                 .distinctBy { it.id }
                         _search.value =
                             PlannerSearchState.Results(
@@ -472,8 +475,9 @@ internal fun DemoPins.Pin.toEndpoint(): PlannerEndpoint =
     )
 
 internal fun SearchStopHit.toEndpoint(): PlannerEndpoint? {
-    val stopLat = lat ?: return null
-    val stopLon = lon ?: return null
+    val coordinate = publishedStopCoordinate(lat, lon) ?: return null
+    val stopLat = coordinate.first
+    val stopLon = coordinate.second
     val source =
         ScheduleHonesty.scheduleSourceNote(listOf(providerId))
             ?: "Published stop coordinates."

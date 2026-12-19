@@ -170,7 +170,7 @@ fun JourneyPlannerScreen(
                 },
                 modifier = Modifier.padding(top = 4.dp),
             ) { Text(stringResource(R.string.plan_choose_destination)) }
-            if (!form.toPin.stopId.isNullOrBlank()) {
+            if (!form.toPin.stopId.isNullOrBlank() && publishedStopCoordinate(form.toPin.lat, form.toPin.lon) != null) {
                 val destinationA11y =
                     if (destinationFavourite) {
                         stringResource(R.string.remove_destination_named, localizedKnownCopy(form.toPin.label))

@@ -13,6 +13,7 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.sethlen.voynelo.shared.domain.FavouriteDestination // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.FavouriteStop // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allowlist secret
 
 /** A saved destination drawn only when its stored coordinates are finite and in range. */
@@ -34,13 +35,41 @@ fun favouriteDestinationMarkers(destinations: List<FavouriteDestination>): List<
         val id = destination.destinationId.trim()
         if (id.isEmpty()) return@mapNotNull null
         FavouriteDestinationMarker(
-            id = id,
+            id = "dest:$id",
             stopId = destination.stopId?.trim()?.takeIf { it.isNotEmpty() },
             name = destination.name,
             lat = coordinate.first,
             lon = coordinate.second,
         )
     }
+
+/**
+ * Builds map markers for favourite stops from published stop coordinates and for
+ * destinations from the coordinates saved with the destination.
+ * A stop whose detail has not loaded, or whose published coordinates are missing
+ * or invalid, stays off the map. The map never invents a location.
+ */
+fun favouriteMapMarkers(
+    stops: List<FavouriteStop>,
+    destinations: List<FavouriteDestination>,
+    stopCoordinates: Map<String, Pair<Double, Double>>,
+): List<FavouriteDestinationMarker> {
+    val stopMarkers =
+        stops.mapNotNull { stop ->
+            val stopId = stop.stopId.trim()
+            if (stopId.isEmpty()) return@mapNotNull null
+            val stored = stopCoordinates[stopId] ?: return@mapNotNull null
+            val coordinate = publishedStopCoordinate(stored.first, stored.second) ?: return@mapNotNull null
+            FavouriteDestinationMarker(
+                id = "stop:$stopId",
+                stopId = stopId,
+                name = stop.name,
+                lat = coordinate.first,
+                lon = coordinate.second,
+            )
+        }
+    return stopMarkers + favouriteDestinationMarkers(destinations)
+}
 
 @Composable
 fun FavouriteDestinationsMap(

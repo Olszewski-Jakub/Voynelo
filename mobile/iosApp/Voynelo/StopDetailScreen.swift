@@ -95,14 +95,14 @@ struct StopDetailScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    if let lat = stop.lat, let lon = stop.lon {
+                    if let coordinate = publishedStopCoordinate(stop.lat, stop.lon) {
                         Button(favourites.containsDestination(stop.id) ? L10n.t("stop_remove_destination") : L10n.t("stop_save_destination")) {
                             favourites.toggleDestination(
                                 id: stop.id,
                                 name: stop.name,
                                 stopId: stop.id,
-                                lat: lat,
-                                lon: lon
+                                lat: coordinate.0,
+                                lon: coordinate.1
                             )
                         }
                         .accessibilityLabel(

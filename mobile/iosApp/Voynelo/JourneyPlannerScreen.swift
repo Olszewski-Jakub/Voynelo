@@ -82,7 +82,7 @@ private struct PlannerStopPicker: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
-                        .disabled(stop.lat == nil || stop.lon == nil)
+                        .disabled(publishedStopCoordinate(stop.lat, stop.lon) == nil)
                     }
                 }
             }
@@ -210,11 +210,11 @@ struct JourneyPlannerScreen: View {
             .navigationTitle(L10n.t("plan_title_short"))
             .sheet(item: $picking) { target in
                 PlannerStopPicker(title: target == .from ? L10n.t("plan_choose_origin") : L10n.t("plan_choose_destination")) { stop in
-                    guard let lat = stop.lat, let lon = stop.lon else { return }
+                    guard let coordinate = publishedStopCoordinate(stop.lat, stop.lon) else { return }
                     let note = stopNote(stop)
                     let place = DemoCoordinate(
-                        lat: lat,
-                        lon: lon,
+                        lat: coordinate.0,
+                        lon: coordinate.1,
                         label: stop.name,
                         stopId: stop.id,
                         providerId: stop.providerId
@@ -263,14 +263,14 @@ struct JourneyPlannerScreen: View {
             }
             endpointCard(title: L10n.t("plan_to_label"), coordinate: to, note: toNote)
             Button(L10n.t("plan_choose_destination")) { picking = .to }
-            if let stopId = to.stopId, !stopId.isEmpty {
+            if let stopId = to.stopId, !stopId.isEmpty, publishedStopCoordinate(to.lat, to.lon) != nil {
                 Button(favourites.containsDestination(stopId) ? L10n.t("stop_remove_destination") : L10n.t("stop_save_destination")) {
                     favourites.toggleDestination(
                         id: stopId,
                         name: to.label,
                         stopId: stopId,
-                        lat: to.lat,
-                        lon: to.lon
+                        lat: publishedStopCoordinate(to.lat, to.lon)?.0,
+                        lon: publishedStopCoordinate(to.lat, to.lon)?.1
                     )
                 }
                 .accessibilityLabel(

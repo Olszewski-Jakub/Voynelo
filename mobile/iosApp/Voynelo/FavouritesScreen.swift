@@ -19,6 +19,7 @@ struct FavouritesScreen: View {
     @State private var routeBoards: [String: FavouriteStopBoard] = [:]
     @State private var destinationBoards: [String: FavouriteStopBoard] = [:]
     @State private var selectedDestinationId: String?
+    @State private var stopCoordinates: [String: (Double, Double)] = [:]
 
     var body: some View {
         NavigationStack {
@@ -37,6 +38,33 @@ struct FavouritesScreen: View {
                                 .foregroundStyle(.secondary)
                                 .accessibilityLabel(L10n.t("favourites_local_a11y"))
                         }
+                        let markers = favouriteMapMarkers(
+                            stops: store.stops,
+                            destinations: store.destinations,
+                            stopCoordinates: stopCoordinates
+                        )
+                        if !markers.isEmpty {
+                            Section {
+                                FavouriteDestinationsMap(markers: markers, selectedDestinationId: $selectedDestinationId)
+                                Text(L10n.t("favourites_map_note"))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                if let selected = markers.first(where: { $0.id == selectedDestinationId }) {
+                                    Text(selected.name)
+                                        .font(.headline)
+                                    if let stopId = selected.stopId {
+                                        NavigationLink {
+                                            StopDetailScreen(stopId: stopId, stopName: selected.name)
+                                        } label: {
+                                            Text(L10n.t("map_open_stop"))
+                                        }
+                                    }
+                                    Button(L10n.t("action_close")) {
+                                        selectedDestinationId = nil
+                                    }
+                                }
+                            }
+                        }
                         if !store.stops.isEmpty {
                             Section(L10n.t("section_stops")) {
                                 ForEach(Array(store.stops.enumerated()), id: \.element.id) { index, stop in
@@ -53,27 +81,6 @@ struct FavouritesScreen: View {
                         }
                         if !store.destinations.isEmpty {
                             Section(L10n.t("section_destinations")) {
-                                let markers = favouriteDestinationMarkers(store.destinations)
-                                if !markers.isEmpty {
-                                    FavouriteDestinationsMap(markers: markers, selectedDestinationId: $selectedDestinationId)
-                                    Text(L10n.t("favourites_map_note"))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                    if let selected = markers.first(where: { $0.id == selectedDestinationId }) {
-                                        Text(selected.name)
-                                            .font(.headline)
-                                        if let stopId = selected.stopId {
-                                            NavigationLink {
-                                                StopDetailScreen(stopId: stopId, stopName: selected.name)
-                                            } label: {
-                                                Text(L10n.t("map_open_stop"))
-                                            }
-                                        }
-                                        Button(L10n.t("action_close")) {
-                                            selectedDestinationId = nil
-                                        }
-                                    }
-                                }
                                 ForEach(Array(store.destinations.enumerated()), id: \.element.id) { index, destination in
                                     destinationRow(destination: destination, index: index)
                                 }
@@ -86,6 +93,7 @@ struct FavouritesScreen: View {
             .navigationTitle(L10n.t("tab_favourites"))
             .task(id: favouriteBoardKey) {
                 await loadStopBoards()
+                await loadStopCoordinates()
                 await loadRouteBoards()
                 await loadDestinationBoards()
             }
@@ -97,6 +105,23 @@ struct FavouritesScreen: View {
         let routes = store.routes.map(\.id).joined(separator: "|")
         let destinations = store.destinations.map { "\($0.id):\($0.stopId ?? "")" }.joined(separator: "|")
         return "\(stops)#\(routes)#\(destinations)"
+    }
+
+    private func loadStopCoordinates() async {
+        let stops = store.stops
+        var next: [String: (Double, Double)] = [:]
+        for stop in stops {
+            guard CanonicalTransitId.parts(of: stop.id) != nil else { continue }
+            do {
+                let fetch = try await ScheduleService.shared.stopDetail(stopId: stop.id)
+                if let coordinate = publishedStopCoordinate(fetch.data.lat, fetch.data.lon) {
+                    next[stop.id] = coordinate
+                }
+            } catch {
+                continue
+            }
+        }
+        stopCoordinates = next
     }
 
     private func loadStopBoards() async {
