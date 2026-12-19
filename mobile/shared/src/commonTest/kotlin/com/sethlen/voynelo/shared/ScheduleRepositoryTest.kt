@@ -231,6 +231,38 @@ class ScheduleRepositoryTest {
         }
 
     @Test
+    fun `trip detail sends the requested service date`() =
+        runTest {
+            var seen: String? = "unset"
+            val engine =
+                MockEngine { request ->
+                    seen = request.url.parameters["serviceDate"]
+                    respond(
+                        content = TRIP_JSON,
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            val client =
+                HttpClient(engine) {
+                    install(ContentNegotiation) {
+                        json(Json { ignoreUnknownKeys = true })
+                    }
+                }
+            val trip =
+                GetTripDetailUseCase(
+                    KtorScheduleRepository(client, InMemoryScheduleCache(), clock),
+                )(
+                    "xx-aurora",
+                    "transit",
+                    "aurora:bus1:owl:out",
+                    "2026-12-18",
+                ).getOrThrow()
+            assertEquals("2026-12-18", seen)
+            assertEquals("2026-12-19", trip.serviceDate)
+        }
+
+    @Test
     fun `trip detail maps published stop times and overnight hours`() =
         runTest {
             val trip =

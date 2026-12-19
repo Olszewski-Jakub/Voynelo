@@ -29,14 +29,47 @@ sealed interface TripDetailUiState {
 class TripDetailViewModel(
     private val getTripDetail: GetTripDetailUseCase,
     private val tripIdRaw: String,
-    private val serviceDateRaw: String? = null,
+    serviceDateRaw: String? = null,
 ) : ViewModel() {
     private val tripId = CanonicalId.parse(tripIdRaw)
 
     private val _state = MutableStateFlow<TripDetailUiState>(TripDetailUiState.Loading)
     val state: StateFlow<TripDetailUiState> = _state.asStateFlow()
 
+    private val _tripDate = MutableStateFlow(serviceDateRaw?.trim().orEmpty())
+    val tripDate: StateFlow<String> = _tripDate.asStateFlow()
+
+    private val _dateError = MutableStateFlow<String?>(null)
+    val dateError: StateFlow<String?> = _dateError.asStateFlow()
+
     init {
+        refresh()
+    }
+
+    fun setTripDate(date: String) {
+        _tripDate.value = date
+        _dateError.value = null
+    }
+
+    fun showCurrentDate() {
+        _tripDate.value = ""
+        _dateError.value = null
+        refresh()
+    }
+
+    fun showTripDate() {
+        val raw = _tripDate.value.trim()
+        if (raw.isEmpty()) {
+            showCurrentDate()
+            return
+        }
+        val parsed = runCatching { java.time.LocalDate.parse(raw) }.getOrNull()
+        if (parsed == null) {
+            _dateError.value = "Enter a date as YYYY-MM-DD."
+            return
+        }
+        _tripDate.value = parsed.toString()
+        _dateError.value = null
         refresh()
     }
 
@@ -50,12 +83,17 @@ class TripDetailViewModel(
                     )
                 return@launch
             }
+            val requestedDate = _tripDate.value.trim().ifEmpty { null }
+            if (requestedDate != null && runCatching { java.time.LocalDate.parse(requestedDate) }.isFailure) {
+                _dateError.value = "Enter a date as YYYY-MM-DD."
+                return@launch
+            }
             _state.value = TripDetailUiState.Loading
             getTripDetail(
                 tripId.providerId,
                 tripId.feedId,
                 tripId.externalId,
-                serviceDateRaw?.takeIf { it.isNotBlank() },
+                requestedDate,
             ).fold(
                 onSuccess = { _state.value = TripDetailUiState.Content(it) },
                 onFailure = { throwable ->
@@ -63,7 +101,7 @@ class TripDetailViewModel(
                     _state.value =
                         TripDetailUiState.Error(
                             error = error,
-                            offline = error.isOffline(),
+                            offline = error.isOffline(), // pragma: allowlist secret
                         )
                 },
             )

@@ -1,7 +1,9 @@
 package com.sethlen.voynelo.ui.trip // pragma: allowlist secret
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -10,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,6 +32,7 @@ import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
+import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteShapeMap // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
@@ -46,6 +50,8 @@ fun TripDetailScreen(
     viewModel: TripDetailViewModel = koinViewModel(parameters = { parametersOf(tripId, serviceDate) }),
 ) {
     val state by viewModel.state.collectAsState()
+    val tripDate by viewModel.tripDate.collectAsState()
+    val dateError by viewModel.dateError.collectAsState()
     val backDescription = stringResource(R.string.action_back)
 
     Scaffold(
@@ -71,28 +77,67 @@ fun TripDetailScreen(
             )
         },
     ) { padding ->
-        when (val ui = state) {
-            TripDetailUiState.Loading ->
-                LoadingView(
-                    message = stringResource(R.string.loading_trip),
-                    modifier = Modifier.padding(padding),
-                )
-            is TripDetailUiState.Error ->
-                Column(modifier = Modifier.padding(padding)) {
-                    if (ui.offline) OfflineBanner()
-                    ErrorView(
-                        title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_trip),
-                        message = ui.error.toUserMessage(),
-                        onRetry = viewModel::refresh,
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            TripDateControls(
+                tripDate = tripDate,
+                dateError = dateError,
+                onDateChange = viewModel::setTripDate,
+                onShowDate = viewModel::showTripDate,
+                onShowCurrent = viewModel::showCurrentDate,
+            )
+            when (val ui = state) {
+                TripDetailUiState.Loading ->
+                    LoadingView(
+                        message = stringResource(R.string.loading_trip),
+                        modifier = Modifier.fillMaxSize(),
                     )
-                }
-            is TripDetailUiState.Content ->
-                TripDetailContent(
-                    trip = ui.trip,
-                    onOpenStop = onOpenStop,
-                    onOpenRoute = onOpenRoute,
-                    modifier = Modifier.padding(padding),
-                )
+                is TripDetailUiState.Error ->
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        if (ui.offline) OfflineBanner()
+                        ErrorView(
+                            title = if (ui.offline) stringResource(R.string.state_offline_title) else stringResource(R.string.could_not_load_trip),
+                            message = ui.error.toUserMessage(),
+                            onRetry = viewModel::refresh,
+                        )
+                    }
+                is TripDetailUiState.Content ->
+                    TripDetailContent(
+                        trip = ui.trip,
+                        onOpenStop = onOpenStop,
+                        onOpenRoute = onOpenRoute,
+                    )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TripDateControls(
+    tripDate: String,
+    dateError: String?,
+    onDateChange: (String) -> Unit,
+    onShowDate: () -> Unit,
+    onShowCurrent: () -> Unit,
+) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        OutlinedTextField(
+            value = tripDate,
+            onValueChange = onDateChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.trip_date_label)) },
+            supportingText = {
+                Text(dateError?.let { localizedKnownCopy(it) } ?: stringResource(R.string.trip_date_help))
+            },
+            isError = dateError != null,
+            singleLine = true,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = onShowDate) {
+                Text(stringResource(R.string.trip_show_date))
+            }
+            TextButton(onClick = onShowCurrent) {
+                Text(stringResource(R.string.trip_current_date))
+            }
         }
     }
 }

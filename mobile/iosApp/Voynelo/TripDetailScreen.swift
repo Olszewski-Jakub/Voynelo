@@ -5,10 +5,19 @@ struct TripDetailScreen: View {
     var serviceDate: String? = nil
 
     @State private var phase: LoadPhase<TripDetailResponse> = .loading
+    @State private var tripDate: String
+    @State private var dateError: String?
+
+    init(tripId: String, serviceDate: String? = nil) {
+        self.tripId = tripId
+        self.serviceDate = serviceDate
+        _tripDate = State(initialValue: serviceDate ?? "")
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             DemoBannerView()
+            tripDateControls
             content
         }
         .navigationTitle(L10n.t("trip_title"))
@@ -24,6 +33,31 @@ struct TripDetailScreen: View {
             }
         }
         .task { await refresh() }
+    }
+
+
+    private var tripDateControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField(L10n.t("trip_date_label"), text: $tripDate)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .keyboardType(.numbersAndPunctuation)
+            Text(dateError ?? L10n.t("trip_date_help"))
+                .font(.caption)
+                .foregroundStyle(dateError == nil ? Color.secondary : Color.red)
+            HStack {
+                Button(L10n.t("trip_show_date")) {
+                    Task { await showTripDate() }
+                }
+                Button(L10n.t("trip_current_date")) {
+                    tripDate = ""
+                    dateError = nil
+                    Task { await refresh() }
+                }
+            }
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder
@@ -162,10 +196,47 @@ struct TripDetailScreen: View {
     }
 
     @MainActor
+    private func showTripDate() async {
+        let requested = tripDate.trimmingCharacters(in: .whitespacesAndNewlines)
+        if requested.isEmpty {
+            dateError = nil
+            await refresh()
+            return
+        }
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.isLenient = false // pragma: allowlist secret
+        guard let parsed = formatter.date(from: requested), formatter.string(from: parsed) == requested else {
+            dateError = L10n.t("plan_date_invalid")
+            return
+        }
+        tripDate = requested
+        dateError = nil
+        await refresh()
+    }
+
+    @MainActor
     private func refresh() async {
+        let requested = tripDate.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !requested.isEmpty {
+            let formatter = DateFormatter()
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.dateFormat = "yyyy-MM-dd"
+            formatter.isLenient = false // pragma: allowlist secret
+            if formatter.date(from: requested) == nil {
+                dateError = L10n.t("plan_date_invalid")
+                return
+            }
+        }
         phase = .loading
         do {
-            let detail = try await VoyneloApiClient.shared.tripDetail(tripId: tripId, serviceDate: serviceDate) // pragma: allowlist secret
+            let detail = try await VoyneloApiClient.shared.tripDetail( // pragma: allowlist secret
+                tripId: tripId,
+                serviceDate: requested.isEmpty ? nil : requested
+            )
             phase = .content(detail)
         } catch let error as ApiClientError where error.isOffline {
             phase = .offline(error.localizedDescription)

@@ -229,6 +229,10 @@
 "trip_refresh" = "Refresh trip detail";
 "loading_trip" = "Loading trip…";
 "could_not_load_trip" = "Could not load trip";
+"trip_date_label" = "Service date";
+"trip_date_help" = "Leave blank for today. YYYY-MM-DD shows that day timetable.";
+"trip_show_date" = "Show date";
+"trip_current_date" = "Current date";
 "trip_open_route" = "Open route";
 "route_title" = "Route";
 "route_refresh" = "Refresh route detail";

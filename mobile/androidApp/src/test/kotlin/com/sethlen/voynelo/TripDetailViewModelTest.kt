@@ -1,0 +1,128 @@
+package com.sethlen.voynelo // pragma: allowlist secret
+
+import com.sethlen.voynelo.shared.data.ScheduleRepository // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.NearbyStopsResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.RouteDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.ScheduleFetch // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.SearchResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.StopDetail // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.TripDetail // pragma: allowlist secret
+import com.sethlen.voynelo.ui.trip.TripDetailUiState // pragma: allowlist secret
+import com.sethlen.voynelo.ui.trip.TripDetailViewModel // pragma: allowlist secret
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TripDetailViewModelTest {
+    private val dispatcher = UnconfinedTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun openedDateIsRequestedAndAChosenDateReloadsTheTrip() {
+        val repository = FakeTripSchedule()
+        val vm =
+            TripDetailViewModel(
+                getTripDetail = GetTripDetailUseCase(repository),
+                tripIdRaw = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
+                serviceDateRaw = "2026-12-18",
+            )
+        assertEquals("2026-12-18", repository.lastServiceDate)
+        vm.setTripDate("2026-12-20")
+        vm.showTripDate()
+
+        assertEquals("2026-12-20", repository.lastServiceDate)
+        val state = vm.state.value as TripDetailUiState.Content
+        assertEquals("2026-12-20", state.trip.serviceDate)
+    }
+
+    @Test
+    fun invalidDateDoesNotReplaceTheCurrentTrip() {
+        val repository = FakeTripSchedule()
+        val vm =
+            TripDetailViewModel(
+                getTripDetail = GetTripDetailUseCase(repository),
+                tripIdRaw = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
+                serviceDateRaw = "2026-12-18",
+            )
+        val queriesAfterOpen = repository.queryCount
+        vm.setTripDate("18/12/2026")
+        vm.showTripDate()
+
+        assertEquals(queriesAfterOpen, repository.queryCount)
+        assertEquals("Enter a date as YYYY-MM-DD.", vm.dateError.value)
+        assertTrue(vm.state.value is TripDetailUiState.Content)
+    }
+}
+
+private class FakeTripSchedule : ScheduleRepository {
+    var lastServiceDate: String? = null
+    var queryCount: Int = 0
+
+    override suspend fun nearbyStops(query: NearbyQuery): Result<ScheduleFetch<NearbyStopsResponse>> =
+        Result.failure(UnsupportedOperationException())
+
+    override suspend fun search(
+        q: String,
+        limit: Int,
+    ): Result<SearchResponse> = Result.failure(UnsupportedOperationException())
+
+    override suspend fun routeDetail(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): Result<RouteDetail> = Result.failure(UnsupportedOperationException())
+
+    override suspend fun tripDetail(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+        serviceDate: String?,
+    ): Result<TripDetail> {
+        queryCount += 1
+        lastServiceDate = serviceDate
+        return Result.success(
+            TripDetail(
+                id = "xx-aurora.transit/schedules/aurora:bus1:wd:out",
+                externalId = "aurora:bus1:wd:out",
+                routeId = "xx-aurora.transit/schedules/aurora:bus1",
+                serviceId = "aurora:weekday",
+                providerId = "xx-aurora",
+                feedId = "transit",
+                snapshotId = "11111111-1111-1111-1111-111111111111",
+                timeZone = "Europe/Dublin",
+                serviceDate = serviceDate ?: "2026-12-19",
+            ),
+        )
+    }
+
+    override suspend fun stopDetail(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+    ): Result<StopDetail> = Result.failure(UnsupportedOperationException())
+
+    override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> =
+        Result.failure(UnsupportedOperationException())
+}

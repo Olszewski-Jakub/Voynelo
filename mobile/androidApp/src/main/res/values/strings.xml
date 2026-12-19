@@ -479,6 +479,10 @@
     <string name="alerts_stale_withhold">STALE feeds withhold alerts. This is not an all-clear signal.</string>
     <string name="alerts_empty_not_clear">No structured alerts in this response. Absence is not claimed as all-clear.</string>
     <string name="trip_refresh">Refresh trip detail</string>
+    <string name="trip_date_label">Service date</string>
+    <string name="trip_date_help">Leave blank for today. YYYY-MM-DD shows that day timetable.</string>
+    <string name="trip_show_date">Show date</string>
+    <string name="trip_current_date">Current date</string>
     <string name="trip_open_route">Open route</string>
     <string name="route_refresh">Refresh route detail</string>
     <string name="route_date_label">Service date</string>
