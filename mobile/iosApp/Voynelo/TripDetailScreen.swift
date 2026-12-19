@@ -85,7 +85,7 @@ struct TripDetailScreen: View {
                     }
                     ForEach(Array((trip.stopTimes ?? []).enumerated()), id: \.offset) { _, stop in
                         NavigationLink {
-                            StopDeparturesScreen(stopId: stop.id, stopName: stop.name)
+                            StopDetailScreen(stopId: stop.id, stopName: stop.name)
                         } label: {
                             HStack {
                                 Text("\(stop.stopSequence). \(stop.name)")

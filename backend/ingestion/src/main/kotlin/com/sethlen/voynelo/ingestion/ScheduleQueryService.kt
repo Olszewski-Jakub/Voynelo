@@ -241,6 +241,79 @@ class ScheduleQueryService(
         )
     }
 
+    fun stopById(stopId: String): StopDetailResponse {
+        val canonical = CanonicalId.parse(stopId)
+        val stops =
+            jdbcTemplate.query(
+                """
+                SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_code, s.stop_desc,
+                       s.stop_lat, s.stop_lon, s.location_type, s.parent_station,
+                       snap.provider_id, snap.feed_id, snap.id AS snapshot_id,
+                       coalesce(
+                         (SELECT a.agency_timezone FROM gtfs_agencies a
+                          WHERE a.snapshot_id = s.snapshot_id LIMIT 1),
+                         'UTC'
+                       ) AS time_zone
+                FROM gtfs_stops s
+                JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
+                WHERE snap.status = 'PUBLISHED'
+                  AND s.canonical_id = ?
+                LIMIT 1
+                """.trimIndent(),
+                { rs, _ ->
+                    StopDetailResponse(
+                        id = rs.getString("canonical_id"),
+                        externalId = rs.getString("stop_id"),
+                        name = rs.getString("stop_name"),
+                        stopCode = rs.getString("stop_code"),
+                        description = rs.getString("stop_desc"),
+                        lat = rs.getObject("stop_lat") as Double?,
+                        lon = rs.getObject("stop_lon") as Double?,
+                        locationType = rs.getInt("location_type"),
+                        parentStation = rs.getString("parent_station"),
+                        providerId = rs.getString("provider_id"),
+                        feedId = rs.getString("feed_id"),
+                        timeZone = rs.getString("time_zone"),
+                    ) to rs.getObject("snapshot_id", UUID::class.java)
+                },
+                canonical.value,
+            )
+        val loaded =
+            stops.firstOrNull()
+                ?: throw ScheduleNotFoundException("Stop '${canonical.value}' not found")
+        val stop = loaded.first
+        val snapshotId = loaded.second
+        val routes =
+            jdbcTemplate.query(
+                """
+                SELECT DISTINCT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type
+                FROM gtfs_stop_times st
+                JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
+                JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
+                WHERE st.snapshot_id = ?
+                  AND st.stop_id = ?
+                ORDER BY r.route_short_name ASC NULLS LAST, r.canonical_id ASC
+                LIMIT ?
+                """.trimIndent(),
+                { rs, _ ->
+                    StopRouteHit(
+                        id = rs.getString("canonical_id"),
+                        shortName = rs.getString("route_short_name"),
+                        longName = rs.getString("route_long_name"),
+                        routeType = rs.getInt("route_type"),
+                    )
+                },
+                snapshotId,
+                canonical.externalId,
+                MAX_STOP_ROUTES + 1,
+            )
+        val truncated = routes.size > MAX_STOP_ROUTES
+        return stop.copy(
+            routes = if (truncated) routes.take(MAX_STOP_ROUTES) else routes,
+            routesTruncated = truncated,
+        )
+    }
+
     fun stopDepartures(
         stopId: String,
         serviceDate: LocalDate? = null,
@@ -613,5 +686,6 @@ class ScheduleQueryService(
         const val MAX_ROUTE_DIRECTIONS = 12
         const val MAX_SHAPE_POINTS = 4000
         const val MAX_TRIP_STOPS = 400
+        const val MAX_STOP_ROUTES = 40
     }
 }

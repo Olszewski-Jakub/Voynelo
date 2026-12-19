@@ -147,6 +147,32 @@ paths:
           description: Trip from the published snapshot with stop times and optional shape
         "404":
           description: Unknown trip
+  /v1/stops/{providerId}/{feedId}/{externalId}:
+    get:
+      summary: Published stop detail
+      operationId: getStop
+      description: >
+        Canonical stop id is providerId/feedId/externalId. Returns published stop
+        fields and routes that call at the stop. Missing coordinates stay null.
+        Platform is omitted when the snapshot does not publish platform_code.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: feedId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: externalId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Stop from the published snapshot with serving routes
+        "404":
+          description: Unknown stop
   /v1/stops/{providerId}/{feedId}/{externalId}/departures:
     get:
       summary: Stop departures (schedule + official GTFS-RT trip updates)

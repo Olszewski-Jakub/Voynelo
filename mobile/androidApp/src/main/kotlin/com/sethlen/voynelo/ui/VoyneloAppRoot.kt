@@ -31,6 +31,7 @@ import com.sethlen.voynelo.ui.live.LiveHubScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.nearby.NearbyScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteDetailScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.trip.TripDetailScreen // pragma: allowlist secret
+import com.sethlen.voynelo.ui.stop.StopDetailScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.settings.SettingsScreen // pragma: allowlist secret
 import com.sethlen.voynelo.ui.vehicles.VehiclesScreen // pragma: allowlist secret
@@ -93,7 +94,7 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
             composable(TopDest.Nearby.route) {
                 NearbyScreen(
                     onOpenStop = { stopId, stopName ->
-                        navController.navigate(departuresRoute(stopId, stopName))
+                        navController.navigate(stopDetailRoute(stopId, stopName))
                     },
                     onOpenSearch = {
                         navController.navigate(TopDest.Search.route) {
@@ -105,7 +106,7 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
             composable(TopDest.Favourites.route) {
                 FavouritesScreen(
                     onOpenStop = { stopId, stopName ->
-                        navController.navigate(departuresRoute(stopId, stopName))
+                        navController.navigate(stopDetailRoute(stopId, stopName))
                     },
                     onOpenRoute = { routeId ->
                         navController.navigate(routeDetailRoute(routeId))
@@ -115,7 +116,7 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
             composable(TopDest.Search.route) {
                 SearchScreen(
                     onOpenStop = { stopId, stopName ->
-                        navController.navigate(departuresRoute(stopId, stopName))
+                        navController.navigate(stopDetailRoute(stopId, stopName))
                     },
                     onOpenRoute = { routeId ->
                         navController.navigate(routeDetailRoute(routeId))
@@ -162,6 +163,32 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                 )
             }
             composable(
+                route = "stop/{stopId}?name={name}",
+                arguments =
+                    listOf(
+                        navArgument("stopId") { type = NavType.StringType },
+                        navArgument("name") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
+            ) { entry ->
+                val stopId = entry.arguments?.getString("stopId")?.decode() ?: return@composable
+                val name = entry.arguments?.getString("name")?.decode()
+                StopDetailScreen(
+                    stopId = stopId,
+                    stopName = name,
+                    onBack = { navController.popBackStack() },
+                    onOpenDepartures = { id, stopName ->
+                        navController.navigate(departuresRoute(id, stopName))
+                    },
+                    onOpenRoute = { routeId ->
+                        navController.navigate(routeDetailRoute(routeId))
+                    },
+                )
+            }
+            composable(
                 route = "departures/{stopId}?name={name}",
                 arguments =
                     listOf(
@@ -198,6 +225,9 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     onOpenTrip = { tripId ->
                         navController.navigate(tripDetailRoute(tripId))
                     },
+                    onOpenStop = { stopId, stopName ->
+                        navController.navigate(stopDetailRoute(stopId, stopName))
+                    },
                 )
             }
             composable(
@@ -209,7 +239,7 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                     tripId = tripId,
                     onBack = { navController.popBackStack() },
                     onOpenStop = { stopId, stopName ->
-                        navController.navigate(departuresRoute(stopId, stopName))
+                        navController.navigate(stopDetailRoute(stopId, stopName))
                     },
                     onOpenRoute = { routeId ->
                         navController.navigate(routeDetailRoute(routeId))
@@ -219,6 +249,11 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
         }
     }
 }
+
+private fun stopDetailRoute(
+    stopId: String,
+    stopName: String,
+): String = "stop/${stopId.encode()}?name=${stopName.encode()}"
 
 private fun departuresRoute(
     stopId: String,

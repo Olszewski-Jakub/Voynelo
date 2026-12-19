@@ -48,6 +48,31 @@ data class NearbyNextDeparture(
     val provenance: String? = null,
 )
 
+data class StopDetailResponse(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val stopCode: String?,
+    val description: String?,
+    val lat: Double?,
+    val lon: Double?,
+    val locationType: Int,
+    val parentStation: String?,
+    val providerId: String,
+    val feedId: String,
+    val timeZone: String,
+    /** Published routes that call at this stop. Empty when none are published. */
+    val routes: List<StopRouteHit> = emptyList(),
+    val routesTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+data class StopRouteHit(
+    val id: String,
+    val shortName: String?,
+    val longName: String?,
+    val routeType: Int,
+)
+
 data class SearchResponse(
     val query: String,
     val stops: List<SearchStopHit>,

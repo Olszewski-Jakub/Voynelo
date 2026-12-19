@@ -4,6 +4,7 @@ import com.sethlen.voynelo.domain.CanonicalId // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.NearbyStopsResponse // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.ScheduleQueryService // pragma: allowlist secret
 import com.sethlen.voynelo.ingestion.StopDeparturesResponse // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.StopDetailResponse // pragma: allowlist secret
 import com.sethlen.voynelo.realtime.DeparturesMergeService // pragma: allowlist secret
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -39,6 +40,23 @@ class StopsController(
         @RequestParam(defaultValue = "50") limit: Int,
     ): NearbyStopsResponse =
         nearbyDeparturesEnricher.enrich(scheduleQueryService.nearbyStops(lat, lon, radiusM, limit))
+
+    @GetMapping("/stops/{providerId}/{feedId}/{externalId}")
+    @Operation(
+        summary = "Published stop detail",
+        description =
+            "Canonical stop id is providerId/feedId/externalId. Returns published stop fields " +
+                "and routes that call at the stop. Missing coordinates stay null. Platform is omitted " +
+                "when the snapshot does not publish platform_code.",
+    )
+    fun stop(
+        @PathVariable providerId: String,
+        @PathVariable feedId: String,
+        @PathVariable externalId: String,
+    ): StopDetailResponse {
+        val id = CanonicalId.of(providerId, feedId, externalId).value
+        return scheduleQueryService.stopById(id)
+    }
 
     @GetMapping("/stops/{providerId}/{feedId}/{externalId}/departures")
     @Operation(

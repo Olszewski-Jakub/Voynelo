@@ -14,7 +14,7 @@ struct SearchScreen: View {
             }
             .navigationTitle("Search")
             .navigationDestination(for: SearchStopHit.self) { stop in
-                StopDeparturesScreen(stopId: stop.id, stopName: stop.name)
+                StopDetailScreen(stopId: stop.id, stopName: stop.name)
             }
             .navigationDestination(for: SearchRouteHit.self) { route in
                 RouteDetailScreen(routeId: route.id, titleHint: route.shortName ?? route.longName)

@@ -50,7 +50,7 @@ struct NearbyStopsScreen: View {
             }
             .navigationTitle("Nearby")
             .navigationDestination(for: NearbyStop.self) { stop in
-                StopDeparturesScreen(stopId: stop.id, stopName: stop.name)
+                StopDetailScreen(stopId: stop.id, stopName: stop.name)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

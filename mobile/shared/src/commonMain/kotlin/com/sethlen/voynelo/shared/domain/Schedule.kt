@@ -56,6 +56,32 @@ fun nearbyNextDepartureLabel(stop: NearbyStop): String {
 }
 
 @Serializable
+data class StopDetail(
+    val id: String,
+    val externalId: String,
+    val name: String,
+    val stopCode: String? = null,
+    val description: String? = null,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val locationType: Int = 0,
+    val parentStation: String? = null,
+    val providerId: String,
+    val feedId: String,
+    val timeZone: String,
+    val routes: List<StopRouteHit> = emptyList(),
+    val routesTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+@Serializable
+data class StopRouteHit(
+    val id: String,
+    val shortName: String? = null,
+    val longName: String? = null,
+    val routeType: Int,
+)
+
+@Serializable
 data class SearchResponse(
     val query: String,
     val stops: List<SearchStopHit> = emptyList(),

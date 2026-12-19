@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — live vehicle route filter <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — stop details <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Stop details:** `GET /v1/stops/{providerId}/{feedId}/{externalId}` returns published stop fields and bounded routes that call at the stop. Missing stops stay 404. Missing coordinates stay null. Platform stays omitted because `platform_code` is not imported; `stop_code` is shown only as a stop code when present. Android and iOS open stop details from nearby, search, favourites, and trip stop times, then offer the departure board and route detail. Serving-route lists are bounded at 40.
 - **Live vehicle route filter:** Android and iOS live vehicle lists can filter GPS rows by published route id. Vehicles without a route id stay hidden while a route is selected. Missing GPS still means no row.
 - **Nearby next departure:** `GET /v1/stops/nearby` now includes agency `timeZone` and the next remaining departure for the current service date when one exists. The board skips departures already past, keeps GTFS times beyond 24:00, and leaves `nextDeparture` null when none remain. Android and iOS nearby rows show route, headsign, countdown, exact time, and freshness. Schedule-only rows stay labelled `SCHEDULED`.
 - **Nearby viewport vehicles and route filter:** Android and iOS nearby maps fetch `GET /v1/vehicles?bbox=` around the query origin. Markers require fresh `LIVE_OPERATOR` GPS inside the nearby radius. Aurora demo vehicles stay withheld on operator stops when that operator feed is not loaded. Both maps can filter visible markers by published route id. Stale or missing GPS still means no marker.
@@ -185,6 +186,14 @@ Updated: 19 December 2026 (Europe/Dublin) — live vehicle route filter <!-- pra
 | `gitleaks detect --no-git` | PASS — no leaks |
 | iOS `xcodebuild` (vehicle route filter) | NOT RUN on Linux — deferred to macOS CI |
 | Android emulator UI (vehicle route filter) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
+| `GtfsScheduleIT` stop detail | PASS — 7 tests / 0 failures; College Green returns published fields and serving routes; missing stop 404 |
+| `:shared:testDebugUnitTest` `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (stop detail) | PASS — shared 52 / Android 44, 0 failures |
+| Compose stop detail | PASS — College Green returns B1 and T1, `stopCode` null, no platform field; missing stop 404; departures path still 200 |
+| `scripts/check-ios-pbxproj.sh` (stop detail) | PASS — 31 Swift sources |
+| `gitleaks detect --no-git` | PASS — no leaks |
+| iOS `xcodebuild` (stop detail) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (stop detail) | NOT RUN — no system image / emulator binary on this agent |
 | Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 
 ## Human blockers

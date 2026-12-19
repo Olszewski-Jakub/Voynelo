@@ -270,6 +270,13 @@ private class FakeSchedule(
     ): Result<com.sethlen.voynelo.shared.domain.TripDetail> = // pragma: allowlist secret
         Result.failure(UnsupportedOperationException())
 
+    override suspend fun stopDetail(
+        providerId: String,
+        feedId: String,
+        externalId: String,
+    ): Result<com.sethlen.voynelo.shared.domain.StopDetail> = // pragma: allowlist secret
+        Result.failure(UnsupportedOperationException())
+
     override suspend fun stopDepartures(query: DeparturesQuery): Result<ScheduleFetch<StopDeparturesResponse>> =
         Result.failure(UnsupportedOperationException())
 }

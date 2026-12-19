@@ -140,8 +140,13 @@ struct RouteDetailScreen: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(Array((direction.stops ?? []).enumerated()), id: \.offset) { _, stop in
-                        Text("\(stop.stopSequence). \(stop.name)")
-                            .font(.body)
+                        NavigationLink {
+                            StopDetailScreen(stopId: stop.id, stopName: stop.name)
+                        } label: {
+                            Text("\(stop.stopSequence). \(stop.name)")
+                                .font(.body)
+                        }
+                        .accessibilityLabel("Stop \(stop.name)")
                     }
                 }
             }

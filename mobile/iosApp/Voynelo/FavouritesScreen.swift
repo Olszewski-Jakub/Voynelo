@@ -46,7 +46,7 @@ struct FavouritesScreen: View {
     private func stopRow(stop: DeviceFavouritesStore.FavouriteStop, index: Int) -> some View {
         HStack(spacing: 8) {
             NavigationLink {
-                StopDeparturesScreen(stopId: stop.id, stopName: stop.name)
+                StopDetailScreen(stopId: stop.id, stopName: stop.name)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stop.name).font(.headline)
@@ -57,7 +57,7 @@ struct FavouritesScreen: View {
                 }
             }
             .accessibilityLabel("Favourite stop \(stop.name)")
-            .accessibilityHint("Opens departures. Swipe actions include Remove.")
+            .accessibilityHint("Opens stop details. Swipe actions include Remove.")
 
             reorderControls(
                 canMoveUp: index > 0,

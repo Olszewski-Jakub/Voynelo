@@ -1,5 +1,6 @@
 package com.sethlen.voynelo.ui.route // pragma: allowlist secret
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +38,7 @@ fun RouteDetailScreen(
     routeId: String,
     onBack: () -> Unit,
     onOpenTrip: (tripId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RouteDetailViewModel = koinViewModel(parameters = { parametersOf(routeId) }),
 ) {
@@ -107,7 +109,7 @@ fun RouteDetailScreen(
                     Text("Route type: ${route.routeType}", modifier = Modifier.padding(top = 12.dp))
                     Text("Agency: ${route.agencyId ?: "—"}")
                     Text("Snapshot: ${route.snapshotId}")
-                    RoutePatterns(route, onOpenTrip)
+                    RoutePatterns(route, onOpenTrip, onOpenStop)
                     Text(
                         "Schedule snapshot only — no invented live vehicle tracking.",
                         style = MaterialTheme.typography.bodySmall,
@@ -124,6 +126,7 @@ fun RouteDetailScreen(
 private fun RoutePatterns(
     route: RouteDetail,
     onOpenTrip: (tripId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String) -> Unit,
 ) {
     if (route.directions.isEmpty()) {
         Text(
@@ -142,7 +145,7 @@ private fun RoutePatterns(
     }
     val mapConfig = MapStyleConfig.fromBuildConfig()
     route.directions.forEach { direction ->
-        RouteDirectionBlock(direction, mapConfig?.mapsApiKeyPresent == true, onOpenTrip)
+        RouteDirectionBlock(direction, mapConfig?.mapsApiKeyPresent == true, onOpenTrip, onOpenStop)
     }
 }
 
@@ -151,6 +154,7 @@ private fun RouteDirectionBlock(
     direction: RouteDirection,
     mapsReady: Boolean,
     onOpenTrip: (tripId: String) -> Unit,
+    onOpenStop: (stopId: String, stopName: String) -> Unit,
 ) {
     val title = direction.headsign ?: "Direction ${direction.directionId ?: "—"}"
     Text(
@@ -199,7 +203,11 @@ private fun RouteDirectionBlock(
         Text(
             "${stop.stopSequence}. ${stop.name}",
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 6.dp),
+            modifier =
+                Modifier
+                    .padding(top = 6.dp)
+                    .clickable(onClickLabel = "open stop details") { onOpenStop(stop.id, stop.name) }
+                    .semantics { contentDescription = "Stop ${stop.name}" },
         )
     }
 }

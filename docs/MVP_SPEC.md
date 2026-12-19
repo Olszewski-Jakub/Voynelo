@@ -20,6 +20,7 @@ Endpoints (versioned and documented via OpenAPI):
 - GET /v1/coverage
 - GET /v1/capabilities?region=ie
 - GET /v1/stops/nearby?lat=...&lon=...&radiusM=...
+- GET /v1/stops/{id}
 - GET /v1/stops/{id}/departures
 - GET /v1/routes/{id}
 - GET /v1/trips/{id}

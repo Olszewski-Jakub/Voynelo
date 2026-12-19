@@ -131,6 +131,29 @@ class GtfsScheduleIT {
     }
 
     @Test
+    fun `stop detail returns published fields and serving routes`() {
+        mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:college-green") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.name") { value("Aurora College Green") }
+                jsonPath("$.timeZone") { value("Europe/Dublin") }
+                jsonPath("$.lat") { value(53.34440) }
+                jsonPath("$.lon") { value(-6.25970) }
+                jsonPath("$.routes.length()") { value(greaterThan(0)) }
+                jsonPath("$.routes[0].id") { value(org.hamcrest.Matchers.containsString("aurora:")) }
+            }
+
+        mockMvc
+            .get("/v1/stops/xx-aurora.transit/schedules/aurora:missing-stop") {
+                accept = MediaType.APPLICATION_JSON
+            }.andExpect {
+                status { isNotFound() }
+            }
+    }
+
+    @Test
     fun `trip detail returns published stop times including overnight hours`() {
         mockMvc
             .get("/v1/trips/xx-aurora.transit/schedules/aurora:bus1:owl:out") {

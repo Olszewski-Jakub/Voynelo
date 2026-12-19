@@ -110,7 +110,7 @@ fun SearchScreen(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            .clickable(onClickLabel = "open departures") { onOpenStop(stop.id, stop.name) }
+                                            .clickable(onClickLabel = "open stop details") { onOpenStop(stop.id, stop.name) }
                                             .semantics { contentDescription = "Stop ${stop.name}" },
                                 ) {
                                     Text(stop.name, style = MaterialTheme.typography.titleSmall)

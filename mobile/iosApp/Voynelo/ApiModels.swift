@@ -25,6 +25,30 @@ struct NearbyStop: Decodable, Identifiable, Sendable, Hashable {
     let nextDeparture: NearbyNextDeparture?
 }
 
+struct StopDetailResponse: Decodable, Sendable {
+    let id: String
+    let externalId: String
+    let name: String
+    let stopCode: String?
+    let description: String?
+    let lat: Double?
+    let lon: Double?
+    let locationType: Int
+    let parentStation: String?
+    let providerId: String
+    let feedId: String
+    let timeZone: String
+    let routes: [StopRouteHit]
+    let routesTruncated: Bool?
+}
+
+struct StopRouteHit: Decodable, Identifiable, Sendable {
+    let id: String
+    let shortName: String?
+    let longName: String?
+    let routeType: Int
+}
+
 struct NearbyNextDeparture: Decodable, Sendable, Hashable {
     let tripId: String
     let routeId: String

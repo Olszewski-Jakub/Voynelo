@@ -9,6 +9,7 @@ import com.sethlen.voynelo.shared.domain.AppError // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.DeparturesQuery // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetNearbyStopsUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetRouteDetailUseCase // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.GetStopDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetTripDetailUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.GetStopDeparturesUseCase // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.NearbyQuery // pragma: allowlist secret
@@ -150,6 +151,35 @@ class ScheduleRepositoryTest {
             assertEquals("25:15:00", trip.stopTimes.last().departureTime)
             assertEquals(2, trip.shape.size)
             assertEquals("SCHEDULED", trip.freshness)
+        }
+
+    @Test
+    fun `stop detail maps published fields and serving routes`() =
+        runTest {
+            val stop =
+                GetStopDetailUseCase(repository(HttpStatusCode.OK, STOP_JSON))(
+                    "xx-aurora",
+                    "transit",
+                    "aurora:college-green",
+                ).getOrThrow()
+            assertEquals("Aurora College Green", stop.name)
+            assertEquals("Europe/Dublin", stop.timeZone)
+            assertEquals(53.34440, stop.lat)
+            assertEquals("B1", stop.routes.first().shortName)
+            assertEquals(false, stop.routesTruncated) // pragma: allowlist secret
+        }
+
+    @Test
+    fun `stop detail maps 404 to NotFound`() =
+        runTest {
+            val result =
+                GetStopDetailUseCase(repository(HttpStatusCode.NotFound, "missing"))(
+                    "xx-aurora",
+                    "transit",
+                    "missing",
+                )
+            val error = (result.exceptionOrNull() as RepositoryException).error
+            assertIs<AppError.NotFound>(error)
         }
 
     @Test
@@ -404,6 +434,32 @@ class ScheduleRepositoryTest {
                     { "lat": 53.34440, "lon": -6.25970, "sequence": 1 },
                     { "lat": 53.34750, "lon": -6.25000, "sequence": 5 }
                   ]
+                }
+              ]
+            }
+            """.trimIndent()
+
+        private val STOP_JSON =
+            """
+            {
+              "id": "xx-aurora/transit/aurora:college-green",
+              "externalId": "aurora:college-green",
+              "name": "Aurora College Green",
+              "stopCode": null,
+              "description": null,
+              "lat": 53.34440,
+              "lon": -6.25970,
+              "locationType": 0,
+              "parentStation": null,
+              "providerId": "xx-aurora",
+              "feedId": "transit",
+              "timeZone": "Europe/Dublin",
+              "routes": [
+                {
+                  "id": "xx-aurora/transit/aurora:bus1",
+                  "shortName": "B1",
+                  "longName": "Harbour Loop",
+                  "routeType": 3
                 }
               ]
             }

@@ -7,6 +7,7 @@ import com.sethlen.voynelo.ui.journey.JourneyPlannerViewModel // pragma: allowli
 import com.sethlen.voynelo.ui.nearby.NearbyViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.route.RouteDetailViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.trip.TripDetailViewModel // pragma: allowlist secret
+import com.sethlen.voynelo.ui.stop.StopDetailViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.settings.SettingsViewModel // pragma: allowlist secret
 import com.sethlen.voynelo.ui.vehicles.VehiclesViewModel // pragma: allowlist secret
@@ -31,6 +32,12 @@ val androidModule =
                 favouritesRepository = get(),
                 stopIdRaw = params.get(),
                 stopNameHint = params.getOrNull(),
+            )
+        }
+        viewModel { params ->
+            StopDetailViewModel(
+                getStopDetail = get(),
+                stopIdRaw = params.get(),
             )
         }
         viewModel { params ->

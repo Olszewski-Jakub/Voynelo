@@ -69,6 +69,20 @@ actor VoyneloApiClient { // pragma: allowlist secret
         return try await get(components.url!)
     }
 
+    func stopDetail(stopId: String) async throws -> StopDetailResponse {
+        guard let parts = CanonicalTransitId.parts(of: stopId) else {
+            throw ApiClientError.invalidCanonicalId(stopId)
+        }
+        let path = [
+            "v1",
+            "stops",
+            encodePathSegment(parts.providerId),
+            encodePathSegment(parts.feedId),
+            encodePathSegment(parts.externalId),
+        ].joined(separator: "/")
+        return try await get(apiURL(path))
+    }
+
     func routeDetail(routeId: String) async throws -> RouteDetailResponse {
         guard let parts = CanonicalTransitId.parts(of: routeId) else {
             throw ApiClientError.invalidCanonicalId(routeId)
