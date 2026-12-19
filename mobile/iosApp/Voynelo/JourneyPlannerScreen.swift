@@ -363,11 +363,23 @@ struct JourneyPlannerScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if let planned = isoWindow(start: itinerary.startTime, end: itinerary.endTime) {
+                                Text(L10n.format("plan_planned_iso", planned.0, planned.1))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if !itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }),
                                let estimatedEnd = itinerary.estimatedEndTime,
                                let estimatedClock = formatClock(estimatedEnd),
                                let estimatedDuration = itinerary.estimatedDurationSeconds {
                                 Text(L10n.format("plan_estimated_arrival", estimatedClock, formatDuration(estimatedDuration)))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if !itinerary.legs.contains(where: { $0.freshness == "CANCELLED" }),
+                               let estimatedEnd = itinerary.estimatedEndTime?.trimmingCharacters(in: .whitespacesAndNewlines),
+                               !estimatedEnd.isEmpty {
+                                Text(L10n.format("plan_estimated_arrival_iso", estimatedEnd))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -392,6 +404,11 @@ struct JourneyPlannerScreen: View {
                                     Text(legDetail(leg))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                    if let planned = isoWindow(start: leg.startTime, end: leg.endTime) {
+                                        Text(L10n.format("plan_planned_iso", planned.0, planned.1))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if leg.freshness == "CANCELLED" {
                                         Text(L10n.format("plan_leg_cancelled", legDetail(leg)))
                                             .font(.caption)
@@ -399,6 +416,12 @@ struct JourneyPlannerScreen: View {
                                     } else if let estimated = estimatedWindow(leg), let delay = leg.delaySeconds, delay > 0 {
                                         Text(L10n.format("plan_leg_delayed", estimated, (delay + 59) / 60))
                                             .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if leg.freshness != "CANCELLED",
+                                       let estimated = isoWindow(start: leg.estimatedStartTime, end: leg.estimatedEndTime) {
+                                        Text(L10n.format("plan_estimated_iso", estimated.0, estimated.1))
+                                            .font(.caption2)
                                             .foregroundStyle(.secondary)
                                     }
                                     if let source = leg.sourceTimestamp, !source.isEmpty {
@@ -491,6 +514,13 @@ struct JourneyPlannerScreen: View {
 
     private func estimatedWindow(_ leg: JourneyLeg) -> String? {
         clockWindow(start: leg.estimatedStartTime, end: leg.estimatedEndTime)
+    }
+
+    private func isoWindow(start: String?, end: String?) -> (String, String)? {
+        let startIso = start?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let endIso = end?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !startIso.isEmpty, !endIso.isEmpty else { return nil }
+        return (startIso, endIso)
     }
 
     @ViewBuilder

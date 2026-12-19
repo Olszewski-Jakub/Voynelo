@@ -460,6 +460,16 @@ private fun ItineraryCard(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        val plannedStart = itinerary.startTime?.trim().orEmpty()
+        val plannedEnd = itinerary.endTime?.trim().orEmpty()
+        if (plannedStart.isNotEmpty() && plannedEnd.isNotEmpty()) {
+            Text(
+                stringResource(R.string.plan_planned_iso, plannedStart, plannedEnd),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
         val estimatedArrival = formatClock(itinerary.estimatedEndTime)
         val estimatedDuration = itinerary.estimatedDurationSeconds
         val cancelled = itinerary.legs.any { it.freshness == "CANCELLED" }
@@ -467,6 +477,15 @@ private fun ItineraryCard(
             Text(
                 stringResource(R.string.plan_estimated_arrival, estimatedArrival, formatDuration(estimatedDuration)),
                 style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        val estimatedEndIso = itinerary.estimatedEndTime?.trim().orEmpty()
+        if (!cancelled && estimatedEndIso.isNotEmpty()) {
+            Text(
+                stringResource(R.string.plan_estimated_arrival_iso, estimatedEndIso),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
@@ -536,6 +555,15 @@ private fun ItineraryCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 4.dp),
             )
+            val legPlannedStart = leg.startTime?.trim().orEmpty()
+            val legPlannedEnd = leg.endTime?.trim().orEmpty()
+            if (legPlannedStart.isNotEmpty() && legPlannedEnd.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.plan_planned_iso, legPlannedStart, legPlannedEnd),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (leg.freshness == "CANCELLED") {
                 Text(
                     stringResource(R.string.plan_leg_cancelled, times.trim().ifBlank { leg.startTime ?: "" }),
@@ -552,6 +580,15 @@ private fun ItineraryCard(
                     Text(
                         stringResource(R.string.plan_leg_delayed, estimated, delayMinutes),
                         style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                val estimatedStartIso = leg.estimatedStartTime?.trim().orEmpty()
+                val estimatedEndIso = leg.estimatedEndTime?.trim().orEmpty()
+                if (estimatedStartIso.isNotEmpty() && estimatedEndIso.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.plan_estimated_iso, estimatedStartIso, estimatedEndIso),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

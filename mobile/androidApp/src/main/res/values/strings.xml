@@ -524,6 +524,9 @@
     <string name="duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="duration_seconds">%1$d s</string>
     <string name="plan_window">%1$s – %2$s Europe/Dublin</string>
+    <string name="plan_planned_iso">Planned %1$s – %2$s</string>
+    <string name="plan_estimated_iso">Estimated %1$s – %2$s</string>
+    <string name="plan_estimated_arrival_iso">Estimated arrival %1$s</string>
     <string name="plan_estimated_arrival">Estimated arrival %1$s · %2$s</string>
     <string name="plan_estimated_misses_arrive_by">Estimated arrival is after the requested arrive-by time.</string>
     <string name="plan_feed_freshness">%1$s Freshness %2$s.</string>
