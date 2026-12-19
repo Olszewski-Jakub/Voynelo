@@ -44,6 +44,7 @@ import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
+import com.sethlen.voynelo.ui.components.RouteBadge // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.JourneyItinerary // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.itineraryClockTimeZone // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.cachedScheduleTimestampLabel // pragma: allowlist secret
@@ -579,6 +580,13 @@ private fun ItineraryCard(
             )
         }
         itinerary.legs.forEach { leg ->
+            leg.routeShortName?.trim()?.takeIf { it.isNotEmpty() }?.let { shortName ->
+                RouteBadge(
+                    label = shortName,
+                    color = leg.color,
+                    textColor = leg.textColor,
+                )
+            }
             val route = leg.routeShortName?.let { " $it" }.orEmpty()
             val legZone = plannerDisplayTimeZone(leg.timeZone)
             val times =

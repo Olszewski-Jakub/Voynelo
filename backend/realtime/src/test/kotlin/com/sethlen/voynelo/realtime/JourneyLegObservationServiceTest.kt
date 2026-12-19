@@ -54,6 +54,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.headsign).isEqualTo("Harbour")
         assertThat(observation?.provenance).isEqualTo("gtfs-rt-trip-update")
         assertThat(observation?.timeZone).isEqualTo("Europe/Dublin")
+        assertThat(observation?.color).isEqualTo("1F6FEB")
+        assertThat(observation?.textColor).isEqualTo("FFFFFF")
     }
 
     @Test
@@ -158,6 +160,8 @@ class JourneyLegObservationServiceTest {
         provenance = provenance,
         sourceTimestamp = sourceTimestamp,
         receivedAt = receivedAt,
+        color = "1F6FEB",
+        textColor = "FFFFFF",
         stopTimes = stops,
         shape = emptyList(),
     )

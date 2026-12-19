@@ -43,6 +43,7 @@ class JourneyController(
                 "Boarding and alighting platforms come from the matched published stop times. Missing platform stays null. " +
                 "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "A matched published trip also carries its agency timezone. Missing values stay null. " +
+                "A matched published trip also carries the published route colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Cancelled trips stay visible and are marked CANCELLED. Missing updates stay schedule-only.",
     )
     fun plan(
@@ -142,6 +143,8 @@ class JourneyController(
             headsign = observation?.headsign,
             provenance = observation?.provenance,
             timeZone = observation?.timeZone,
+            color = observation?.color,
+            textColor = observation?.textColor,
         )
     }
 }
@@ -212,6 +215,8 @@ data class JourneyLegHttp(
     val headsign: String? = null,
     val provenance: String? = null,
     val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
 )
 
 data class JourneyGeometryPointHttp(

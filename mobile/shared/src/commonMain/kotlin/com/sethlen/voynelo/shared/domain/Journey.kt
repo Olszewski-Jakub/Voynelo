@@ -67,6 +67,8 @@ data class JourneyLeg(
     val headsign: String? = null,
     val provenance: String? = null,
     val timeZone: String? = null,
+    val color: String? = null,
+    val textColor: String? = null,
 )
 
 /** Published planner timezone. Blank or missing stays absent. */

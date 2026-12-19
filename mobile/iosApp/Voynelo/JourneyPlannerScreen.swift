@@ -438,6 +438,9 @@ struct JourneyPlannerScreen: View {
                             }
                             ForEach(itinerary.legs) { leg in
                                 VStack(alignment: .leading, spacing: 4) {
+                                    if let shortName = leg.routeShortName?.trimmingCharacters(in: .whitespacesAndNewlines), !shortName.isEmpty {
+                                        RouteBadge(label: shortName, color: leg.color, textColor: leg.textColor)
+                                    }
                                     Text(legTitle(leg))
                                         .font(.headline)
                                     Text("\(leg.fromName ?? L10n.t("plan_leg_origin")) → \(leg.toName ?? L10n.t("plan_leg_destination"))")
