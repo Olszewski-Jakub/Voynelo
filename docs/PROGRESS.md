@@ -70,7 +70,8 @@ Updated: 19 December 2026 (Europe/Dublin) — Ireland GTFS packs exceed old 64 M
 | Android Google Maps unit/assemble | PASS (`:androidApp:testDebugUnitTest` + `assembleDebug`) |
 | TFI GTFS_All.zip open probe | PASS — streamed under new bounds (`IrelandGtfsPackProbeTest`, 3.7s) |
 | TFI GTFS_Realtime.zip PostGIS import | PASS — `IrelandGtfsImportIT` published ie.nta/schedules in 8m27s; default CI skips without `VOYNELO_PROBE_GTFS_ZIP` | <!-- pragma: allowlist secret -->
-| PR #4 CI @ a2850eb | **PASS** backend + mobile + security + **ios** simulator and unsigned device xcodebuild |
+| Ireland nearby/search after import | PASS — nearby at Busáras returned `ie.nta` stops; search hit `ie.nta`; default API nearby still `xx-aurora.transit` only |
+| PR #4 CI @ e5e79be | **PASS** backend + mobile + security + **ios** |
 
 ## Human blockers
 

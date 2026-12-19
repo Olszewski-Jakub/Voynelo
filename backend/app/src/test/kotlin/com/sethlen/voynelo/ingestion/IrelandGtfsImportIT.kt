@@ -34,6 +34,9 @@ class IrelandGtfsImportIT { // pragma: allowlist secret
     @Autowired
     lateinit var jdbcTemplate: JdbcTemplate
 
+    @Autowired
+    lateinit var scheduleQueryService: ScheduleQueryService
+
     @Test
     fun `imports measured Ireland GTFS pack into schedule tables`() {
         val raw = System.getenv("VOYNELO_PROBE_GTFS_ZIP")?.trim().orEmpty() // pragma: allowlist secret
@@ -71,6 +74,14 @@ class IrelandGtfsImportIT { // pragma: allowlist secret
                 Long::class.java,
             )
         assertThat(publishedStops ?: 0L).isGreaterThan(1000L)
+
+        val nearby = scheduleQueryService.nearbyStops(53.349913, -6.252387, 250)
+        val irelandStops = nearby.stops.filter { it.providerId == "ie.nta" }
+        assertThat(irelandStops).isNotEmpty()
+        assertThat(irelandStops.map { it.name }).anyMatch { it.contains("Busáras") || it.contains("Busaras") }
+
+        val search = scheduleQueryService.search("Busáras")
+        assertThat(search.stops.map { it.providerId }).contains("ie.nta")
     }
 
     companion object {
