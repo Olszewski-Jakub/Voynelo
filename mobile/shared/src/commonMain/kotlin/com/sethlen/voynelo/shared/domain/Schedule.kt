@@ -512,6 +512,7 @@ data class FavouriteStopBoard(
     val scheduleCacheStale: Boolean = false, // pragma: allowlist secret
     val fetchedAtEpochMs: Long = 0L,
     val timeZone: String? = null,
+    val platformCode: String? = null,
 )
 
 /**
@@ -536,6 +537,7 @@ fun favouriteRouteBoard(
         scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
         fetchedAtEpochMs = fetch.fetchedAtEpochMs,
         timeZone = fetch.data.timeZone,
+        platformCode = remaining.firstOrNull()?.platformCode,
     )
 }
 
@@ -557,5 +559,6 @@ fun favouriteStopBoard(
         scheduleCacheStale = fetch.source == ScheduleDataSource.STALE,
         fetchedAtEpochMs = fetch.fetchedAtEpochMs,
         timeZone = fetch.data.timeZone,
+        platformCode = remaining.firstOrNull()?.platformCode ?: fetch.data.platformCode,
     )
 }

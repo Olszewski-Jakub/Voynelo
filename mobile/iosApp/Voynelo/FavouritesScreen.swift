@@ -8,6 +8,7 @@ private struct FavouriteStopBoard {
     var scheduleCacheStale: Bool = false // pragma: allowlist secret
     var fetchedAtEpochMs: Int64 = 0
     var timeZone: String?
+    var platformCode: String? = nil
 }
 
 struct FavouritesScreen: View {
@@ -99,7 +100,8 @@ struct FavouritesScreen: View {
                 fromCache: fetch.source == .cache,
                 scheduleCacheStale: fetch.source == .stale,
                 fetchedAtEpochMs: fetch.fetchedAtEpochMs,
-                timeZone: remaining.timeZone
+                timeZone: remaining.timeZone,
+                platformCode: remaining.departures.first?.platformCode ?? remaining.platformCode
             )
         } catch {
             return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
@@ -132,7 +134,8 @@ struct FavouritesScreen: View {
                 fromCache: fetch.source == .cache,
                 scheduleCacheStale: fetch.source == .stale,
                 fetchedAtEpochMs: fetch.fetchedAtEpochMs,
-                timeZone: fetch.data.timeZone
+                timeZone: fetch.data.timeZone,
+                platformCode: remaining.first?.platformCode
             )
         } catch {
             return FavouriteStopBoard(loading: false, unavailable: true) // pragma: allowlist secret
@@ -303,6 +306,11 @@ struct FavouritesScreen: View {
                 ?? next.routeId
             Text(L10n.format("favourite_next_departure", headsign, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
+            if let platform = publishedPlatformLabel(board?.platformCode) {
+                Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if board?.fromCache == true || board?.scheduleCacheStale == true {
                 Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
                     .font(.caption2)
@@ -312,6 +320,11 @@ struct FavouritesScreen: View {
             Text(L10n.t("nearby_no_remaining"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if let platform = publishedPlatformLabel(board?.platformCode) {
+                Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if board?.fromCache == true || board?.scheduleCacheStale == true {
                 Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
                     .font(.caption2)
@@ -337,6 +350,11 @@ struct FavouritesScreen: View {
                 ?? next.routeId
             Text(L10n.format("favourite_next_departure", route, departureBoardTimeLabel(next), next.freshness))
                 .font(.caption)
+            if let platform = publishedPlatformLabel(board?.platformCode) {
+                Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if board?.fromCache == true || board?.scheduleCacheStale == true {
                 Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
                     .font(.caption2)
@@ -346,6 +364,11 @@ struct FavouritesScreen: View {
             Text(L10n.t("nearby_no_remaining"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if let platform = publishedPlatformLabel(board?.platformCode) {
+                Text(platform)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if board?.fromCache == true || board?.scheduleCacheStale == true {
                 Text(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))
                     .font(.caption2)
