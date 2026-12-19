@@ -46,7 +46,7 @@ class JourneyController(
                 "A matched published trip also carries its headsign and data-origin token. Missing values stay null. " +
                 "A matched published trip also carries its published GTFS trip short name. Missing name stays null. " +
                 "A matched published trip also carries its published direction when the trip has one. " +
-                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. Boarding and alighting stop headsigns come from the matched published stop times. Blank or missing stays null. The API does not invent a stop headsign from the trip headsign. Boarding and alighting arrival and departure clocks come from the matched published stop times. Blank or missing stays null. The API does not invent an arrival from the departure. GTFS hours beyond 24:00 stay on the service date. Boarding and alighting planned arrival and departure instants come from the matched published stop times as ISO timestamps. A missing instant stays null. The API does not copy the routing-engine leg time into these fields. A matched published trip also returns the published stops strictly between the boarding and alighting stop sequences as intermediateStops. An empty list stays null. The API publishes at most 40 intermediate stops and sets intermediateStopsTruncated when more exist. Walk legs and unmatched stops leave the list absent. The API does not invent intermediate stops from geometry. " +
+                "Boarding and alighting pickup and drop-off types come from the matched published stop times when the value is 0 to 3. Missing or unknown stays null. Boarding and alighting stop headsigns come from the matched published stop times. Blank or missing stays null. The API does not invent a stop headsign from the trip headsign. Boarding and alighting arrival and departure clocks come from the matched published stop times. Blank or missing stays null. The API does not invent an arrival from the departure. GTFS hours beyond 24:00 stay on the service date. Boarding and alighting planned arrival and departure instants come from the matched published stop times as ISO timestamps. A missing instant stays null. The API does not copy the routing-engine leg time into these fields. A matched published trip also returns the published stops strictly between the boarding and alighting stop sequences as intermediateStops. An empty list stays null. The API publishes at most 40 intermediate stops and sets intermediateStopsTruncated when more exist. Walk legs and unmatched stops leave the list absent. The API does not invent intermediate stops from geometry. Each intermediate stop also carries the official delay, freshness, and estimated arrival and departure instants when the trip-update merge has that evidence. Missing estimates stay null. The API does not invent an estimate from the schedule. " +
                 "A matched published trip also carries its published GTFS block_id. Blank or missing stays null. " +
                 "Boarding and alighting timepoints come from the matched published stop times when the value is 0 or 1. Blank, missing, or unknown stays null. " +
                 "A matched published trip also carries wheelchair_accessible and bikes_allowed when the value is 1 or 2. Blank, 0, and unknown stay null. A matched published trip also carries published GTFS calendar_dates exception_type 1 or 2 for the leg service date. A missing exception stays null. A matched published trip also carries published calendar weekdays and start and end dates when the snapshot has a calendar row. A missing calendar row stays null. A matched published trip also carries stored calendar_dates type 1 dates as addedServiceDates and type 2 dates as removedServiceDates. A missing list stays null. The API publishes at most 40 stored exception dates and sets serviceExceptionsTruncated when more exist. Walk legs leave these fields absent. The API does not invent weekdays or exception dates from the weekday calendar. " +
@@ -173,6 +173,10 @@ class JourneyController(
                     translatedStopName = stop.translatedStopName,
                     platformCode = stop.platformCode,
                     stopHeadsign = stop.stopHeadsign,
+                    delaySeconds = stop.delaySeconds,
+                    freshness = stop.freshness,
+                    estimatedArrivalAt = stop.estimatedArrivalAt?.toString(),
+                    estimatedDepartureAt = stop.estimatedDepartureAt?.toString(),
                 )
             },
             intermediateStopsTruncated = observation?.intermediateStopsTruncated,
@@ -359,6 +363,14 @@ data class JourneyIntermediateStopHttp(
     val translatedStopName: String? = null,
     val platformCode: String? = null,
     val stopHeadsign: String? = null,
+    /** Official delay in seconds when a fresh trip update applies. Null otherwise. */
+    val delaySeconds: Int? = null,
+    /** Stop freshness after the trip-update merge. */
+    val freshness: String? = null,
+    /** Estimated arrival ISO instant. Null without official delay evidence. */
+    val estimatedArrivalAt: String? = null,
+    /** Estimated departure ISO instant. Null without official delay evidence. */
+    val estimatedDepartureAt: String? = null,
 )
 
 data class JourneyGeometryPointHttp(

@@ -48,6 +48,10 @@ data class JourneyIntermediateStop(
     val translatedStopName: String? = null,
     val platformCode: String? = null,
     val stopHeadsign: String? = null,
+    val delaySeconds: Int? = null,
+    val freshness: String? = null,
+    val estimatedArrivalAt: String? = null,
+    val estimatedDepartureAt: String? = null,
 )
 
 @Serializable

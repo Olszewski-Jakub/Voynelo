@@ -242,6 +242,14 @@ data class JourneyIntermediateStop(
     val translatedStopName: String? = null,
     val platformCode: String? = null,
     val stopHeadsign: String? = null,
+    /** Official delay in seconds when a fresh trip update applies. Null otherwise. */
+    val delaySeconds: Int? = null,
+    /** Stop freshness after the trip-update merge. */
+    val freshness: String? = null,
+    /** Estimated arrival from published time plus official delay. Null without delay evidence. */
+    val estimatedArrivalAt: Instant? = null,
+    /** Estimated departure from published time plus official delay. Null without delay evidence. */
+    val estimatedDepartureAt: Instant? = null,
 )
 
 /** Irish stop name only when the matched stop publishes one that differs from its published name. */
@@ -301,6 +309,10 @@ private fun publishedIntermediateStops(
                     translatedStopName = publishedIrishStopName(stop),
                     platformCode = stop.platformCode?.trim()?.takeIf { it.isNotEmpty() },
                     stopHeadsign = stop.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
+                    delaySeconds = stop.delaySeconds,
+                    freshness = stop.freshness.trim().takeIf { it.isNotEmpty() },
+                    estimatedArrivalAt = stop.estimatedArrivalAt,
+                    estimatedDepartureAt = stop.estimatedDepartureAt,
                 )
             }
     if (between.isEmpty()) return null to false // pragma: allowlist secret

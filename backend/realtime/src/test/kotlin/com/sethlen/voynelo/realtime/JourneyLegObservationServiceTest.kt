@@ -103,6 +103,8 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.intermediateStops?.single()?.departureTime).isEqualTo("09:06:00")
         assertThat(observation?.intermediateStops?.single()?.translatedStopName).isEqualTo("Geata na Tríonóide Aurora (SYNTHETIC)")
         assertThat(observation?.intermediateStops?.single()?.stopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
+        assertThat(observation?.intermediateStops?.single()?.estimatedDepartureAt).isNull()
+        assertThat(observation?.intermediateStops?.single()?.delaySeconds).isNull()
         assertThat(observation?.intermediateStopsTruncated).isFalse() // pragma: allowlist secret
     }
 
@@ -128,6 +130,15 @@ class JourneyLegObservationServiceTest {
                             1,
                             delay = 180,
                             estimatedDeparture = Instant.parse("2026-12-18T08:09:00Z"),
+                        ),
+                        stop(
+                            "aurora:trinity",
+                            2,
+                            delay = 180,
+                            estimatedArrival = Instant.parse("2026-12-18T08:09:00Z"),
+                            estimatedDeparture = Instant.parse("2026-12-18T08:09:00Z"),
+                            arrivalTime = "08:06:00",
+                            departureTime = "08:06:00",
                         ),
                         stop(
                             "aurora:harbour",
@@ -166,7 +177,11 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.fromPlannedDepartureAt).isNull()
         assertThat(observation?.toPlannedArrivalAt).isNull()
         assertThat(observation?.toPlannedDepartureAt).isNull()
-        assertThat(observation?.intermediateStops).isNull()
+        assertThat(observation?.intermediateStops).hasSize(1)
+        assertThat(observation?.intermediateStops?.single()?.name).isEqualTo("aurora:trinity")
+        assertThat(observation?.intermediateStops?.single()?.delaySeconds).isEqualTo(180)
+        assertThat(observation?.intermediateStops?.single()?.estimatedDepartureAt).isEqualTo(Instant.parse("2026-12-18T08:09:00Z"))
+        assertThat(observation?.intermediateStops?.single()?.estimatedArrivalAt).isEqualTo(Instant.parse("2026-12-18T08:09:00Z"))
         assertThat(observation?.intermediateStopsTruncated).isFalse() // pragma: allowlist secret
         assertThat(observation?.fromPickupType).isNull()
         assertThat(observation?.fromDropOffType).isNull()

@@ -1067,6 +1067,10 @@ struct JourneyIntermediateStop: Decodable, Sendable {
     var translatedStopName: String? = nil
     var platformCode: String? = nil
     var stopHeadsign: String? = nil
+    var delaySeconds: Int? = nil
+    var freshness: String? = nil
+    var estimatedArrivalAt: String? = nil
+    var estimatedDepartureAt: String? = nil
 }
 
 struct JourneyLeg: Decodable, Identifiable, Sendable {

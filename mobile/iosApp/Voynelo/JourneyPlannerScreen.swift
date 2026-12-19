@@ -636,7 +636,7 @@ struct JourneyPlannerScreen: View {
                                             .foregroundStyle(.secondary)
                                     }
                                     ForEach(leg.intermediateStops ?? [], id: \.stopSequence) { stop in
-                                        intermediateStopRow(stop)
+                                        intermediateStopRow(stop, timeZone: leg.timeZone)
                                     }
                                     if leg.intermediateStopsTruncated == true {
                                         Text(L10n.t("plan_intermediate_truncated"))
@@ -796,7 +796,7 @@ struct JourneyPlannerScreen: View {
 
 
     @ViewBuilder
-    private func intermediateStopRow(_ stop: JourneyIntermediateStop) -> some View {
+    private func intermediateStopRow(_ stop: JourneyIntermediateStop, timeZone: String?) -> some View {
         let clock = publishedIntermediateClock(stop)
         if let clock {
             Text(L10n.format("plan_intermediate_stop", stop.name, clock))
@@ -809,6 +809,17 @@ struct JourneyPlannerScreen: View {
         }
         if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
             Text(translated)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let headsign = stop.stopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
+            Text(L10n.format("stop_headsign_value", headsign))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        if let estimated = stop.estimatedDepartureAt ?? stop.estimatedArrivalAt,
+           let clock = formatClock(estimated, timeZone: timeZone) {
+            Text(L10n.format("plan_intermediate_estimated", clock))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

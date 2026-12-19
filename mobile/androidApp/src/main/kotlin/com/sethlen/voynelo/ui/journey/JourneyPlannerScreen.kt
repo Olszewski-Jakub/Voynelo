@@ -898,6 +898,21 @@ private fun ItineraryCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                stop.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() }?.let { headsign ->
+                    Text(
+                        stringResource(R.string.stop_headsign_value, headsign),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                val estimated = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt
+                formatClock(estimated, legZone)?.let { clockEstimate ->
+                    Text(
+                        stringResource(R.string.plan_intermediate_estimated, clockEstimate),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             if (leg.intermediateStopsTruncated == true) {
                 Text(
