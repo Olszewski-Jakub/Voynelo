@@ -56,6 +56,7 @@ Updated: 19 December 2026 (Europe/Dublin) — iOS device framework search paths 
 | `scripts/check-ios-pbxproj.sh` (device search paths) | PASS — 28 Swift sources; iphoneos + iosArm64 paths present |
 | iOS device unsigned xcodebuild | NOT RUN on Linux |
 | PR #45 CI @ d388f7d | **PASS** backend + mobile + security + **ios** simulator and unsigned device xcodebuild (run 50458873176); staged `iosArm64` to `iphoneos` / `iphoneos26.5` |
+| PR #4 CI @ 79ebfa5 | **PASS** backend + mobile + security + **ios** simulator and unsigned device xcodebuild (run 50460715121) |
 | LAN :8080 after loopback bind | PASS — listen `::ffff:127.0.0.1:8080`; LAN `172.30.0.2`/`172.17.0.1`/`172.18.0.1` connection refused; loopback health 200 |
 | NTA HTTPS reachability (no key) | HTTP 401 from `api.nationaltransport.ie` — egress/DNS/TLS OK; auth not claimed | <!-- pragma: allowlist secret -->
 | Compose `api` readiness (this run) | PASS — `curl` readiness UP; PostGIS + schedule + local GTFS-RT |
