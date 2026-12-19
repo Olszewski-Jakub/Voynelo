@@ -168,6 +168,17 @@ fun JourneyPlannerScreen(
             PlanWhenChips(form.planWhen, viewModel::setPlanWhen)
             if (form.planWhen != PlanWhen.LEAVE_NOW) {
                 OutlinedTextField(
+                    value = form.date,
+                    onValueChange = viewModel::setDate,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    label = { Text(stringResource(R.string.plan_date_label)) },
+                    isError = form.dateError != null,
+                    supportingText = {
+                        Text(form.dateError?.let { localizedKnownCopy(it) } ?: stringResource(R.string.plan_date_help))
+                    },
+                    singleLine = true,
+                )
+                OutlinedTextField(
                     value = form.clock,
                     onValueChange = viewModel::setClock,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),

@@ -76,6 +76,7 @@ func localizedKnownCopy(_ raw: String) -> String {
         return L10n.format("plan_stop_coords", localizedKnownCopy(rest))
     }
     if trimmed == "Enter a Europe/Dublin time as HH:mm." { return L10n.t("plan_clock_invalid") }
+    if trimmed == "Enter a date as YYYY-MM-DD." { return L10n.t("plan_date_invalid") }
     if trimmed.hasPrefix("No service-alerts feed is loaded for ") {
         let provider = String(trimmed.dropFirst("No service-alerts feed is loaded for ".count).prefix { $0 != "." })
         return L10n.format("plan_alerts_unloaded_provider", provider)

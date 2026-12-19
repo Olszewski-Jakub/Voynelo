@@ -285,7 +285,10 @@
 "plan_swap" = "Swap";
 "plan_swap_a11y" = "Swaps the origin and destination";
 "plan_clock_label" = "Europe/Dublin time";
-"plan_clock_help" = "Uses today's date in Europe/Dublin.";
+"plan_date_label" = "Europe/Dublin date (YYYY-MM-DD)";
+"plan_date_help" = "Uses the Europe/Dublin calendar date.";
+"plan_date_invalid" = "Enter a date as YYYY-MM-DD.";
+"plan_clock_help" = "Uses the Europe/Dublin date above.";
 "plan_journey" = "Plan journey";
 "plan_journey_a11y" = "Requests itineraries from %@ to %@";
 "plan_failed" = "Plan failed";

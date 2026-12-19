@@ -81,7 +81,9 @@ data class JourneyPlannerForm(
     val fromPin: PlannerEndpoint = DemoPins.CollegeGreen.toEndpoint(),
     val toPin: PlannerEndpoint = DemoPins.Harbour.toEndpoint(),
     val planWhen: PlanWhen = PlanWhen.LEAVE_NOW,
+    val date: String = LocalDate.now(DUBLIN).toString(),
     val clock: String = "09:00",
+    val dateError: String? = null,
     val clockError: String? = null,
 )
 
@@ -209,7 +211,11 @@ class JourneyPlannerViewModel(
     }
 
     fun setPlanWhen(planWhen: PlanWhen) {
-        _form.update { it.copy(planWhen = planWhen, clockError = null) }
+        _form.update { it.copy(planWhen = planWhen, dateError = null, clockError = null) }
+    }
+
+    fun setDate(date: String) {
+        _form.update { it.copy(date = date, dateError = null) }
     }
 
     fun setClock(clock: String) {
@@ -222,7 +228,14 @@ class JourneyPlannerViewModel(
             try {
                 form.toRequest()
             } catch (ex: IllegalArgumentException) {
-                _form.update { it.copy(clockError = ex.message) }
+                val message = ex.message
+                _form.update {
+                    if (message == DATE_ERROR) {
+                        it.copy(dateError = message, clockError = null)
+                    } else {
+                        it.copy(clockError = message, dateError = null)
+                    }
+                }
                 return
             }
         viewModelScope.launch {
@@ -321,13 +334,11 @@ class JourneyPlannerViewModel(
     }
 }
 
-internal fun JourneyPlannerForm.toRequest(
-    today: LocalDate = LocalDate.now(DUBLIN),
-): JourneyPlanRequest {
+internal fun JourneyPlannerForm.toRequest(): JourneyPlanRequest {
     val instant =
         when (planWhen) {
             PlanWhen.LEAVE_NOW -> null
-            PlanWhen.DEPART_AT, PlanWhen.ARRIVE_BY -> dublinInstant(today, clock)
+            PlanWhen.DEPART_AT, PlanWhen.ARRIVE_BY -> dublinInstant(dublinDate(date), clock)
         }
     return JourneyPlanRequest(
         fromLat = fromPin.lat,
@@ -338,6 +349,13 @@ internal fun JourneyPlannerForm.toRequest(
         arriveBy = if (planWhen == PlanWhen.ARRIVE_BY) instant else null,
     )
 }
+
+internal fun dublinDate(raw: String): LocalDate =
+    try {
+        LocalDate.parse(raw.trim())
+    } catch (_: DateTimeParseException) {
+        throw IllegalArgumentException(DATE_ERROR)
+    }
 
 internal fun dublinInstant(
     date: LocalDate,
@@ -380,3 +398,4 @@ internal fun SearchStopHit.toEndpoint(): PlannerEndpoint? {
 
 private val DUBLIN: ZoneId = ZoneId.of("Europe/Dublin")
 private val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+internal const val DATE_ERROR = "Enter a date as YYYY-MM-DD."

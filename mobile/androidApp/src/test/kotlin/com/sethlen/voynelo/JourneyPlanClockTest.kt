@@ -16,8 +16,8 @@ class JourneyPlanClockTest {
     @Test
     fun departAtUsesEuropeDublinWallClock() {
         val request =
-            JourneyPlannerForm(planWhen = PlanWhen.DEPART_AT, clock = "09:00")
-                .toRequest(LocalDate.of(2026, 12, 19))
+            JourneyPlannerForm(planWhen = PlanWhen.DEPART_AT, date = "2026-12-19", clock = "09:00")
+                .toRequest()
         assertEquals("2026-12-19T09:00:00Z", request.departAt)
         assertNull(request.arriveBy)
     }
@@ -25,17 +25,36 @@ class JourneyPlanClockTest {
     @Test
     fun arriveByDoesNotAlsoSendDepartAt() {
         val request =
-            JourneyPlannerForm(planWhen = PlanWhen.ARRIVE_BY, clock = "09:30")
-                .toRequest(LocalDate.of(2026, 12, 19))
+            JourneyPlannerForm(planWhen = PlanWhen.ARRIVE_BY, date = "2026-12-19", clock = "09:30")
+                .toRequest()
         assertNull(request.departAt)
         assertEquals("2026-12-19T09:30:00Z", request.arriveBy)
     }
 
     @Test
     fun leaveNowOmitsBothClocks() {
-        val request = JourneyPlannerForm(planWhen = PlanWhen.LEAVE_NOW).toRequest(LocalDate.of(2026, 12, 19))
+        val request = JourneyPlannerForm(planWhen = PlanWhen.LEAVE_NOW, date = "2026-12-19").toRequest()
         assertNull(request.departAt)
         assertNull(request.arriveBy)
+    }
+
+    @Test
+    fun departAtUsesTheChosenServiceDate() {
+        val request =
+            JourneyPlannerForm(planWhen = PlanWhen.DEPART_AT, date = "2026-12-20", clock = "09:00")
+                .toRequest()
+        assertEquals("2026-12-20T09:00:00Z", request.departAt)
+        assertNull(request.arriveBy)
+    }
+
+    @Test
+    fun invalidDateIsRejected() {
+        val error =
+            runCatching {
+                JourneyPlannerForm(planWhen = PlanWhen.DEPART_AT, date = "19/12/2026", clock = "09:00")
+                    .toRequest()
+            }.exceptionOrNull()
+        assertEquals("Enter a date as YYYY-MM-DD.", error?.message)
     }
 
     @Test

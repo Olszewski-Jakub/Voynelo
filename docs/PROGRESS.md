@@ -1,9 +1,10 @@
 # Progress — Voynelo Ireland MVP <!-- pragma: allowlist secret -->
 
-Updated: 19 December 2026 (Europe/Dublin) — iOS overnight board filter compiles <!-- pragma: allowlist secret -->
+Updated: 19 December 2026 (Europe/Dublin) — Android journey planning can choose a service date <!-- pragma: allowlist secret -->
 
 ## Landed
 
+- **Android planner date:** Depart-at and arrive-by planning on Android now take a Europe/Dublin date as well as `HH:mm`. The previous form always used today's date, while iOS already offered a date picker. A chosen Sunday 2026-12-20 09:00 request is sent as `2026-12-20T09:00:00Z`. The live Aurora plan for that instant returns the walk itinerary only. An invalid date stays on the form and is not sent.
 - **iOS overnight board filter syntax:** `remainingDeparturesBoard` now uses a complete Swift closure, `{ previous -> String in`. macOS CI failed on `ApiModels.swift` with `expected expression` because the overnight filter wrote `{ previous ->` without `in`.
 - **User-facing error details:** Android and iOS error wrappers now replace raw network and parse details with catalog copy. A published API `message` such as `Stop '…' not found` or `lat must be between -90 and 90` stays visible. Framework text such as `No static resource …`, conversion failures, and JSON bodies without a message become the catalog server sentence. iOS schedule, realtime, journey, and coverage callbacks use the same stable tokens.
 - **Shared nearby radius:** Android and iOS nearby searches now use the same 2000 m radius. Shared `NearbyQuery` defaults to that distance. iOS previously searched 800 m, so a pin about 1.1 km west of Aurora College Green returned no stops on iOS while Android returned five published stops. The API default remains 500 m when a caller omits `radiusM`.
@@ -85,6 +86,15 @@ Updated: 19 December 2026 (Europe/Dublin) — iOS overnight board filter compile
 
 | Gate | Result |
 | --- | --- |
+| `JourneyPlanClockTest` (Android planner date) | PASS — chosen date `2026-12-20` sends `departAt` `2026-12-20T09:00:00Z`; `19/12/2026` is rejected |
+| Compose Sunday plan (Android planner date) | PASS — College Green to Harbour at `2026-12-20T09:00:00Z` returns one walk itinerary |
+| `:androidApp:testDebugUnitTest` `:androidApp:assembleDebug` (Android planner date) | PASS — Android 58 tests, 0 failures; debug APK assembled |
+| `scripts/check-string-catalogs.sh` (Android planner date) | PASS — 628 Android keys and 628 iOS keys; identical key sets |
+| `scripts/check-ios-pbxproj.sh` (Android planner date) | PASS — 32 Swift sources |
+| `gitleaks detect --no-git` (Android planner date) | PASS — no leaks |
+| iOS `xcodebuild` (Android planner date) | NOT RUN on Linux — deferred to macOS CI |
+| Android emulator UI (Android planner date) | NOT RUN — no system image / emulator binary on this agent |
+| Live NTA auth | NOT VERIFIED — `NTA_API_KEY` unset in agent shell / Cloud Agent Secrets |
 | iOS overnight closure (iOS compile fix) | Source now reads `{ previous -> String in` in `ApiModels.swift`. Linux cannot compile Swift. macOS CI is the compile check. |
 | `scripts/check-ios-pbxproj.sh` (iOS compile fix) | PASS — 32 Swift sources |
 | iOS `xcodebuild` (iOS compile fix) | NOT RUN on Linux — deferred to macOS CI |
@@ -512,6 +522,6 @@ Updated: 19 December 2026 (Europe/Dublin) — iOS overnight board filter compile
 ## Next
 
 1. Live Ireland validation: put `NTA_API_KEY` in **Cloud Agent Secrets** (App Secrets do not inject into agent shells), then `make nta-dry-run` / one-shot <!-- pragma: allowlist secret -->
-2. Published provider attribution, licence-status tokens, and freshness tokens stay as published. Planner clock validation still shows the shared English validation sentence until that path is catalogued.
+2. Published provider attribution, licence-status tokens, and freshness tokens stay as published. Planner date and clock validation map onto English catalog strings.
 3. Ireland OTP graph remains out of scope until a licensed OSM extract and schedule graph are validated; local plans stay on the Aurora demo graph. Overnight Aurora plans can stay walk-only when OTP filters a slower Night Owl ride.
 4. Hold merge to main / deploy until human approval

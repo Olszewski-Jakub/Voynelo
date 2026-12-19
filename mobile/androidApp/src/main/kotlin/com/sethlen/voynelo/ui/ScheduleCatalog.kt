@@ -112,6 +112,7 @@ fun localizedKnownCopy(raw: String): String {
             stringResource(R.string.plan_stop_coords, localizedKnownCopy(rest))
         }
         trimmed == "Enter a Europe/Dublin time as HH:mm." -> stringResource(R.string.plan_clock_invalid)
+        trimmed == "Enter a date as YYYY-MM-DD." -> stringResource(R.string.plan_date_invalid)
         trimmed.startsWith("No service-alerts feed is loaded for ") -> {
             val provider = trimmed.removePrefix("No service-alerts feed is loaded for ").substringBefore('.')
             stringResource(R.string.plan_alerts_unloaded_provider, provider)

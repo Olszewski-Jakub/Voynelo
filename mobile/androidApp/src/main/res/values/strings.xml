@@ -265,7 +265,10 @@
     <string name="plan_swap">Swap</string>
     <string name="plan_swap_a11y">Swap origin and destination</string>
     <string name="plan_clock_label">Europe/Dublin time (HH:mm)</string>
-    <string name="plan_clock_help">Uses today\'s date in Europe/Dublin.</string>
+    <string name="plan_date_label">Europe/Dublin date (YYYY-MM-DD)</string>
+    <string name="plan_date_help">Uses the Europe/Dublin calendar date.</string>
+    <string name="plan_date_invalid">Enter a date as YYYY-MM-DD.</string>
+    <string name="plan_clock_help">Uses the Europe/Dublin date above.</string>
     <string name="plan_journey">Plan journey</string>
     <string name="plan_journey_a11y">Plan journey from %1$s to %2$s</string>
     <string name="plan_loading">Planning journey…</string>
