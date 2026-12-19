@@ -546,7 +546,7 @@ private struct VehicleRow: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                if let status = vehicle.currentStatus, !status.isEmpty {
+                if let status = publishedVehicleStatusLabel(vehicle.currentStatus) {
                     Text(status)
                         .font(.caption)
                 }
@@ -597,7 +597,7 @@ private struct VehicleRow: View {
             parts.append(L10n.format("agency_lang_value", agencyLang))
         }
         if let routeId = vehicle.routeId { parts.append("route \(routeId)") }
-        if let status = vehicle.currentStatus { parts.append(status) }
+        if let status = publishedVehicleStatusLabel(vehicle.currentStatus) { parts.append(status) }
         parts.append(ObservationFreshness(raw: vehicle.freshness).accessibilityLabel)
         return parts.joined(separator: ", ")
     }

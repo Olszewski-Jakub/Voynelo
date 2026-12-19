@@ -166,6 +166,21 @@ fun publishedAlertEffectLabel(
     }
 }
 
+/** Catalog vehicle stop status. A missing status stays absent. An unrecognized published token stays as published. */
+fun publishedVehicleStatusLabel(
+    raw: String?,
+    copy: ScheduleCopy = ScheduleCopy(),
+): String? {
+    val token = raw?.trim().orEmpty()
+    if (token.isEmpty()) return null
+    return when (token.uppercase()) {
+        "INCOMING_AT" -> copy.statusIncoming
+        "STOPPED_AT" -> copy.statusStopped
+        "IN_TRANSIT_TO" -> copy.statusInTransit
+        else -> token
+    }
+}
+
 /** Catalog freshness label. An unrecognized published token stays as published. */
 fun publishedFreshnessLabel(
     raw: String?,

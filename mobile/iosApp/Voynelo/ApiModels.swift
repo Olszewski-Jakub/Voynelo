@@ -289,6 +289,18 @@ func publishedAlertEffectLabel(_ raw: String?) -> String? {
     }
 }
 
+/** Catalog vehicle stop status. A missing status stays absent. An unrecognized published token stays as published. */
+func publishedVehicleStatusLabel(_ raw: String?) -> String? {
+    let token = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if token.isEmpty { return nil }
+    switch token.uppercased() {
+    case "INCOMING_AT": return L10n.t("status_incoming")
+    case "STOPPED_AT": return L10n.t("status_stopped")
+    case "IN_TRANSIT_TO": return L10n.t("status_in_transit")
+    default: return token
+    }
+}
+
 /** Catalog mode label. A missing mode stays absent. An unrecognized published token stays as published. */
 func publishedModeLabel(_ raw: String?) -> String? {
     let token = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

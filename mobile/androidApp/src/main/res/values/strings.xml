@@ -82,6 +82,9 @@
     <string name="effect_stop_moved">Stop moved</string>
     <string name="effect_none">No effect</string>
     <string name="effect_accessibility">Accessibility issue</string>
+    <string name="status_incoming">Incoming</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_in_transit">In transit</string>
     <string name="section_stops">Stops</string>
     <string name="section_routes">Routes</string>
     <string name="section_destinations">Destinations</string>

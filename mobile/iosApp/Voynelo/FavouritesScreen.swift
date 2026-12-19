@@ -389,6 +389,11 @@ struct FavouritesScreen: View {
             }
             Text(L10n.format("favourite_next_departure", headsign, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel))
                 .font(.caption)
+            if let mode = publishedModeLabel(next.mode) {
+                Text(L10n.format("mode_named", mode))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let planned = publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt) {
                 Text(L10n.format("planned_named", planned))
                     .font(.caption)
@@ -576,6 +581,11 @@ struct FavouritesScreen: View {
             }
             Text(L10n.format("favourite_next_departure", routeLabel, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel))
                 .font(.caption)
+            if let mode = publishedModeLabel(next.mode) {
+                Text(L10n.format("mode_named", mode))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let planned = publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt) {
                 Text(L10n.format("planned_named", planned))
                     .font(.caption)

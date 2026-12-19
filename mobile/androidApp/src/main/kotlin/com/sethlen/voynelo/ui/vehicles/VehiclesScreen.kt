@@ -43,6 +43,7 @@ import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.data.schedule.DemoPins // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.VehiclePosition // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedModeLabel // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedVehicleStatusLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedProvenanceLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedRouteFilterLabel // pragma: allowlist secret
 import com.sethlen.voynelo.shared.domain.publishedTripShortName // pragma: allowlist secret
@@ -440,7 +441,7 @@ private fun VehicleRow(
                 append(stringResource(R.string.timezone_value, it)) }
             vehicle.routeId?.let { append(", ")
                 append(stringResource(R.string.route_id_named, it)) }
-            vehicle.currentStatus?.let { append(", $it") }
+            publishedVehicleStatusLabel(vehicle.currentStatus, scheduleCopy())?.let { append(", $it") }
             append(", ${freshness.catalogLabel()}. ")
             append(stringResource(R.string.vehicle_coords_feed_only))
         }
@@ -525,7 +526,7 @@ private fun VehicleRow(
         val details =
             listOfNotNull(
                 vehicle.bearing?.let { stringResource(R.string.bearing_named, it.toString()) },
-                vehicle.currentStatus,
+                publishedVehicleStatusLabel(vehicle.currentStatus, scheduleCopy()),
                 vehicle.routeId?.let { stringResource(R.string.route_id_named, it) },
             ).joinToString(" · ")
         if (details.isNotEmpty()) {
