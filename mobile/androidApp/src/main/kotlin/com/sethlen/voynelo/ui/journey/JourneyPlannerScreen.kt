@@ -653,10 +653,28 @@ private fun ItineraryCard(
         if (drawableLegs > 0) {
             val mapsReady = MapStyleConfig.fromBuildConfig()?.mapsApiKeyPresent == true
             if (mapsReady) {
+                var selectedStopKey by remember(itinerary) { mutableStateOf<String?>(null) }
+                val selectedStop = journeyStopMarkers(itinerary).firstOrNull { it.key == selectedStopKey }
                 JourneyItineraryMap(
                     itinerary = itinerary,
                     modifier = Modifier.fillMaxWidth().height(220.dp).padding(top = 8.dp),
+                    onStopClick = { selectedStopKey = it },
                 )
+                if (selectedStop != null) {
+                    Text(
+                        selectedStop.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    selectedStop.stopId?.let { stopId ->
+                        TextButton(onClick = { onOpenStop(stopId, selectedStop.name, selectedStop.serviceDate) }) {
+                            Text(stringResource(R.string.map_open_stop))
+                        }
+                    }
+                    TextButton(onClick = { selectedStopKey = null }) {
+                        Text(stringResource(R.string.action_close))
+                    }
+                }
             } else {
                 Text(
                     stringResource(R.string.plan_geometry_key, drawableLegs, geometryPoints),

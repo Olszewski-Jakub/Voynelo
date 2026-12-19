@@ -188,9 +188,9 @@ struct TripDetailScreen: View {
                                     stopSequence: $0.stopSequence
                                 )
                             },
-                            color: trip.color
+                            color: trip.color,
+                            serviceDate: trip.serviceDate
                         )
-                        .frame(height: 220)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         if let distance = publishedShapeDistanceText(shape.last?.shapeDistTraveled) {
                             Text(L10n.format(trip.shapeTruncated == true ? "shape_distance_partial" : "shape_distance", distance))

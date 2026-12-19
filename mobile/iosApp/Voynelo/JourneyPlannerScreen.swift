@@ -982,7 +982,6 @@ struct JourneyPlannerScreen: View {
                 .foregroundStyle(.secondary)
         } else {
             JourneyItineraryMap(itinerary: itinerary)
-                .frame(height: 220)
                 .listRowInsets(EdgeInsets())
             if itinerary.legs.contains(where: { $0.geometryTruncated == true }) {
                 Text(L10n.t("plan_geometry_bounded"))

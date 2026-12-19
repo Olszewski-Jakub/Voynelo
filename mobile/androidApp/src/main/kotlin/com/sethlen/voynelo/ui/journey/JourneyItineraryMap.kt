@@ -23,6 +23,58 @@ import com.sethlen.voynelo.shared.domain.publishedStopCoordinate // pragma: allo
 import com.sethlen.voynelo.ui.route.publishedMapStroke // pragma: allowlist secret
 
 /**
+ * A published planner stop marker. The open id is the canonical schedule stop
+ * id. A blank canonical id stays on the marker and leaves the open action absent.
+ */
+data class JourneyStopMarker(
+    val key: String,
+    val stopId: String?,
+    val name: String,
+    val lat: Double,
+    val lon: Double,
+    val serviceDate: String?,
+)
+
+/**
+ * Builds stop markers only from published schedule coordinates and canonical
+ * stop ids. OTP stop ids are not used as destinations. Missing coordinates are omitted.
+ */
+fun journeyStopMarkers(itinerary: JourneyItinerary): List<JourneyStopMarker> {
+    val markers = mutableListOf<JourneyStopMarker>()
+    val seen = mutableSetOf<String>()
+
+    fun add(stopId: String?, name: String?, fallbackName: String?, lat: Double?, lon: Double?, serviceDate: String?) {
+        val coordinate = publishedStopCoordinate(lat, lon) ?: return
+        val canonical = stopId?.trim()?.takeIf { it.isNotEmpty() }
+        val label = name?.trim()?.takeIf { it.isNotEmpty() } ?: fallbackName?.trim()?.takeIf { it.isNotEmpty() } ?: "Stop"
+        val key = canonical ?: "$label-${coordinate.first}-${coordinate.second}"
+        if (!seen.add(key)) return
+        markers.add(
+            JourneyStopMarker(
+                key = key,
+                stopId = canonical,
+                name = label,
+                lat = coordinate.first,
+                lon = coordinate.second,
+                serviceDate = serviceDate?.trim()?.takeIf { it.isNotEmpty() },
+            ),
+        )
+    }
+
+    itinerary.legs.forEach { leg ->
+        val serviceDate =
+            leg.serviceDate?.trim()?.takeIf { it.isNotEmpty() }
+                ?: itineraryServiceDate(leg.startTime, leg.timeZone)
+        add(leg.fromCanonicalStopId, leg.fromName, leg.fromStopId, leg.fromLat, leg.fromLon, serviceDate)
+        leg.intermediateStops.orEmpty().forEach { stop ->
+            add(stop.id, stop.name, null, stop.lat, stop.lon, serviceDate)
+        }
+        add(leg.toCanonicalStopId, leg.toName, leg.toStopId, leg.toLat, leg.toLon, serviceDate)
+    }
+    return markers
+}
+
+/**
  * Draws only OTP-published leg geometry. Missing geometry is omitted; the map
  * never invents a straight line between the leg endpoints.
  */
@@ -30,6 +82,7 @@ import com.sethlen.voynelo.ui.route.publishedMapStroke // pragma: allowlist secr
 fun JourneyItineraryMap(
     itinerary: JourneyItinerary,
     modifier: Modifier = Modifier,
+    onStopClick: (String) -> Unit = {},
 ) {
     val legs =
         itinerary.legs.mapNotNull { leg ->
@@ -49,23 +102,8 @@ fun JourneyItineraryMap(
                 null
             }
         }
-    val stopMarkers =
-        itinerary.legs.flatMap { leg ->
-            buildList {
-                publishedStopCoordinate(leg.fromLat, leg.fromLon)?.let { (lat, lon) ->
-                    add((leg.fromName ?: leg.fromStopId ?: "Stop") to LatLng(lat, lon))
-                }
-                leg.intermediateStops.orEmpty().forEach { stop ->
-                    publishedStopCoordinate(stop.lat, stop.lon)?.let { (lat, lon) ->
-                        add(stop.name to LatLng(lat, lon))
-                    }
-                }
-                publishedStopCoordinate(leg.toLat, leg.toLon)?.let { (lat, lon) ->
-                    add((leg.toName ?: leg.toStopId ?: "Stop") to LatLng(lat, lon))
-                }
-            }
-        }.distinctBy { it.first to it.second }
-    val allPoints = legs.flatMap { it.first } + stopMarkers.map { it.second }
+    val stopMarkers = journeyStopMarkers(itinerary)
+    val allPoints = legs.flatMap { it.first } + stopMarkers.map { LatLng(it.lat, it.lon) }
     val cameraPositionState =
         rememberCameraPositionState {
             val first = allPoints.firstOrNull() ?: LatLng(0.0, 0.0)
@@ -97,10 +135,14 @@ fun JourneyItineraryMap(
         legs.forEach { (points, color) ->
             Polyline(points = points, color = color, width = 8f)
         }
-        stopMarkers.forEach { (name, position) ->
+        stopMarkers.forEach { marker ->
             Marker(
-                state = MarkerState(position = position),
-                title = name,
+                state = MarkerState(position = LatLng(marker.lat, marker.lon)),
+                title = marker.name,
+                onClick = {
+                    onStopClick(marker.key)
+                    true
+                },
             )
         }
     }

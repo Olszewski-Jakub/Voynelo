@@ -20,6 +20,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -787,12 +790,30 @@ private fun RouteDirectionBlock(
     }
     if (direction.shape.size >= 2) {
         if (mapsReady) {
+            var selectedStopId by remember(direction.tripId, serviceDate) { mutableStateOf<String?>(null) }
+            val selectedStop = direction.stops.firstOrNull { it.id == selectedStopId }
             RouteShapeMap(
                 shape = direction.shape,
                 stops = direction.stops,
                 color = color,
                 modifier = Modifier.fillMaxWidth().height(220.dp).padding(top = 8.dp),
+                onStopClick = { selectedStopId = it },
             )
+            if (selectedStop != null) {
+                Text(
+                    selectedStop.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                selectedStop.id.trim().takeIf { it.isNotEmpty() }?.let { stopId ->
+                    TextButton(onClick = { onOpenStop(stopId, selectedStop.name, serviceDate) }) {
+                        Text(stringResource(R.string.map_open_stop))
+                    }
+                }
+                TextButton(onClick = { selectedStopId = null }) {
+                    Text(stringResource(R.string.action_close))
+                }
+            }
         } else {
             Text(
                 stringResource(R.string.route_maps_key, direction.shape.size),

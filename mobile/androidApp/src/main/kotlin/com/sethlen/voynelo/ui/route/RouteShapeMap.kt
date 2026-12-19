@@ -32,6 +32,7 @@ fun RouteShapeMap(
     stops: List<RouteStopCall>,
     color: String? = null,
     modifier: Modifier = Modifier,
+    onStopClick: (String) -> Unit = {},
 ) {
     val points =
         shape.mapNotNull { point ->
@@ -83,6 +84,13 @@ fun RouteShapeMap(
             Marker(
                 state = MarkerState(position = LatLng(lat, lon)),
                 title = stop.name,
+                onClick = {
+                    val stopId = stop.id.trim()
+                    if (stopId.isNotEmpty()) {
+                        onStopClick(stopId)
+                    }
+                    true
+                },
             )
         }
     }

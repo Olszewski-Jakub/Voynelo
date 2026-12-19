@@ -484,6 +484,7 @@
 "settings_coverage_notes" = "Coverage notes";
 "settings_capabilities_warnings" = "Capabilities warnings";
 "open_stop_details" = "open stop details";
+"map_open_stop" = "Open stop";
 "open_route_detail" = "open route detail";
 "open_departures" = "open departures";
 "favourite" = "Favourite";

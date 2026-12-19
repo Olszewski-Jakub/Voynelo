@@ -7,8 +7,10 @@ struct RouteShapeMap: View {
     let shape: [RouteShapePoint]
     let stops: [RouteStopCall]
     var color: String? = nil
+    var serviceDate: String? = nil
 
     @State private var position: MapCameraPosition = .automatic
+    @State private var selectedStopKey: String?
 
     private var shapeCoordinates: [CLLocationCoordinate2D] {
         shape.compactMap { point in
@@ -21,29 +23,58 @@ struct RouteShapeMap: View {
         }
     }
 
-    var body: some View {
-        Map(position: $position) {
-            if shapeCoordinates.count >= 2 {
-                MapPolyline(coordinates: shapeCoordinates)
-                    .stroke(publishedRouteColor(color) ?? Color.secondary, lineWidth: 4)
+    private var mappedStops: [(key: String, stop: RouteStopCall, coordinate: CLLocationCoordinate2D)] {
+        stops.enumerated().compactMap { index, stop in
+            guard let lat = stop.lat, let lon = stop.lon, lat.isFinite, lon.isFinite,
+                  (-90.0 ... 90.0).contains(lat), (-180.0 ... 180.0).contains(lon)
+            else {
+                return nil
             }
-            ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
-                if let lat = stop.lat, let lon = stop.lon, lat.isFinite, lon.isFinite,
-                   (-90.0 ... 90.0).contains(lat), (-180.0 ... 180.0).contains(lon)
-                {
-                    Marker(stop.name, coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lon))
+            return ("\(index)-\(stop.stopSequence)-\(stop.id)", stop, CLLocationCoordinate2D(latitude: lat, longitude: lon))
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Map(position: $position, selection: $selectedStopKey) {
+                if shapeCoordinates.count >= 2 {
+                    MapPolyline(coordinates: shapeCoordinates)
+                        .stroke(publishedRouteColor(color) ?? Color.secondary, lineWidth: 4)
+                }
+                ForEach(mappedStops, id: \.key) { item in
+                    Marker(item.stop.name, coordinate: item.coordinate)
+                        .tag(item.key)
                 }
             }
-        }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll, showsTraffic: false)) // pragma: allowlist secret
-        .mapControls {
-            MapCompass()
-            MapScaleView()
-        }
-        .accessibilityLabel(L10n.t("map_route_shape_a11y"))
-        .onAppear { frameCamera() }
-        .onChange(of: shapeCoordinates.count) { _, _ in
-            frameCamera()
+            .mapControls {
+                MapCompass()
+                MapScaleView()
+            }
+            .frame(height: 220)
+            .accessibilityLabel(L10n.t("map_route_shape_a11y"))
+            .onAppear { frameCamera() }
+            .onChange(of: shapeCoordinates.count) { _, _ in
+                frameCamera()
+            }
+            if let selected = mappedStops.first(where: { $0.key == selectedStopKey }) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(selected.stop.name)
+                        .font(.headline)
+                    let stopId = selected.stop.id.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !stopId.isEmpty {
+                        NavigationLink {
+                            StopDetailScreen(stopId: stopId, stopName: selected.stop.name, serviceDate: serviceDate)
+                        } label: {
+                            Text(L10n.t("map_open_stop"))
+                        }
+                    }
+                    Button(L10n.t("action_close")) {
+                        selectedStopKey = nil
+                    }
+                }
+                .padding(.horizontal, 4)
+            }
         }
     }
 

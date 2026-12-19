@@ -465,8 +465,7 @@ struct RouteDetailScreen: View {
                     }
                     let shape = direction.shape ?? []
                     if shape.count >= 2 {
-                        RouteShapeMap(shape: shape, stops: direction.stops ?? [], color: route.color)
-                            .frame(height: 220)
+                        RouteShapeMap(shape: shape, stops: direction.stops ?? [], color: route.color, serviceDate: route.serviceDate)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         if let distance = publishedShapeDistanceText(shape.last?.shapeDistTraveled) {
                             Text(L10n.format(direction.shapeTruncated == true ? "shape_distance_partial" : "shape_distance", distance))
