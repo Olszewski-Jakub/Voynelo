@@ -10,7 +10,7 @@ struct CoverageScreen: View {
         case empty
         case offline(String)
         case error(String)
-        case content([RegionRow])
+        case content([RegionRow], [CoverageServiceBackend.PublishedScheduleRow])
     }
 
     struct RegionRow: Identifiable {
@@ -41,18 +41,61 @@ struct CoverageScreen: View {
                         ErrorStateView(message: message) {
                             Task { await refresh() }
                         }
-                    case .content(let rows):
-                        List(rows) { row in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(row.title).font(.headline)
-                                Text(row.subtitle).font(.subheadline).foregroundStyle(.secondary)
-                                ForEach(row.providers, id: \.self) { provider in
-                                    Text(provider).font(.footnote)
+                    case .content(let rows, let feeds):
+                        List {
+                            ForEach(rows) { row in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(row.title).font(.headline)
+                                    Text(row.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                                    ForEach(row.providers, id: \.self) { provider in
+                                        Text(provider).font(.footnote)
+                                    }
+                                }
+                                .padding(.vertical, 4)
+                                .accessibilityElement(children: .combine)
+                                .accessibilityLabel("\(row.title), \(row.subtitle)")
+                            }
+                            if !feeds.isEmpty {
+                                Section {
+                                    Text(L10n.t("settings_published_schedules_body"))
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                    ForEach(feeds) { feed in
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(L10n.format("settings_published_schedule_line", feed.publisherName, feed.providerId, feed.feedId))
+                                                .font(.body)
+                                            if let url = feed.publisherUrl {
+                                                Text(L10n.format("agency_url_value", url))
+                                                    .font(.caption)
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                            if let version = feed.feedVersion {
+                                                Text(L10n.format("settings_published_feed_version", version))
+                                                    .font(.caption)
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                            if let lang = feed.feedLang {
+                                                Text(L10n.format("settings_published_feed_lang", lang))
+                                                    .font(.caption)
+                                                    .foregroundStyle(.secondary)
+                                            }
+                                            if feed.feedStartDate != nil || feed.feedEndDate != nil {
+                                                Text(
+                                                    L10n.format(
+                                                        "settings_published_feed_dates",
+                                                        feed.feedStartDate ?? L10n.t("freshness_unknown"),
+                                                        feed.feedEndDate ?? L10n.t("freshness_unknown")
+                                                    )
+                                                )
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                            }
+                                        }
+                                    }
+                                } header: {
+                                    Text(L10n.t("settings_published_schedules"))
                                 }
                             }
-                            .padding(.vertical, 4)
-                            .accessibilityElement(children: .combine)
-                            .accessibilityLabel("\(row.title), \(row.subtitle)")
                         }
                     }
                 }
@@ -78,7 +121,8 @@ struct CoverageScreen: View {
         phase = .loading
         do {
             let rows = try await CoverageService.shared.loadRegions()
-            phase = rows.isEmpty ? .empty : .content(rows)
+            let feeds = (try? await CoverageService.shared.loadPublishedSchedules()) ?? []
+            phase = rows.isEmpty ? .empty : .content(rows, feeds)
         } catch {
             let ns = error as NSError
             if ns.domain == NSURLErrorDomain {

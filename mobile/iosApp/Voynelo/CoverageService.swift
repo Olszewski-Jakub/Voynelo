@@ -49,7 +49,8 @@ struct CoverageServiceBackend {
                 providers: region.providers.map { provider in
                     let live = provider.livePollingEnabledFeeds
                     let licence = provider.licenseStatus ?? "unknown"
-                    return "• \(provider.name) (feeds=\(provider.feedCount) liveEnabled=\(live) licence=\(licence))"
+                    let verified = provider.liveFeedsVerified ? L10n.t("settings_verified") : L10n.t("settings_not_verified")
+                    return "• \(provider.name) (feeds=\(provider.feedCount) liveEnabled=\(live) licence=\(licence) \(verified))"
                 }
             )
         }

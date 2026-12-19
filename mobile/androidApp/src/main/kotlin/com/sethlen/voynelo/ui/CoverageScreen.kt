@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.sethlen.voynelo.shared.SharedSdk // pragma: allowlist secret
+import com.sethlen.voynelo.shared.domain.publishedAgencyUrl // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.CoverageAction // pragma: allowlist secret
 import com.sethlen.voynelo.shared.presentation.CoverageUiState // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
@@ -187,12 +188,19 @@ private fun CoverageContent(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 region.providers.forEach { provider ->
+                    val verifiedLabel =
+                        if (provider.liveFeedsVerified) {
+                            stringResource(R.string.settings_verified)
+                        } else {
+                            stringResource(R.string.settings_not_verified)
+                        }
                     Text(
                         buildString {
                             append("• ${provider.name} (${provider.id})")
                             provider.licenseStatus?.let { append(" — licence=$it") }
                             append(" — feeds=${provider.feedCount}")
                             append(" liveEnabled=${provider.livePollingEnabledFeeds}")
+                            append(" — $verifiedLabel")
                         },
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
@@ -202,6 +210,76 @@ private fun CoverageContent(
                             attribution,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(start = 12.dp, top = 2.dp),
+                        )
+                    }
+                }
+            }
+        }
+        val published =
+            state.coverage.publishedSchedules.mapNotNull { feed ->
+                val name = feed.publisherName.trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                feed.copy(
+                    publisherName = name,
+                    publisherUrl = publishedAgencyUrl(feed.publisherUrl),
+                    feedVersion = feed.feedVersion?.trim()?.takeIf { it.isNotEmpty() },
+                    feedLang = feed.feedLang?.trim()?.takeIf { it.isNotEmpty() },
+                    feedStartDate = feed.feedStartDate?.trim()?.takeIf { it.isNotEmpty() },
+                    feedEndDate = feed.feedEndDate?.trim()?.takeIf { it.isNotEmpty() },
+                )
+            }
+        if (published.isNotEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.settings_published_schedules),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                )
+                Text(
+                    stringResource(R.string.settings_published_schedules_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                published.forEach { feed ->
+                    Text(
+                        stringResource(
+                            R.string.settings_published_schedule_line,
+                            feed.publisherName,
+                            feed.providerId,
+                            feed.feedId,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                    feed.publisherUrl?.let { url ->
+                        Text(
+                            stringResource(R.string.agency_url_value, url),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    feed.feedVersion?.let { version ->
+                        Text(
+                            stringResource(R.string.settings_published_feed_version, version),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    feed.feedLang?.let { lang ->
+                        Text(
+                            stringResource(R.string.settings_published_feed_lang, lang),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                    if (feed.feedStartDate != null || feed.feedEndDate != null) {
+                        Text(
+                            stringResource(
+                                R.string.settings_published_feed_dates,
+                                feed.feedStartDate ?: stringResource(R.string.freshness_unknown),
+                                feed.feedEndDate ?: stringResource(R.string.freshness_unknown),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
                         )
                     }
                 }
