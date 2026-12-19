@@ -728,6 +728,9 @@ class GtfsScheduleIT {
                 jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].feedVersion") {
                     value(hasItem("aurora-gtfs-2026.1-synthetic"))
                 }
+                jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].feedLang") {
+                    value(hasItem("en"))
+                }
                 jsonPath("$.publishedSchedules[?(@.providerId=='xx-aurora.transit')].feedStartDate") {
                     value(hasItem("2026-01-01"))
                 }

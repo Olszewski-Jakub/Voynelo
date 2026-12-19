@@ -90,6 +90,7 @@ data class SettingsPublishedSchedule(
     val publisherName: String,
     val publisherUrl: String?,
     val feedVersion: String?,
+    val feedLang: String?,
     val feedStartDate: String?,
     val feedEndDate: String?,
 )
@@ -151,6 +152,7 @@ class SettingsViewModel(
                                         publisherName = name,
                                         publisherUrl = publishedAgencyUrl(feed.publisherUrl),
                                         feedVersion = feed.feedVersion?.trim()?.takeIf { it.isNotEmpty() },
+                                        feedLang = feed.feedLang?.trim()?.takeIf { it.isNotEmpty() },
                                         feedStartDate = feed.feedStartDate?.trim()?.takeIf { it.isNotEmpty() },
                                         feedEndDate = feed.feedEndDate?.trim()?.takeIf { it.isNotEmpty() },
                                     )

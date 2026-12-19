@@ -37,6 +37,8 @@ class CoverageRepositoryTest {
             assertEquals("verify-before-publication", provider.licenseStatus)
             assertEquals(false, provider.liveFeedsVerified) // pragma: allowlist secret
             assertTrue(provider.attribution!!.contains("Irish public transport"))
+            assertEquals("en", snapshot.publishedSchedules.single().feedLang)
+            assertEquals("aurora-gtfs-2026.1-synthetic", snapshot.publishedSchedules.single().feedVersion)
         }
 
     @Test

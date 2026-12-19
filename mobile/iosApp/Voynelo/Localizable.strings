@@ -702,6 +702,7 @@
 "settings_published_schedules_body" = "These publisher details come from the imported GTFS feed_info. They are not live verification.";
 "settings_published_schedule_line" = "%@ · %@/%@";
 "settings_published_feed_version" = "Feed version %@";
+"settings_published_feed_lang" = "Feed language %@";
 "settings_published_feed_dates" = "Feed dates %@ to %@";
 "translated_stop_name" = "Irish name: %@";
 "shape_distance" = "Published shape distance: %@";

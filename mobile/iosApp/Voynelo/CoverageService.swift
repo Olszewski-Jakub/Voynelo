@@ -62,6 +62,7 @@ struct CoverageServiceBackend {
         let feedId: String
         let publisherUrl: String?
         let feedVersion: String?
+        let feedLang: String?
         let feedStartDate: String?
         let feedEndDate: String?
     }
@@ -92,6 +93,7 @@ struct CoverageServiceBackend {
                         feedId: feed.feedId,
                         publisherUrl: publishedAgencyUrl(feed.publisherUrl),
                         feedVersion: Self.blankToNil(feed.feedVersion),
+                        feedLang: Self.blankToNil(feed.feedLang),
                         feedStartDate: Self.blankToNil(feed.feedStartDate),
                         feedEndDate: Self.blankToNil(feed.feedEndDate)
                     )

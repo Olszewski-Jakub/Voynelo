@@ -161,6 +161,13 @@ private fun SettingsContent(
                             modifier = Modifier.padding(top = 2.dp),
                         )
                     }
+                    feed.feedLang?.let { lang ->
+                        Text(
+                            stringResource(R.string.settings_published_feed_lang, lang),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
                     if (feed.feedStartDate != null || feed.feedEndDate != null) {
                         Text(
                             stringResource(

@@ -80,6 +80,7 @@ class SettingsViewModelTest {
                             publisherName = "Aurora SYNTHETIC DEMO pack (not NTA)",
                             publisherUrl = "https://example.invalid/aurora-transit",
                             feedVersion = "aurora-gtfs-2026.1-synthetic",
+                            feedLang = "en",
                         ),
                     ),
             )
@@ -117,6 +118,7 @@ class SettingsViewModelTest {
         )
         assertEquals("xx-aurora", state.capabilityLoads.single().regionId)
         assertEquals("Aurora SYNTHETIC DEMO pack (not NTA)", state.publishedSchedules.single().publisherName)
+        assertEquals("en", state.publishedSchedules.single().feedLang)
         assertTrue(
             state.capabilityLoads
                 .single()

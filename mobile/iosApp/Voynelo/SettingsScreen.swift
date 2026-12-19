@@ -119,6 +119,11 @@ struct SettingsScreen: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let lang = feed.feedLang {
+                            Text(L10n.format("settings_published_feed_lang", lang))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         if feed.feedStartDate != nil || feed.feedEndDate != nil {
                             Text(
                                 L10n.format(
