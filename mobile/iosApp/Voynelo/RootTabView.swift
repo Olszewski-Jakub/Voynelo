@@ -6,27 +6,27 @@ struct RootTabView: View {
             // Order matches Android TopDest / UX_REFINEMENT: Nearby · Favourites · Search · Plan · Live
             NearbyStopsScreen()
                 .tabItem {
-                    Label("Nearby", systemImage: "mappin.and.ellipse")
+                    Label(L10n.t("tab_nearby"), systemImage: "mappin.and.ellipse")
                 }
 
             FavouritesScreen()
                 .tabItem {
-                    Label("Favourites", systemImage: "star.fill")
+                    Label(L10n.t("tab_favourites"), systemImage: "star.fill")
                 }
 
             SearchScreen()
                 .tabItem {
-                    Label("Search", systemImage: "magnifyingglass")
+                    Label(L10n.t("tab_search"), systemImage: "magnifyingglass")
                 }
 
             JourneyPlannerScreen()
                 .tabItem {
-                    Label("Plan", systemImage: "arrow.triangle.swap")
+                    Label(L10n.t("tab_plan"), systemImage: "arrow.triangle.swap")
                 }
 
             LiveHubScreen()
                 .tabItem {
-                    Label("Live", systemImage: "dot.radiowaves.left.and.right")
+                    Label(L10n.t("tab_live"), systemImage: "dot.radiowaves.left.and.right")
                 }
         }
         .tint(VoyneloColors.accent) // pragma: allowlist secret

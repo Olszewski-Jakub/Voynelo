@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -25,7 +27,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun LoadingView(
-    message: String = "Loading…",
+    message: String = stringResource(R.string.state_loading),
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -87,7 +89,7 @@ fun ErrorView(
                 onClick = onRetry,
                 modifier = Modifier.padding(top = 16.dp),
             ) {
-                Text("Retry")
+                Text(stringResource(R.string.action_retry))
             }
         }
     }
@@ -123,7 +125,7 @@ private fun StateMessage(
 
 @Composable
 fun OfflineBanner(
-    message: String = "Offline — showing cached UI only. Connect to the local API to load schedule data.",
+    message: String = stringResource(R.string.state_offline_banner),
     modifier: Modifier = Modifier,
 ) {
     NoticeBanner(
@@ -136,7 +138,7 @@ fun OfflineBanner(
 
 @Composable
 fun StaleBanner(
-    message: String = "Stale observations — times may be outdated. No invented live ETAs.",
+    message: String = stringResource(R.string.state_stale_banner),
     modifier: Modifier = Modifier,
 ) {
     NoticeBanner(

@@ -14,8 +14,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -42,14 +45,14 @@ import java.nio.charset.StandardCharsets
 /** Five primary destinations — Material 3 bottom-nav guidance (3–5). */
 private enum class TopDest(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
 ) {
-    Nearby("nearby", "Nearby", Icons.Filled.Place),
-    Favourites("favourites", "Favourites", Icons.Filled.Star),
-    Search("search", "Search", Icons.Filled.Search),
-    Journey("journey", "Plan", Icons.Filled.SwapCalls),
-    Live("live", "Live", Icons.Filled.DirectionsBus),
+    Nearby("nearby", R.string.tab_nearby, Icons.Filled.Place),
+    Favourites("favourites", R.string.tab_favourites, Icons.Filled.Star),
+    Search("search", R.string.tab_search, Icons.Filled.Search),
+    Journey("journey", R.string.tab_plan, Icons.Filled.SwapCalls),
+    Live("live", R.string.tab_live, Icons.Filled.DirectionsBus),
 }
 
 @Composable
@@ -79,7 +82,7 @@ fun VoyneloAppRoot(modifier: Modifier = Modifier) { // pragma: allowlist secret
                             icon = {
                                 Icon(dest.icon, contentDescription = null)
                             },
-                            label = { Text(dest.label) },
+                            label = { Text(stringResource(dest.labelRes)) },
                         )
                     }
                 }

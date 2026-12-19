@@ -1,4 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Voynelo</string><!-- pragma: allowlist secret -->
+    <string name="tab_nearby">Nearby</string>
+    <string name="tab_favourites">Favourites</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_live">Live</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_back">Back</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_use_my_location">Use my location</string>
+    <string name="state_loading">Loading…</string>
+    <string name="state_error_title">Something went wrong</string>
+    <string name="state_offline_title">Offline</string>
+    <string name="state_offline_body">Cannot reach the demo API. Check the base URL and network.</string>
+    <string name="state_offline_banner">Offline — showing cached UI only. Connect to the local API to load schedule data.</string>
+    <string name="state_stale_banner">Stale observations — times may be outdated. No invented live ETAs.</string>
+    <string name="location_optional_title">Location is optional</string>
+    <string name="location_optional_body">Voynelo can use a one-shot location to find nearby stops. The fix is kept in memory only and is not stored as travel history. If you deny permission, Search and the demo origin still work.</string><!-- pragma: allowlist secret -->
+    <string name="settings_title">Settings &amp; attribution</string>
+    <string name="settings_pane_title">Settings and attribution</string>
+    <string name="settings_back">Back to coverage</string>
+    <string name="settings_loading">Loading attribution…</string>
+    <string name="settings_empty_title">No attribution available</string>
+    <string name="settings_offline">Offline — cannot refresh coverage or capabilities. Privacy notes remain available locally.</string>
+    <string name="settings_error_title">Could not load attribution</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_preferences">Preferences</string>
+    <string name="settings_preferences_body">Distances and walking use metric units (metres). Navigation, settings, nearby location, freshness labels, and shared state banners use English string catalogs. Additional languages can be added to those catalogs. Remaining screen copy is still English. TalkBack labels, large text, and system dark mode are supported.</string>
+    <string name="settings_about_title">About this build</string>
+    <string name="settings_about_body">Attribution and licence status come from coverage and capabilities APIs. Live NTA polling is not enabled in this client.</string>
+    <string name="settings_coverage_notes">Coverage notes</string>
+    <string name="settings_capabilities_warnings">Capabilities warnings</string>
+    <string name="freshness_scheduled">Scheduled</string>
+    <string name="freshness_live_operator">Live (operator)</string>
+    <string name="freshness_predicted">Predicted</string>
+    <string name="freshness_stale">Stale</string>
+    <string name="freshness_unknown">Unknown</string>
+    <string name="freshness_cancelled">Cancelled</string>
+    <string name="freshness_accessibility">Freshness: %1$s</string>
 </resources>

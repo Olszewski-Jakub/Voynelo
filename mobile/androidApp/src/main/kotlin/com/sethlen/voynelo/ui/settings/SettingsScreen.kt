@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -27,6 +28,7 @@ import com.sethlen.voynelo.ui.components.EmptyView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
 import org.koin.androidx.compose.koinViewModel
 
@@ -38,21 +40,23 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val paneTitle = stringResource(R.string.settings_pane_title)
+    val backDescription = stringResource(R.string.settings_back)
 
     Scaffold(
         modifier =
             modifier
                 .fillMaxSize()
-                .semantics { paneTitle = "Settings and attribution" },
+                .semantics { this.paneTitle = paneTitle },
         topBar = {
             TopAppBar(
-                title = { Text("Settings & attribution", modifier = Modifier.semantics { heading() }) },
+                title = { Text(stringResource(R.string.settings_title), modifier = Modifier.semantics { heading() }) },
                 navigationIcon = {
                     TextButton(
                         onClick = onBack,
-                        modifier = Modifier.semantics { contentDescription = "Back to coverage" },
+                        modifier = Modifier.semantics { contentDescription = backDescription },
                     ) {
-                        Text("Back")
+                        Text(stringResource(R.string.action_back))
                     }
                 },
             )
@@ -61,14 +65,14 @@ fun SettingsScreen(
         when (val ui = state) {
             SettingsUiState.Loading ->
                 LoadingView(
-                    message = "Loading attribution…",
+                    message = stringResource(R.string.settings_loading),
                     modifier = Modifier.padding(padding),
                 )
             is SettingsUiState.Empty ->
                 Column(modifier = Modifier.padding(padding).fillMaxSize()) {
                     PrivacySection(ui.privacyNote)
                     EmptyView(
-                        title = "No attribution available",
+                        title = stringResource(R.string.settings_empty_title),
                         body = ui.message,
                     )
                 }
@@ -77,13 +81,11 @@ fun SettingsScreen(
                     PrivacySection(ui.privacyNote)
                     if (ui.offline) {
                         OfflineBanner(
-                            message =
-                                "Offline — cannot refresh coverage or capabilities. " +
-                                    "Privacy notes remain available locally.",
+                            message = stringResource(R.string.settings_offline),
                         )
                     }
                     ErrorView(
-                        title = "Could not load attribution",
+                        title = stringResource(R.string.settings_error_title),
                         message = ui.error.toUserMessage(),
                         onRetry = viewModel::refresh,
                     )
@@ -112,11 +114,8 @@ private fun SettingsContent(
         }
         item {
             SectionHeading(
-                title = "Preferences",
-                body =
-                    "Distances and walking use metric units (metres). " +
-                        "Copy is English and ready for additional languages. " +
-                        "TalkBack labels, large text, and system dark mode are supported.",
+                title = stringResource(R.string.settings_preferences),
+                body = stringResource(R.string.settings_preferences_body),
             )
         }
         if (ui.offline) {
@@ -126,15 +125,13 @@ private fun SettingsContent(
         }
         item {
             SectionHeading(
-                title = "About this build",
-                body =
-                    "Attribution and licence status come from coverage and capabilities APIs. " +
-                        "Live NTA polling is not enabled in this client.",
+                title = stringResource(R.string.settings_about_title),
+                body = stringResource(R.string.settings_about_body),
             )
         }
         if (ui.coverageNotes.isNotEmpty()) {
             item {
-                SectionHeading(title = "Coverage notes", body = null)
+                SectionHeading(title = stringResource(R.string.settings_coverage_notes), body = null)
                 ui.coverageNotes.forEach { note ->
                     Text(
                         "• $note",
@@ -152,7 +149,7 @@ private fun SettingsContent(
         }
         if (ui.capabilityErrors.isNotEmpty()) {
             item {
-                SectionHeading(title = "Capabilities warnings", body = null)
+                SectionHeading(title = stringResource(R.string.settings_capabilities_warnings), body = null)
                 ui.capabilityErrors.forEach { warning ->
                     Text(
                         warning,
@@ -180,7 +177,7 @@ private fun PrivacySection(note: String) {
                 .fillMaxWidth()
                 .semantics(mergeDescendants = true) {},
     ) {
-        Text("Privacy", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.settings_privacy), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(
             note,
             style = MaterialTheme.typography.bodyMedium,

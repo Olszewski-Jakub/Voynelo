@@ -1,4 +1,11 @@
+import Foundation
 import SwiftUI
+
+enum L10n {
+    static func t(_ key: String) -> String {
+        NSLocalizedString(key, comment: "")
+    }
+}
 
 struct LoadingView: View {
     let message: String
@@ -36,7 +43,7 @@ struct EmptyStateView: View {
 }
 
 struct ErrorStateView: View {
-    var title: String = "Something went wrong"
+    var title: String = L10n.t("state_error_title")
     let message: String
     let retry: () -> Void
     var body: some View {
@@ -52,7 +59,7 @@ struct ErrorStateView: View {
                     .multilineTextAlignment(.center)
             }
             .accessibilityElement(children: .combine)
-            Button("Retry", action: retry)
+            Button(L10n.t("action_retry"), action: retry)
                 .buttonStyle(.borderedProminent)
                 .tint(VoyneloColors.accent) // pragma: allowlist secret
                 .foregroundStyle(VoyneloColors.onAccent) // pragma: allowlist secret
@@ -68,9 +75,9 @@ struct OfflineStateView: View {
     let retry: () -> Void
     var body: some View {
         ErrorStateView(
-            title: "Offline",
+            title: L10n.t("state_offline_title"),
             message: message.isEmpty
-                ? "Cannot reach the demo API. Check the base URL and network."
+                ? L10n.t("state_offline_body")
                 : message,
             retry: retry
         )
@@ -103,7 +110,7 @@ struct FreshnessBadge: View {
             .foregroundStyle(colors.text)
             .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             .fixedSize()
-            .accessibilityLabel("Freshness: \(freshness.displayLabel)")
+            .accessibilityLabel(String(format: L10n.t("freshness_accessibility"), freshness.displayLabel))
     }
 }
 

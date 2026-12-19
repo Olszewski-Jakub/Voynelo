@@ -39,6 +39,7 @@
 		C1000000000000000000001E /* TripDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* TripDetailScreen.swift */; };
 		C1000000000000000000001F /* StopDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* StopDetailScreen.swift */; };
 		C10000000000000000000021 /* JourneyItineraryMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* JourneyItineraryMap.swift */; };
+		C10000000000000000000022 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000022 /* Localizable.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -76,6 +77,7 @@
 		B1000000000000000000001F /* StopDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopDetailScreen.swift; sourceTree = "<group>"; };
 		B10000000000000000000021 /* JourneyItineraryMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyItineraryMap.swift; sourceTree = "<group>"; };
 		B10000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000000000000000000022 /* Localizable.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = Localizable.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +135,7 @@
 				B10000000000000000000005 /* Theme.swift */,
 				B1000000000000000000001C /* LiquidGlass.swift */,
 				B10000000000000000000020 /* Info.plist */,
+				B10000000000000000000022 /* Localizable.strings */,
 			);
 			path = Voynelo; /* pragma: allowlist secret */
 			sourceTree = "<group>";
@@ -203,6 +206,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C10000000000000000000022 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

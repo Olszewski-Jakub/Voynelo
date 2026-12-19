@@ -90,6 +90,14 @@ if ! grep -q "NSLocationWhenInUseUsageDescription" "${SWIFT_DIR}/Info.plist"; th
   echo "Info.plist missing NSLocationWhenInUseUsageDescription (location opt-in)" >&2
   missing=1
 fi
+if ! grep -q "Localizable.strings in Resources" "$PBX"; then
+  echo "pbxproj missing Localizable.strings in Resources" >&2
+  missing=1
+fi
+if [[ ! -f "${SWIFT_DIR}/Localizable.strings" ]]; then
+  echo "Localizable.strings missing from iOS sources" >&2
+  missing=1
+fi
 
 # Device + simulator VoyneloShared search paths (local Xcode device builds). # pragma: allowlist secret
 if ! grep -q "xcode-frameworks/\$(CONFIGURATION)/iphoneos" "$PBX"; then # pragma: allowlist secret

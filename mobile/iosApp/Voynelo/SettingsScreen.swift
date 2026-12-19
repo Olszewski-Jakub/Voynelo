@@ -26,7 +26,7 @@ struct SettingsScreen: View {
             }
             .listStyle(.insetGrouped)
         }
-        .navigationTitle("Settings")
+        .navigationTitle(L10n.t("settings_title"))
         .navigationBarTitleDisplayMode(.large)
         .task { await refreshAttributions() }
         .refreshable { await refreshAttributions() }
@@ -86,10 +86,10 @@ struct SettingsScreen: View {
     }
 
     private var preferencesSection: some View {
-        Section("Preferences") {
-            LabeledContent("Units", value: "Metric")
-            LabeledContent("Appearance", value: "System")
-            Text("Language-ready strings; system VoiceOver and Dynamic Type are supported.")
+        Section(L10n.t("settings_preferences")) {
+            LabeledContent(L10n.t("settings_units"), value: L10n.t("settings_units_metric"))
+            LabeledContent(L10n.t("settings_appearance"), value: L10n.t("settings_appearance_system"))
+            Text(L10n.t("settings_preferences_body"))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

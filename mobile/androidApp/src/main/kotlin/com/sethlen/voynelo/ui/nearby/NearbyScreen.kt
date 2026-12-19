@@ -46,6 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
@@ -91,13 +93,9 @@ fun NearbyScreen(
                 LocationExplanationGate.markExplained(flagStore)
                 showLocationExplanation = false // pragma: allowlist secret
             },
-            title = { Text("Location is optional") },
+            title = { Text(stringResource(R.string.location_optional_title)) },
             text = {
-                Text(
-                    "Voynelo can use a one-shot location to find nearby stops. " + // pragma: allowlist secret
-                        "The fix is kept in memory only and is not stored as travel history. " +
-                        "If you deny permission, Search and the demo origin still work.",
-                )
+                Text(stringResource(R.string.location_optional_body))
             },
             confirmButton = {
                 TextButton(
@@ -107,7 +105,7 @@ fun NearbyScreen(
                         requestLocation()
                     },
                 ) {
-                    Text("Use my location")
+                    Text(stringResource(R.string.action_use_my_location))
                 }
             },
             dismissButton = {
@@ -117,7 +115,7 @@ fun NearbyScreen(
                         showLocationExplanation = false // pragma: allowlist secret
                     },
                 ) {
-                    Text("Not now")
+                    Text(stringResource(R.string.action_not_now))
                 }
             },
         )

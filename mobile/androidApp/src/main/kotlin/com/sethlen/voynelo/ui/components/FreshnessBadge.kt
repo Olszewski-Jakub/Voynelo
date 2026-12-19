@@ -9,11 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.data.FreshnessKind // pragma: allowlist secret
-import com.sethlen.voynelo.data.userLabel // pragma: allowlist secret
 
 data class BadgeColors(
     val container: Color,
@@ -55,12 +56,23 @@ fun FreshnessBadge(
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val colors = freshnessBadgeColors(kind, dark)
-    val label = kind.userLabel()
+    val label =
+        stringResource(
+            when (kind) {
+                FreshnessKind.SCHEDULED -> R.string.freshness_scheduled
+                FreshnessKind.LIVE_OPERATOR -> R.string.freshness_live_operator
+                FreshnessKind.PREDICTED -> R.string.freshness_predicted
+                FreshnessKind.STALE -> R.string.freshness_stale
+                FreshnessKind.CANCELLED -> R.string.freshness_cancelled
+                FreshnessKind.UNKNOWN -> R.string.freshness_unknown
+            },
+        )
+    val accessibility = stringResource(R.string.freshness_accessibility, label)
     Surface(
         color = colors.container,
         contentColor = colors.content,
         shape = RoundedCornerShape(4.dp),
-        modifier = modifier.clearAndSetSemantics { contentDescription = "Freshness: $label" },
+        modifier = modifier.clearAndSetSemantics { contentDescription = accessibility },
     ) {
         Text(
             text = label,

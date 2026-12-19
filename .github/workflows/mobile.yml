@@ -27,3 +27,5 @@ jobs:
           cd mobile
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
           ./gradlew :shared:testDebugUnitTest :androidApp:assembleDebug --no-daemon
+      - name: English string catalogs
+        run: bash scripts/check-string-catalogs.sh

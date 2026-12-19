@@ -646,12 +646,12 @@ enum ObservationFreshness: String, Sendable {
     /// Short visible badge text; matches Android `FreshnessKind.userLabel()`.
     var displayLabel: String {
         switch self {
-        case .scheduled: return "Scheduled"
-        case .liveOperator: return "Live (operator)"
-        case .predicted: return "Predicted"
-        case .stale: return "Stale"
-        case .unknown: return "Unknown"
-        case .cancelled: return "Cancelled"
+        case .scheduled: return NSLocalizedString("freshness_scheduled", comment: "")
+        case .liveOperator: return NSLocalizedString("freshness_live_operator", comment: "")
+        case .predicted: return NSLocalizedString("freshness_predicted", comment: "")
+        case .stale: return NSLocalizedString("freshness_stale", comment: "")
+        case .unknown: return NSLocalizedString("freshness_unknown", comment: "")
+        case .cancelled: return NSLocalizedString("freshness_cancelled", comment: "")
         }
     }
 

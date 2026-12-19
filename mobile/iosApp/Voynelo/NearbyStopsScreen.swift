@@ -75,20 +75,16 @@ struct NearbyStopsScreen: View {
                     showLocationExplanation = true
                 }
             }
-            .alert("Location is optional", isPresented: $showLocationExplanation) {
-                Button("Use my location") {
+            .alert(L10n.t("location_optional_title"), isPresented: $showLocationExplanation) {
+                Button(L10n.t("action_use_my_location")) {
                     locationPermissionExplained = true
                     location.requestOneShotLocation()
                 }
-                Button("Not now", role: .cancel) {
+                Button(L10n.t("action_not_now"), role: .cancel) {
                     locationPermissionExplained = true
                 }
             } message: {
-                Text(
-                    "Voynelo can use a one-shot location to find nearby stops. " + // pragma: allowlist secret
-                    "The fix is kept in memory only and is not stored as travel history. " +
-                    "If you deny permission, Search and the demo origin still work."
-                )
+                Text(L10n.t("location_optional_body"))
             }
             .onChange(of: showLocationExplanation) { _, shown in
                 if !shown {
