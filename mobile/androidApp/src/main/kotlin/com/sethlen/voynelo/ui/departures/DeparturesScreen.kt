@@ -407,12 +407,30 @@ private fun DepartureRow(
     val departsLabel = stringResource(R.string.departs_label, timeLabel)
     val freshnessLabel = freshness.catalogLabel()
     val provenanceLabel = publishedProvenanceLabel(departure.provenance, scheduleCopy())
+    val countdown =
+        departureCountdownLabel(
+            departureCountdownMinutes(
+                freshness = departure.freshness,
+                plannedDepartureAt = departure.plannedDepartureAt,
+                estimatedDepartureAt = departure.estimatedDepartureAt,
+                nowEpochMs = System.currentTimeMillis(),
+            ),
+            scheduleCopy(),
+        )
+    val instantCaption =
+        departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt, scheduleCopy())
     val rowDescription =
-        if (freshness == FreshnessKind.CANCELLED) {
-            stringResource(R.string.departures_row_cancelled_a11y, title, timeLabel)
-        } else {
-            stringResource(R.string.departures_row_a11y, title, departsLabel, freshnessLabel)
-        }.let { base -> provenanceLabel?.let { "$base · $it" } ?: base }
+        listOfNotNull(
+            if (freshness == FreshnessKind.CANCELLED) {
+                stringResource(R.string.departures_row_cancelled_a11y, title, timeLabel)
+            } else {
+                stringResource(R.string.departures_row_a11y, title, departsLabel, freshnessLabel)
+            },
+            countdown,
+            instantCaption,
+            provenanceLabel,
+        ).joinToString(". ")
+    Column(modifier = Modifier.fillMaxWidth()) {
     Row(
         modifier =
             Modifier
@@ -568,17 +586,9 @@ private fun DepartureRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            departureCountdownLabel(
-                departureCountdownMinutes(
-                    freshness = departure.freshness,
-                    plannedDepartureAt = departure.plannedDepartureAt,
-                    estimatedDepartureAt = departure.estimatedDepartureAt,
-                    nowEpochMs = System.currentTimeMillis(),
-                ),
-                scheduleCopy(),
-            )?.let { countdown ->
+            countdown?.let { label ->
                 Text(
-                    countdown,
+                    label,
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(top = 2.dp),
                 )
@@ -595,7 +605,7 @@ private fun DepartureRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            departureInstantCaption(departure.plannedDepartureAt, departure.estimatedDepartureAt, scheduleCopy())?.let { caption ->
+            instantCaption?.let { caption ->
                 Text(
                     caption,
                     style = MaterialTheme.typography.bodySmall,
@@ -632,18 +642,19 @@ private fun DepartureRow(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            departure.routeId.trim().takeIf { it.isNotEmpty() }?.let { routeId ->
-                TextButton(
-                    onClick = { onOpenRoute(routeId, departure.serviceDate) },
-                    modifier = Modifier.padding(top = 2.dp),
-                ) {
-                    Text(stringResource(R.string.trip_open_route_named, departure.routeShortName ?: routeId))
-                }
-            }
         }
         Text(
             timeLabel,
             style = MaterialTheme.typography.titleMedium,
         )
+    }
+        departure.routeId.trim().takeIf { it.isNotEmpty() }?.let { routeId ->
+            TextButton(
+                onClick = { onOpenRoute(routeId, departure.serviceDate) },
+                modifier = Modifier.padding(top = 2.dp),
+            ) {
+                Text(stringResource(R.string.trip_open_route_named, departure.routeShortName ?: routeId))
+            }
+        }
     }
 }
