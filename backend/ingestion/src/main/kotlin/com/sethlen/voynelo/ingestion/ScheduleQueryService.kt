@@ -591,7 +591,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.block_id, t.wheelchair_accessible, t.bikes_allowed, t.direction_id,
-                       t.service_id, t.shape_id, r.canonical_id AS route_canonical_id,
+                       t.service_id, t.shape_id, r.canonical_id AS route_canonical_id, r.route_id AS route_external_id,
                        r.route_short_name, r.route_long_name, r.route_type,
                        r.route_color, r.route_text_color, r.agency_id,
                        (SELECT a.agency_name FROM gtfs_agencies a
@@ -652,6 +652,7 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
+                        routeExternalId = publishedPlatform(rs.getString("route_external_id")),
                         stopTimes = emptyList(),
                         shape = emptyList(),
                     )

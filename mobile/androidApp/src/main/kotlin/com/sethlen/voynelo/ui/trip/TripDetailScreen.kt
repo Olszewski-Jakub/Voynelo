@@ -358,6 +358,12 @@ private fun TripDetailContent(
         trip.shapeId?.trim()?.takeIf { it.isNotEmpty() }?.let {
             Text(stringResource(R.string.label_shape_id_value, it), style = MaterialTheme.typography.bodySmall)
         }
+        trip.routeId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall)
+        }
+        trip.routeExternalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_external_id_value, it), style = MaterialTheme.typography.bodySmall)
+        }
         Text(stringResource(R.string.service_named, trip.serviceId, trip.timeZone), modifier = Modifier.padding(top = 12.dp))
         Text(
             publishedModeLabel(trip.mode, scheduleCopy())?.let { stringResource(R.string.mode_named, it) } ?: stringResource(R.string.mode_unknown),

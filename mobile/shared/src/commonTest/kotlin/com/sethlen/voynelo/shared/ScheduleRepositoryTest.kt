@@ -766,6 +766,8 @@ class ScheduleRepositoryTest {
                     "aurora:bus1:owl:out",
                 ).getOrThrow()
             assertEquals("Harbour Night Owl (>24:00)", trip.headsign)
+            assertEquals("xx-aurora/transit/aurora:bus1", trip.routeId)
+            assertEquals("aurora:bus1", trip.routeExternalId)
             assertEquals("Harbour Loop", trip.routeLongName)
             assertEquals(0, trip.directionId)
             assertEquals("SYN-OWL", trip.tripShortName)
@@ -1566,6 +1568,7 @@ class ScheduleRepositoryTest {
               "id": "xx-aurora/transit/aurora:bus1:owl:out",
               "externalId": "aurora:bus1:owl:out",
               "routeId": "xx-aurora/transit/aurora:bus1",
+              "routeExternalId": "aurora:bus1",
               "routeShortName": "B1",
               "routeLongName": "Harbour Loop",
               "headsign": "Harbour Night Owl (>24:00)",

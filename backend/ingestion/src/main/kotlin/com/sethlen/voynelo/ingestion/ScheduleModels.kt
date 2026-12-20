@@ -316,6 +316,8 @@ data class TripDetailResponse(
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
     val stopTimes: List<TripStopTime>,
+    /** Published GTFS route_id for this trip's route. Blank stays null. */
+    val routeExternalId: String? = null,
     /** Published GTFS route_color for this trip's route. Blank or invalid stays null. */
     val color: String? = null,
     /** Published GTFS route_text_color for this trip's route. Blank or invalid stays null. */

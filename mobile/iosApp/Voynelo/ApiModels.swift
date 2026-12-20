@@ -1098,6 +1098,7 @@ struct TripDetailResponse: Decodable, Sendable {
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
     let shapeTruncated: Bool?
+    var routeExternalId: String? = nil
 
     func replacingStopTimes(_ stopTimes: [TripStopTime], truncated: Bool) -> TripDetailResponse {
         TripDetailResponse(
@@ -1144,7 +1145,8 @@ struct TripDetailResponse: Decodable, Sendable {
             stopTimes: stopTimes,
             stopTimesTruncated: truncated,
             shape: shape,
-            shapeTruncated: shapeTruncated
+            shapeTruncated: shapeTruncated,
+            routeExternalId: routeExternalId
         )
     }
 
@@ -1193,7 +1195,8 @@ struct TripDetailResponse: Decodable, Sendable {
             stopTimes: stopTimes,
             stopTimesTruncated: stopTimesTruncated,
             shape: shape,
-            shapeTruncated: truncated
+            shapeTruncated: truncated,
+            routeExternalId: routeExternalId
         )
     }
 }

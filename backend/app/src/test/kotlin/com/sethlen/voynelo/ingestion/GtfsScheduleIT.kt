@@ -474,6 +474,8 @@ class GtfsScheduleIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
+                jsonPath("$.routeId") { value("xx-aurora.transit/schedules/aurora:bus1") }
+                jsonPath("$.routeExternalId") { value("aurora:bus1") }
                 jsonPath("$.routeShortName") { value("B1") }
                 jsonPath("$.agencyId") { value("aurora") }
                 jsonPath("$.agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }

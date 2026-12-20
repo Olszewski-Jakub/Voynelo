@@ -860,6 +860,7 @@ data class TripDetail(
     val removedServiceDates: List<String>? = null,
     val serviceExceptionsTruncated: Boolean? = null,
     val stopTimes: List<TripStopTime> = emptyList(),
+    val routeExternalId: String? = null,
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
