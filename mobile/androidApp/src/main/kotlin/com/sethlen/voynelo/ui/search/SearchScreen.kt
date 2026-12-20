@@ -233,6 +233,9 @@ fun SearchScreen(
                             items(ui.result.stops, key = { "s-${it.id}" }) { stop ->
                                 val nextState = ui.nextDepartures[stop.id]
                                 val nextLine = searchNextDepartureLine(nextState)
+                                val nextDeparture = (nextState as? SearchStopNext.Ready)?.next
+                                val nextTripId = nextDeparture?.tripId?.trim()?.takeIf { it.isNotEmpty() }
+                                val nextRouteId = nextDeparture?.routeId?.trim()?.takeIf { it.isNotEmpty() }
                                 val plannedLine =
                                     searchNextOvernightPlanned(nextState)?.let {
                                         stringResource(R.string.planned_named, it)
@@ -248,6 +251,8 @@ fun SearchScreen(
                                     listOfNotNull(
                                         stringResource(R.string.search_stop_a11y, stop.name),
                                         nextLine,
+                                        nextTripId?.let { stringResource(R.string.trip_named, it) },
+                                        nextRouteId,
                                         plannedLine,
                                         cacheLine,
                                         publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
@@ -277,6 +282,20 @@ fun SearchScreen(
                                     if (nextLine != null) {
                                         Text(
                                             nextLine,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    nextTripId?.let { tripId ->
+                                        Text(
+                                            stringResource(R.string.trip_named, tripId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    nextRouteId?.let { routeId ->
+                                        Text(
+                                            routeId,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -359,6 +378,9 @@ fun SearchScreen(
                                         .ifBlank { route.id }
                                 val nextState = ui.nextRouteDepartures[route.id]
                                 val nextLine = searchRouteNextDepartureLine(nextState)
+                                val nextDeparture = (nextState as? SearchStopNext.Ready)?.next
+                                val nextTripId = nextDeparture?.tripId?.trim()?.takeIf { it.isNotEmpty() }
+                                val nextRouteId = nextDeparture?.routeId?.trim()?.takeIf { it.isNotEmpty() }
                                 val plannedLine =
                                     searchNextOvernightPlanned(nextState)?.let {
                                         stringResource(R.string.planned_named, it)
@@ -374,6 +396,8 @@ fun SearchScreen(
                                     listOfNotNull(
                                         stringResource(R.string.search_route_a11y, label),
                                         nextLine,
+                                        nextTripId?.let { stringResource(R.string.trip_named, it) },
+                                        nextRouteId,
                                         plannedLine,
                                         routeCacheLine,
                                         "${publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown_lower)} · ${route.id}",
@@ -406,6 +430,20 @@ fun SearchScreen(
                                     if (nextLine != null) {
                                         Text(
                                             nextLine,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    nextTripId?.let { tripId ->
+                                        Text(
+                                            stringResource(R.string.trip_named, tripId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    nextRouteId?.let { routeId ->
+                                        Text(
+                                            routeId,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

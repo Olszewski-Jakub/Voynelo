@@ -166,6 +166,18 @@ struct SearchScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if case .ready(let next, _, _, _) = searchNext[stop.id], let next {
+                                        if !next.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                            Text(L10n.format("trip_named", next.tripId))
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        if !next.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                            Text(next.routeId)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
                                     if let planned = searchNextOvernightPlanned(searchNext[stop.id]) {
                                         Text(L10n.format("planned_named", planned))
                                             .font(.caption)
@@ -217,6 +229,8 @@ struct SearchScreen: View {
                                 [
                                     L10n.format("search_stop_a11y", stop.name),
                                     searchNextDepartureLine(searchNext[stop.id]),
+                                    searchNextTripIdLabel(searchNext[stop.id]),
+                                    searchNextRouteIdLabel(searchNext[stop.id]),
                                     searchNextOvernightPlanned(searchNext[stop.id]).map { L10n.format("planned_named", $0) },
                                     {
                                         if case .ready(_, let fromCache, let fetchedAt, let timeZone) = searchNext[stop.id],
@@ -251,6 +265,18 @@ struct SearchScreen: View {
                                         Text(nextLine)
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
+                                    }
+                                    if case .ready(let next, _, _, _) = searchRouteNext[route.id], let next {
+                                        if !next.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                            Text(L10n.format("trip_named", next.tripId))
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        if !next.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                            Text(next.routeId)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
                                     }
                                     if let planned = searchNextOvernightPlanned(searchRouteNext[route.id]) {
                                         Text(L10n.format("planned_named", planned))
@@ -306,6 +332,8 @@ struct SearchScreen: View {
                                 [
                                     L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")),
                                     searchRouteNextDepartureLine(searchRouteNext[route.id]),
+                                    searchNextTripIdLabel(searchRouteNext[route.id]),
+                                    searchNextRouteIdLabel(searchRouteNext[route.id]),
                                     searchNextOvernightPlanned(searchRouteNext[route.id]).map { L10n.format("planned_named", $0) },
                                     {
                                         if case .ready(_, let fromCache, let fetchedAt, let timeZone) = searchRouteNext[route.id],
@@ -607,6 +635,18 @@ func searchNextDepartureLine(_ state: SearchStopNext?) -> String? {
         let routeLabel = [routeLabelBase, publishedModeLabel(next.mode), ((headsign?.isEmpty ?? true) ? nil : headsign)].compactMap { $0 }.joined(separator: " · ")
         return L10n.format("search_next_departure", routeLabel, favouriteDepartureTimeLabel(next), ObservationFreshness(raw: next.freshness).displayLabel)
     }
+}
+
+func searchNextTripIdLabel(_ state: SearchStopNext?) -> String? {
+    guard case .ready(let next, _, _, _) = state, let next else { return nil }
+    let tripId = next.tripId.trimmingCharacters(in: .whitespacesAndNewlines)
+    return tripId.isEmpty ? nil : L10n.format("trip_named", tripId)
+}
+
+func searchNextRouteIdLabel(_ state: SearchStopNext?) -> String? {
+    guard case .ready(let next, _, _, _) = state, let next else { return nil }
+    let routeId = next.routeId.trimmingCharacters(in: .whitespacesAndNewlines)
+    return routeId.isEmpty ? nil : routeId
 }
 
 func searchNextOvernightPlanned(_ state: SearchStopNext?) -> String? {
