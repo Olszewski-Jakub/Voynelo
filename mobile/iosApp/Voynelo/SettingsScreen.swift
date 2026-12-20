@@ -186,7 +186,20 @@ struct SettingsScreen: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel(L10n.format("settings_capabilities_a11y", row.regionId))
+                    .accessibilityLabel(
+                        [
+                            L10n.format("settings_capabilities_a11y", row.regionId),
+                            row.implemented.isEmpty ? nil : L10n.format("settings_implemented", row.implemented.map(capabilityCatalogLabel).joined(separator: ", ")),
+                            row.planned.isEmpty ? nil : L10n.format("settings_planned", row.planned.map(capabilityCatalogLabel).joined(separator: ", ")),
+                        ]
+                        .compactMap { $0 }
+                        + row.licenseStatuses.map { licence in
+                            let verified = licence.liveFeedsVerified ? L10n.t("value_yes") : L10n.t("value_no")
+                            return L10n.format("settings_licence_a11y", licence.providerId, licence.licenseStatus, verified)
+                        }
+                        + row.notes.map(localizedKnownCopy)
+                        .joined(separator: ". ")
+                    )
                 }
             } header: {
                 Text(L10n.t("settings_capabilities"))

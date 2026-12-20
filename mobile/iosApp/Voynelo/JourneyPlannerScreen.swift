@@ -413,7 +413,14 @@ struct JourneyPlannerScreen: View {
         .padding(12)
         .voyneloGlass(in: RoundedRectangle(cornerRadius: 10, style: .continuous)) // pragma: allowlist secret
         .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(title): \(localizedKnownCopy(coordinate.label))")
+            .accessibilityLabel(
+                [
+                    "\(title): \(localizedKnownCopy(coordinate.label))",
+                    String(format: "%.5f, %.5f", coordinate.lat, coordinate.lon),
+                    localizedKnownCopy(note),
+                ]
+                .joined(separator: ". ")
+            )
     }
 
     @ViewBuilder

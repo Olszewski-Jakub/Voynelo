@@ -305,12 +305,6 @@ private fun RegionAttributionCard(region: SettingsRegionSection) {
             }
         }
         region.providers.forEach { provider ->
-            val providerA11y =
-                stringResource(
-                    R.string.settings_provider_licence,
-                    provider.name,
-                    provider.licenseStatus ?: stringResource(R.string.freshness_unknown).lowercase(),
-                )
             val providerLine =
                 buildString {
                     append(stringResource(R.string.settings_provider_line, provider.name, provider.providerId))
@@ -328,6 +322,11 @@ private fun RegionAttributionCard(region: SettingsRegionSection) {
                         ),
                     )
                 }
+            val providerA11y =
+                listOfNotNull(
+                    providerLine,
+                    provider.attribution?.takeIf { it.isNotBlank() },
+                ).joinToString(". ")
             Text(
                 providerLine,
                 style = MaterialTheme.typography.bodySmall,
@@ -349,7 +348,28 @@ private fun RegionAttributionCard(region: SettingsRegionSection) {
 
 @Composable
 private fun CapabilitiesCard(caps: SettingsCapabilitiesSection) {
-    val capsA11y = stringResource(R.string.settings_capabilities_a11y, caps.regionId)
+    val capsA11y =
+        buildList {
+            add(stringResource(R.string.settings_capabilities_a11y, caps.regionId))
+            if (caps.implemented.isNotEmpty()) {
+                add(stringResource(R.string.settings_implemented, caps.implemented.map { capabilityCatalogLabel(it) }.joinToString()))
+            }
+            if (caps.planned.isNotEmpty()) {
+                add(stringResource(R.string.settings_planned, caps.planned.map { capabilityCatalogLabel(it) }.joinToString()))
+            }
+            caps.licenseStatuses.forEach { row ->
+                val liveVerified =
+                    if (row.liveFeedsVerified) {
+                        stringResource(R.string.value_yes)
+                    } else {
+                        stringResource(R.string.value_no)
+                    }
+                add(stringResource(R.string.settings_licence_a11y, row.providerId, row.licenseStatus, liveVerified))
+            }
+            caps.notes.forEach { note ->
+                add(localizedKnownCopy(note))
+            }
+        }.joinToString(". ")
     Column(
         modifier =
             Modifier
