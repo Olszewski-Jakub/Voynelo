@@ -123,6 +123,8 @@
 "label_external_id_value" = "External id: %@";
 "label_provider_value" = "Provider: %@";
 "label_feed_value" = "Feed: %@";
+"label_shape_id" = "Shape id";
+"label_shape_id_value" = "Shape id: %@";
 "label_agency" = "Agency";
 "label_snapshot" = "Snapshot";
 "label_route" = "Route";

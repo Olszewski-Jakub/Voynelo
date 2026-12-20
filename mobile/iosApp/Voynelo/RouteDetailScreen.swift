@@ -429,6 +429,11 @@ struct RouteDetailScreen: View {
                     Text(L10n.format("route_sequence_trip", direction.tripId))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if let shapeId = direction.shapeId?.trimmingCharacters(in: .whitespacesAndNewlines), !shapeId.isEmpty {
+                        Text(L10n.format("label_shape_id_value", shapeId))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let tripName = publishedTripShortName(direction.tripShortName) {
                         Text(tripName)
                             .font(.caption)

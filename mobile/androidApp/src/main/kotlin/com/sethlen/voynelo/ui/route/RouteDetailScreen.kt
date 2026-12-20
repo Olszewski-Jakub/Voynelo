@@ -724,6 +724,13 @@ private fun RouteDirectionBlock(
         stringResource(R.string.route_sequence_trip, direction.tripId),
         style = MaterialTheme.typography.bodySmall,
     )
+    direction.shapeId?.trim()?.takeIf { it.isNotEmpty() }?.let { shapeId ->
+        Text(
+            stringResource(R.string.label_shape_id_value, shapeId),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedTripShortName(direction.tripShortName)?.let { tripName ->
         Text(
             tripName,
