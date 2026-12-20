@@ -231,7 +231,12 @@ struct FavouritesScreen: View {
                 }
             }
             .accessibilityLabel(
-                [L10n.format("favourite_stop_a11y", stop.name), favouriteStopSpokenCaption(stopBoards[stop.id])]
+                [
+                    L10n.format("favourite_stop_a11y", stop.name),
+                    publishedTranslatedStopNameLabel(stop.name, stopBoards[stop.id]?.translatedStopName),
+                    stop.id,
+                    favouriteStopSpokenCaption(stopBoards[stop.id]),
+                ]
                     .compactMap { $0 }
                     .joined(separator: ". ")
             )
@@ -288,7 +293,12 @@ struct FavouritesScreen: View {
                 }
             }
             .accessibilityLabel(
-                [L10n.format("favourite_route_a11y", route.displayName), favouriteRouteSpokenCaption(routeBoards[route.id])]
+                [
+                    L10n.format("favourite_route_a11y", route.displayName),
+                    publishedTranslatedStopNameLabel(routeBoards[route.id]?.next?.stopName, routeBoards[route.id]?.translatedStopName),
+                    route.id,
+                    favouriteRouteSpokenCaption(routeBoards[route.id]),
+                ]
                     .compactMap { $0 }
                     .joined(separator: ". ")
             )
@@ -339,7 +349,12 @@ struct FavouritesScreen: View {
                     }
                 }
                 .accessibilityLabel(
-                    [L10n.format("favourite_destination_a11y", destination.name), favouriteStopSpokenCaption(destinationBoards[destination.id])]
+                    [
+                        L10n.format("favourite_destination_a11y", destination.name),
+                        publishedTranslatedStopNameLabel(destination.name, destinationBoards[destination.id]?.translatedStopName),
+                        stopId,
+                        favouriteStopSpokenCaption(destinationBoards[destination.id]),
+                    ]
                         .compactMap { $0 }
                         .joined(separator: ". ")
                 )
@@ -353,7 +368,10 @@ struct FavouritesScreen: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-                .accessibilityLabel(L10n.format("favourite_destination_a11y", destination.name))
+                .accessibilityLabel(
+                    [L10n.format("favourite_destination_a11y", destination.name), destination.id]
+                        .joined(separator: ". ")
+                )
             }
 
             reorderControls(
@@ -831,7 +849,18 @@ struct FavouritesScreen: View {
             return L10n.t("favourite_departure_unavailable")
         }
         guard let next = board?.next else {
-            return L10n.t("nearby_no_remaining")
+            return [
+                L10n.t("nearby_no_remaining"),
+                publishedProvenanceLabel(board?.next?.provenance),
+                publishedStopCodeLabel(board?.stopCode),
+                publishedPlatformLabel(board?.platformCode),
+                favouriteTimeZoneLabel(board?.timeZone),
+                (board?.fromCache == true || board?.scheduleCacheStale == true)
+                    ? cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone)
+                    : nil,
+            ]
+            .compactMap { $0 }
+            .joined(separator: ". ")
         }
         let line: String
         if routeStyle {
@@ -860,6 +889,78 @@ struct FavouritesScreen: View {
         }
         if let planned = publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt) {
             parts.append(L10n.format("planned_named", planned))
+        }
+        if let longName = publishedRouteLongName(next.routeLongName) {
+            parts.append(longName)
+        }
+        if let agencyName = publishedAgencyName(next.agencyName) {
+            parts.append(agencyName)
+        }
+        if let agencyUrl = publishedAgencyUrl(next.agencyUrl) {
+            parts.append(L10n.format("agency_url_value", agencyUrl))
+        }
+        if let agencyLang = publishedAgencyLang(next.agencyLang) {
+            parts.append(L10n.format("agency_lang_value", agencyLang))
+        }
+        if let tripName = publishedTripShortName(next.tripShortName) {
+            parts.append(tripName)
+        }
+        if let label = publishedWheelchairLabel(next.wheelchairAccessible) {
+            parts.append(label)
+        }
+        if let label = publishedServiceExceptionLabel(next.serviceException) {
+            parts.append(label)
+        }
+        if let label = publishedServiceDaysLabel(next.serviceDays) {
+            parts.append(label)
+        }
+        if let label = publishedServiceDatesLabel(next.serviceStartDate, next.serviceEndDate) {
+            parts.append(label)
+        }
+        if let dates = publishedServiceDateList(next.addedServiceDates) {
+            parts.append(L10n.format("service_added_dates", dates))
+        }
+        if let dates = publishedServiceDateList(next.removedServiceDates) {
+            parts.append(L10n.format("service_removed_dates", dates))
+        }
+        if next.serviceExceptionsTruncated == true { // pragma: allowlist secret
+            parts.append(L10n.t("service_exceptions_truncated"))
+        }
+        if let arrival = publishedDistinctArrival(next.arrivalTime, next.departureTime) {
+            parts.append(L10n.format("arrival_differs", arrival))
+        }
+        if let label = publishedBikesLabel(next.bikesAllowed) {
+            parts.append(label)
+        }
+        if let block = publishedBlockIdLabel(next.blockId) {
+            parts.append(block)
+        }
+        if let timepoint = publishedApproximateTimepointLabel(next.timepoint) {
+            parts.append(timepoint)
+        }
+        if let pickup = publishedPickupLabel(next.pickupType) {
+            parts.append(pickup)
+        }
+        if let directionId = next.directionId {
+            parts.append(L10n.format("route_direction", String(directionId)))
+        }
+        if let stopHeadsign = publishedStopHeadsignLabel(next.stopHeadsign) {
+            parts.append(stopHeadsign)
+        }
+        if let dropOff = publishedDropOffLabel(next.dropOffType) {
+            parts.append(dropOff)
+        }
+        if let provenance = publishedProvenanceLabel(next.provenance) {
+            parts.append(provenance)
+        }
+        if let code = publishedStopCodeLabel(board?.stopCode) {
+            parts.append(code)
+        }
+        if let platform = publishedPlatformLabel(board?.platformCode) {
+            parts.append(platform)
+        }
+        if let timeZone = favouriteTimeZoneLabel(board?.timeZone) {
+            parts.append(timeZone)
         }
         if board?.fromCache == true || board?.scheduleCacheStale == true {
             parts.append(cachedDeparturesTimestampLabel(fetchedAtEpochMs: board?.fetchedAtEpochMs ?? 0, timeZone: board?.timeZone))

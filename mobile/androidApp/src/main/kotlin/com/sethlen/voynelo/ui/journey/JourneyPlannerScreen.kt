@@ -425,7 +425,21 @@ fun JourneyPlannerScreen(
                                         searchNextOvernightPlanned(result.nextDepartures[stop.id])?.let {
                                             stringResource(R.string.planned_named, it)
                                         }
-                                    val useStopDescription = listOfNotNull(useStopA11y, nextLine, plannedLine).joinToString(". ")
+                                    val useStopDescription =
+                                        listOfNotNull(
+                                            useStopA11y,
+                                            nextLine,
+                                            plannedLine,
+                                            publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
+                                                stringResource(R.string.translated_stop_name, it)
+                                            },
+                                            publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
+                                            publishedPlatformLabel(stop.platformCode, scheduleCopy()),
+                                            stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                                stringResource(R.string.timezone_value, it)
+                                            },
+                                            endpoint.note,
+                                        ).joinToString(". ")
                                     Column(
                                         modifier =
                                             Modifier

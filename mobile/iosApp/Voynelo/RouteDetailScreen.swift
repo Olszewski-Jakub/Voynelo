@@ -369,6 +369,31 @@ struct RouteDetailScreen: View {
                             freshness.displayLabel,
                             departureCountdownLabel(row),
                             departureInstantCaption(plannedDepartureAt: row.plannedDepartureAt, estimatedDepartureAt: row.estimatedDepartureAt),
+                            publishedDistinctArrival(row.arrivalTime, row.departureTime).map { L10n.format("arrival_differs", $0) },
+                            publishedRouteLongName(row.routeLongName),
+                            publishedAgencyName(row.agencyName),
+                            publishedAgencyUrl(row.agencyUrl).map { L10n.format("agency_url_value", $0) },
+                            publishedAgencyLang(row.agencyLang).map { L10n.format("agency_lang_value", $0) },
+                            publishedTripShortName(row.tripShortName),
+                            publishedBlockIdLabel(row.blockId),
+                            publishedApproximateTimepointLabel(row.timepoint),
+                            publishedWheelchairLabel(row.wheelchairAccessible),
+                            publishedBikesLabel(row.bikesAllowed),
+                            publishedServiceExceptionLabel(row.serviceException),
+                            publishedServiceDaysLabel(row.serviceDays),
+                            publishedServiceDatesLabel(row.serviceStartDate, row.serviceEndDate),
+                            publishedServiceDateList(row.addedServiceDates).map { L10n.format("service_added_dates", $0) },
+                            publishedServiceDateList(row.removedServiceDates).map { L10n.format("service_removed_dates", $0) },
+                            row.serviceExceptionsTruncated == true ? L10n.t("service_exceptions_truncated") : nil, // pragma: allowlist secret
+                            publishedPickupLabel(row.pickupType),
+                            row.directionId.map { L10n.format("route_direction", String($0)) },
+                            publishedStopHeadsignLabel(row.stopHeadsign),
+                            publishedDropOffLabel(row.dropOffType),
+                            publishedProvenanceLabel(row.provenance),
+                            row.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
+                            row.sourceTimestamp?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("source_received", $0, row.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")) },
+                            publishedTranslatedStopNameLabel(row.stopName, row.translatedStopName),
+                            publishedStopCodeLabel(row.stopCode),
                             publishedPlatformLabel(row.platformCode),
                         ]
                         .compactMap { $0 }
@@ -567,10 +592,16 @@ struct RouteDetailScreen: View {
                                 stopLine,
                                 (stop.plannedDepartureAt ?? stop.plannedArrivalAt).flatMap { $0.isEmpty ? nil : $0 },
                                 departureCountdownLabel(stop),
+                                stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
+                                stop.sourceTimestamp?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("source_received", $0, stop.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")) },
                                 stop.freshness.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : ObservationFreshness(raw: $0).displayLabel },
+                                publishedProvenanceLabel(stop.provenance),
                                 (stop.freshness == "CANCELLED" || direction.freshness == "CANCELLED")
                                     ? L10n.t("trip_stop_cancelled")
                                     : (stop.estimatedDepartureAt ?? stop.estimatedArrivalAt).flatMap { $0.isEmpty ? nil : L10n.format("estimated_named", $0) },
+                                (stop.freshness == "CANCELLED" || direction.freshness == "CANCELLED")
+                                    ? nil
+                                    : stop.delaySeconds.map { L10n.format("trip_stop_delay", $0) },
                             ]
                             .compactMap { $0 }
                             .joined(separator: ". ")

@@ -299,8 +299,14 @@ private fun FavouriteStopRow(
     onMoveDown: () -> Unit,
 ) {
     val stopA11y =
-        listOf(stringResource(R.string.favourite_stop_a11y, stop.name), favouriteStopSpokenCaption(board))
-            .joinToString(". ")
+        listOfNotNull(
+            stringResource(R.string.favourite_stop_a11y, stop.name),
+            publishedTranslatedStopName(stop.name, board?.translatedStopName)?.let {
+                stringResource(R.string.translated_stop_name, it)
+            },
+            stop.stopId,
+            favouriteStopSpokenCaption(board),
+        ).joinToString(". ")
     val moveUpA11y = stringResource(R.string.move_up, stop.name)
     val moveDownA11y = stringResource(R.string.move_down, stop.name)
     val removeA11y = stringResource(R.string.remove_named_favourite, stop.name)
@@ -882,7 +888,21 @@ private fun favouriteSpokenCaption(
     if (board.unavailable) {
         return stringResource(R.string.favourite_departure_unavailable)
     }
-    val next = board.next ?: return stringResource(R.string.nearby_no_remaining)
+    val next = board.next
+    if (next == null) {
+        return listOfNotNull(
+            stringResource(R.string.nearby_no_remaining),
+            publishedProvenanceLabel(board.next?.provenance, scheduleCopy()),
+            publishedStopCodeLabel(board.stopCode, scheduleCopy()),
+            publishedPlatformLabel(board.platformCode, scheduleCopy()),
+            favouriteTimeZoneLabel(board)?.let { stringResource(R.string.timezone_value, it) },
+            if (board.fromCache || board.scheduleCacheStale) {
+                cachedScheduleTimestampLabel(board.fetchedAtEpochMs, board.timeZone, scheduleCopy())
+            } else {
+                null
+            },
+        ).joinToString(". ")
+    }
     val clock =
         departureBoardTimeLabel(
             departureTime = next.departureTime,
@@ -924,6 +944,36 @@ private fun favouriteSpokenCaption(
     publishedOvernightPlanned(next.departureTime, next.plannedDepartureAt)?.let { planned ->
         parts += stringResource(R.string.planned_named, planned)
     }
+    publishedRouteLongName(next.routeLongName)?.let { parts += it }
+    publishedAgencyName(next.agencyName)?.let { parts += it }
+    publishedAgencyUrl(next.agencyUrl)?.let { parts += stringResource(R.string.agency_url_value, it) }
+    publishedAgencyLang(next.agencyLang)?.let { parts += stringResource(R.string.agency_lang_value, it) }
+    publishedTripShortName(next.tripShortName)?.let { parts += it }
+    publishedWheelchairLabel(next.wheelchairAccessible, scheduleCopy())?.let { parts += it }
+    publishedBikesLabel(next.bikesAllowed, scheduleCopy())?.let { parts += it }
+    publishedServiceExceptionLabel(next.serviceException, scheduleCopy())?.let { parts += it }
+    publishedServiceDayNames(next.serviceDays)?.let { parts += stringResource(R.string.service_days, it) }
+    publishedServiceDates(next.serviceStartDate, next.serviceEndDate)?.let {
+        parts += stringResource(R.string.service_dates, it.first, it.second)
+    }
+    publishedServiceDateList(next.addedServiceDates)?.let { parts += stringResource(R.string.service_added_dates, it) }
+    publishedServiceDateList(next.removedServiceDates)?.let { parts += stringResource(R.string.service_removed_dates, it) }
+    if (next.serviceExceptionsTruncated == true) { // pragma: allowlist secret
+        parts += stringResource(R.string.service_exceptions_truncated)
+    }
+    publishedDistinctArrival(next.arrivalTime, next.departureTime)?.let {
+        parts += stringResource(R.string.arrival_differs, it)
+    }
+    publishedBlockIdLabel(next.blockId, scheduleCopy())?.let { parts += it }
+    publishedApproximateTimepointLabel(next.timepoint, scheduleCopy())?.let { parts += it }
+    publishedPickupLabel(next.pickupType, scheduleCopy())?.let { parts += it }
+    next.directionId?.let { parts += stringResource(R.string.route_direction, it.toString()) }
+    publishedStopHeadsignLabel(next.stopHeadsign, scheduleCopy())?.let { parts += it }
+    publishedDropOffLabel(next.dropOffType, scheduleCopy())?.let { parts += it }
+    publishedProvenanceLabel(next.provenance, scheduleCopy())?.let { parts += it }
+    publishedStopCodeLabel(board.stopCode, scheduleCopy())?.let { parts += it }
+    publishedPlatformLabel(board.platformCode, scheduleCopy())?.let { parts += it }
+    favouriteTimeZoneLabel(board)?.let { parts += stringResource(R.string.timezone_value, it) }
     if (board.fromCache || board.scheduleCacheStale) {
         parts += cachedScheduleTimestampLabel(board.fetchedAtEpochMs, board.timeZone, scheduleCopy())
     }
@@ -958,10 +1008,17 @@ private fun FavouriteDestinationRow(
 ) {
     val destA11y =
         if (destination.stopId.isNullOrBlank()) {
-            stringResource(R.string.favourite_destination_a11y, destination.name)
-        } else {
             listOf(
                 stringResource(R.string.favourite_destination_a11y, destination.name),
+                destination.destinationId,
+            ).joinToString(". ")
+        } else {
+            listOfNotNull(
+                stringResource(R.string.favourite_destination_a11y, destination.name),
+                publishedTranslatedStopName(destination.name, board?.translatedStopName)?.let {
+                    stringResource(R.string.translated_stop_name, it)
+                },
+                destination.stopId ?: destination.destinationId,
                 favouriteStopSpokenCaption(board),
             ).joinToString(". ")
         }
@@ -1057,8 +1114,14 @@ private fun FavouriteRouteRow(
 ) {
     val label = route.shortName ?: route.longName ?: route.routeId
     val routeA11y =
-        listOf(stringResource(R.string.favourite_route_a11y, label), favouriteRouteSpokenCaption(board))
-            .joinToString(". ")
+        listOfNotNull(
+            stringResource(R.string.favourite_route_a11y, label),
+            publishedTranslatedStopName(board?.next?.stopName, board?.translatedStopName)?.let {
+                stringResource(R.string.translated_stop_name, it)
+            },
+            listOfNotNull(route.longName?.takeIf { it != label }, route.routeId).joinToString(" · ").takeIf { it.isNotBlank() },
+            favouriteRouteSpokenCaption(board),
+        ).joinToString(". ")
     val moveUpA11y = stringResource(R.string.move_route_up, label)
     val moveDownA11y = stringResource(R.string.move_route_down, label)
     val removeA11y = stringResource(R.string.remove_route_favourite, label)

@@ -119,6 +119,11 @@ private struct PlannerStopPicker: View {
                                 L10n.format("plan_use_stop_as", stop.name, role),
                                 searchNextDepartureLine(pickerNext[stop.id]),
                                 searchNextOvernightPlanned(pickerNext[stop.id]).map { L10n.format("planned_named", $0) },
+                                publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName),
+                                publishedStopCodeLabel(stop.stopCode),
+                                publishedPlatformLabel(stop.platformCode),
+                                stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
+                                stop.providerId,
                             ]
                             .compactMap { $0 }
                             .joined(separator: ". ")
