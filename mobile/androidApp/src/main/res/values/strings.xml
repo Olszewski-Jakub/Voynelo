@@ -94,6 +94,9 @@
     <string name="label_external_id">External id</string>
     <string name="label_provider">Provider</string>
     <string name="label_feed">Feed</string>
+    <string name="label_external_id_value">External id: %1$s</string>
+    <string name="label_provider_value">Provider: %1$s</string>
+    <string name="label_feed_value">Feed: %1$s</string>
     <string name="label_agency">Agency</string>
     <string name="label_snapshot">Snapshot</string>
     <string name="label_route">Route</string>

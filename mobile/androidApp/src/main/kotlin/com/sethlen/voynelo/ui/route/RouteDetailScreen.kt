@@ -171,6 +171,19 @@ fun RouteDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 4.dp),
                     )
+                    Text(
+                        stringResource(R.string.label_external_id_value, route.externalId),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    Text(
+                        stringResource(R.string.label_provider_value, route.providerId),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
+                        stringResource(R.string.label_feed_value, route.feedId),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                     route.description?.let {
                         Text(it, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 12.dp))
                     }

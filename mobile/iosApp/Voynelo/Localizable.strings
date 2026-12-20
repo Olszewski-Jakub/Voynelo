@@ -119,6 +119,9 @@
 "label_external_id" = "External id";
 "label_provider" = "Provider";
 "label_feed" = "Feed";
+"label_external_id_value" = "External id: %@";
+"label_provider_value" = "Provider: %@";
+"label_feed_value" = "Feed: %@";
 "label_agency" = "Agency";
 "label_snapshot" = "Snapshot";
 "label_route" = "Route";
