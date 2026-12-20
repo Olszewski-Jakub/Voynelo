@@ -55,7 +55,11 @@ struct CoverageServiceBackend {
                     line += L10n.format("coverage_provider_feeds", provider.feedCount)
                     line += L10n.format("coverage_provider_live_polling", provider.livePollingEnabledFeeds)
                     line += L10n.format("coverage_provider_verified_line", verified)
-                    return line
+                    let attribution = provider.attribution?.trimmingCharacters(in: .whitespacesAndNewlines)
+                    return CoverageScreen.ProviderLine(
+                        summary: line,
+                        attribution: attribution.flatMap { $0.isEmpty ? nil : $0 }
+                    )
                 }
             )
         }

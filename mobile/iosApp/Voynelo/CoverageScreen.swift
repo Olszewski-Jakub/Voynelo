@@ -17,7 +17,12 @@ struct CoverageScreen: View {
         let id: String
         let title: String
         let subtitle: String
-        let providers: [String]
+        let providers: [ProviderLine]
+    }
+
+    struct ProviderLine: Hashable {
+        let summary: String
+        let attribution: String?
     }
 
     var body: some View {
@@ -48,14 +53,24 @@ struct CoverageScreen: View {
                                     Text(row.title).font(.headline)
                                     Text(row.subtitle).font(.subheadline).foregroundStyle(.secondary)
                                     ForEach(row.providers, id: \.self) { provider in
-                                        Text(provider).font(.footnote)
+                                        Text(provider.summary).font(.footnote)
+                                        if let attribution = provider.attribution {
+                                            Text(attribution)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
                                     }
                                 }
                                 .padding(.vertical, 4)
                                 .accessibilityElement(children: .combine)
                                 .accessibilityLabel(
-                                    ([row.title, row.subtitle] + row.providers)
-                                        .joined(separator: ". ")
+                                    (
+                                        [row.title, row.subtitle]
+                                            + row.providers.flatMap { provider in
+                                                [provider.summary, provider.attribution].compactMap { $0 }
+                                            }
+                                    )
+                                    .joined(separator: ". ")
                                 )
                             }
                             if !feeds.isEmpty {
