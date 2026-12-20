@@ -465,6 +465,20 @@ private fun RouteTimetableRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        departure.tripId.trim().takeIf { it.isNotEmpty() }?.let { tripId ->
+            Text(
+                stringResource(R.string.trip_named, tripId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        departure.stopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
+            Text(
+                stopId,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         publishedBlockIdLabel(departure.blockId, scheduleCopy())?.let { block ->
             Text(
                 block,

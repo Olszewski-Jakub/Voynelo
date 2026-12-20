@@ -250,6 +250,16 @@ struct RouteDetailScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            if !row.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                Text(L10n.format("trip_named", row.tripId))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if let stopId = row.stopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                Text(stopId)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                             if let block = publishedBlockIdLabel(row.blockId) {
                                 Text(block)
                                     .font(.caption)
@@ -375,6 +385,8 @@ struct RouteDetailScreen: View {
                             publishedAgencyUrl(row.agencyUrl).map { L10n.format("agency_url_value", $0) },
                             publishedAgencyLang(row.agencyLang).map { L10n.format("agency_lang_value", $0) },
                             publishedTripShortName(row.tripShortName),
+                            row.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("trip_named", row.tripId),
+                            row.stopId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : $0 },
                             publishedBlockIdLabel(row.blockId),
                             publishedApproximateTimepointLabel(row.timepoint),
                             publishedWheelchairLabel(row.wheelchairAccessible),
