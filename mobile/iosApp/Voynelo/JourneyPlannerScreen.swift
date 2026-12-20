@@ -733,35 +733,6 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
-                                    if let stopId = leg.fromCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
-                                        NavigationLink {
-                                            StopDetailScreen(
-                                                stopId: stopId,
-                                                stopName: leg.fromName,
-                                                serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
-                                            )
-                                        } label: {
-                                            Text(L10n.t("plan_open_board_stop"))
-                                        }
-                                    }
-                                    ForEach(leg.intermediateStops ?? [], id: \.stopSequence) { stop in
-                                        intermediateStopRow(
-                                            stop,
-                                            timeZone: leg.timeZone,
-                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
-                                        )
-                                    }
-                                    if let stopId = leg.toCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
-                                        NavigationLink {
-                                            StopDetailScreen(
-                                                stopId: stopId,
-                                                stopName: leg.toName,
-                                                serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
-                                            )
-                                        } label: {
-                                            Text(L10n.t("plan_open_alight_stop"))
-                                        }
-                                    }
                                     if leg.intermediateStopsTruncated == true {
                                         Text(L10n.t("plan_intermediate_truncated"))
                                             .font(.caption)
@@ -849,15 +820,36 @@ struct JourneyPlannerScreen: View {
                                     }
                                 }
                                 .accessibilityElement(children: .combine)
-                                .accessibilityLabel(
-                                    L10n.format(
-                                        "plan_leg_a11y",
-                                        legTitle(leg),
-                                        leg.fromName ?? L10n.t("plan_leg_origin"),
-                                        leg.toName ?? L10n.t("plan_leg_destination"),
-                                        legDetail(leg)
+                                .accessibilityLabel(legAccessibilityLabel(leg))
+                                if let stopId = leg.fromCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                    NavigationLink {
+                                        StopDetailScreen(
+                                            stopId: stopId,
+                                            stopName: leg.fromName,
+                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
+                                        )
+                                    } label: {
+                                        Text(L10n.t("plan_open_board_stop"))
+                                    }
+                                }
+                                ForEach(leg.intermediateStops ?? [], id: \.stopSequence) { stop in
+                                    intermediateStopRow(
+                                        stop,
+                                        timeZone: leg.timeZone,
+                                        serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
                                     )
-                                )
+                                }
+                                if let stopId = leg.toCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                    NavigationLink {
+                                        StopDetailScreen(
+                                            stopId: stopId,
+                                            stopName: leg.toName,
+                                            serviceDate: leg.serviceDate ?? planServiceDate(itineraryStart: leg.startTime ?? itinerary.startTime, timeZone: leg.timeZone ?? itineraryClockTimeZone(itinerary))
+                                        )
+                                    } label: {
+                                        Text(L10n.t("plan_open_alight_stop"))
+                                    }
+                                }
                                 if let routeId = leg.canonicalRouteId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
                                     NavigationLink {
                                         RouteDetailScreen(
@@ -1034,6 +1026,129 @@ struct JourneyPlannerScreen: View {
             return "\(duration) · \(window)"
         }
         return duration
+    }
+
+    private func legAccessibilityLabel(_ leg: JourneyLeg) -> String {
+        var parts = [
+            L10n.format(
+                "plan_leg_a11y",
+                legTitle(leg),
+                leg.fromName ?? L10n.t("plan_leg_origin"),
+                leg.toName ?? L10n.t("plan_leg_destination"),
+                legDetail(leg)
+            )
+        ]
+        if let headsign = leg.headsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
+            parts.append(headsign)
+        }
+        if let longName = publishedRouteLongName(leg.routeLongName) { parts.append(longName) }
+        if let agencyName = publishedAgencyName(leg.agencyName) { parts.append(agencyName) }
+        if let agencyUrl = publishedAgencyUrl(leg.agencyUrl) {
+            parts.append(L10n.format("agency_url_value", agencyUrl))
+        }
+        if let agencyLang = publishedAgencyLang(leg.agencyLang) {
+            parts.append(L10n.format("agency_lang_value", agencyLang))
+        }
+        if let tripName = publishedTripShortName(leg.tripShortName) { parts.append(tripName) }
+        if let block = publishedBlockIdLabel(leg.blockId) { parts.append(block) }
+        if let label = publishedWheelchairLabel(leg.wheelchairAccessible) { parts.append(label) }
+        if let label = publishedBikesLabel(leg.bikesAllowed) { parts.append(label) }
+        if let label = publishedServiceExceptionLabel(leg.serviceException) { parts.append(label) }
+        if let label = publishedServiceDaysLabel(leg.serviceDays) { parts.append(label) }
+        if let label = publishedServiceDatesLabel(leg.serviceStartDate, leg.serviceEndDate) { parts.append(label) }
+        if let dates = publishedServiceDateList(leg.addedServiceDates) {
+            parts.append(L10n.format("service_added_dates", dates))
+        }
+        if let dates = publishedServiceDateList(leg.removedServiceDates) {
+            parts.append(L10n.format("service_removed_dates", dates))
+        }
+        if leg.serviceExceptionsTruncated == true { // pragma: allowlist secret
+            parts.append(L10n.t("service_exceptions_truncated"))
+        }
+        if let provenance = publishedProvenanceLabel(leg.provenance) { parts.append(provenance) }
+        if let timeZone = leg.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+            parts.append(L10n.format("timezone_value", timeZone))
+        }
+        if leg.operatesOnServiceDate == false { // pragma: allowlist secret
+            parts.append(L10n.t("trip_not_operating"))
+        }
+        if let platform = leg.fromPlatformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
+            parts.append(L10n.format("plan_board_platform", platform))
+        }
+        if let platform = leg.toPlatformCode?.trimmingCharacters(in: .whitespacesAndNewlines), !platform.isEmpty {
+            parts.append(L10n.format("plan_alight_platform", platform))
+        }
+        if let code = publishedStopCodeLabel(leg.fromStopCode) { parts.append(code) }
+        if let code = publishedStopCodeLabel(leg.toStopCode) { parts.append(code) }
+        if let headsign = leg.fromStopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
+            parts.append(L10n.format("plan_board_stop_headsign", headsign))
+        }
+        if let headsign = leg.toStopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
+            parts.append(L10n.format("plan_alight_stop_headsign", headsign))
+        }
+        if let arrival = publishedDistinctArrival(leg.fromArrivalTime, leg.fromDepartureTime) {
+            parts.append(L10n.format("plan_board_arrives", arrival))
+        }
+        if let arrival = publishedDistinctArrival(leg.toArrivalTime, leg.toDepartureTime) {
+            parts.append(L10n.format("plan_alight_arrives", arrival))
+        }
+        if let planned = publishedDistinctPlanned(leg.fromPlannedDepartureAt, leg.startTime) {
+            parts.append(L10n.format("plan_board_planned", planned))
+        }
+        if let planned = publishedDistinctPlanned(leg.toPlannedArrivalAt, leg.endTime) {
+            parts.append(L10n.format("plan_alight_planned", planned))
+        }
+        if leg.intermediateStopsTruncated == true {
+            parts.append(L10n.t("plan_intermediate_truncated"))
+        }
+        if let translated = publishedTranslatedStopNameLabel(leg.fromName, leg.fromTranslatedStopName) {
+            parts.append(translated)
+        }
+        if let translated = publishedTranslatedStopNameLabel(leg.toName, leg.toTranslatedStopName) {
+            parts.append(translated)
+        }
+        if let directionId = leg.directionId {
+            parts.append(L10n.format("route_direction", String(directionId)))
+        }
+        if let pickup = publishedPickupLabel(leg.fromPickupType) {
+            parts.append(L10n.format("plan_board_pickup", pickup))
+        }
+        if let dropOff = publishedDropOffLabel(leg.fromDropOffType) {
+            parts.append(L10n.format("plan_board_drop_off", dropOff))
+        }
+        if let dropOff = publishedDropOffLabel(leg.toDropOffType) {
+            parts.append(L10n.format("plan_alight_drop_off", dropOff))
+        }
+        if let pickup = publishedPickupLabel(leg.toPickupType) {
+            parts.append(L10n.format("plan_alight_pickup", pickup))
+        }
+        if let timepoint = publishedApproximateTimepointLabel(leg.fromTimepoint) {
+            parts.append(L10n.format("plan_board_timepoint", timepoint))
+        }
+        if let timepoint = publishedApproximateTimepointLabel(leg.toTimepoint) {
+            parts.append(L10n.format("plan_alight_timepoint", timepoint))
+        }
+        if let countdown = plannerLegCountdownLabel(leg) { parts.append(countdown) }
+        if let planned = isoWindow(start: leg.startTime, end: leg.endTime) {
+            parts.append(L10n.format("plan_planned_iso", planned.0, planned.1))
+        }
+        if let freshness = leg.freshness?.trimmingCharacters(in: .whitespacesAndNewlines), !freshness.isEmpty {
+            parts.append(ObservationFreshness(raw: freshness).accessibilityLabel)
+        }
+        if leg.freshness == "CANCELLED" {
+            parts.append(L10n.format("plan_leg_cancelled", legDetail(leg)))
+        } else {
+            if let estimated = estimatedWindow(leg), let delay = leg.delaySeconds, delay > 0 {
+                parts.append(L10n.format("plan_leg_delayed", estimated, (delay + 59) / 60))
+            }
+            if let estimated = isoWindow(start: leg.estimatedStartTime, end: leg.estimatedEndTime) {
+                parts.append(L10n.format("plan_estimated_iso", estimated.0, estimated.1))
+            }
+        }
+        if let source = leg.sourceTimestamp, !source.isEmpty {
+            parts.append(L10n.format("source_received", source, leg.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+        }
+        return parts.joined(separator: ", ")
     }
 
     private func estimatedWindow(_ leg: JourneyLeg) -> String? {

@@ -208,6 +208,18 @@ struct SearchScreen: View {
                                     L10n.format("search_stop_a11y", stop.name),
                                     searchNextDepartureLine(searchNext[stop.id]),
                                     searchNextOvernightPlanned(searchNext[stop.id]).map { L10n.format("planned_named", $0) },
+                                    {
+                                        if case .ready(_, let fromCache, let fetchedAt, let timeZone) = searchNext[stop.id],
+                                           fromCache, fetchedAt > 0 {
+                                            return L10n.format("search_next_cached", cachedDeparturesTimestampLabel(fetchedAtEpochMs: fetchedAt, timeZone: timeZone))
+                                        }
+                                        return nil
+                                    }(),
+                                    publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName),
+                                    publishedStopCodeLabel(stop.stopCode),
+                                    publishedPlatformLabel(stop.platformCode),
+                                    stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
+                                    stop.id,
                                 ]
                                 .compactMap { $0 }
                                 .joined(separator: ". ")
@@ -273,6 +285,18 @@ struct SearchScreen: View {
                                     L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")),
                                     searchRouteNextDepartureLine(searchRouteNext[route.id]),
                                     searchNextOvernightPlanned(searchRouteNext[route.id]).map { L10n.format("planned_named", $0) },
+                                    {
+                                        if case .ready(_, let fromCache, let fetchedAt, let timeZone) = searchRouteNext[route.id],
+                                           fromCache, fetchedAt > 0 {
+                                            return L10n.format("search_next_cached", cachedDeparturesTimestampLabel(fetchedAtEpochMs: fetchedAt, timeZone: timeZone))
+                                        }
+                                        return nil
+                                    }(),
+                                    route.id,
+                                    publishedAgencyName(route.agencyName),
+                                    publishedAgencyUrl(route.agencyUrl).map { L10n.format("agency_url_value", $0) },
+                                    publishedAgencyLang(route.agencyLang).map { L10n.format("agency_lang_value", $0) },
+                                    route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
                                 ]
                                 .compactMap { $0 }
                                 .joined(separator: ". ")

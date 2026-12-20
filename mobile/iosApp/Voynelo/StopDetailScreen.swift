@@ -208,6 +208,11 @@ struct StopDetailScreen: View {
                                         boardDepartures.first { $0.routeId == route.id }?.departureTime,
                                         boardDepartures.first { $0.routeId == route.id }?.plannedDepartureAt
                                     ).map { L10n.format("planned_named", $0) },
+                                    publishedAgencyName(route.agencyName),
+                                    publishedAgencyUrl(route.agencyUrl).map { L10n.format("agency_url_value", $0) },
+                                    publishedAgencyLang(route.agencyLang).map { L10n.format("agency_lang_value", $0) },
+                                    route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
+                                    route.id,
                                 ]
                                 .compactMap { $0 }
                                 .joined(separator: ". ")

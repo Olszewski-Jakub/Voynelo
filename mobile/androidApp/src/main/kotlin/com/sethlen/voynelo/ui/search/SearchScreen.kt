@@ -237,9 +237,29 @@ fun SearchScreen(
                                     searchNextOvernightPlanned(nextState)?.let {
                                         stringResource(R.string.planned_named, it)
                                     }
+                                val cacheLine =
+                                    (nextState as? SearchStopNext.Ready)?.takeIf { it.fromCache && it.fetchedAtEpochMs > 0L }?.let { ready ->
+                                        stringResource(
+                                            R.string.search_next_cached,
+                                            cachedScheduleTimestampLabel(ready.fetchedAtEpochMs, ready.timeZone, scheduleCopy()),
+                                        )
+                                    }
                                 val stopDescription =
-                                    listOfNotNull(stringResource(R.string.search_stop_a11y, stop.name), nextLine, plannedLine)
-                                        .joinToString(". ")
+                                    listOfNotNull(
+                                        stringResource(R.string.search_stop_a11y, stop.name),
+                                        nextLine,
+                                        plannedLine,
+                                        cacheLine,
+                                        publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
+                                            stringResource(R.string.translated_stop_name, it)
+                                        },
+                                        publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
+                                        publishedPlatformLabel(stop.platformCode, scheduleCopy()),
+                                        stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.timezone_value, it)
+                                        },
+                                        stop.id,
+                                    ).joinToString(". ")
                                 Column(
                                     modifier =
                                         Modifier
@@ -323,9 +343,27 @@ fun SearchScreen(
                                     searchNextOvernightPlanned(nextState)?.let {
                                         stringResource(R.string.planned_named, it)
                                     }
+                                val routeCacheLine =
+                                    (nextState as? SearchStopNext.Ready)?.takeIf { it.fromCache && it.fetchedAtEpochMs > 0L }?.let { ready ->
+                                        stringResource(
+                                            R.string.search_next_cached,
+                                            cachedScheduleTimestampLabel(ready.fetchedAtEpochMs, ready.timeZone, scheduleCopy()),
+                                        )
+                                    }
                                 val routeDescription =
-                                    listOfNotNull(stringResource(R.string.search_route_a11y, label), nextLine, plannedLine)
-                                        .joinToString(". ")
+                                    listOfNotNull(
+                                        stringResource(R.string.search_route_a11y, label),
+                                        nextLine,
+                                        plannedLine,
+                                        routeCacheLine,
+                                        "${publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown_lower)} · ${route.id}",
+                                        publishedAgencyName(route.agencyName),
+                                        publishedAgencyUrl(route.agencyUrl)?.let { stringResource(R.string.agency_url_value, it) },
+                                        publishedAgencyLang(route.agencyLang)?.let { stringResource(R.string.agency_lang_value, it) },
+                                        route.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.timezone_value, it)
+                                        },
+                                    ).joinToString(". ")
                                 Column(
                                     modifier =
                                         Modifier

@@ -313,8 +313,17 @@ private fun RouteRow(
             .ifBlank { route.id }
     val routeA11y = stringResource(R.string.search_route_mode_a11y, title, publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown_lower))
     val spoken =
-        listOfNotNull(routeA11y, nextLine, overnightPlanned?.let { stringResource(R.string.planned_named, it) })
-            .joinToString(". ")
+        listOfNotNull(
+            routeA11y,
+            nextLine,
+            overnightPlanned?.let { stringResource(R.string.planned_named, it) },
+            publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown),
+            publishedAgencyName(route.agencyName),
+            publishedAgencyUrl(route.agencyUrl)?.let { stringResource(R.string.agency_url_value, it) },
+            publishedAgencyLang(route.agencyLang)?.let { stringResource(R.string.agency_lang_value, it) },
+            route.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.timezone_value, it) },
+            route.id,
+        ).joinToString(". ")
     Column(
         modifier =
             Modifier
