@@ -454,6 +454,16 @@ struct FavouritesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if !next.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(L10n.format("trip_named", next.tripId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if !next.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(next.routeId)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let label = publishedWheelchairLabel(next.wheelchairAccessible) {
                 Text(label)
                     .font(.caption)
@@ -643,6 +653,16 @@ struct FavouritesScreen: View {
             }
             if let tripName = publishedTripShortName(next.tripShortName) {
                 Text(tripName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if !next.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(L10n.format("trip_named", next.tripId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if !next.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(next.routeId)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -904,6 +924,12 @@ struct FavouritesScreen: View {
         }
         if let tripName = publishedTripShortName(next.tripShortName) {
             parts.append(tripName)
+        }
+        if !next.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            parts.append(L10n.format("trip_named", next.tripId))
+        }
+        if !next.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            parts.append(next.routeId)
         }
         if let label = publishedWheelchairLabel(next.wheelchairAccessible) {
             parts.append(label)

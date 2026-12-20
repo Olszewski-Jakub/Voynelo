@@ -491,6 +491,20 @@ private fun FavouriteStopDepartureCaption(board: FavouriteStopBoard?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    board.next?.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+        Text(
+            stringResource(R.string.trip_named, tripId),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    board.next?.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+        Text(
+            routeId,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedWheelchairLabel(board.next?.wheelchairAccessible, scheduleCopy())?.let { label ->
         Text(
             label,
@@ -733,6 +747,20 @@ private fun FavouriteRouteDepartureCaption(board: FavouriteStopBoard?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+    board.next?.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+        Text(
+            stringResource(R.string.trip_named, tripId),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    board.next?.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+        Text(
+            routeId,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     publishedWheelchairLabel(board.next?.wheelchairAccessible, scheduleCopy())?.let { label ->
         Text(
             label,
@@ -949,6 +977,8 @@ private fun favouriteSpokenCaption(
     publishedAgencyUrl(next.agencyUrl)?.let { parts += stringResource(R.string.agency_url_value, it) }
     publishedAgencyLang(next.agencyLang)?.let { parts += stringResource(R.string.agency_lang_value, it) }
     publishedTripShortName(next.tripShortName)?.let { parts += it }
+    next.tripId.trim().takeIf { it.isNotEmpty() }?.let { parts += stringResource(R.string.trip_named, it) }
+    next.routeId.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
     publishedWheelchairLabel(next.wheelchairAccessible, scheduleCopy())?.let { parts += it }
     publishedBikesLabel(next.bikesAllowed, scheduleCopy())?.let { parts += it }
     publishedServiceExceptionLabel(next.serviceException, scheduleCopy())?.let { parts += it }
