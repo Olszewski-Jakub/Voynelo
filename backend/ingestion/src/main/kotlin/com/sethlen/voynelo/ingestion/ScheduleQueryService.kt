@@ -1389,7 +1389,7 @@ class ScheduleQueryService(
         val rows =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_name, s.stop_code,
+                SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_code,
                        ${translatedStopNameSql()} AS translated_stop_name
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
@@ -1403,6 +1403,7 @@ class ScheduleQueryService(
                         name = rs.getString("stop_name")?.trim()?.takeIf { it.isNotEmpty() },
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
+                        externalId = publishedPlatform(rs.getString("stop_id")),
                     )
                 },
                 canonical.value,

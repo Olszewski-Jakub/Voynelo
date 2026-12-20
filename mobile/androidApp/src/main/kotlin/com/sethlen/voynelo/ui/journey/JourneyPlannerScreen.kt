@@ -676,6 +676,13 @@ private fun DisruptionBlock(
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
+                        alert.informedStops.mapNotNull { it.externalId?.trim()?.takeIf { id -> id.isNotEmpty() } }.distinct().forEach { externalId ->
+                            Text(
+                                stringResource(R.string.label_external_id_value, externalId),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         alert.informedRoutes.forEach { route ->
                             val routeId = route.id.trim()
                             if (routeId.isNotEmpty()) {

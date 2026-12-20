@@ -84,6 +84,7 @@ class RealtimeRepositoryTest {
             assertEquals("https://example.invalid/aurora", response.alerts.single().informedRoutes.single().agencyUrl)
             assertEquals("en", response.alerts.single().informedRoutes.single().agencyLang)
             assertEquals("aurora:bus1", response.alerts.single().informedRoutes.single().externalId)
+            assertEquals("aurora:harbour", response.alerts.single().informedStops.single().externalId)
             assertEquals(listOf("B1"), response.alerts.single().routeDisplayLabels())
             assertEquals(listOf("Aurora Harbour Terminal (SYN-HARBOUR)"), response.alerts.single().stopDisplayLabels())
         }
@@ -126,6 +127,7 @@ class RealtimeRepositoryTest {
             assertEquals("B1", response.alerts.single().toServiceAlert().informedRoutes.single().shortName)
             assertEquals("College Green City Loop (SYNTHETIC)", response.alerts.single().toServiceAlert().informedRoutes.single().longName)
             assertEquals("aurora:bus1", response.alerts.single().toServiceAlert().informedRoutes.single().externalId)
+            assertEquals("aurora:harbour", response.alerts.single().toServiceAlert().informedStops.single().externalId)
             assertEquals("Aurora Harbour Terminal (SYN-HARBOUR)", response.alerts.single().toServiceAlert().stopDisplayLabels().single())
             val unloaded =
                 GetDisruptionsUseCase(repository(HttpStatusCode.OK, DISRUPTIONS_UNLOADED_JSON))().getOrThrow()
@@ -231,7 +233,7 @@ class RealtimeRepositoryTest {
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
                   "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","mode":"BUS","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","agencyUrl":"https://example.invalid/aurora","agencyLang":"en","externalId":"aurora:bus1"}],
-                  "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal","stopCode":"SYN-HARBOUR"}],
+                  "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal","stopCode":"SYN-HARBOUR","externalId":"aurora:harbour"}],
                   "activeStart":"2026-03-16T08:00:00Z",
                   "activeEnd":null,
                   "freshness":"LIVE_OPERATOR",
@@ -290,7 +292,7 @@ class RealtimeRepositoryTest {
                   "routeIds":["xx-aurora.transit/schedules/aurora:bus1"],
                   "stopIds":["xx-aurora.transit/schedules/aurora:harbour"],
                   "informedRoutes":[{"id":"xx-aurora.transit/schedules/aurora:bus1","shortName":"B1","longName":"College Green City Loop (SYNTHETIC)","color":"1F6FEB","textColor":"FFFFFF","agencyName":"Aurora Transit (SYNTHETIC DEMO)","agencyUrl":"https://example.invalid/aurora","agencyLang":"en","externalId":"aurora:bus1"}],
-                  "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal","stopCode":"SYN-HARBOUR"}],
+                  "informedStops":[{"id":"xx-aurora.transit/schedules/aurora:harbour","name":"Aurora Harbour Terminal","stopCode":"SYN-HARBOUR","externalId":"aurora:harbour"}],
                   "freshness":"LIVE_OPERATOR",
                   "sourceTimestamp":"2026-03-16T12:00:00Z",
                   "receivedAt":"2026-03-16T12:00:01Z"

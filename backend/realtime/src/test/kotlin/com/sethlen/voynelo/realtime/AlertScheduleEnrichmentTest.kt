@@ -75,6 +75,7 @@ class AlertScheduleEnrichmentTest {
                 name = "Aurora Harbour Terminal",
                 stopCode = "SYN-HARBOUR",
                 translatedStopName = "Críochfort Cuain Aurora (SYNTHETIC)",
+                externalId = "aurora:harbour",
             )
 
         val alert =
@@ -98,6 +99,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.informedStops.single().name).isEqualTo("Aurora Harbour Terminal")
         assertThat(alert.informedStops.single().stopCode).isEqualTo("SYN-HARBOUR")
         assertThat(alert.informedStops.single().translatedStopName).isEqualTo("Críochfort Cuain Aurora (SYNTHETIC)")
+        assertThat(alert.informedStops.single().externalId).isEqualTo("aurora:harbour")
     }
 
     @Test
@@ -124,6 +126,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.informedStops.single().name).isNull()
         assertThat(alert.informedStops.single().stopCode).isNull()
         assertThat(alert.informedStops.single().translatedStopName).isNull()
+        assertThat(alert.informedStops.single().externalId).isNull()
     }
 
     private object NoOpReporter : FeedImportStatusReporter {

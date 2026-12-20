@@ -101,6 +101,7 @@ data class AlertInformedStop(
     val name: String? = null,
     val stopCode: String? = null,
     val translatedStopName: String? = null,
+    val externalId: String? = null,
 )
 
 /** Published short names when present. An unmatched route keeps its published id and does not invent a name. */

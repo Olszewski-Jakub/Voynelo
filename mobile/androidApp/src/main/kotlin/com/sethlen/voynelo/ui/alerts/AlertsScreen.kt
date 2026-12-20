@@ -229,6 +229,11 @@ private fun AlertRow(
                 append(stringResource(R.string.label_external_id_value, externalId))
                 append(".")
             }
+            alert.informedStops.mapNotNull { it.externalId?.trim()?.takeIf { id -> id.isNotEmpty() } }.distinct().forEach { externalId ->
+                append(" ")
+                append(stringResource(R.string.label_external_id_value, externalId))
+                append(".")
+            }
             if (stopLabels.isNotEmpty()) {
                 append(" ")
                 append(stringResource(R.string.stops_list, stopLabels.joinToString()))
@@ -356,6 +361,13 @@ private fun AlertRow(
             Text(
                 routeStopCaption,
                 style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        alert.informedStops.mapNotNull { it.externalId?.trim()?.takeIf { id -> id.isNotEmpty() } }.distinct().forEach { externalId ->
+            Text(
+                stringResource(R.string.label_external_id_value, externalId),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

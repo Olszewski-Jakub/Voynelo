@@ -258,6 +258,14 @@ private struct AlertRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
+            ForEach((alert.informedStops ?? []).compactMap { stop -> String? in
+                let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                return externalId.isEmpty ? nil : externalId
+            }, id: \.self) { externalId in
+                Text(L10n.format("label_external_id_value", externalId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let start = alert.activeStart {
                 Text(activeWindow(start: start, end: alert.activeEnd))
                     .font(.caption2)
@@ -335,6 +343,12 @@ private struct AlertRow: View {
         }
         if !alert.stopDisplayLabels.isEmpty {
             parts.append(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
+        }
+        for stop in alert.informedStops ?? [] {
+            let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !externalId.isEmpty {
+                parts.append(L10n.format("label_external_id_value", externalId))
+            }
         }
         if let start = alert.activeStart {
             parts.append(activeWindow(start: start, end: alert.activeEnd))

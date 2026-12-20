@@ -294,4 +294,6 @@ data class AlertInformedStop(
     val stopCode: String? = null,
     /** Published Irish stop_name translation. Missing or identical to the published name stays null. */
     val translatedStopName: String? = null,
+    /** Published GTFS stop_id. Blank or unmatched stays null. */
+    val externalId: String? = null,
 )

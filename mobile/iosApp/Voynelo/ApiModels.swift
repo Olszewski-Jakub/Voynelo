@@ -1551,6 +1551,7 @@ struct AlertInformedStop: Decodable, Sendable {
     let name: String?
     var stopCode: String? = nil
     var translatedStopName: String? = nil
+    var externalId: String? = nil
 }
 
 struct RealtimeFeedSummary: Decodable, Sendable {
