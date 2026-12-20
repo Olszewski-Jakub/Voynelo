@@ -426,9 +426,47 @@ private fun DepartureRow(
             } else {
                 stringResource(R.string.departures_row_a11y, title, departsLabel, freshnessLabel)
             },
+            publishedDistinctArrival(departure.arrivalTime, departure.departureTime)?.let {
+                stringResource(R.string.arrival_differs, it)
+            },
+            publishedRouteLongName(departure.routeLongName),
+            publishedAgencyName(departure.agencyName),
+            publishedAgencyUrl(departure.agencyUrl)?.let { stringResource(R.string.agency_url_value, it) },
+            publishedAgencyLang(departure.agencyLang)?.let { stringResource(R.string.agency_lang_value, it) },
+            publishedTripShortName(departure.tripShortName),
+            publishedBlockIdLabel(departure.blockId, scheduleCopy()),
+            publishedApproximateTimepointLabel(departure.timepoint, scheduleCopy()),
+            publishedWheelchairLabel(departure.wheelchairAccessible, scheduleCopy()),
+            publishedBikesLabel(departure.bikesAllowed, scheduleCopy()),
+            publishedServiceExceptionLabel(departure.serviceException, scheduleCopy()),
+            publishedServiceDayNames(departure.serviceDays)?.let { stringResource(R.string.service_days, it) },
+            publishedServiceDates(departure.serviceStartDate, departure.serviceEndDate)?.let {
+                stringResource(R.string.service_dates, it.first, it.second)
+            },
+            publishedServiceDateList(departure.addedServiceDates)?.let { stringResource(R.string.service_added_dates, it) },
+            publishedServiceDateList(departure.removedServiceDates)?.let { stringResource(R.string.service_removed_dates, it) },
+            if (departure.serviceExceptionsTruncated == true) { // pragma: allowlist secret
+                stringResource(R.string.service_exceptions_truncated)
+            } else {
+                null
+            },
+            publishedPickupLabel(departure.pickupType, scheduleCopy()),
+            departure.directionId?.let { stringResource(R.string.route_direction, it.toString()) },
+            publishedStopHeadsignLabel(departure.stopHeadsign, scheduleCopy()),
+            publishedDropOffLabel(departure.dropOffType, scheduleCopy()),
             countdown,
+            stringResource(R.string.trip_named, departure.tripId),
             instantCaption,
             provenanceLabel,
+            departure.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.timezone_value, it) },
+            departure.sourceTimestamp?.trim()?.takeIf { it.isNotEmpty() }?.let { source ->
+                stringResource(
+                    R.string.source_received,
+                    source,
+                    departure.receivedAt?.trim()?.takeIf { it.isNotEmpty() }
+                        ?: stringResource(R.string.freshness_unknown).lowercase(),
+                )
+            },
         ).joinToString(". ")
     Column(modifier = Modifier.fillMaxWidth()) {
     Row(

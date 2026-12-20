@@ -975,20 +975,61 @@ private fun NearbyStopRow(
     val rowDescription =
         listOfNotNull(
             stop.name,
+            publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
+                stringResource(R.string.translated_stop_name, it)
+            },
+            publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
             metresAway,
+            stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
             nearbyTimeZone?.let { stringResource(R.string.timezone_value, it) },
             nearbyPlatformLabel(stop, scheduleCopy()),
             nearbyRouteLongNameLabel(stop),
             nearbyAgencyNameLabel(stop),
+            nearbyAgencyUrlLabel(stop)?.let { stringResource(R.string.agency_url_value, it) },
+            nearbyAgencyLangLabel(stop)?.let { stringResource(R.string.agency_lang_value, it) },
             nearbyTripShortNameLabel(stop),
             nearbyBlockIdLabel(stop)?.let { publishedBlockIdLabel(it, scheduleCopy()) },
             nearbyApproximateTimepointLabel(stop, scheduleCopy()),
             nearbyWheelchairLabel(stop, scheduleCopy()),
             nearbyBikesLabel(stop, scheduleCopy()),
             nearbyServiceExceptionLabel(stop, scheduleCopy()),
-            publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
+            publishedServiceDayNames(stop.nextDeparture?.serviceDays)?.let { stringResource(R.string.service_days, it) },
+            publishedServiceDates(stop.nextDeparture?.serviceStartDate, stop.nextDeparture?.serviceEndDate)?.let {
+                stringResource(R.string.service_dates, it.first, it.second)
+            },
+            publishedServiceDateList(stop.nextDeparture?.addedServiceDates)?.let {
+                stringResource(R.string.service_added_dates, it)
+            },
+            publishedServiceDateList(stop.nextDeparture?.removedServiceDates)?.let {
+                stringResource(R.string.service_removed_dates, it)
+            },
+            if (stop.nextDeparture?.serviceExceptionsTruncated == true) { // pragma: allowlist secret
+                stringResource(R.string.service_exceptions_truncated)
+            } else {
+                null
+            },
+            publishedPickupLabel(stop.nextDeparture?.pickupType, scheduleCopy()),
+            stop.nextDeparture?.directionId?.let { stringResource(R.string.route_direction, it.toString()) },
+            publishedStopHeadsignLabel(stop.nextDeparture?.stopHeadsign, scheduleCopy()),
+            publishedDropOffLabel(stop.nextDeparture?.dropOffType, scheduleCopy()),
+            publishedDistinctArrival(stop.nextDeparture?.arrivalTime, stop.nextDeparture?.departureTime)?.let {
+                stringResource(R.string.arrival_differs, it)
+            },
             nearbyNextDepartureLabel(stop, scheduleCopy(), System.currentTimeMillis()),
+            stop.nextDeparture?.let { next ->
+                departureInstantCaption(next.plannedDepartureAt, next.estimatedDepartureAt, scheduleCopy())
+            },
+            stop.nextDeparture?.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+                stringResource(
+                    R.string.source_received,
+                    source,
+                    stop.nextDeparture?.receivedAt?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.freshness_unknown).lowercase(),
+                )
+            },
+            publishedProvenanceLabel(stop.nextDeparture?.provenance, scheduleCopy()),
         ).joinToString(", ")
+    Column(modifier = Modifier.fillMaxWidth()) {
     Row(
         modifier =
             Modifier
@@ -1206,7 +1247,6 @@ private fun NearbyStopRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            NearbyNextDepartureActions(stop, onOpenTrip, onOpenRoute)
         }
         IconButton(
             onClick = onToggleFavourite,
@@ -1221,6 +1261,8 @@ private fun NearbyStopRow(
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
+    }
+        NearbyNextDepartureActions(stop, onOpenTrip, onOpenRoute)
     }
 }
 

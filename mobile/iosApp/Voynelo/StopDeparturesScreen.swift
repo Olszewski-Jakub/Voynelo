@@ -192,7 +192,17 @@ struct StopDeparturesScreen: View {
         .padding()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            L10n.format("departures_header_a11y", board.stopName, freshness.accessibilityLabel, board.serviceDate)
+            [
+                L10n.format("departures_header_a11y", board.stopName, freshness.accessibilityLabel, board.serviceDate),
+                board.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
+                board.stopId,
+                publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName),
+                publishedPlatformLabel(board.platformCode),
+                publishedStopCodeLabel(board.stopCode),
+                board.sourceTimestamp.flatMap { $0.isEmpty ? nil : L10n.format("source_received", $0, board.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")) },
+            ]
+            .compactMap { $0 }
+            .joined(separator: ", ")
         )
     }
 

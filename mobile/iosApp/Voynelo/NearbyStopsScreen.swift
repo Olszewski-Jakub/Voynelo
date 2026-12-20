@@ -768,7 +768,39 @@ struct NearbyStopsScreen: View {
                 .padding(.vertical, 4)
             }
             .accessibilityLabel(
-                [stop.name, publishedStopCodeLabel(stop.stopCode), L10n.format("nearby_metres_away", Int(stop.distanceM)), nearbyTimeZoneLabel(stop), nearbyPlatformLabel(stop), nearbyRouteLongNameLabel(stop), nearbyAgencyNameLabel(stop), nearbyTripShortNameLabel(stop), nearbyBlockIdLabel(stop), nearbyApproximateTimepointLabel(stop), nearbyWheelchairLabel(stop), nearbyBikesLabel(stop), publishedServiceExceptionLabel(stop.nextDeparture?.serviceException), publishedProvenanceLabel(stop.nextDeparture?.provenance), nearbyNextDepartureLabel(stop)]
+                [
+                    stop.name,
+                    publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName),
+                    publishedStopCodeLabel(stop.stopCode),
+                    stop.id,
+                    L10n.format("nearby_metres_away", Int(stop.distanceM)),
+                    nearbyTimeZoneLabel(stop),
+                    nearbyPlatformLabel(stop),
+                    nearbyRouteLongNameLabel(stop),
+                    nearbyAgencyNameLabel(stop),
+                    nearbyAgencyUrlLabel(stop).map { L10n.format("agency_url_value", $0) },
+                    nearbyAgencyLangLabel(stop).map { L10n.format("agency_lang_value", $0) },
+                    nearbyTripShortNameLabel(stop),
+                    nearbyBlockIdLabel(stop),
+                    nearbyApproximateTimepointLabel(stop),
+                    nearbyWheelchairLabel(stop),
+                    nearbyBikesLabel(stop),
+                    publishedServiceExceptionLabel(stop.nextDeparture?.serviceException),
+                    publishedServiceDaysLabel(stop.nextDeparture?.serviceDays),
+                    publishedServiceDatesLabel(stop.nextDeparture?.serviceStartDate, stop.nextDeparture?.serviceEndDate),
+                    publishedServiceDateList(stop.nextDeparture?.addedServiceDates).map { L10n.format("service_added_dates", $0) },
+                    publishedServiceDateList(stop.nextDeparture?.removedServiceDates).map { L10n.format("service_removed_dates", $0) },
+                    stop.nextDeparture?.serviceExceptionsTruncated == true ? L10n.t("service_exceptions_truncated") : nil, // pragma: allowlist secret
+                    publishedPickupLabel(stop.nextDeparture?.pickupType),
+                    stop.nextDeparture?.directionId.map { L10n.format("route_direction", String($0)) },
+                    publishedStopHeadsignLabel(stop.nextDeparture?.stopHeadsign),
+                    publishedDropOffLabel(stop.nextDeparture?.dropOffType),
+                    publishedDistinctArrival(stop.nextDeparture?.arrivalTime, stop.nextDeparture?.departureTime).map { L10n.format("arrival_differs", $0) },
+                    nearbyNextDepartureLabel(stop),
+                    departureInstantCaption(plannedDepartureAt: stop.nextDeparture?.plannedDepartureAt, estimatedDepartureAt: stop.nextDeparture?.estimatedDepartureAt),
+                    stop.nextDeparture?.sourceTimestamp.flatMap { $0.isEmpty ? nil : L10n.format("source_received", $0, stop.nextDeparture?.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")) },
+                    publishedProvenanceLabel(stop.nextDeparture?.provenance),
+                ]
                     .compactMap { $0 }
                     .joined(separator: ", ")
             )
