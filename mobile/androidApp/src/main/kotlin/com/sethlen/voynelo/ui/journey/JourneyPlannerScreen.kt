@@ -1080,6 +1080,27 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            leg.routeExternalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                Text(
+                    stringResource(R.string.label_external_id_value, externalId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let { providerId ->
+                Text(
+                    stringResource(R.string.label_provider_value, providerId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let { feedId ->
+                Text(
+                    stringResource(R.string.label_feed_value, feedId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             leg.canonicalTripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
                 Text(
                     tripId,

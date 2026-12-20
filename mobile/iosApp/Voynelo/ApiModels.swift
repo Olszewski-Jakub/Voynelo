@@ -1420,6 +1420,9 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var fromCanonicalStopId: String? = nil
     var toCanonicalStopId: String? = nil
     var canonicalRouteId: String? = nil
+    var routeExternalId: String? = nil
+    var providerId: String? = nil
+    var feedId: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 

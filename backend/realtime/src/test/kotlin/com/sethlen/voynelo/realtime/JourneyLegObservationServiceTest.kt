@@ -65,6 +65,9 @@ class JourneyLegObservationServiceTest {
         assertThat(observation?.fromCanonicalStopId).isEqualTo("xx-aurora.transit/schedules/aurora:college-green")
         assertThat(observation?.toCanonicalStopId).isEqualTo("xx-aurora.transit/schedules/aurora:harbour")
         assertThat(observation?.canonicalRouteId).isEqualTo("xx-aurora.transit/schedules/aurora:bus1")
+        assertThat(observation?.routeExternalId).isEqualTo("aurora:bus1")
+        assertThat(observation?.providerId).isEqualTo("xx-aurora.transit")
+        assertThat(observation?.feedId).isEqualTo("schedules")
         assertThat(observation?.fromStopHeadsign).isNull()
         assertThat(observation?.toStopHeadsign).isEqualTo("Harbour via Trinity (SYNTHETIC STOP)")
         assertThat(observation?.fromArrivalTime).isEqualTo("09:00:00")
@@ -363,6 +366,7 @@ class JourneyLegObservationServiceTest {
         externalId = "aurora:bus1",
         routeId = "xx-aurora.transit/schedules/aurora:bus1",
         routeShortName = "B1",
+        routeExternalId = "aurora:bus1",
         routeLongName = "Harbour",
         headsign = "Harbour",
         tripShortName = "SYN-SA-OUT",

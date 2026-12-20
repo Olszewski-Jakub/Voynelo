@@ -767,6 +767,21 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let externalId = leg.routeExternalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                                        Text(L10n.format("label_external_id_value", externalId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let providerId = leg.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+                                        Text(L10n.format("label_provider_value", providerId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let feedId = leg.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+                                        Text(L10n.format("label_feed_value", feedId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let tripId = leg.canonicalTripId?.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
                                         Text(tripId)
                                             .font(.caption)
@@ -1162,6 +1177,15 @@ struct JourneyPlannerScreen: View {
         }
         if let routeId = leg.canonicalRouteId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
             parts.append(routeId)
+        }
+        if let externalId = leg.routeExternalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+            parts.append(L10n.format("label_external_id_value", externalId))
+        }
+        if let providerId = leg.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+            parts.append(L10n.format("label_provider_value", providerId))
+        }
+        if let feedId = leg.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+            parts.append(L10n.format("label_feed_value", feedId))
         }
         if let tripId = leg.canonicalTripId?.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
             parts.append(tripId)
