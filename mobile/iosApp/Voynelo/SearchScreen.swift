@@ -230,32 +230,7 @@ struct SearchScreen: View {
                                     }
                                 }
                             }
-                            .accessibilityLabel(
-                                [
-                                    L10n.format("search_stop_a11y", stop.name),
-                                    searchNextDepartureLine(searchNext[stop.id]),
-                                    searchNextTripIdLabel(searchNext[stop.id]),
-                                    searchNextRouteIdLabel(searchNext[stop.id]),
-                                    searchNextOvernightPlanned(searchNext[stop.id]).map { L10n.format("planned_named", $0) },
-                                    {
-                                        if case .ready(_, let fromCache, let fetchedAt, let timeZone) = searchNext[stop.id],
-                                           fromCache, fetchedAt > 0 {
-                                            return L10n.format("search_next_cached", cachedDeparturesTimestampLabel(fetchedAtEpochMs: fetchedAt, timeZone: timeZone))
-                                        }
-                                        return nil
-                                    }(),
-                                    publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName),
-                                    publishedStopCodeLabel(stop.stopCode),
-                                    publishedPlatformLabel(stop.platformCode),
-                                    stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
-                                    stop.id,
-                                    stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
-                                    stop.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_provider_value", stop.providerId),
-                                    stop.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_feed_value", stop.feedId),
-                                ]
-                                .compactMap { $0 }
-                                .joined(separator: ". ")
-                            )
+                            .accessibilityLabel(searchStopAccessibilityLabel(stop, next: searchNext[stop.id]))
                             .accessibilityHint(L10n.t("open_stop_details"))
                         }
                     }
@@ -339,32 +314,7 @@ struct SearchScreen: View {
                                     }
                                 }
                             }
-                            .accessibilityLabel(
-                                [
-                                    L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")),
-                                    searchRouteNextDepartureLine(searchRouteNext[route.id]),
-                                    searchNextTripIdLabel(searchRouteNext[route.id]),
-                                    searchNextRouteIdLabel(searchRouteNext[route.id]),
-                                    searchNextOvernightPlanned(searchRouteNext[route.id]).map { L10n.format("planned_named", $0) },
-                                    {
-                                        if case .ready(_, let fromCache, let fetchedAt, let timeZone) = searchRouteNext[route.id],
-                                           fromCache, fetchedAt > 0 {
-                                            return L10n.format("search_next_cached", cachedDeparturesTimestampLabel(fetchedAtEpochMs: fetchedAt, timeZone: timeZone))
-                                        }
-                                        return nil
-                                    }(),
-                                    route.id,
-                                    route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
-                                    publishedAgencyName(route.agencyName),
-                                    publishedAgencyUrl(route.agencyUrl).map { L10n.format("agency_url_value", $0) },
-                                    publishedAgencyLang(route.agencyLang).map { L10n.format("agency_lang_value", $0) },
-                                    route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
-                                    route.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_provider_value", route.providerId),
-                                    route.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_feed_value", route.feedId),
-                                ]
-                                .compactMap { $0 }
-                                .joined(separator: ". ")
-                            )
+                            .accessibilityLabel(searchRouteAccessibilityLabel(route, title: routeTitle(route), next: searchRouteNext[route.id]))
                             .accessibilityHint(L10n.t("opens_route_detail"))
                         }
                     }
@@ -664,4 +614,65 @@ func searchNextRouteIdLabel(_ state: SearchStopNext?) -> String? {
 func searchNextOvernightPlanned(_ state: SearchStopNext?) -> String? {
     guard case .ready(let next, _, _, _) = state else { return nil }
     return publishedOvernightPlanned(next?.departureTime, next?.plannedDepartureAt)
+}
+
+private func searchCachedNextLabel(_ state: SearchStopNext?) -> String? {
+    guard case .ready(_, let fromCache, let fetchedAt, let timeZone) = state, fromCache, fetchedAt > 0 else {
+        return nil
+    }
+    return L10n.format("search_next_cached", cachedDeparturesTimestampLabel(fetchedAtEpochMs: fetchedAt, timeZone: timeZone))
+}
+
+private func searchStopAccessibilityLabel(_ stop: SearchStopHit, next: SearchStopNext?) -> String {
+    var parts: [String] = [L10n.format("search_stop_a11y", stop.name)]
+    if let nextLine = searchNextDepartureLine(next) { parts.append(nextLine) }
+    if let tripId = searchNextTripIdLabel(next) { parts.append(tripId) }
+    if let routeId = searchNextRouteIdLabel(next) { parts.append(routeId) }
+    if let planned = searchNextOvernightPlanned(next) { parts.append(L10n.format("planned_named", planned)) }
+    if let cached = searchCachedNextLabel(next) { parts.append(cached) }
+    if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) { parts.append(translated) }
+    if let code = publishedStopCodeLabel(stop.stopCode) { parts.append(code) }
+    if let platform = publishedPlatformLabel(stop.platformCode) { parts.append(platform) }
+    if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+        parts.append(L10n.format("timezone_value", timeZone))
+    }
+    parts.append(stop.id)
+    if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+        parts.append(L10n.format("label_external_id_value", externalId))
+    }
+    if !stop.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        parts.append(L10n.format("label_provider_value", stop.providerId))
+    }
+    if !stop.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        parts.append(L10n.format("label_feed_value", stop.feedId))
+    }
+    return parts.joined(separator: ". ")
+}
+
+private func searchRouteAccessibilityLabel(_ route: SearchRouteHit, title: String, next: SearchStopNext?) -> String {
+    var parts: [String] = [
+        L10n.format("search_route_mode_a11y", title, publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")),
+    ]
+    if let nextLine = searchRouteNextDepartureLine(next) { parts.append(nextLine) }
+    if let tripId = searchNextTripIdLabel(next) { parts.append(tripId) }
+    if let routeId = searchNextRouteIdLabel(next) { parts.append(routeId) }
+    if let planned = searchNextOvernightPlanned(next) { parts.append(L10n.format("planned_named", planned)) }
+    if let cached = searchCachedNextLabel(next) { parts.append(cached) }
+    parts.append(route.id)
+    if let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+        parts.append(L10n.format("label_external_id_value", externalId))
+    }
+    if let agencyName = publishedAgencyName(route.agencyName) { parts.append(agencyName) }
+    if let agencyUrl = publishedAgencyUrl(route.agencyUrl) { parts.append(L10n.format("agency_url_value", agencyUrl)) }
+    if let agencyLang = publishedAgencyLang(route.agencyLang) { parts.append(L10n.format("agency_lang_value", agencyLang)) }
+    if let timeZone = route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+        parts.append(L10n.format("timezone_value", timeZone))
+    }
+    if !route.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        parts.append(L10n.format("label_provider_value", route.providerId))
+    }
+    if !route.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        parts.append(L10n.format("label_feed_value", route.feedId))
+    }
+    return parts.joined(separator: ". ")
 }

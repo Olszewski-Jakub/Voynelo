@@ -73,78 +73,11 @@ private struct PlannerStopPicker: View {
                 }
                 if !stops.isEmpty {
                     ForEach(stops) { stop in
-                        Button {
-                            onPick(stop)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(stop.name)
-                                if let nextLine = searchNextDepartureLine(pickerNext[stop.id]) {
-                                    Text(nextLine)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let tripId = searchNextTripIdLabel(pickerNext[stop.id]) {
-                                    Text(tripId)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let routeId = searchNextRouteIdLabel(pickerNext[stop.id]) {
-                                    Text(routeId)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let planned = searchNextOvernightPlanned(pickerNext[stop.id]) {
-                                    Text(L10n.format("planned_named", planned))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
-                                    Text(translated)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let code = publishedStopCodeLabel(stop.stopCode) {
-                                    Text(code)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let platform = publishedPlatformLabel(stop.platformCode) {
-                                    Text(platform)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
-                                    Text(L10n.format("timezone_value", timeZone))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
-                                    Text(L10n.format("label_external_id_value", externalId))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Text(stop.providerId)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .disabled(publishedStopCoordinate(stop.lat, stop.lon) == nil)
-                        .accessibilityLabel(
-                            [
-                                L10n.format("plan_use_stop_as", stop.name, role),
-                                searchNextDepartureLine(pickerNext[stop.id]),
-                                searchNextTripIdLabel(pickerNext[stop.id]),
-                                searchNextRouteIdLabel(pickerNext[stop.id]),
-                                searchNextOvernightPlanned(pickerNext[stop.id]).map { L10n.format("planned_named", $0) },
-                                publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName),
-                                publishedStopCodeLabel(stop.stopCode),
-                                publishedPlatformLabel(stop.platformCode),
-                                stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
-                                stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
-                                stop.providerId,
-                            ]
-                            .compactMap { $0 }
-                            .joined(separator: ". ")
+                        PlannerStopPickerRow(
+                            stop: stop,
+                            role: role,
+                            next: pickerNext[stop.id],
+                            onPick: onPick
                         )
                     }
                 }
@@ -255,6 +188,84 @@ private struct PlannerStopPicker: View {
             } catch {
                 pickerNext[stop.id] = .unavailable
             }
+        }
+    }
+}
+
+private struct PlannerStopPickerRow: View {
+    let stop: SearchStopHit
+    let role: String
+    let next: SearchStopNext?
+    let onPick: (SearchStopHit) -> Void
+
+    var body: some View {
+        Button {
+            onPick(stop)
+        } label: {
+            PlannerStopPickerLabel(stop: stop, next: next)
+        }
+        .disabled(publishedStopCoordinate(stop.lat, stop.lon) == nil)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var accessibilityText: String {
+        var parts: [String] = [L10n.format("plan_use_stop_as", stop.name, role)]
+        if let nextLine = searchNextDepartureLine(next) { parts.append(nextLine) }
+        if let tripId = searchNextTripIdLabel(next) { parts.append(tripId) }
+        if let routeId = searchNextRouteIdLabel(next) { parts.append(routeId) }
+        if let planned = searchNextOvernightPlanned(next) {
+            parts.append(L10n.format("planned_named", planned))
+        }
+        if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
+            parts.append(translated)
+        }
+        if let code = publishedStopCodeLabel(stop.stopCode) { parts.append(code) }
+        if let platform = publishedPlatformLabel(stop.platformCode) { parts.append(platform) }
+        if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+            parts.append(L10n.format("timezone_value", timeZone))
+        }
+        if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+            parts.append(L10n.format("label_external_id_value", externalId))
+        }
+        parts.append(stop.providerId)
+        return parts.joined(separator: ". ")
+    }
+}
+
+private struct PlannerStopPickerLabel: View {
+    let stop: SearchStopHit
+    let next: SearchStopNext?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(stop.name)
+            caption(searchNextDepartureLine(next))
+            caption(searchNextTripIdLabel(next))
+            caption(searchNextRouteIdLabel(next))
+            if let planned = searchNextOvernightPlanned(next) {
+                caption(L10n.format("planned_named", planned))
+            }
+            caption(publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName))
+            caption(publishedStopCodeLabel(stop.stopCode))
+            caption(publishedPlatformLabel(stop.platformCode))
+            if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                caption(L10n.format("timezone_value", timeZone))
+            }
+            if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                caption(L10n.format("label_external_id_value", externalId))
+            }
+            Text(stop.providerId)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func caption(_ text: String?) -> some View {
+        if let text {
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 }

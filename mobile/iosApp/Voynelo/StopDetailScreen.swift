@@ -227,33 +227,7 @@ struct StopDetailScreen: View {
                                     }
                                 }
                             }
-                            .accessibilityLabel(
-                                [
-                                    L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")),
-                                    stopRouteDepartureLine(
-                                        nextDeparture,
-                                        departure: boardDepartures.first { $0.routeId == route.id },
-                                        serviceDate: nextDepartureDate,
-                                        boardComplete: boardComplete
-                                    ),
-                                    boardDepartures.first { $0.routeId == route.id }.flatMap { departure in
-                                        let tripId = departure.tripId.trimmingCharacters(in: .whitespacesAndNewlines)
-                                        return tripId.isEmpty ? nil : L10n.format("trip_named", tripId)
-                                    },
-                                    publishedOvernightPlanned(
-                                        boardDepartures.first { $0.routeId == route.id }?.departureTime,
-                                        boardDepartures.first { $0.routeId == route.id }?.plannedDepartureAt
-                                    ).map { L10n.format("planned_named", $0) },
-                                    publishedAgencyName(route.agencyName),
-                                    publishedAgencyUrl(route.agencyUrl).map { L10n.format("agency_url_value", $0) },
-                                    publishedAgencyLang(route.agencyLang).map { L10n.format("agency_lang_value", $0) },
-                                    route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
-                                    route.id,
-                                    route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
-                                ]
-                                .compactMap { $0 }
-                                .joined(separator: ". ")
-                            )
+                            .accessibilityLabel(servingRouteAccessibilityLabel(route))
                         }
                     }
                     if stop.routesTruncated == true {
@@ -286,6 +260,38 @@ struct StopDetailScreen: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L10n.format("labelled_value_a11y", title, value))
+    }
+
+    private func servingRouteAccessibilityLabel(_ route: StopRouteHit) -> String {
+        let departure = boardDepartures.first { $0.routeId == route.id }
+        var parts: [String] = [
+            L10n.format("search_route_mode_a11y", routeTitle(route), publishedModeLabel(route.mode) ?? L10n.t("mode_unknown_lower")),
+        ]
+        if let nextLine = stopRouteDepartureLine(
+            nextDeparture,
+            departure: departure,
+            serviceDate: nextDepartureDate,
+            boardComplete: boardComplete
+        ) {
+            parts.append(nextLine)
+        }
+        if let tripId = departure?.tripId.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+            parts.append(L10n.format("trip_named", tripId))
+        }
+        if let planned = publishedOvernightPlanned(departure?.departureTime, departure?.plannedDepartureAt) {
+            parts.append(L10n.format("planned_named", planned))
+        }
+        if let agencyName = publishedAgencyName(route.agencyName) { parts.append(agencyName) }
+        if let agencyUrl = publishedAgencyUrl(route.agencyUrl) { parts.append(L10n.format("agency_url_value", agencyUrl)) }
+        if let agencyLang = publishedAgencyLang(route.agencyLang) { parts.append(L10n.format("agency_lang_value", agencyLang)) }
+        if let timeZone = route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+            parts.append(L10n.format("timezone_value", timeZone))
+        }
+        parts.append(route.id)
+        if let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+            parts.append(L10n.format("label_external_id_value", externalId))
+        }
+        return parts.joined(separator: ". ")
     }
 
     private func routeTitle(_ route: StopRouteHit) -> String {
