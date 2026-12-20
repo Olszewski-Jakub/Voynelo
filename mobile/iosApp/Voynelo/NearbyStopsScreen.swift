@@ -403,6 +403,15 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    Text(stop.id)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    if !stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(L10n.format("label_external_id_value", stop.externalId))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     DistanceLabel(meters: stop.distanceM)
                     if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
                         RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
@@ -629,6 +638,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                        if !stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            Text(L10n.format("label_external_id_value", stop.externalId))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         DistanceLabel(meters: stop.distanceM)
                         if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
                             RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
@@ -773,6 +787,7 @@ struct NearbyStopsScreen: View {
                     publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName),
                     publishedStopCodeLabel(stop.stopCode),
                     stop.id,
+                    stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_external_id_value", stop.externalId),
                     L10n.format("nearby_metres_away", Int(stop.distanceM)),
                     nearbyTimeZoneLabel(stop),
                     nearbyPlatformLabel(stop),

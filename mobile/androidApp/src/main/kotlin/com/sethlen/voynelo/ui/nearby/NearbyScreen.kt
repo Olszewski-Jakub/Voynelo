@@ -694,6 +694,18 @@ private fun SelectedStopCard(
                 )
             }
             Text(
+                stop.id,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            stop.externalId.trim().takeIf { it.isNotEmpty() }?.let { externalId ->
+                Text(
+                    stringResource(R.string.label_external_id_value, externalId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
                 stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -979,6 +991,10 @@ private fun NearbyStopRow(
                 stringResource(R.string.translated_stop_name, it)
             },
             publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
+            stop.id,
+            stop.externalId.trim().takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_external_id_value, it)
+            },
             metresAway,
             stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
             nearbyTimeZone?.let { stringResource(R.string.timezone_value, it) },
@@ -1051,6 +1067,18 @@ private fun NearbyStopRow(
             publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
                 Text(
                     code,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                stop.id,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            stop.externalId.trim().takeIf { it.isNotEmpty() }?.let { externalId ->
+                Text(
+                    stringResource(R.string.label_external_id_value, externalId),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
