@@ -227,6 +227,9 @@ private struct PlannerStopPickerRow: View {
         if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
             parts.append(L10n.format("label_external_id_value", externalId))
         }
+        if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+            parts.append(L10n.format("label_snapshot_value", snapshotId))
+        }
         parts.append(stop.providerId)
         return parts.joined(separator: ". ")
     }
@@ -253,6 +256,9 @@ private struct PlannerStopPickerLabel: View {
             }
             if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
                 caption(L10n.format("label_external_id_value", externalId))
+            }
+            if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                caption(L10n.format("label_snapshot_value", snapshotId))
             }
             Text(stop.providerId)
                 .font(.caption)

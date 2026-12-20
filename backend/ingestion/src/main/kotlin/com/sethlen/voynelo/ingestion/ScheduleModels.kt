@@ -28,6 +28,8 @@ data class NearbyStop(
     val translatedStopName: String? = null,
     /** Agency timezone used to interpret the next departure. */
     val timeZone: String? = null,
+    /** Published snapshot id. Missing stays null. */
+    val snapshotId: String? = null,
     /**
      * Next remaining departure at this stop for the current agency service date.
      * Null when none remain or the board could not be read. Never invented.
@@ -186,6 +188,8 @@ data class SearchStopHit(
     val timeZone: String? = null,
     /** Published Irish stop_name translation. Missing or identical to name stays null. */
     val translatedStopName: String? = null,
+    /** Published snapshot id. Missing stays null. */
+    val snapshotId: String? = null,
 )
 
 data class SearchRouteHit(
@@ -211,6 +215,8 @@ data class SearchRouteHit(
     val agencyUrl: String? = null,
     /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
     val agencyLang: String? = null,
+    /** Published snapshot id. Missing stays null. */
+    val snapshotId: String? = null,
 )
 
 data class RouteDetailResponse(

@@ -97,7 +97,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       s.platform_code, s.stop_code, snap.provider_id, snap.feed_id,
+                       s.platform_code, s.stop_code, snap.id AS snapshot_id, snap.provider_id, snap.feed_id,
                        ${translatedStopNameSql()} AS translated_stop_name,
                        coalesce(
                        (
@@ -152,6 +152,7 @@ class ScheduleQueryService(
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                         timeZone = rs.getString("time_zone"),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java)?.toString(),
                     )
                 },
                 *nearbyArgs.toTypedArray(),
@@ -184,7 +185,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code, s.stop_code,
-                       snap.provider_id, snap.feed_id,
+                       snap.id AS snapshot_id, snap.provider_id, snap.feed_id,
                        ${translatedStopNameSql()} AS translated_stop_name,
                        coalesce(
                        (
@@ -238,6 +239,7 @@ class ScheduleQueryService(
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         timeZone = rs.getString("time_zone"),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java)?.toString(),
                     )
                 },
                 *stopArgs.toTypedArray(),
@@ -262,7 +264,7 @@ class ScheduleQueryService(
                        (SELECT a.agency_lang FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_lang,
-                       snap.provider_id, snap.feed_id,
+                       snap.id AS snapshot_id, snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
                            WHERE a.snapshot_id = r.snapshot_id
@@ -305,6 +307,7 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java)?.toString(),
                     )
                 },
                 *routeArgs.toTypedArray(),

@@ -273,6 +273,9 @@ fun SearchScreen(
                                         stop.feedId.trim().takeIf { it.isNotEmpty() }?.let {
                                             stringResource(R.string.label_feed_value, it)
                                         },
+                                        stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_snapshot_value, it)
+                                        },
                                     ).joinToString(". ")
                                 Column(
                                     modifier =
@@ -374,6 +377,13 @@ fun SearchScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
+                                    stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                                        Text(
+                                            stringResource(R.string.label_snapshot_value, snapshotId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -425,6 +435,9 @@ fun SearchScreen(
                                         },
                                         route.feedId.trim().takeIf { it.isNotEmpty() }?.let {
                                             stringResource(R.string.label_feed_value, it)
+                                        },
+                                        route.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_snapshot_value, it)
                                         },
                                     ).joinToString(". ")
                                 Column(
@@ -528,6 +541,13 @@ fun SearchScreen(
                                     route.feedId.trim().takeIf { it.isNotEmpty() }?.let { feedId ->
                                         Text(
                                             stringResource(R.string.label_feed_value, feedId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    route.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                                        Text(
+                                            stringResource(R.string.label_snapshot_value, snapshotId),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

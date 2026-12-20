@@ -25,6 +25,7 @@ struct NearbyStop: Decodable, Identifiable, Sendable, Hashable {
     var stopCode: String? = nil
     var translatedStopName: String? = nil
     let timeZone: String?
+    var snapshotId: String? = nil
     let nextDeparture: NearbyNextDeparture?
 }
 
@@ -896,6 +897,7 @@ struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {
     var stopCode: String? = nil
     var timeZone: String? = nil
     var translatedStopName: String? = nil
+    var snapshotId: String? = nil
 }
 
 struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
@@ -913,6 +915,7 @@ struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
     var agencyName: String? = nil
     var agencyUrl: String? = nil
     var agencyLang: String? = nil
+    var snapshotId: String? = nil
 }
 
 // MARK: - Route detail

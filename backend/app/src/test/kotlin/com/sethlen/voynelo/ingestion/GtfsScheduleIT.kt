@@ -76,6 +76,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].platformCode") { value("CG1") }
                 jsonPath("$.stops[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.stops[0].translatedStopName") { value("Coláiste Aurora (SYNTHETIC)") }
+                jsonPath("$.stops[0].snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
             }
 
         val nearbyBody =
@@ -133,7 +134,9 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.stops[0].stopCode") { value("SYN-HARBOUR") }
                 jsonPath("$.stops[0].timeZone") { value("Europe/Dublin") }
+                jsonPath("$.stops[0].snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
                 jsonPath("$.routes[0].shortName") { value("T1") }
+                jsonPath("$.routes[0].snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
                 jsonPath("$.routes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stopsTruncated") { value(false) } // pragma: allowlist secret
                 jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret

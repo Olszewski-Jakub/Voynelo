@@ -412,6 +412,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                        Text(L10n.format("label_snapshot_value", snapshotId))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     DistanceLabel(meters: stop.distanceM)
                     if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
                         RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
@@ -653,6 +658,11 @@ struct NearbyStopsScreen: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                            Text(L10n.format("label_snapshot_value", snapshotId))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         DistanceLabel(meters: stop.distanceM)
                         if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
                             RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
@@ -808,6 +818,10 @@ struct NearbyStopsScreen: View {
                     publishedStopCodeLabel(stop.stopCode),
                     stop.id,
                     stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_external_id_value", stop.externalId),
+                    {
+                        let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                        return snapshotId.isEmpty ? nil : L10n.format("label_snapshot_value", snapshotId)
+                    }(),
                     L10n.format("nearby_metres_away", Int(stop.distanceM)),
                     nearbyTimeZoneLabel(stop),
                     nearbyPlatformLabel(stop),

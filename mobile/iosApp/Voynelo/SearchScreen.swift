@@ -228,6 +228,11 @@ struct SearchScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                                        Text(L10n.format("label_snapshot_value", snapshotId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                             .accessibilityLabel(searchStopAccessibilityLabel(stop, next: searchNext[stop.id]))
@@ -309,6 +314,11 @@ struct SearchScreen: View {
                                     }
                                     if !route.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                         Text(L10n.format("label_feed_value", route.feedId))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let snapshotId = route.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                                        Text(L10n.format("label_snapshot_value", snapshotId))
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
                                     }
@@ -646,6 +656,9 @@ private func searchStopAccessibilityLabel(_ stop: SearchStopHit, next: SearchSto
     if !stop.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         parts.append(L10n.format("label_feed_value", stop.feedId))
     }
+    if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+        parts.append(L10n.format("label_snapshot_value", snapshotId))
+    }
     return parts.joined(separator: ". ")
 }
 
@@ -673,6 +686,9 @@ private func searchRouteAccessibilityLabel(_ route: SearchRouteHit, title: Strin
     }
     if !route.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         parts.append(L10n.format("label_feed_value", route.feedId))
+    }
+    if let snapshotId = route.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+        parts.append(L10n.format("label_snapshot_value", snapshotId))
     }
     return parts.joined(separator: ". ")
 }

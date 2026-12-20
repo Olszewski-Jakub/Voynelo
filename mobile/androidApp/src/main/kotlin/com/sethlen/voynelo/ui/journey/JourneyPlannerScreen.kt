@@ -447,6 +447,9 @@ fun JourneyPlannerScreen(
                                             stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
                                                 stringResource(R.string.label_external_id_value, it)
                                             },
+                                            stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                                stringResource(R.string.label_snapshot_value, it)
+                                            },
                                             endpoint.note,
                                         ).joinToString(". ")
                                     Column(
@@ -524,6 +527,13 @@ fun JourneyPlannerScreen(
                                         stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
                                             Text(
                                                 stringResource(R.string.label_external_id_value, externalId),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                                            Text(
+                                                stringResource(R.string.label_snapshot_value, snapshotId),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )

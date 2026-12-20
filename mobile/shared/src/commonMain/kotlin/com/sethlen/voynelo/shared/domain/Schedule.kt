@@ -24,6 +24,7 @@ data class NearbyStop(
     val stopCode: String? = null,
     val translatedStopName: String? = null,
     val timeZone: String? = null,
+    val snapshotId: String? = null,
     val nextDeparture: NearbyNextDeparture? = null,
 )
 
@@ -741,6 +742,7 @@ data class SearchStopHit(
     val stopCode: String? = null,
     val timeZone: String? = null,
     val translatedStopName: String? = null,
+    val snapshotId: String? = null,
 )
 
 @Serializable
@@ -759,6 +761,7 @@ data class SearchRouteHit(
     val agencyName: String? = null,
     val agencyUrl: String? = null,
     val agencyLang: String? = null,
+    val snapshotId: String? = null,
 )
 
 @Serializable

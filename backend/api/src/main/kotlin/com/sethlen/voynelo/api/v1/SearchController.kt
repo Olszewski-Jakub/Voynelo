@@ -29,7 +29,8 @@ class SearchController(
                 "Each route includes the published GTFS colour when it is six hex digits. Blank or invalid colour stays null. " +
                 "Each route includes the published agency name when the route agency is in the snapshot. Missing name stays null. " +
                 "Each route includes the agency URL when it is http or https. Blank, missing, and other schemes stay null. Each route includes published GTFS agency_lang when the stored value is nonblank and has no whitespace. Missing stays null. The API does not invent a language from feed_info. " +
-                "Each stop includes translatedStopName when the snapshot publishes an Irish stop_name translation that differs from the published name. Search also matches that published translation. A missing or identical translation stays null.",
+                "Each stop includes translatedStopName when the snapshot publishes an Irish stop_name translation that differs from the published name. Search also matches that published translation. A missing or identical translation stays null. " +
+                "Each stop and route includes the published snapshot id. Missing stays null.",
     )
     fun search(
         @RequestParam q: String,

@@ -705,6 +705,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                Text(
+                    stringResource(R.string.label_snapshot_value, snapshotId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
                 style = MaterialTheme.typography.bodySmall,
@@ -1009,6 +1016,9 @@ private fun NearbyStopRow(
             stop.externalId.trim().takeIf { it.isNotEmpty() }?.let {
                 stringResource(R.string.label_external_id_value, it)
             },
+            stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_snapshot_value, it)
+            },
             metresAway,
             stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
             nearbyTimeZone?.let { stringResource(R.string.timezone_value, it) },
@@ -1095,6 +1105,13 @@ private fun NearbyStopRow(
             stop.externalId.trim().takeIf { it.isNotEmpty() }?.let { externalId ->
                 Text(
                     stringResource(R.string.label_external_id_value, externalId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                Text(
+                    stringResource(R.string.label_snapshot_value, snapshotId),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

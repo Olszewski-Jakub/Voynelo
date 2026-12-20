@@ -89,6 +89,7 @@ class ScheduleRepositoryTest {
             assertEquals(null, publishedTranslatedStopName("Aurora College Green", "  "))
             assertEquals("xx-aurora", fetch.data.stops.first().providerId)
             assertEquals("Europe/Dublin", fetch.data.stops.first().timeZone)
+            assertEquals("aurora-snapshot", fetch.data.stops.first().snapshotId)
             assertEquals(
                 "Europe/Dublin",
                 com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel(fetch.data.stops.first()), // pragma: allowlist secret
@@ -386,6 +387,7 @@ class ScheduleRepositoryTest {
                     .getOrThrow()
             assertEquals(ScheduleDataSource.CACHE, cached.source)
             assertEquals("Aurora College Green", cached.data.stops.first().name)
+            assertEquals("aurora-snapshot", cached.data.stops.first().snapshotId)
             assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
 
             val missing =
@@ -435,6 +437,8 @@ class ScheduleRepositoryTest {
             assertEquals("en", publishedAgencyLang(search.routes.first().agencyLang))
             assertEquals("aurora:college-green", search.stops.first().externalId)
             assertEquals("aurora:bus1", search.routes.first().externalId)
+            assertEquals("aurora-snapshot", search.stops.first().snapshotId)
+            assertEquals("aurora-snapshot", search.routes.first().snapshotId)
             assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
@@ -522,6 +526,8 @@ class ScheduleRepositoryTest {
                 ).searchFetch("B1").getOrThrow()
             assertEquals(ScheduleDataSource.CACHE, cached.source)
             assertEquals("B1", cached.data.routes.first().shortName)
+            assertEquals("aurora-snapshot", cached.data.stops.first().snapshotId)
+            assertEquals("aurora-snapshot", cached.data.routes.first().snapshotId)
             assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
 
             val otherPage =
@@ -1389,7 +1395,8 @@ class ScheduleRepositoryTest {
                   "feedId": "transit",
                   "stopCode": "SYN-CG",
                   "translatedStopName": "Coláiste Aurora (SYNTHETIC)",
-                  "timeZone": "Europe/Dublin"
+                  "timeZone": "Europe/Dublin",
+                  "snapshotId": "aurora-snapshot"
                 }
               ]
             }
@@ -1410,7 +1417,8 @@ class ScheduleRepositoryTest {
                   "externalId": "aurora:college-green",
                   "platformCode": "CG1",
                   "stopCode": "SYN-CG",
-                  "timeZone": "Europe/Dublin"
+                  "timeZone": "Europe/Dublin",
+                  "snapshotId": "aurora-snapshot"
                 }
               ],
               "routes": [
@@ -1428,7 +1436,8 @@ class ScheduleRepositoryTest {
                   "textColor": "FFFFFF",
                   "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
                   "agencyUrl": "https://example.invalid/aurora",
-                  "agencyLang": "en"
+                  "agencyLang": "en",
+                  "snapshotId": "aurora-snapshot"
                 }
               ]
             }
