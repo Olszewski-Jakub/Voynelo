@@ -1,0 +1,9 @@
+## Copy to local.properties (gitignored). Never commit real keys.
+## sdk.dir is usually written by Android Studio.
+# sdk.dir=/path/to/Android/sdk
+
+## Emulator host API (BuildConfig default is already http://10.0.2.2:8080)
+# apiBaseUrl=http://10.0.2.2:8080
+
+## Google Maps SDK credential for Android Nearby map. Leave unset for list-only.
+# MAPS_API_KEY

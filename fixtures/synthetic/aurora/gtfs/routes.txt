@@ -1,0 +1,3 @@
+route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color
+aurora:bus1,aurora,B1,College Green City Loop (SYNTHETIC),3,1F6FEB,FFFFFF
+aurora:tram1,aurora,T1,Harbour Tram (SYNTHETIC),0,0E8A5F,FFFFFF

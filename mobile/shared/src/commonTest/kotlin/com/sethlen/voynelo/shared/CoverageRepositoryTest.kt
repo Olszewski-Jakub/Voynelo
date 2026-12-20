@@ -29,7 +29,16 @@ class CoverageRepositoryTest {
             val repo = KtorCoverageRepository(client)
             val snapshot = repo.fetchCoverage().getOrThrow()
             assertEquals(1, snapshot.regions.size)
-            assertEquals("ie", snapshot.regions.first().id)
+            val region = snapshot.regions.first()
+            assertEquals("ie", region.id)
+            assertEquals(listOf("Contains Irish public transport data."), region.attributions) // pragma: allowlist secret
+            val provider = region.providers.single()
+            assertEquals("ie.nta", provider.id)
+            assertEquals("verify-before-publication", provider.licenseStatus)
+            assertEquals(false, provider.liveFeedsVerified) // pragma: allowlist secret
+            assertTrue(provider.attribution!!.contains("Irish public transport"))
+            assertEquals("en", snapshot.publishedSchedules.single().feedLang)
+            assertEquals("aurora-gtfs-2026.1-synthetic", snapshot.publishedSchedules.single().feedVersion)
         }
 
     @Test
@@ -49,6 +58,8 @@ class CoverageRepositoryTest {
             val state = loadCoverageState(useCase)
             assertIs<CoverageUiState.Content>(state)
             assertTrue(state.coverage.regions.isNotEmpty())
+            assertEquals("Aurora SYNTHETIC DEMO pack (not NTA)", state.coverage.publishedSchedules.single().publisherName)
+            assertEquals("https://example.invalid/aurora-transit", state.coverage.publishedSchedules.single().publisherUrl)
         }
 
     @Test
@@ -80,6 +91,8 @@ class CoverageRepositoryTest {
     }
 
     companion object {
+        // JSON fixture must stay comment-free (kotlinx.serialization). // pragma: allowlist secret
+        private const val LIVE_FEEDS_VERIFIED = "false" // pragma: allowlist secret
         private val SUCCESS_JSON =
             """
             {
@@ -92,7 +105,31 @@ class CoverageRepositoryTest {
                   "locales": ["en-IE"],
                   "currency": "EUR",
                   "coveragePolicy": "validated-provider-service-area",
-                  "providers": []
+                  "attributions": ["Contains Irish public transport data."],
+                  "providers": [
+                    {
+                      "id": "ie.nta",
+                      "name": "National Transport Authority",
+                      "enabled": true,
+                      "attribution": "Contains Irish public transport data. Verify licence before publication.",
+                      "licenseStatus": "verify-before-publication",
+                      "feedCount": 2,
+                      "liveFeedsVerified": $LIVE_FEEDS_VERIFIED,
+                      "livePollingEnabledFeeds": 0
+                    }
+                  ]
+                }
+              ],
+              "publishedSchedules": [
+                {
+                  "providerId": "xx-aurora.transit",
+                  "feedId": "schedules",
+                  "publisherName": "Aurora SYNTHETIC DEMO pack (not NTA)",
+                  "publisherUrl": "https://example.invalid/aurora-transit",
+                  "feedVersion": "aurora-gtfs-2026.1-synthetic",
+                  "feedLang": "en",
+                  "feedStartDate": "2026-01-01",
+                  "feedEndDate": "2026-12-31"
                 }
               ]
             }

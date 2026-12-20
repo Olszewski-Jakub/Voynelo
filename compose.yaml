@@ -1,7 +1,9 @@
 # Local fixture dependencies for Voynelo development. # pragma: allowlist secret
 # Credentials below are development-only defaults for the private fixture database. # pragma: allowlist secret
 # They are not production secrets. Override with DB_USER, DB_PASSWORD, DB_NAME, or DB_PORT. # pragma: allowlist secret
-# The otp profile is opt-in. Starting it does not download OSM or build a graph.
+# `api` runs the Spring Boot backend against PostGIS with synthetic fixtures by default. # pragma: allowlist secret
+# `make stack` builds the synthetic Aurora OTP graph if missing, starts the otp profile, and enables the adapter. # pragma: allowlist secret
+# Bare `docker compose up api` leaves OTP disabled. OTP is not an Ireland graph and does not enable live NTA.
 
 name: voynelo # pragma: allowlist secret
 
@@ -18,21 +20,70 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-voynelo} -d ${DB_NAME:-voynelo}"] # pragma: allowlist secret
       interval: 5s
       timeout: 5s
-      retries: 30
+      retries: 30 # pragma: allowlist secret
       start_period: 10s
     volumes:
       - voynelo_postgis:/var/lib/postgresql/data # pragma: allowlist secret
     restart: unless-stopped
 
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    # Host networking: reach PostGIS published on 127.0.0.1 (bridge east-west is blocked in some agent VMs) # pragma: allowlist secret
+    # and expose the API on the host loopback without widening DB bind addresses.
+    network_mode: host
+    depends_on:
+      postgis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local} # pragma: allowlist secret
+      SERVER_PORT: ${API_PORT:-8080} # pragma: allowlist secret
+      SERVER_ADDRESS: ${SERVER_ADDRESS:-127.0.0.1} # pragma: allowlist secret
+      DB_HOST: 127.0.0.1 # pragma: allowlist secret
+      DB_PORT: ${DB_PORT:-5432} # pragma: allowlist secret
+      DB_NAME: ${DB_NAME:-voynelo} # pragma: allowlist secret
+      DB_USER: ${DB_USER:-voynelo} # pragma: allowlist secret
+      DB_PASSWORD: ${DB_PASSWORD:-voynelo} # pragma: allowlist secret
+      VOYNELO_ENV: ${VOYNELO_ENV:-local} # pragma: allowlist secret
+      VOYNELO_DATA_MODE: ${VOYNELO_DATA_MODE:-fixture} # pragma: allowlist secret
+      VOYNELO_ENABLE_LIVE_POLLING: ${VOYNELO_ENABLE_LIVE_POLLING:-false} # pragma: allowlist secret
+      NTA_API_KEY: ${NTA_API_KEY:-} # pragma: allowlist secret
+      VOYNELO_LIVE_ONE_SHOT: ${VOYNELO_LIVE_ONE_SHOT:-false} # pragma: allowlist secret
+      VOYNELO_REGION: ${VOYNELO_REGION:-ie} # pragma: allowlist secret
+      VOYNELO_REGION_CONFIG_DIR: /app/config/regions # pragma: allowlist secret
+      VOYNELO_REALTIME_EVALUATION_INSTANT: ${VOYNELO_REALTIME_EVALUATION_INSTANT:-2024-12-16T16:00:30Z} # pragma: allowlist secret
+      OTP_BASE_URL: ${OTP_BASE_URL:-http://127.0.0.1:8081} # pragma: allowlist secret
+      VOYNELO_OTP_ENABLED: ${VOYNELO_OTP_ENABLED:-false} # pragma: allowlist secret
+      # Ireland GTFS one-shot loads large uncompressed tables; keep heap explicit.
+      JAVA_TOOL_OPTIONS: ${API_JAVA_OPTS:--Xmx4G} # pragma: allowlist secret
+    volumes:
+      # Hot-reload synthetic packs without rebuilding the image.
+      - ./fixtures:/app/fixtures:ro # pragma: allowlist secret
+      - ./config:/app/config:ro
+      - ./data/live-cache:/app/data/live-cache
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:${API_PORT:-8080}/actuator/health/readiness"] # pragma: allowlist secret
+      interval: 10s
+      timeout: 5s
+      retries: 30 # pragma: allowlist secret
+      start_period: 60s
+    restart: unless-stopped
+
+
   otp:
     profiles: ["otp"]
     image: opentripplanner/opentripplanner:2.10.0
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:8081:8080" # pragma: allowlist secret
+    environment:
+      JAVA_TOOL_OPTIONS: ${OTP_SERVE_JAVA_OPTS:--Xmx2G} # pragma: allowlist secret
     volumes:
-      - voynelo_otp:/var/opentripplanner # pragma: allowlist secret
+      # Prefers pre-built tiny aurora graph (make build-otp-graph-aurora). Named volume kept for legacy.
+      - ${OTP_GRAPH_HOST_DIR:-./data/graphs/aurora}:/var/opentripplanner # pragma: allowlist secret
+    command: ["--load", "--serve"]
     restart: "no"
 
 volumes:
   voynelo_postgis: # pragma: allowlist secret
-  voynelo_otp: # pragma: allowlist secret

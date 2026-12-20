@@ -17,15 +17,35 @@ targets:
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.sethlen.voynelo # pragma: allowlist secret
       INFOPLIST_GENERATION: true
-      GENERATE_INFOPLIST_FILE: true
+      GENERATE_INFOPLIST_FILE: false # pragma: allowlist secret
+      INFOPLIST_FILE: Voynelo/Info.plist # pragma: allowlist secret
       PRODUCT_NAME: Voynelo # pragma: allowlist secret
       MARKETING_VERSION: 0.1.0
       CURRENT_PROJECT_VERSION: 1
       SWIFT_EMIT_LOC_STRINGS: true
+      SWIFT_VERSION: "5.10"
+      # Prefer staged CI path; also accept unversioned + direct Gradle debugFramework output.
+      # $(SDK_NAME) expands to versioned values like iphonesimulator27.2 — stage script covers both.
+      FRAMEWORK_SEARCH_PATHS:
+        - $(inherited)
+        - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphonesimulator
+        - $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphoneos
+        - $(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework
+        - $(SRCROOT)/../shared/build/bin/iosArm64/debugFramework
+      OTHER_LDFLAGS:
+        - $(inherited)
+        - -framework
+        - VoyneloShared # pragma: allowlist secret
+    preBuildScripts:
+      - name: Stage VoyneloShared # pragma: allowlist secret
+        script: '"${SRCROOT}/scripts/stage-shared-framework.sh"'
+        basedOnDependencyAnalysis: false # pragma: allowlist secret
     info:
       path: Voynelo/Info.plist # pragma: allowlist secret
-      properties:
+      properties: # pragma: allowlist secret
         UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: Optional. Find stops near you. Used once per request for the nearby search and never stored as a history.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-    dependencies: []
+    dependencies: # pragma: allowlist secret

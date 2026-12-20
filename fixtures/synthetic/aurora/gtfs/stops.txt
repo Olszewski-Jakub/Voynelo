@@ -1,3 +1,6 @@
-stop_id,stop_name,stop_lat,stop_lon
-aurora:central,Aurora Central,0.0001,0.0001
-aurora:harbour,Aurora Harbour,0.0010,0.0015
+stop_id,stop_code,stop_name,stop_lat,stop_lon,location_type,parent_station,platform_code
+aurora:college-green,SYN-CG,Aurora College Green,53.34440,-6.25970,0,,CG1
+aurora:trinity,SYN-TRINITY,Aurora Trinity Gate,53.34390,-6.25460,0,,
+aurora:temple-bar,SYN-QUAY,Aurora Temple Quay,53.34560,-6.26400,0,,
+aurora:harbour,SYN-HARBOUR,Aurora Harbour Terminal,53.34750,-6.25000,0,,
+aurora:museum,SYN-MUSEUM,Aurora Museum Stop,53.34000,-6.25800,0,,

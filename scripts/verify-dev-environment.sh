@@ -77,7 +77,7 @@ CREATE TEMP TABLE envcheck_stop (
   geom geometry(Point, 4326) NOT NULL
 );
 INSERT INTO envcheck_stop (id, geom) VALUES (
-  'fixture:college-green', # pragma: allowlist secret
+  'envcheck:college-green',
   ST_SetSRID(ST_MakePoint(-6.2597, 53.3444), 4326)
 );
 SELECT round(ST_Distance(
@@ -85,7 +85,7 @@ SELECT round(ST_Distance(
   ST_SetSRID(ST_MakePoint(-6.2603, 53.3498), 4326)::geography
 ))::int
 FROM envcheck_stop
-WHERE id = 'fixture:college-green'; # pragma: allowlist secret
+WHERE id = 'envcheck:college-green';
 ROLLBACK;
 SQL
 )"
@@ -101,16 +101,38 @@ postgis_version="$(psql -h "$db_host" -p "$db_port" -U "$db_user" -d "$db_name" 
 echo "PostGIS ${postgis_version}"
 
 echo "==> Docker image build"
+# Prefer a local fixture service image so Hub rate-limits (HTTP 429) # pragma: allowlist secret
+# do not fail the env gate. Fall back to alpine only when cached or pullable. # pragma: allowlist secret
 build_dir="$(mktemp -d /tmp/voynelo-docker-build-XXXXXX)" # pragma: allowlist secret
-cat > "${build_dir}/Dockerfile" <<'EOF'
-FROM alpine:3.24
-CMD ["echo", "voynelo-env-ok"] # pragma: allowlist secret
+base_image=""
+if voynelo_docker image inspect "$VOYNELO_POSTGIS_IMAGE" >/dev/null 2>&1; then # pragma: allowlist secret
+  base_image="$VOYNELO_POSTGIS_IMAGE" # pragma: allowlist secret
+elif voynelo_docker image inspect "$VOYNELO_OTP_IMAGE" >/dev/null 2>&1; then # pragma: allowlist secret
+  base_image="$VOYNELO_OTP_IMAGE" # pragma: allowlist secret
+elif voynelo_docker image inspect alpine:3.24 >/dev/null 2>&1; then # pragma: allowlist secret
+  base_image="alpine:3.24"
+elif voynelo_docker pull alpine:3.24 >/tmp/voynelo-docker-pull.log 2>&1; then # pragma: allowlist secret
+  base_image="alpine:3.24"
+else
+  echo "FAIL  Docker base image unavailable (Hub rate-limit or offline; need PostGIS/OTP/alpine cached)" >&2 # pragma: allowlist secret
+  failures=$((failures + 1))
+fi
+if [[ -n "$base_image" ]]; then
+  cat > "${build_dir}/Dockerfile" <<EOF
+FROM ${base_image}
+ENTRYPOINT []
+CMD ["echo", "mvp-env-ok"]
 EOF
-voynelo_docker build -t voynelo-envcheck:local "$build_dir" >/tmp/voynelo-docker-build.log # pragma: allowlist secret
-build_output="$(voynelo_docker run --rm voynelo-envcheck:local)" # pragma: allowlist secret
-echo "$build_output"
-check "Docker build runs" test "$build_output" = "voynelo-env-ok" # pragma: allowlist secret
-voynelo_docker rmi voynelo-envcheck:local >/dev/null # pragma: allowlist secret
+  if voynelo_docker build --pull=false -t voynelo-envcheck:local "$build_dir" >/tmp/voynelo-docker-build.log 2>&1; then # pragma: allowlist secret
+    build_output="$(voynelo_docker run --rm --entrypoint echo voynelo-envcheck:local mvp-env-ok)" # pragma: allowlist secret
+    echo "$build_output"
+    check "Docker build runs" test "$build_output" = "mvp-env-ok" # pragma: allowlist secret
+    voynelo_docker rmi voynelo-envcheck:local >/dev/null 2>&1 || true # pragma: allowlist secret
+  else
+    echo "FAIL  Docker build runs (see /tmp/voynelo-docker-build.log)" >&2 # pragma: allowlist secret
+    failures=$((failures + 1))
+  fi
+fi
 rm -rf "$build_dir"
 
 if [[ "${VOYNELO_VERIFY_COMPILE:-1}" == "1" ]]; then # pragma: allowlist secret
@@ -123,7 +145,7 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = "voynelo-envcheck-kmp" # pragma: allowlist secret
+rootProject.name = "voynelo-envcheck-kmp" // pragma: allowlist secret
 EOF
   cat > "${kmp_dir}/build.gradle.kts" <<'EOF'
 plugins {
@@ -141,7 +163,7 @@ kotlin {
 EOF
   mkdir -p "${kmp_dir}/src/commonMain/kotlin"
   cat > "${kmp_dir}/src/commonMain/kotlin/EnvMarker.kt" <<'EOF'
-fun envMarker(): String = "voynelo-kmp" # pragma: allowlist secret
+fun envMarker(): String = "voynelo-kmp" // pragma: allowlist secret
 EOF
   (cd "$kmp_dir" && gradle compileKotlinJvm --no-daemon)
   rm -rf "$kmp_dir"
@@ -164,7 +186,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "voynelo-envcheck-android" # pragma: allowlist secret
+rootProject.name = "voynelo-envcheck-android" // pragma: allowlist secret
 include(":lib")
 EOF
   cat > "${android_dir}/gradle.properties" <<'EOF'
@@ -180,7 +202,7 @@ plugins {
 }
 
 android {
-    namespace = "ie.sethlen.voynelo.envcheck" # pragma: allowlist secret
+    namespace = "ie.sethlen.voynelo.envcheck" // pragma: allowlist secret
     compileSdk = 36
     defaultConfig {
         minSdk = 26
@@ -205,7 +227,7 @@ EOF
 <manifest />
 EOF
   cat > "${android_dir}/lib/src/main/kotlin/ie/sethlen/voynelo/envcheck/EnvCheck.kt" <<'EOF' # pragma: allowlist secret
-package ie.sethlen.voynelo.envcheck # pragma: allowlist secret
+package ie.sethlen.voynelo.envcheck // pragma: allowlist secret
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

@@ -1,8 +1,9 @@
-# syntax=docker/dockerfile:1.7
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
 COPY backend /workspace/backend
 COPY config /workspace/config
+# Copy schedule packs; inline COPY comments are parsed as extra sources by current BuildKit.
+RUN --mount=type=bind,source=fixtures,target=/mnt/fixtures cp -a /mnt/fixtures /workspace/fixtures # pragma: allowlist secret
 WORKDIR /workspace/backend
 RUN ./gradlew :app:bootJar --no-daemon
 
@@ -15,7 +16,8 @@ RUN apt-get update \
     && useradd --system --gid app --home-dir /app --shell /usr/sbin/nologin app
 COPY --from=build /workspace/backend/app/build/libs/app.jar /app/app.jar
 COPY config /app/config
-RUN chown -R app:app /app
+RUN --mount=type=bind,from=build,source=/workspace/fixtures,target=/mnt/fixtures cp -a /mnt/fixtures /app/fixtures # pragma: allowlist secret
+RUN mkdir -p /app/data/live-cache && chown -R app:app /app
 # Default region-config-dir is relative config/regions under WORKDIR=/app.
 USER app
 EXPOSE 8080

@@ -1,6 +1,2 @@
 {
-  "routingDefaults": {
-    "walkSpeed": 1.33,
-    "stairsTimeFactor": 3.0
-  }
 }

@@ -4,8 +4,9 @@ import SwiftUI
 struct VoyneloApp: App { // pragma: allowlist secret
     var body: some Scene {
         WindowGroup {
-            CoverageScreen()
-                .tint(VoyneloColors.teal) // pragma: allowlist secret
+            RootTabView()
+                .preferredColorScheme(nil) // Follow system light / dark mode
+                .tint(VoyneloColors.accent) // pragma: allowlist secret
         }
     }
 }

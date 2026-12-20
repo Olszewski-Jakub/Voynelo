@@ -1,2 +1,2 @@
-agency_id,agency_name,agency_url,agency_timezone
-aurora,Aurora Transit,https://example.invalid/aurora,UTC
+agency_id,agency_name,agency_url,agency_timezone,agency_lang
+aurora,Aurora Transit (SYNTHETIC DEMO),https://example.invalid/aurora,Europe/Dublin,en

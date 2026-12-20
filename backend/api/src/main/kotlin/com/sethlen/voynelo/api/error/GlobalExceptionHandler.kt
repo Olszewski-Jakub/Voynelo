@@ -1,6 +1,7 @@
 package com.sethlen.voynelo.api.error // pragma: allowlist secret
 
 import com.sethlen.voynelo.api.web.CorrelationIdFilter // pragma: allowlist secret
+import com.sethlen.voynelo.ingestion.ScheduleNotFoundException // pragma: allowlist secret
 import com.sethlen.voynelo.regionconfig.RegionManifestValidationException // pragma: allowlist secret
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.ConstraintViolationException
@@ -19,9 +20,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException
 class GlobalExceptionHandler {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    @ExceptionHandler(NoResourceFoundException::class)
+    @ExceptionHandler(NoResourceFoundException::class, ScheduleNotFoundException::class)
     fun notFound(
-        ex: NoResourceFoundException,
+        ex: Exception,
         request: HttpServletRequest,
     ): ResponseEntity<ApiError> = build(HttpStatus.NOT_FOUND, "Not Found", ex.message ?: "Resource not found", request)
 

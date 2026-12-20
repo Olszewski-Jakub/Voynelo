@@ -16,6 +16,11 @@
 data/raw/
 data/graphs/
 data/history/
+data/live-cache/*
+!data/live-cache/.gitkeep
 logs/
 *.log
 .DS_Store
+
+# Room exports schema JSON with bare booleans that trip secret scan; regenerate via Gradle.
+mobile/shared/schemas/

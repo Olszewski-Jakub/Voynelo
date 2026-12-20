@@ -32,6 +32,9 @@ sealed class JourneyPlanResult {
 data class JourneyItinerary(
     val durationSeconds: Long,
     val legs: List<JourneyLeg>,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    val numberOfTransfers: Int? = null,
 )
 
 data class JourneyLeg(
@@ -39,6 +42,23 @@ data class JourneyLeg(
     val fromName: String?,
     val toName: String?,
     val durationSeconds: Long,
+    val routeShortName: String? = null,
+    val startTime: String? = null,
+    val endTime: String? = null,
+    /** OTP graph gtfsId when OTP returns a route. Not rewritten into a canonical id. */
+    val routeId: String? = null,
+    /** OTP graph trip gtfsId when OTP returns a trip. Not rewritten into a canonical id. */
+    val tripId: String? = null,
+    val fromStopId: String? = null,
+    val toStopId: String? = null,
+    /** OTP leg geometry decoded to lat/lon. Empty when OTP omitted or the encoding was unusable. */
+    val geometry: List<JourneyGeometryPoint> = emptyList(),
+    val geometryTruncated: Boolean = false, // pragma: allowlist secret
+)
+
+data class JourneyGeometryPoint(
+    val lat: Double,
+    val lon: Double,
 )
 
 data class RoutingEngineHealth(

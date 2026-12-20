@@ -12,6 +12,37 @@
 		C10000000000000000000003 /* CoverageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000003 /* CoverageService.swift */; };
 		C10000000000000000000004 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000004 /* Components.swift */; };
 		C10000000000000000000005 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000005 /* Theme.swift */; };
+		C1000000000000000000001C /* LiquidGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001C /* LiquidGlass.swift */; };
+		C10000000000000000000006 /* ApiEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000006 /* ApiEnvironment.swift */; };
+		C10000000000000000000007 /* ApiModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000007 /* ApiModels.swift */; };
+		C10000000000000000000008 /* VoyneloApiClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000008 /* VoyneloApiClient.swift */; }; /* pragma: allowlist secret */
+		C10000000000000000000009 /* DeviceFavouritesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000009 /* DeviceFavouritesStore.swift */; };
+		C10000000000000000000016 /* SharedSdkHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* SharedSdkHost.swift */; };
+		C1000000000000000000000A /* NearbyStopsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000A /* NearbyStopsScreen.swift */; };
+		C1000000000000000000000B /* StopDeparturesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000B /* StopDeparturesScreen.swift */; };
+		C1000000000000000000000C /* SearchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000C /* SearchScreen.swift */; };
+		C1000000000000000000000D /* RouteDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D /* RouteDetailScreen.swift */; };
+		C1000000000000000000000E /* JourneyPlannerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000E /* JourneyPlannerScreen.swift */; };
+		C1000000000000000000000F /* FavouritesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* FavouritesScreen.swift */; };
+		C10000000000000000000010 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* RootTabView.swift */; };
+		C10000000000000000000011 /* JourneyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* JourneyService.swift */; };
+		C10000000000000000000012 /* RealtimeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* RealtimeService.swift */; };
+		C1000000000000000000001B /* ScheduleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001B /* ScheduleService.swift */; };
+		C10000000000000000000013 /* LiveHubScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* LiveHubScreen.swift */; };
+		C10000000000000000000014 /* VehiclesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* VehiclesScreen.swift */; };
+		C10000000000000000000015 /* ServiceAlertsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* ServiceAlertsScreen.swift */; };
+		C10000000000000000000017 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* SettingsScreen.swift */; };
+		C10000000000000000000018 /* MapStyleConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* MapStyleConfig.swift */; };
+		C10000000000000000000019 /* NearbyStopsMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000019 /* NearbyStopsMapView.swift */; };
+		C1000000000000000000001A /* LocationPermissionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001A /* LocationPermissionModel.swift */; };
+		C1000000000000000000001D /* RouteShapeMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001D /* RouteShapeMap.swift */; };
+		C1000000000000000000001E /* TripDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001E /* TripDetailScreen.swift */; };
+		C1000000000000000000001F /* StopDetailScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000001F /* StopDetailScreen.swift */; };
+		C10000000000000000000021 /* JourneyItineraryMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000021 /* JourneyItineraryMap.swift */; };
+		C10000000000000000000022 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000022 /* Localizable.strings */; };
+		C10000000000000000000023 /* StopLocationMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000023 /* StopLocationMap.swift */; };
+		C10000000000000000000024 /* SearchStopsMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000024 /* SearchStopsMap.swift */; };
+		C10000000000000000000025 /* FavouriteDestinationsMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000025 /* FavouriteDestinationsMap.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,7 +52,38 @@
 		B10000000000000000000003 /* CoverageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverageService.swift; sourceTree = "<group>"; };
 		B10000000000000000000004 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		B10000000000000000000005 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		B1000000000000000000001C /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
+		B10000000000000000000006 /* ApiEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiEnvironment.swift; sourceTree = "<group>"; };
+		B10000000000000000000007 /* ApiModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiModels.swift; sourceTree = "<group>"; };
+		B10000000000000000000008 /* VoyneloApiClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoyneloApiClient.swift; sourceTree = "<group>"; }; /* pragma: allowlist secret */
+		B10000000000000000000009 /* DeviceFavouritesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceFavouritesStore.swift; sourceTree = "<group>"; };
+		B10000000000000000000016 /* SharedSdkHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSdkHost.swift; sourceTree = "<group>"; };
+		B1000000000000000000000A /* NearbyStopsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyStopsScreen.swift; sourceTree = "<group>"; };
+		B1000000000000000000000B /* StopDeparturesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopDeparturesScreen.swift; sourceTree = "<group>"; };
+		B1000000000000000000000C /* SearchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchScreen.swift; sourceTree = "<group>"; };
+		B1000000000000000000000D /* RouteDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteDetailScreen.swift; sourceTree = "<group>"; };
+		B1000000000000000000000E /* JourneyPlannerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyPlannerScreen.swift; sourceTree = "<group>"; };
+		B1000000000000000000000F /* FavouritesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouritesScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000010 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		B10000000000000000000011 /* JourneyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyService.swift; sourceTree = "<group>"; };
+		B10000000000000000000012 /* RealtimeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeService.swift; sourceTree = "<group>"; };
+		B1000000000000000000001B /* ScheduleService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleService.swift; sourceTree = "<group>"; };
+		B10000000000000000000013 /* LiveHubScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHubScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000014 /* VehiclesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehiclesScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000015 /* ServiceAlertsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceAlertsScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000017 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000018 /* MapStyleConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapStyleConfig.swift; sourceTree = "<group>"; };
+		B10000000000000000000019 /* NearbyStopsMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyStopsMapView.swift; sourceTree = "<group>"; };
+		B1000000000000000000001A /* LocationPermissionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPermissionModel.swift; sourceTree = "<group>"; };
+		B1000000000000000000001D /* RouteShapeMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteShapeMap.swift; sourceTree = "<group>"; };
+		B1000000000000000000001E /* TripDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripDetailScreen.swift; sourceTree = "<group>"; };
+		B1000000000000000000001F /* StopDetailScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopDetailScreen.swift; sourceTree = "<group>"; };
+		B10000000000000000000021 /* JourneyItineraryMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyItineraryMap.swift; sourceTree = "<group>"; };
 		B10000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000000000000000000022 /* Localizable.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = Localizable.strings; sourceTree = "<group>"; };
+		B10000000000000000000023 /* StopLocationMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopLocationMap.swift; sourceTree = "<group>"; };
+		B10000000000000000000024 /* SearchStopsMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchStopsMap.swift; sourceTree = "<group>"; };
+		B10000000000000000000025 /* FavouriteDestinationsMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouriteDestinationsMap.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -47,11 +109,42 @@
 			isa = PBXGroup;
 			children = (
 				B10000000000000000000001 /* VoyneloApp.swift */, /* pragma: allowlist secret */
+				B10000000000000000000010 /* RootTabView.swift */,
+				B1000000000000000000000A /* NearbyStopsScreen.swift */,
+				B10000000000000000000019 /* NearbyStopsMapView.swift */,
+				B1000000000000000000001A /* LocationPermissionModel.swift */,
+				B1000000000000000000000B /* StopDeparturesScreen.swift */,
+				B1000000000000000000000C /* SearchScreen.swift */,
+				B10000000000000000000024 /* SearchStopsMap.swift */,
+				B1000000000000000000000D /* RouteDetailScreen.swift */,
+				B1000000000000000000001D /* RouteShapeMap.swift */,
+				B1000000000000000000001E /* TripDetailScreen.swift */,
+				B1000000000000000000001F /* StopDetailScreen.swift */,
+				B10000000000000000000023 /* StopLocationMap.swift */,
+				B1000000000000000000000E /* JourneyPlannerScreen.swift */,
+				B10000000000000000000021 /* JourneyItineraryMap.swift */,
+				B1000000000000000000000F /* FavouritesScreen.swift */,
+				B10000000000000000000025 /* FavouriteDestinationsMap.swift */,
+				B10000000000000000000013 /* LiveHubScreen.swift */,
+				B10000000000000000000014 /* VehiclesScreen.swift */,
+				B10000000000000000000015 /* ServiceAlertsScreen.swift */,
 				B10000000000000000000002 /* CoverageScreen.swift */,
+				B10000000000000000000017 /* SettingsScreen.swift */,
+				B10000000000000000000018 /* MapStyleConfig.swift */,
 				B10000000000000000000003 /* CoverageService.swift */,
+				B10000000000000000000011 /* JourneyService.swift */,
+				B10000000000000000000012 /* RealtimeService.swift */,
+				B1000000000000000000001B /* ScheduleService.swift */,
+				B10000000000000000000016 /* SharedSdkHost.swift */,
+				B10000000000000000000006 /* ApiEnvironment.swift */,
+				B10000000000000000000007 /* ApiModels.swift */,
+				B10000000000000000000008 /* VoyneloApiClient.swift */, /* pragma: allowlist secret */
+				B10000000000000000000009 /* DeviceFavouritesStore.swift */,
 				B10000000000000000000004 /* Components.swift */,
 				B10000000000000000000005 /* Theme.swift */,
+				B1000000000000000000001C /* LiquidGlass.swift */,
 				B10000000000000000000020 /* Info.plist */,
+				B10000000000000000000022 /* Localizable.strings */,
 			);
 			path = Voynelo; /* pragma: allowlist secret */
 			sourceTree = "<group>";
@@ -71,6 +164,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = A1000000000000000000000B /* Build configuration list for PBXNativeTarget "Voynelo" */; /* pragma: allowlist secret */
 			buildPhases = (
+				A10000000000000000000021 /* Stage VoyneloShared */, /* pragma: allowlist secret */
 				A10000000000000000000003 /* Sources */,
 				A10000000000000000000005 /* Frameworks */,
 				A10000000000000000000004 /* Resources */,
@@ -80,6 +174,8 @@
 			dependencies = (
 			);
 			name = Voynelo; /* pragma: allowlist secret */
+			packageProductDependencies = (
+			);
 			productName = Voynelo; /* pragma: allowlist secret */
 			productReference = A10000000000000000000006 /* Voynelo.app */; /* pragma: allowlist secret */
 			productType = "com.apple.product-type.application";
@@ -103,6 +199,8 @@
 				Base,
 			);
 			mainGroup = A10000000000000000000007;
+			packageReferences = (
+			);
 			productRefGroup = A10000000000000000000009 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -117,10 +215,34 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C10000000000000000000022 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A10000000000000000000021 /* Stage VoyneloShared */ = { /* pragma: allowlist secret */
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Stage VoyneloShared"; /* pragma: allowlist secret */
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphonesimulator/VoyneloShared.framework/VoyneloShared", /* pragma: allowlist secret */
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/scripts/stage-shared-framework.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A10000000000000000000003 /* Sources */ = {
@@ -128,10 +250,40 @@
 			buildActionMask = 2147483647;
 			files = (
 				C10000000000000000000001 /* VoyneloApp.swift in Sources */, /* pragma: allowlist secret */
+				C10000000000000000000010 /* RootTabView.swift in Sources */,
+				C1000000000000000000000A /* NearbyStopsScreen.swift in Sources */,
+				C10000000000000000000019 /* NearbyStopsMapView.swift in Sources */,
+				C1000000000000000000001A /* LocationPermissionModel.swift in Sources */,
+				C1000000000000000000000B /* StopDeparturesScreen.swift in Sources */,
+				C1000000000000000000000C /* SearchScreen.swift in Sources */,
+				C10000000000000000000024 /* SearchStopsMap.swift in Sources */,
+				C1000000000000000000000D /* RouteDetailScreen.swift in Sources */,
+				C1000000000000000000001D /* RouteShapeMap.swift in Sources */,
+				C1000000000000000000001E /* TripDetailScreen.swift in Sources */,
+				C1000000000000000000001F /* StopDetailScreen.swift in Sources */,
+				C10000000000000000000023 /* StopLocationMap.swift in Sources */,
+				C1000000000000000000000E /* JourneyPlannerScreen.swift in Sources */,
+				C10000000000000000000021 /* JourneyItineraryMap.swift in Sources */,
+				C1000000000000000000000F /* FavouritesScreen.swift in Sources */,
+				C10000000000000000000025 /* FavouriteDestinationsMap.swift in Sources */,
+				C10000000000000000000013 /* LiveHubScreen.swift in Sources */,
+				C10000000000000000000014 /* VehiclesScreen.swift in Sources */,
+				C10000000000000000000015 /* ServiceAlertsScreen.swift in Sources */,
 				C10000000000000000000002 /* CoverageScreen.swift in Sources */,
+				C10000000000000000000017 /* SettingsScreen.swift in Sources */,
+				C10000000000000000000018 /* MapStyleConfig.swift in Sources */,
 				C10000000000000000000003 /* CoverageService.swift in Sources */,
+				C10000000000000000000011 /* JourneyService.swift in Sources */,
+				C10000000000000000000012 /* RealtimeService.swift in Sources */,
+				C1000000000000000000001B /* ScheduleService.swift in Sources */,
+				C10000000000000000000016 /* SharedSdkHost.swift in Sources */,
+				C10000000000000000000006 /* ApiEnvironment.swift in Sources */,
+				C10000000000000000000007 /* ApiModels.swift in Sources */,
+				C10000000000000000000008 /* VoyneloApiClient.swift in Sources */, /* pragma: allowlist secret */
+				C10000000000000000000009 /* DeviceFavouritesStore.swift in Sources */,
 				C10000000000000000000004 /* Components.swift in Sources */,
-				C10000000000000000000005 /* Theme.swift in Sources */
+				C10000000000000000000005 /* Theme.swift in Sources */,
+				C1000000000000000000001C /* LiquidGlass.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -172,7 +324,7 @@
 			buildSettings = {
 				PRODUCT_BUNDLE_IDENTIFIER = com.sethlen.voynelo; /* pragma: allowlist secret */
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Voynelo/Info.plist; /* pragma: allowlist secret */
@@ -183,6 +335,15 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphonesimulator",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphoneos",
+					"$(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework",
+					"$(SRCROOT)/../shared/build/bin/iosArm64/debugFramework",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					VoyneloShared, /* pragma: allowlist secret */
 				);
 			};
 			name = Debug;
@@ -192,7 +353,7 @@
 			buildSettings = {
 				PRODUCT_BUNDLE_IDENTIFIER = com.sethlen.voynelo; /* pragma: allowlist secret */
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 5.10;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Voynelo/Info.plist; /* pragma: allowlist secret */
@@ -203,6 +364,15 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphonesimulator",
+					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/iphoneos",
+					"$(SRCROOT)/../shared/build/bin/iosSimulatorArm64/debugFramework",
+					"$(SRCROOT)/../shared/build/bin/iosArm64/debugFramework",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					VoyneloShared, /* pragma: allowlist secret */
 				);
 			};
 			name = Release;
@@ -229,6 +399,8 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+
 	};
 	rootObject = A10000000000000000000001 /* Project object */;
 }

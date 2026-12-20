@@ -1,10 +1,12 @@
 package com.sethlen.voynelo.config // pragma: allowlist secret
 
+import com.sethlen.voynelo.persistence.FeedHealthService // pragma: allowlist secret
 import com.sethlen.voynelo.persistence.RegistryPersistenceService // pragma: allowlist secret
 import com.sethlen.voynelo.registry.ProviderRegistry // pragma: allowlist secret
 import org.slf4j.LoggerFactory
 import org.springframework.boot.ApplicationRunner
 import org.springframework.context.annotation.Bean
+import org.springframework.core.annotation.Order
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.io.ResourceLoader
 import java.nio.file.Files
@@ -34,10 +36,12 @@ class RegistryConfiguration {
     }
 
     @Bean
+    @Order(100)
     fun registrySyncRunner(
         properties: VoyneloProperties, // pragma: allowlist secret
         providerRegistry: ProviderRegistry,
         registryPersistenceService: RegistryPersistenceService,
+        feedHealthService: FeedHealthService,
     ): ApplicationRunner =
         ApplicationRunner {
             if (!properties.syncRegistryOnStartup) {
@@ -45,7 +49,22 @@ class RegistryConfiguration {
                 return@ApplicationRunner
             }
             registryPersistenceService.syncFromRegistry(providerRegistry)
-            log.info("Synced provider registry into PostgreSQL")
+            var disabled = 0
+            providerRegistry.allRegions().forEach { region ->
+                region.providers.forEach { provider ->
+                    provider.feeds.forEach { feed ->
+                        val liveAllowed = properties.enableLivePolling && feed.enabledInLiveMode // pragma: allowlist secret
+                        if (!liveAllowed) {
+                            feedHealthService.markDisabled(provider.id.value, feed.id)
+                            disabled += 1
+                        }
+                    }
+                }
+            }
+            log.info(
+                "Synced provider registry into PostgreSQL; marked {} feed(s) DISABLED while live polling is inactive",
+                disabled,
+            )
         }
 
     private fun resolveConfigDir(

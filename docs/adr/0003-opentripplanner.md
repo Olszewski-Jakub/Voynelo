@@ -17,4 +17,4 @@ Expose `RoutingEngine` and ship an OTP2 adapter scaffold using pinned image
 ## Consequences
 
 - No nationwide OSM download during routine startup
-- Journey GraphQL planning implemented in Phase 3
+- Journey GraphQL planning implemented in Phase 3 (see ADR 0011)
