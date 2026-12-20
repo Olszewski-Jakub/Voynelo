@@ -220,6 +220,22 @@ fun DeparturesScreen(
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
+                    ui.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let { providerId ->
+                        Text(
+                            stringResource(R.string.label_provider_value, providerId),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    ui.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let { feedId ->
+                        Text(
+                            stringResource(R.string.label_feed_value, feedId),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     ui.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
                         Text(
                             stringResource(
@@ -332,6 +348,22 @@ stringResource(
                     ui.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
                         Text(
                             stringResource(R.string.label_snapshot_value, snapshotId),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    ui.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let { providerId ->
+                        Text(
+                            stringResource(R.string.label_provider_value, providerId),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    ui.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let { feedId ->
+                        Text(
+                            stringResource(R.string.label_feed_value, feedId),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp),

@@ -138,6 +138,8 @@ class RouteDetailViewModelTest {
         assertEquals("23:45:00", state.timetable?.departures?.single()?.departureTime)
         assertEquals("aurora:bus1", state.timetable?.externalId)
         assertEquals("aurora-snapshot", state.timetable?.snapshotId)
+        assertEquals("xx-aurora.transit", state.timetable?.providerId)
+        assertEquals("schedules", state.timetable?.feedId)
         assertEquals(true, state.timetableRemainingOnly)
     }
 
@@ -155,6 +157,8 @@ class RouteDetailViewModelTest {
         assertEquals(listOf("23:45:00"), state.timetable?.departures?.map { it.departureTime })
         assertEquals("aurora:bus1", state.timetable?.externalId)
         assertEquals("aurora-snapshot", state.timetable?.snapshotId)
+        assertEquals("xx-aurora.transit", state.timetable?.providerId)
+        assertEquals("schedules", state.timetable?.feedId)
         assertEquals(true, state.timetableRemainingOnly)
     }
 }
@@ -236,6 +240,8 @@ private class FakeRouteSchedule(
                 freshness = "SCHEDULED",
                 externalId = "aurora:bus1",
                 snapshotId = "aurora-snapshot",
+                providerId = "xx-aurora.transit",
+                feedId = "schedules",
                 departures =
                     if (date == "2026-12-18") {
                         listOf(

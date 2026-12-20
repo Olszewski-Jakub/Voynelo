@@ -192,6 +192,16 @@ struct RouteDetailScreen: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
+                if let providerId = timetable.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+                    Text(L10n.format("label_provider_value", providerId))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if let feedId = timetable.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+                    Text(L10n.format("label_feed_value", feedId))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
             if timetableFailed || timetable == nil {
                 Text(L10n.t("route_timetable_unavailable"))

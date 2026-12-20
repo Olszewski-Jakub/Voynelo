@@ -422,6 +422,8 @@ class ScheduleQueryService(
                 departures = emptyList(),
                 externalId = publishedPlatform(route.externalId),
                 snapshotId = route.snapshotId.toString(),
+                providerId = publishedPlatform(route.providerId),
+                feedId = publishedPlatform(route.feedId),
             )
         }
         val placeholders = activeServices.joinToString(",") { "?" }
@@ -536,6 +538,8 @@ class ScheduleQueryService(
             departures = withPublishedCalendar(route.snapshotId, departures),
             externalId = publishedPlatform(route.externalId),
             snapshotId = route.snapshotId.toString(),
+            providerId = publishedPlatform(route.providerId),
+            feedId = publishedPlatform(route.feedId),
         ).withDepartureInstants()
     }
 
@@ -880,6 +884,8 @@ class ScheduleQueryService(
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
+                        providerId = publishedPlatform(rs.getString("provider_id")),
+                        feedId = publishedPlatform(rs.getString("feed_id")),
                     )
                 },
                 canonical.value,
@@ -907,6 +913,8 @@ class ScheduleQueryService(
                 translatedStopName = stop.translatedStopName,
                 externalId = publishedPlatform(canonical.externalId),
                 snapshotId = stop.snapshotId.toString(),
+                providerId = stop.providerId,
+                feedId = stop.feedId,
             )
         }
 
@@ -1034,6 +1042,8 @@ class ScheduleQueryService(
             translatedStopName = stop.translatedStopName,
             externalId = publishedPlatform(canonical.externalId),
             snapshotId = stop.snapshotId.toString(),
+            providerId = stop.providerId,
+            feedId = stop.feedId,
         ).withDepartureInstants()
     }
 
@@ -1430,6 +1440,8 @@ class ScheduleQueryService(
         val platformCode: String?,
         val stopCode: String?,
         val translatedStopName: String?,
+        val providerId: String?,
+        val feedId: String?,
     )
 
     private fun translatedStopNameSql(): String =

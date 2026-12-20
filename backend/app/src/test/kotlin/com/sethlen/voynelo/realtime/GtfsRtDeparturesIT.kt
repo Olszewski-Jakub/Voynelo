@@ -140,6 +140,8 @@ class GtfsRtDeparturesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.realtimeApplied") { value(true) }
+                jsonPath("$.providerId") { value("xx-aurora.transit") }
+                jsonPath("$.feedId") { value("schedules") }
                 jsonPath("$.departures[?(@.tripId=~/.*bus1:wd:out/)].delaySeconds") {
                     value(hasItem(180))
                 }
@@ -232,6 +234,8 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.routeShortName") { value("B1") }
                 jsonPath("$.externalId") { value("aurora:bus1") }
                 jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
+                jsonPath("$.providerId") { value("xx-aurora.transit") }
+                jsonPath("$.feedId") { value("schedules") }
                 jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.departures[0].departureTime") { value("09:00:00") }
                 jsonPath("$.departures[0].freshness") { value("CANCELLED") }
@@ -276,6 +280,8 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.departures.length()") { value(0) }
                 jsonPath("$.externalId") { value("aurora:bus1") }
                 jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
+                jsonPath("$.providerId") { value("xx-aurora.transit") }
+                jsonPath("$.feedId") { value("schedules") }
             }
 
         mockMvc

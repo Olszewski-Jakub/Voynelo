@@ -909,6 +909,8 @@ class ScheduleRepositoryTest {
             assertEquals("SCHEDULED", fetch.data.freshness)
             assertEquals("aurora:harbour", fetch.data.externalId)
             assertEquals("aurora-snapshot", fetch.data.snapshotId)
+            assertEquals("xx-aurora", fetch.data.providerId)
+            assertEquals("transit", fetch.data.feedId)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
             assertEquals("https://example.invalid/aurora", fetch.data.departures.first().agencyUrl)
             assertEquals("en", fetch.data.departures.first().agencyLang)
@@ -1184,6 +1186,8 @@ class ScheduleRepositoryTest {
                 ).routeDeparturesFetch("xx-aurora.transit", "schedules", "aurora:bus1", "2026-12-19").getOrThrow()
             assertEquals(ScheduleDataSource.CACHE, cached.source)
             assertEquals("Aurora College Green", cached.data.departures.first().stopName)
+            assertEquals("xx-aurora", cached.data.providerId)
+            assertEquals("transit", cached.data.feedId)
             assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
         }
 
@@ -1674,6 +1678,8 @@ class ScheduleRepositoryTest {
                   "serviceDate": "2026-12-19",
                   "timeZone": "Europe/Dublin",
                   "freshness": "SCHEDULED",
+                  "providerId": "xx-aurora",
+                  "feedId": "transit",
                   "departures": [$rows]
                 }
                 """.trimIndent()
@@ -1721,6 +1727,8 @@ class ScheduleRepositoryTest {
               "timeZone": "Europe/Dublin",
               "externalId": "aurora:harbour",
               "snapshotId": "aurora-snapshot",
+              "providerId": "xx-aurora",
+              "feedId": "transit",
               "freshness": "SCHEDULED",
               "departures": [
                 {

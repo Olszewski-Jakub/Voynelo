@@ -963,6 +963,8 @@ data class StopDeparturesResponse(
     val translatedStopName: String? = null,
     val externalId: String? = null,
     val snapshotId: String? = null,
+    val providerId: String? = null,
+    val feedId: String? = null,
 )
 
 @Serializable
@@ -1035,6 +1037,8 @@ data class RouteDeparturesResponse(
     val externalId: String? = null,
     /** Published snapshot that supplied this timetable. Missing stays null. */
     val snapshotId: String? = null,
+    val providerId: String? = null,
+    val feedId: String? = null,
 )
 
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */

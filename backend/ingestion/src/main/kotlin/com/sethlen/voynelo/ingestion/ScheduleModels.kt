@@ -474,6 +474,10 @@ data class StopDeparturesResponse(
     val externalId: String? = null,
     /** Published snapshot that supplied this board. */
     val snapshotId: String? = null,
+    /** Published provider id for this board. Blank stays null. */
+    val providerId: String? = null,
+    /** Published feed id for this board. Blank stays null. */
+    val feedId: String? = null,
     /** GTFS-RT feed header timestamp when trip updates were applied; null for schedule-only. */
     val sourceTimestamp: Instant? = null,
     /** When the RT feed was read from disk / received. */
@@ -589,6 +593,10 @@ data class RouteDeparturesResponse(
     val externalId: String? = null,
     /** Published snapshot that supplied this timetable. */
     val snapshotId: String? = null,
+    /** Published provider id for this timetable. Blank stays null. */
+    val providerId: String? = null,
+    /** Published feed id for this timetable. Blank stays null. */
+    val feedId: String? = null,
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
 )

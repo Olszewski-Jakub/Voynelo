@@ -698,6 +698,8 @@ class GtfsScheduleIT {
                 jsonPath("$.stopCode") { value("SYN-CG") }
                 jsonPath("$.externalId") { value("aurora:college-green") }
                 jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
+                jsonPath("$.providerId") { value("xx-aurora.transit") }
+                jsonPath("$.feedId") { value("schedules") }
                 jsonPath("$.translatedStopName") { value("Coláiste Aurora (SYNTHETIC)") }
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }

@@ -369,6 +369,22 @@ private fun RouteTimetable(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        timetable.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let { providerId ->
+            Text(
+                stringResource(R.string.label_provider_value, providerId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        timetable.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let { feedId ->
+            Text(
+                stringResource(R.string.label_feed_value, feedId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
     if (timetable == null) {
         Text(

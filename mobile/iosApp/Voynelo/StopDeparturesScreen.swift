@@ -181,6 +181,16 @@ struct StopDeparturesScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if let providerId = board.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+                Text(L10n.format("label_provider_value", providerId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let feedId = board.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+                Text(L10n.format("label_feed_value", feedId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let translated = publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName) {
                 Text(translated)
                     .font(.caption)
@@ -217,6 +227,12 @@ struct StopDeparturesScreen: View {
         }
         if let snapshotId = board.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
             parts.append(L10n.format("label_snapshot_value", snapshotId))
+        }
+        if let providerId = board.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+            parts.append(L10n.format("label_provider_value", providerId))
+        }
+        if let feedId = board.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+            parts.append(L10n.format("label_feed_value", feedId))
         }
         if let translated = publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName) {
             parts.append(translated)
