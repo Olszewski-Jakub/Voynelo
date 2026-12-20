@@ -28,6 +28,8 @@ data class NearbyStop(
     val translatedStopName: String? = null,
     /** Agency timezone used to interpret the next departure. */
     val timeZone: String? = null,
+    /** Published snapshot id. Missing stays null. */
+    val snapshotId: String? = null,
     /**
      * Next remaining departure at this stop for the current agency service date.
      * Null when none remain or the board could not be read. Never invented.
@@ -125,6 +127,8 @@ data class StopDetailResponse(
     val timeZone: String?,
     /** Published Irish stop_name translation. Missing or identical to name stays null. */
     val translatedStopName: String? = null,
+    /** Published snapshot that supplied this stop. */
+    val snapshotId: String? = null,
     /** Published routes that call at this stop. Empty when none are published. */
     val routes: List<StopRouteHit> = emptyList(),
     val routesTruncated: Boolean = false, // pragma: allowlist secret
@@ -132,6 +136,8 @@ data class StopDetailResponse(
 
 data class StopRouteHit(
     val id: String,
+    /** Published GTFS route_id. Blank stays null. */
+    val externalId: String? = null,
     val shortName: String?,
     val longName: String?,
     val routeType: Int,
@@ -149,6 +155,10 @@ data class StopRouteHit(
     val agencyUrl: String? = null,
     /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
     val agencyLang: String? = null,
+    /** Published provider that supplied this serving route. Blank stays null. */
+    val providerId: String? = null,
+    /** Published feed that supplied this serving route. Blank stays null. */
+    val feedId: String? = null,
 )
 
 data class SearchResponse(
@@ -168,6 +178,8 @@ data class SearchStopHit(
     val lon: Double?,
     val providerId: String,
     val feedId: String,
+    /** Published GTFS stop_id. Blank stays null. */
+    val externalId: String? = null,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
     /** Published GTFS stop_code. Null when the snapshot omits it. */
@@ -176,6 +188,8 @@ data class SearchStopHit(
     val timeZone: String? = null,
     /** Published Irish stop_name translation. Missing or identical to name stays null. */
     val translatedStopName: String? = null,
+    /** Published snapshot id. Missing stays null. */
+    val snapshotId: String? = null,
 )
 
 data class SearchRouteHit(
@@ -185,6 +199,8 @@ data class SearchRouteHit(
     val routeType: Int,
     val providerId: String,
     val feedId: String,
+    /** Published GTFS route_id. Blank stays null. */
+    val externalId: String? = null,
     /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
     val mode: String? = null,
     /** Agency timezone from the published snapshot. */
@@ -199,6 +215,8 @@ data class SearchRouteHit(
     val agencyUrl: String? = null,
     /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
     val agencyLang: String? = null,
+    /** Published snapshot id. Missing stays null. */
+    val snapshotId: String? = null,
 )
 
 data class RouteDetailResponse(
@@ -304,6 +322,8 @@ data class TripDetailResponse(
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
     val stopTimes: List<TripStopTime>,
+    /** Published GTFS route_id for this trip's route. Blank stays null. */
+    val routeExternalId: String? = null,
     /** Published GTFS route_color for this trip's route. Blank or invalid stays null. */
     val color: String? = null,
     /** Published GTFS route_text_color for this trip's route. Blank or invalid stays null. */
@@ -456,6 +476,14 @@ data class StopDeparturesResponse(
     val stopCode: String? = null,
     /** Published Irish stop_name translation. Missing or identical to the published name stays null. */
     val translatedStopName: String? = null,
+    /** Published GTFS stop_id. Blank stays null. */
+    val externalId: String? = null,
+    /** Published snapshot that supplied this board. */
+    val snapshotId: String? = null,
+    /** Published provider id for this board. Blank stays null. */
+    val providerId: String? = null,
+    /** Published feed id for this board. Blank stays null. */
+    val feedId: String? = null,
     /** GTFS-RT feed header timestamp when trip updates were applied; null for schedule-only. */
     val sourceTimestamp: Instant? = null,
     /** When the RT feed was read from disk / received. */
@@ -502,7 +530,7 @@ data class ScheduledDeparture(
      * even when the board itself is labelled with the following local day.
      */
     val serviceDate: LocalDate? = null,
-    /** First or boarded stop canonical id. Null on older stop-board rows. */
+    /** First or boarded stop canonical id. Missing stays null. */
     val stopId: String? = null,
     val stopName: String? = null,
     /** Published platform code for the boarded stop. Blank or missing stays null. */
@@ -567,6 +595,14 @@ data class RouteDeparturesResponse(
     val departures: List<ScheduledDeparture>,
     val sourceTimestamp: Instant? = null,
     val receivedAt: Instant? = null,
+    /** Published GTFS route_id. Blank stays null. */
+    val externalId: String? = null,
+    /** Published snapshot that supplied this timetable. */
+    val snapshotId: String? = null,
+    /** Published provider id for this timetable. Blank stays null. */
+    val providerId: String? = null,
+    /** Published feed id for this timetable. Blank stays null. */
+    val feedId: String? = null,
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
 )
@@ -585,6 +621,8 @@ data class PublishedRouteIdentity(
     val agencyUrl: String? = null,
     /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
     val agencyLang: String? = null,
+    /** Published GTFS route_id. Blank stays null. */
+    val externalId: String? = null,
 )
 
 /** Published stop identity for an informed alert stop. A missing name or stop code stays null. */
@@ -594,4 +632,6 @@ data class PublishedStopIdentity(
     val stopCode: String? = null,
     /** Published Irish stop_name translation. Missing or identical to the published name stays null. */
     val translatedStopName: String? = null,
+    /** Published GTFS stop_id. Blank or missing stays null. */
+    val externalId: String? = null,
 )

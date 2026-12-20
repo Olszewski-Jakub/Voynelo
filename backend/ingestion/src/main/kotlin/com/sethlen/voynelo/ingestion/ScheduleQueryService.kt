@@ -97,7 +97,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon,
-                       s.platform_code, s.stop_code, snap.provider_id, snap.feed_id,
+                       s.platform_code, s.stop_code, snap.id AS snapshot_id, snap.provider_id, snap.feed_id,
                        ${translatedStopNameSql()} AS translated_stop_name,
                        coalesce(
                        (
@@ -152,6 +152,7 @@ class ScheduleQueryService(
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
                         timeZone = rs.getString("time_zone"),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java)?.toString(),
                     )
                 },
                 *nearbyArgs.toTypedArray(),
@@ -183,8 +184,8 @@ class ScheduleQueryService(
         val stopRows =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code, s.stop_code,
-                       snap.provider_id, snap.feed_id,
+                SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code, s.stop_code,
+                       snap.id AS snapshot_id, snap.provider_id, snap.feed_id,
                        ${translatedStopNameSql()} AS translated_stop_name,
                        coalesce(
                        (
@@ -233,10 +234,12 @@ class ScheduleQueryService(
                         lon = rs.getObject("stop_lon") as Double?,
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
+                        externalId = publishedPlatform(rs.getString("stop_id")),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         timeZone = rs.getString("time_zone"),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java)?.toString(),
                     )
                 },
                 *stopArgs.toTypedArray(),
@@ -250,7 +253,7 @@ class ScheduleQueryService(
         val routeRows =
             jdbcTemplate.query(
                 """
-                SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
+                SELECT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_type,
                        r.route_color, r.route_text_color,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
@@ -261,7 +264,7 @@ class ScheduleQueryService(
                        (SELECT a.agency_lang FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_lang,
-                       snap.provider_id, snap.feed_id,
+                       snap.id AS snapshot_id, snap.provider_id, snap.feed_id,
                        coalesce(
                          (SELECT nullif(btrim(a.agency_timezone), '') FROM gtfs_agencies a
                            WHERE a.snapshot_id = r.snapshot_id
@@ -296,6 +299,7 @@ class ScheduleQueryService(
                         routeType = rs.getInt("route_type"),
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
+                        externalId = publishedPlatform(rs.getString("route_id")),
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         timeZone = rs.getString("time_zone"),
                         color = publishedRouteColor(rs.getString("route_color")),
@@ -303,6 +307,7 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java)?.toString(),
                     )
                 },
                 *routeArgs.toTypedArray(),
@@ -418,6 +423,10 @@ class ScheduleQueryService(
                 timeZone = zone.id,
                 freshness = "SCHEDULED",
                 departures = emptyList(),
+                externalId = publishedPlatform(route.externalId),
+                snapshotId = route.snapshotId.toString(),
+                providerId = publishedPlatform(route.providerId),
+                feedId = publishedPlatform(route.feedId),
             )
         }
         val placeholders = activeServices.joinToString(",") { "?" }
@@ -530,6 +539,10 @@ class ScheduleQueryService(
             timeZone = zone.id,
             freshness = "SCHEDULED",
             departures = withPublishedCalendar(route.snapshotId, departures),
+            externalId = publishedPlatform(route.externalId),
+            snapshotId = route.snapshotId.toString(),
+            providerId = publishedPlatform(route.providerId),
+            feedId = publishedPlatform(route.feedId),
         ).withDepartureInstants()
     }
 
@@ -585,7 +598,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT t.canonical_id, t.trip_id, t.trip_headsign, t.trip_short_name, t.block_id, t.wheelchair_accessible, t.bikes_allowed, t.direction_id,
-                       t.service_id, t.shape_id, r.canonical_id AS route_canonical_id,
+                       t.service_id, t.shape_id, r.canonical_id AS route_canonical_id, r.route_id AS route_external_id,
                        r.route_short_name, r.route_long_name, r.route_type,
                        r.route_color, r.route_text_color, r.agency_id,
                        (SELECT a.agency_name FROM gtfs_agencies a
@@ -646,6 +659,7 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
+                        routeExternalId = publishedPlatform(rs.getString("route_external_id")),
                         stopTimes = emptyList(),
                         shape = emptyList(),
                     )
@@ -741,6 +755,7 @@ class ScheduleQueryService(
                         feedId = rs.getString("feed_id"),
                         timeZone = rs.getString("time_zone"),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java)?.toString(),
                     ) to rs.getObject("snapshot_id", UUID::class.java)
                 },
                 canonical.value,
@@ -753,8 +768,8 @@ class ScheduleQueryService(
         val routes =
             jdbcTemplate.query(
                 """
-                SELECT DISTINCT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
-                       r.route_color, r.route_text_color,
+                SELECT DISTINCT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_type,
+                       r.route_color, r.route_text_color, snap.provider_id, snap.feed_id,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
@@ -780,6 +795,7 @@ class ScheduleQueryService(
                 FROM gtfs_stop_times st
                 JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
+                JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
                 WHERE st.snapshot_id = ?
                   AND st.stop_id = ?
                 ORDER BY r.route_short_name ASC NULLS LAST, r.canonical_id ASC
@@ -789,6 +805,7 @@ class ScheduleQueryService(
                 { rs, _ ->
                     StopRouteHit(
                         id = rs.getString("canonical_id"),
+                        externalId = publishedPlatform(rs.getString("route_id")),
                         shortName = rs.getString("route_short_name"),
                         longName = rs.getString("route_long_name"),
                         routeType = rs.getInt("route_type"),
@@ -799,6 +816,8 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
+                        providerId = publishedPlatform(rs.getString("provider_id")),
+                        feedId = publishedPlatform(rs.getString("feed_id")),
                     )
                 },
                 snapshotId,
@@ -868,6 +887,8 @@ class ScheduleQueryService(
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
+                        providerId = publishedPlatform(rs.getString("provider_id")),
+                        feedId = publishedPlatform(rs.getString("feed_id")),
                     )
                 },
                 canonical.value,
@@ -893,6 +914,10 @@ class ScheduleQueryService(
                 platformCode = stop.platformCode,
                 stopCode = stop.stopCode,
                 translatedStopName = stop.translatedStopName,
+                externalId = publishedPlatform(canonical.externalId),
+                snapshotId = stop.snapshotId.toString(),
+                providerId = stop.providerId,
+                feedId = stop.feedId,
             )
         }
 
@@ -985,6 +1010,7 @@ class ScheduleQueryService(
                         freshness = "SCHEDULED",
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         serviceDate = date,
+                        stopId = canonical.value,
                         platformCode = stop.platformCode,
                         stopCode = stop.stopCode,
                         color = publishedRouteColor(rs.getString("route_color")),
@@ -1018,6 +1044,10 @@ class ScheduleQueryService(
             platformCode = stop.platformCode,
             stopCode = stop.stopCode,
             translatedStopName = stop.translatedStopName,
+            externalId = publishedPlatform(canonical.externalId),
+            snapshotId = stop.snapshotId.toString(),
+            providerId = stop.providerId,
+            feedId = stop.feedId,
         ).withDepartureInstants()
     }
 
@@ -1322,7 +1352,7 @@ class ScheduleQueryService(
         val rows =
             jdbcTemplate.query(
                 """
-                SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type, r.route_color, r.route_text_color,
+                SELECT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_type, r.route_color, r.route_text_color,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
@@ -1349,6 +1379,7 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
+                        externalId = publishedPlatform(rs.getString("route_id")),
                     )
                 },
                 canonical.value,
@@ -1362,7 +1393,7 @@ class ScheduleQueryService(
         val rows =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_name, s.stop_code,
+                SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_code,
                        ${translatedStopNameSql()} AS translated_stop_name
                 FROM gtfs_stops s
                 JOIN gtfs_snapshots snap ON snap.id = s.snapshot_id
@@ -1376,6 +1407,7 @@ class ScheduleQueryService(
                         name = rs.getString("stop_name")?.trim()?.takeIf { it.isNotEmpty() },
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
+                        externalId = publishedPlatform(rs.getString("stop_id")),
                     )
                 },
                 canonical.value,
@@ -1413,6 +1445,8 @@ class ScheduleQueryService(
         val platformCode: String?,
         val stopCode: String?,
         val translatedStopName: String?,
+        val providerId: String?,
+        val feedId: String?,
     )
 
     private fun translatedStopNameSql(): String =

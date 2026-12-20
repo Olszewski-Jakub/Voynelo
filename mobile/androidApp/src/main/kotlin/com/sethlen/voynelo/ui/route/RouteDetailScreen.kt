@@ -353,6 +353,38 @@ private fun RouteTimetable(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        timetable.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+            Text(
+                stringResource(R.string.label_external_id_value, externalId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        timetable.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+            Text(
+                stringResource(R.string.label_snapshot_value, snapshotId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        timetable.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let { providerId ->
+            Text(
+                stringResource(R.string.label_provider_value, providerId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        timetable.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let { feedId ->
+            Text(
+                stringResource(R.string.label_feed_value, feedId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
     if (timetable == null) {
         Text(
@@ -461,6 +493,20 @@ private fun RouteTimetableRow(
         publishedTripShortName(departure.tripShortName)?.let { tripName ->
             Text(
                 tripName,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        departure.tripId.trim().takeIf { it.isNotEmpty() }?.let { tripId ->
+            Text(
+                stringResource(R.string.trip_named, tripId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        departure.stopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
+            Text(
+                stopId,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -914,6 +960,10 @@ private fun RouteDirectionBlock(
                 translatedLabel,
                 publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
                 publishedPlatformLabel(stop.platformCode, scheduleCopy()),
+                stop.id.trim().takeIf { it.isNotEmpty() },
+                stop.externalId.trim().takeIf { it.isNotEmpty() }?.let {
+                    stringResource(R.string.label_external_id_value, it)
+                },
                 publishedStopHeadsignLabel(stop.stopHeadsign, scheduleCopy()),
                 publishedPickupLabel(stop.pickupType, scheduleCopy()),
                 publishedDropOffLabel(stop.dropOffType, scheduleCopy()),

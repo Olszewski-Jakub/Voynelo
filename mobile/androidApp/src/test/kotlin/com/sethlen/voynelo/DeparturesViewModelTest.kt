@@ -79,6 +79,11 @@ class DeparturesViewModelTest {
         assertTrue(state.fromCache)
         assertEquals(0L, state.fetchedAtEpochMs)
         assertEquals("CG1", state.platformCode)
+        assertEquals("xx-aurora.transit/schedules/aurora:college-green", state.stopId)
+        assertEquals("aurora:college-green", state.externalId)
+        assertEquals("aurora-snapshot", state.snapshotId)
+        assertEquals("xx-aurora.transit", state.providerId)
+        assertEquals("schedules", state.feedId)
     }
 
     @Test
@@ -90,6 +95,11 @@ class DeparturesViewModelTest {
         assertFalse(state.scheduleCacheStale) // pragma: allowlist secret
         assertEquals(1_700_000_000_000L, state.fetchedAtEpochMs)
         assertEquals("CG1", state.platformCode)
+        assertEquals("xx-aurora.transit/schedules/aurora:college-green", state.stopId)
+        assertEquals("aurora:college-green", state.externalId)
+        assertEquals("aurora-snapshot", state.snapshotId)
+        assertEquals("xx-aurora.transit", state.providerId)
+        assertEquals("schedules", state.feedId)
     }
 
     @Test
@@ -329,6 +339,10 @@ private class FakeDeparturesSchedule(
                         freshness = "SCHEDULED",
                         departures = departures,
                         platformCode = "CG1",
+                        externalId = "aurora:college-green",
+                        snapshotId = "aurora-snapshot",
+                        providerId = "xx-aurora.transit",
+                        feedId = "schedules",
                     ),
                 source = source,
                 fetchedAtEpochMs = fetchedAtEpochMs,

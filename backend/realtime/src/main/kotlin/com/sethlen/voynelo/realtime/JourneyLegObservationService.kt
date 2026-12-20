@@ -57,6 +57,9 @@ class JourneyLegObservationService(
             fromCanonicalStopId = fromStop?.id?.trim()?.takeIf { it.isNotEmpty() },
             toCanonicalStopId = toStop?.id?.trim()?.takeIf { it.isNotEmpty() },
             canonicalRouteId = detail.routeId.trim().takeIf { it.isNotEmpty() },
+            routeExternalId = detail.routeExternalId?.trim()?.takeIf { it.isNotEmpty() },
+            providerId = detail.providerId.trim().takeIf { it.isNotEmpty() },
+            feedId = detail.feedId.trim().takeIf { it.isNotEmpty() },
             fromStopHeadsign = fromStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             toStopHeadsign = toStop?.stopHeadsign?.trim()?.takeIf { it.isNotEmpty() },
             fromArrivalTime = publishedClock(fromStop?.arrivalTime),
@@ -251,6 +254,12 @@ data class JourneyLegObservation(
     val toCanonicalStopId: String? = null,
     /** Canonical route id from the matched schedule trip. Missing stays null. */
     val canonicalRouteId: String? = null,
+    /** Published GTFS route_id from the matched schedule trip. Blank stays null. */
+    val routeExternalId: String? = null,
+    /** Published provider id from the matched schedule trip. Blank stays null. */
+    val providerId: String? = null,
+    /** Published feed id from the matched schedule trip. Blank stays null. */
+    val feedId: String? = null,
 )
 
 /** Published stop between the matched boarding and alighting stops. */

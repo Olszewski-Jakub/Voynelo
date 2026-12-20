@@ -182,6 +182,26 @@ struct RouteDetailScreen: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
+                if let externalId = timetable.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                    Text(L10n.format("label_external_id_value", externalId))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if let snapshotId = timetable.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                    Text(L10n.format("label_snapshot_value", snapshotId))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if let providerId = timetable.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+                    Text(L10n.format("label_provider_value", providerId))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if let feedId = timetable.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+                    Text(L10n.format("label_feed_value", feedId))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
             if timetableFailed || timetable == nil {
                 Text(L10n.t("route_timetable_unavailable"))
@@ -247,6 +267,16 @@ struct RouteDetailScreen: View {
                             }
                             if let tripName = publishedTripShortName(row.tripShortName) {
                                 Text(tripName)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if !row.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                Text(L10n.format("trip_named", row.tripId))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if let stopId = row.stopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                Text(stopId)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -375,6 +405,8 @@ struct RouteDetailScreen: View {
                             publishedAgencyUrl(row.agencyUrl).map { L10n.format("agency_url_value", $0) },
                             publishedAgencyLang(row.agencyLang).map { L10n.format("agency_lang_value", $0) },
                             publishedTripShortName(row.tripShortName),
+                            row.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("trip_named", row.tripId),
+                            row.stopId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : $0 },
                             publishedBlockIdLabel(row.blockId),
                             publishedApproximateTimepointLabel(row.timepoint),
                             publishedWheelchairLabel(row.wheelchairAccessible),
@@ -538,7 +570,7 @@ struct RouteDetailScreen: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(Array((direction.stops ?? []).enumerated()), id: \.offset) { _, stop in
-                        let stopLine = [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedDistinctArrival(stop.arrivalTime, stop.departureTime).map { L10n.format("arrival_differs", $0) }, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
+                        let stopLine = [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedDistinctArrival(stop.arrivalTime, stop.departureTime).map { L10n.format("arrival_differs", $0) }, publishedPlatformLabel(stop.platformCode), stop.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : stop.id, stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_external_id_value", stop.externalId), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
                             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                             .filter { !$0.isEmpty }
                             .joined(separator: " · ")

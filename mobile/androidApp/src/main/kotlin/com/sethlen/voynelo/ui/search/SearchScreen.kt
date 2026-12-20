@@ -233,6 +233,9 @@ fun SearchScreen(
                             items(ui.result.stops, key = { "s-${it.id}" }) { stop ->
                                 val nextState = ui.nextDepartures[stop.id]
                                 val nextLine = searchNextDepartureLine(nextState)
+                                val nextDeparture = (nextState as? SearchStopNext.Ready)?.next
+                                val nextTripId = nextDeparture?.tripId?.trim()?.takeIf { it.isNotEmpty() }
+                                val nextRouteId = nextDeparture?.routeId?.trim()?.takeIf { it.isNotEmpty() }
                                 val plannedLine =
                                     searchNextOvernightPlanned(nextState)?.let {
                                         stringResource(R.string.planned_named, it)
@@ -248,6 +251,8 @@ fun SearchScreen(
                                     listOfNotNull(
                                         stringResource(R.string.search_stop_a11y, stop.name),
                                         nextLine,
+                                        nextTripId?.let { stringResource(R.string.trip_named, it) },
+                                        nextRouteId,
                                         plannedLine,
                                         cacheLine,
                                         publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
@@ -259,11 +264,17 @@ fun SearchScreen(
                                             stringResource(R.string.timezone_value, it)
                                         },
                                         stop.id,
+                                        stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_external_id_value, it)
+                                        },
                                         stop.providerId.trim().takeIf { it.isNotEmpty() }?.let {
                                             stringResource(R.string.label_provider_value, it)
                                         },
                                         stop.feedId.trim().takeIf { it.isNotEmpty() }?.let {
                                             stringResource(R.string.label_feed_value, it)
+                                        },
+                                        stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_snapshot_value, it)
                                         },
                                     ).joinToString(". ")
                                 Column(
@@ -277,6 +288,20 @@ fun SearchScreen(
                                     if (nextLine != null) {
                                         Text(
                                             nextLine,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    nextTripId?.let { tripId ->
+                                        Text(
+                                            stringResource(R.string.trip_named, tripId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    nextRouteId?.let { routeId ->
+                                        Text(
+                                            routeId,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -331,6 +356,13 @@ fun SearchScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                    stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                                        Text(
+                                            stringResource(R.string.label_external_id_value, externalId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                     stop.providerId.trim().takeIf { it.isNotEmpty() }?.let { providerId ->
                                         Text(
                                             stringResource(R.string.label_provider_value, providerId),
@@ -341,6 +373,13 @@ fun SearchScreen(
                                     stop.feedId.trim().takeIf { it.isNotEmpty() }?.let { feedId ->
                                         Text(
                                             stringResource(R.string.label_feed_value, feedId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                                        Text(
+                                            stringResource(R.string.label_snapshot_value, snapshotId),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -359,6 +398,9 @@ fun SearchScreen(
                                         .ifBlank { route.id }
                                 val nextState = ui.nextRouteDepartures[route.id]
                                 val nextLine = searchRouteNextDepartureLine(nextState)
+                                val nextDeparture = (nextState as? SearchStopNext.Ready)?.next
+                                val nextTripId = nextDeparture?.tripId?.trim()?.takeIf { it.isNotEmpty() }
+                                val nextRouteId = nextDeparture?.routeId?.trim()?.takeIf { it.isNotEmpty() }
                                 val plannedLine =
                                     searchNextOvernightPlanned(nextState)?.let {
                                         stringResource(R.string.planned_named, it)
@@ -374,9 +416,14 @@ fun SearchScreen(
                                     listOfNotNull(
                                         stringResource(R.string.search_route_a11y, label),
                                         nextLine,
+                                        nextTripId?.let { stringResource(R.string.trip_named, it) },
+                                        nextRouteId,
                                         plannedLine,
                                         routeCacheLine,
                                         "${publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown_lower)} · ${route.id}",
+                                        route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_external_id_value, it)
+                                        },
                                         publishedAgencyName(route.agencyName),
                                         publishedAgencyUrl(route.agencyUrl)?.let { stringResource(R.string.agency_url_value, it) },
                                         publishedAgencyLang(route.agencyLang)?.let { stringResource(R.string.agency_lang_value, it) },
@@ -388,6 +435,9 @@ fun SearchScreen(
                                         },
                                         route.feedId.trim().takeIf { it.isNotEmpty() }?.let {
                                             stringResource(R.string.label_feed_value, it)
+                                        },
+                                        route.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_snapshot_value, it)
                                         },
                                     ).joinToString(". ")
                                 Column(
@@ -406,6 +456,20 @@ fun SearchScreen(
                                     if (nextLine != null) {
                                         Text(
                                             nextLine,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    nextTripId?.let { tripId ->
+                                        Text(
+                                            stringResource(R.string.trip_named, tripId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    nextRouteId?.let { routeId ->
+                                        Text(
+                                            routeId,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -432,6 +496,13 @@ fun SearchScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                    route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                                        Text(
+                                            stringResource(R.string.label_external_id_value, externalId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                     publishedAgencyName(route.agencyName)?.let { agencyName ->
                                         Text(
                                             agencyName,
@@ -470,6 +541,13 @@ fun SearchScreen(
                                     route.feedId.trim().takeIf { it.isNotEmpty() }?.let { feedId ->
                                         Text(
                                             stringResource(R.string.label_feed_value, feedId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    route.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                                        Text(
+                                            stringResource(R.string.label_snapshot_value, snapshotId),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

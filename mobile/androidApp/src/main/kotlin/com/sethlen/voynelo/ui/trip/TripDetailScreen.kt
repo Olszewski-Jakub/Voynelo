@@ -358,6 +358,12 @@ private fun TripDetailContent(
         trip.shapeId?.trim()?.takeIf { it.isNotEmpty() }?.let {
             Text(stringResource(R.string.label_shape_id_value, it), style = MaterialTheme.typography.bodySmall)
         }
+        trip.routeId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall)
+        }
+        trip.routeExternalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_external_id_value, it), style = MaterialTheme.typography.bodySmall)
+        }
         Text(stringResource(R.string.service_named, trip.serviceId, trip.timeZone), modifier = Modifier.padding(top = 12.dp))
         Text(
             publishedModeLabel(trip.mode, scheduleCopy())?.let { stringResource(R.string.mode_named, it) } ?: stringResource(R.string.mode_unknown),
@@ -516,6 +522,20 @@ private fun TripDetailContent(
                 publishedPlatformLabel(stop.platformCode, scheduleCopy())?.let { platform ->
                     Text(
                         platform,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                stop.id.trim().takeIf { it.isNotEmpty() }?.let { stopId ->
+                    Text(
+                        stopId,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                stop.externalId.trim().takeIf { it.isNotEmpty() }?.let { externalId ->
+                    Text(
+                        stringResource(R.string.label_external_id_value, externalId),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -25,6 +25,7 @@ struct NearbyStop: Decodable, Identifiable, Sendable, Hashable {
     var stopCode: String? = nil
     var translatedStopName: String? = nil
     let timeZone: String?
+    var snapshotId: String? = nil
     let nextDeparture: NearbyNextDeparture?
 }
 
@@ -43,12 +44,14 @@ struct StopDetailResponse: Decodable, Sendable {
     let feedId: String
     let timeZone: String?
     var translatedStopName: String? = nil
+    var snapshotId: String? = nil
     let routes: [StopRouteHit]
     let routesTruncated: Bool?
 }
 
 struct StopRouteHit: Decodable, Identifiable, Sendable {
     let id: String
+    var externalId: String? = nil
     let shortName: String?
     let longName: String?
     let routeType: Int
@@ -59,6 +62,8 @@ struct StopRouteHit: Decodable, Identifiable, Sendable {
     var agencyName: String? = nil
     var agencyUrl: String? = nil
     var agencyLang: String? = nil
+    var providerId: String? = nil
+    var feedId: String? = nil
 }
 
 struct NearbyNextDeparture: Decodable, Sendable, Hashable {
@@ -662,7 +667,11 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
             receivedAt: board.receivedAt,
             platformCode: board.platformCode,
             stopCode: board.stopCode,
-            translatedStopName: board.translatedStopName
+            translatedStopName: board.translatedStopName,
+            externalId: board.externalId,
+            snapshotId: board.snapshotId,
+            providerId: board.providerId,
+            feedId: board.feedId
         )
     }
     let zone = TimeZone(identifier: boardZone) ?? TimeZone(secondsFromGMT: 0)!
@@ -708,7 +717,11 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
         receivedAt: board.receivedAt,
         platformCode: board.platformCode,
         stopCode: board.stopCode,
-        translatedStopName: board.translatedStopName
+        translatedStopName: board.translatedStopName,
+        externalId: board.externalId,
+        snapshotId: board.snapshotId,
+        providerId: board.providerId,
+        feedId: board.feedId
     )
 }
 
@@ -786,6 +799,10 @@ struct StopDeparturesResponse: Decodable, Sendable {
     var platformCode: String? = nil
     var stopCode: String? = nil
     var translatedStopName: String? = nil
+    var externalId: String? = nil
+    var snapshotId: String? = nil
+    var providerId: String? = nil
+    var feedId: String? = nil
 }
 
 struct ScheduledDeparture: Decodable, Identifiable, Sendable {
@@ -852,6 +869,10 @@ struct RouteDeparturesResponse: Decodable, Sendable {
     let departures: [ScheduledDeparture]
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var externalId: String? = nil
+    var snapshotId: String? = nil
+    var providerId: String? = nil
+    var feedId: String? = nil
 }
 
 // MARK: - Search
@@ -871,10 +892,12 @@ struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {
     let lon: Double?
     let providerId: String
     let feedId: String
+    var externalId: String? = nil
     var platformCode: String? = nil
     var stopCode: String? = nil
     var timeZone: String? = nil
     var translatedStopName: String? = nil
+    var snapshotId: String? = nil
 }
 
 struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
@@ -884,6 +907,7 @@ struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
     let routeType: Int
     let providerId: String
     let feedId: String
+    var externalId: String? = nil
     let mode: String?
     var timeZone: String? = nil
     var color: String? = nil
@@ -891,6 +915,7 @@ struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
     var agencyName: String? = nil
     var agencyUrl: String? = nil
     var agencyLang: String? = nil
+    var snapshotId: String? = nil
 }
 
 // MARK: - Route detail
@@ -1084,6 +1109,7 @@ struct TripDetailResponse: Decodable, Sendable {
     let stopTimesTruncated: Bool?
     let shape: [RouteShapePoint]?
     let shapeTruncated: Bool?
+    var routeExternalId: String? = nil
 
     func replacingStopTimes(_ stopTimes: [TripStopTime], truncated: Bool) -> TripDetailResponse {
         TripDetailResponse(
@@ -1130,7 +1156,8 @@ struct TripDetailResponse: Decodable, Sendable {
             stopTimes: stopTimes,
             stopTimesTruncated: truncated,
             shape: shape,
-            shapeTruncated: shapeTruncated
+            shapeTruncated: shapeTruncated,
+            routeExternalId: routeExternalId
         )
     }
 
@@ -1179,7 +1206,8 @@ struct TripDetailResponse: Decodable, Sendable {
             stopTimes: stopTimes,
             stopTimesTruncated: stopTimesTruncated,
             shape: shape,
-            shapeTruncated: truncated
+            shapeTruncated: truncated,
+            routeExternalId: routeExternalId
         )
     }
 }
@@ -1395,6 +1423,9 @@ struct JourneyLeg: Decodable, Identifiable, Sendable {
     var fromCanonicalStopId: String? = nil
     var toCanonicalStopId: String? = nil
     var canonicalRouteId: String? = nil
+    var routeExternalId: String? = nil
+    var providerId: String? = nil
+    var feedId: String? = nil
 
     var publishedGeometry: [JourneyGeometryPoint] { geometry ?? [] }
 
@@ -1515,6 +1546,7 @@ struct AlertInformedRoute: Decodable, Sendable {
     var agencyName: String? = nil
     var agencyUrl: String? = nil
     var agencyLang: String? = nil
+    var externalId: String? = nil
 }
 
 struct AlertInformedStop: Decodable, Sendable {
@@ -1522,6 +1554,7 @@ struct AlertInformedStop: Decodable, Sendable {
     let name: String?
     var stopCode: String? = nil
     var translatedStopName: String? = nil
+    var externalId: String? = nil
 }
 
 struct RealtimeFeedSummary: Decodable, Sendable {

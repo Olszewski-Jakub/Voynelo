@@ -89,6 +89,7 @@ class ScheduleRepositoryTest {
             assertEquals(null, publishedTranslatedStopName("Aurora College Green", "  "))
             assertEquals("xx-aurora", fetch.data.stops.first().providerId)
             assertEquals("Europe/Dublin", fetch.data.stops.first().timeZone)
+            assertEquals("aurora-snapshot", fetch.data.stops.first().snapshotId)
             assertEquals(
                 "Europe/Dublin",
                 com.sethlen.voynelo.shared.domain.nearbyTimeZoneLabel(fetch.data.stops.first()), // pragma: allowlist secret
@@ -386,6 +387,7 @@ class ScheduleRepositoryTest {
                     .getOrThrow()
             assertEquals(ScheduleDataSource.CACHE, cached.source)
             assertEquals("Aurora College Green", cached.data.stops.first().name)
+            assertEquals("aurora-snapshot", cached.data.stops.first().snapshotId)
             assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
 
             val missing =
@@ -433,6 +435,10 @@ class ScheduleRepositoryTest {
             assertEquals("https://example.invalid/aurora", publishedAgencyUrl(search.routes.first().agencyUrl))
             assertEquals("en", search.routes.first().agencyLang)
             assertEquals("en", publishedAgencyLang(search.routes.first().agencyLang))
+            assertEquals("aurora:college-green", search.stops.first().externalId)
+            assertEquals("aurora:bus1", search.routes.first().externalId)
+            assertEquals("aurora-snapshot", search.stops.first().snapshotId)
+            assertEquals("aurora-snapshot", search.routes.first().snapshotId)
             assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
@@ -520,6 +526,8 @@ class ScheduleRepositoryTest {
                 ).searchFetch("B1").getOrThrow()
             assertEquals(ScheduleDataSource.CACHE, cached.source)
             assertEquals("B1", cached.data.routes.first().shortName)
+            assertEquals("aurora-snapshot", cached.data.stops.first().snapshotId)
+            assertEquals("aurora-snapshot", cached.data.routes.first().snapshotId)
             assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
 
             val otherPage =
@@ -764,6 +772,8 @@ class ScheduleRepositoryTest {
                     "aurora:bus1:owl:out",
                 ).getOrThrow()
             assertEquals("Harbour Night Owl (>24:00)", trip.headsign)
+            assertEquals("xx-aurora/transit/aurora:bus1", trip.routeId)
+            assertEquals("aurora:bus1", trip.routeExternalId)
             assertEquals("Harbour Loop", trip.routeLongName)
             assertEquals(0, trip.directionId)
             assertEquals("SYN-OWL", trip.tripShortName)
@@ -819,7 +829,11 @@ class ScheduleRepositoryTest {
                 ).getOrThrow()
             assertEquals("Aurora College Green", stop.name)
             assertEquals("Europe/Dublin", stop.timeZone)
+            assertEquals("aurora-snapshot", stop.snapshotId)
             assertEquals(53.34440, stop.lat)
+            assertEquals("aurora:bus1", stop.routes.first().externalId)
+            assertEquals("xx-aurora", stop.routes.first().providerId)
+            assertEquals("transit", stop.routes.first().feedId)
             assertEquals("B1", stop.routes.first().shortName)
             assertEquals("BUS", stop.routes.first().mode)
             assertEquals("Europe/Dublin", stop.routes.first().timeZone)
@@ -899,6 +913,10 @@ class ScheduleRepositoryTest {
             assertEquals(ScheduleDataSource.NETWORK, fetch.source)
             assertTrue(fetch.data.departures.any { it.departureTime == "25:15:00" })
             assertEquals("SCHEDULED", fetch.data.freshness)
+            assertEquals("aurora:harbour", fetch.data.externalId)
+            assertEquals("aurora-snapshot", fetch.data.snapshotId)
+            assertEquals("xx-aurora", fetch.data.providerId)
+            assertEquals("transit", fetch.data.feedId)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
             assertEquals("https://example.invalid/aurora", fetch.data.departures.first().agencyUrl)
             assertEquals("en", fetch.data.departures.first().agencyLang)
@@ -1024,6 +1042,7 @@ class ScheduleRepositoryTest {
                     .getOrThrow()
             assertEquals(ScheduleDataSource.CACHE, cached.source)
             assertEquals("Aurora Harbour", cached.data.stopName)
+            assertEquals("xx-aurora/transit/aurora:harbour", cached.data.departures.single().stopId)
             assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
 
             val missing =
@@ -1174,6 +1193,8 @@ class ScheduleRepositoryTest {
                 ).routeDeparturesFetch("xx-aurora.transit", "schedules", "aurora:bus1", "2026-12-19").getOrThrow()
             assertEquals(ScheduleDataSource.CACHE, cached.source)
             assertEquals("Aurora College Green", cached.data.departures.first().stopName)
+            assertEquals("xx-aurora", cached.data.providerId)
+            assertEquals("transit", cached.data.feedId)
             assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
         }
 
@@ -1375,7 +1396,8 @@ class ScheduleRepositoryTest {
                   "feedId": "transit",
                   "stopCode": "SYN-CG",
                   "translatedStopName": "Coláiste Aurora (SYNTHETIC)",
-                  "timeZone": "Europe/Dublin"
+                  "timeZone": "Europe/Dublin",
+                  "snapshotId": "aurora-snapshot"
                 }
               ]
             }
@@ -1393,9 +1415,11 @@ class ScheduleRepositoryTest {
                   "lon": -6.2597,
                   "providerId": "xx-aurora",
                   "feedId": "transit",
+                  "externalId": "aurora:college-green",
                   "platformCode": "CG1",
                   "stopCode": "SYN-CG",
-                  "timeZone": "Europe/Dublin"
+                  "timeZone": "Europe/Dublin",
+                  "snapshotId": "aurora-snapshot"
                 }
               ],
               "routes": [
@@ -1406,13 +1430,15 @@ class ScheduleRepositoryTest {
                   "routeType": 3,
                   "providerId": "xx-aurora",
                   "feedId": "transit",
+                  "externalId": "aurora:bus1",
                   "mode": "BUS",
                   "timeZone": "Europe/Dublin",
                   "color": "1F6FEB",
                   "textColor": "FFFFFF",
                   "agencyName": "Aurora Transit (SYNTHETIC DEMO)",
                   "agencyUrl": "https://example.invalid/aurora",
-                  "agencyLang": "en"
+                  "agencyLang": "en",
+                  "snapshotId": "aurora-snapshot"
                 }
               ]
             }
@@ -1528,9 +1554,13 @@ class ScheduleRepositoryTest {
               "providerId": "xx-aurora",
               "feedId": "transit",
               "timeZone": "Europe/Dublin",
+              "snapshotId": "aurora-snapshot",
               "routes": [
                 {
                   "id": "xx-aurora/transit/aurora:bus1",
+                  "externalId": "aurora:bus1",
+                  "providerId": "xx-aurora",
+                  "feedId": "transit",
                   "shortName": "B1",
                   "longName": "Harbour Loop",
                   "routeType": 3,
@@ -1552,6 +1582,7 @@ class ScheduleRepositoryTest {
               "id": "xx-aurora/transit/aurora:bus1:owl:out",
               "externalId": "aurora:bus1:owl:out",
               "routeId": "xx-aurora/transit/aurora:bus1",
+              "routeExternalId": "aurora:bus1",
               "routeShortName": "B1",
               "routeLongName": "Harbour Loop",
               "headsign": "Harbour Night Owl (>24:00)",
@@ -1657,6 +1688,8 @@ class ScheduleRepositoryTest {
                   "serviceDate": "2026-12-19",
                   "timeZone": "Europe/Dublin",
                   "freshness": "SCHEDULED",
+                  "providerId": "xx-aurora",
+                  "feedId": "transit",
                   "departures": [$rows]
                 }
                 """.trimIndent()
@@ -1702,6 +1735,10 @@ class ScheduleRepositoryTest {
               "stopName": "Aurora Harbour",
               "serviceDate": "2026-03-16",
               "timeZone": "Europe/Dublin",
+              "externalId": "aurora:harbour",
+              "snapshotId": "aurora-snapshot",
+              "providerId": "xx-aurora",
+              "feedId": "transit",
               "freshness": "SCHEDULED",
               "departures": [
                 {
@@ -1724,6 +1761,7 @@ class ScheduleRepositoryTest {
                   "serviceStartDate": "2026-01-01",
                   "serviceEndDate": "2026-12-31",
                   "removedServiceDates": ["2026-03-28"],
+                  "stopId": "xx-aurora/transit/aurora:harbour",
                   "tripShortName": "SYN-OWL",
                   "blockId": "SYN-BLOCK-B1",
                   "timepoint": 1,

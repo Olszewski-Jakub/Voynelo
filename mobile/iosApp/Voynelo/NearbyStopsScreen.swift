@@ -412,6 +412,11 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                        Text(L10n.format("label_snapshot_value", snapshotId))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     DistanceLabel(meters: stop.distanceM)
                     if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
                         RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
@@ -438,6 +443,16 @@ struct NearbyStopsScreen: View {
                     }
                     if let tripName = nearbyTripShortNameLabel(stop) {
                         Text(tripName)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let tripId = stop.nextDeparture?.tripId.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+                        Text(L10n.format("trip_named", tripId))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let routeId = stop.nextDeparture?.routeId.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+                        Text(routeId)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -643,6 +658,11 @@ struct NearbyStopsScreen: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                            Text(L10n.format("label_snapshot_value", snapshotId))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         DistanceLabel(meters: stop.distanceM)
                         if let shortName = stop.nextDeparture?.routeShortName, !shortName.isEmpty {
                             RouteBadge(label: shortName, color: stop.nextDeparture?.color, textColor: stop.nextDeparture?.textColor)
@@ -669,6 +689,16 @@ struct NearbyStopsScreen: View {
                         }
                         if let tripName = nearbyTripShortNameLabel(stop) {
                             Text(tripName)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let tripId = stop.nextDeparture?.tripId.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+                            Text(L10n.format("trip_named", tripId))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let routeId = stop.nextDeparture?.routeId.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+                            Text(routeId)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -788,6 +818,10 @@ struct NearbyStopsScreen: View {
                     publishedStopCodeLabel(stop.stopCode),
                     stop.id,
                     stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_external_id_value", stop.externalId),
+                    {
+                        let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                        return snapshotId.isEmpty ? nil : L10n.format("label_snapshot_value", snapshotId)
+                    }(),
                     L10n.format("nearby_metres_away", Int(stop.distanceM)),
                     nearbyTimeZoneLabel(stop),
                     nearbyPlatformLabel(stop),
@@ -796,6 +830,14 @@ struct NearbyStopsScreen: View {
                     nearbyAgencyUrlLabel(stop).map { L10n.format("agency_url_value", $0) },
                     nearbyAgencyLangLabel(stop).map { L10n.format("agency_lang_value", $0) },
                     nearbyTripShortNameLabel(stop),
+                    stop.nextDeparture.flatMap { next in
+                        let tripId = next.tripId.trimmingCharacters(in: .whitespacesAndNewlines)
+                        return tripId.isEmpty ? nil : L10n.format("trip_named", tripId)
+                    },
+                    stop.nextDeparture.flatMap { next in
+                        let routeId = next.routeId.trimmingCharacters(in: .whitespacesAndNewlines)
+                        return routeId.isEmpty ? nil : routeId
+                    },
                     nearbyBlockIdLabel(stop),
                     nearbyApproximateTimepointLabel(stop),
                     nearbyWheelchairLabel(stop),

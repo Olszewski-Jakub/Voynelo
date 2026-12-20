@@ -45,6 +45,7 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchStopsMap // pragma: allowlist secret
+import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.searchStopMarkers // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
@@ -421,6 +422,9 @@ fun JourneyPlannerScreen(
                                 if (endpoint != null) {
                                     val useStopA11y = stringResource(R.string.plan_use_stop_as, stop.name, target.name.lowercase())
                                     val nextLine = searchNextDepartureLine(result.nextDepartures[stop.id])
+                                    val nextReady = (result.nextDepartures[stop.id] as? SearchStopNext.Ready)?.next
+                                    val nextTripId = nextReady?.tripId?.trim()?.takeIf { it.isNotEmpty() }
+                                    val nextRouteId = nextReady?.routeId?.trim()?.takeIf { it.isNotEmpty() }
                                     val plannedLine =
                                         searchNextOvernightPlanned(result.nextDepartures[stop.id])?.let {
                                             stringResource(R.string.planned_named, it)
@@ -429,6 +433,8 @@ fun JourneyPlannerScreen(
                                         listOfNotNull(
                                             useStopA11y,
                                             nextLine,
+                                            nextTripId?.let { stringResource(R.string.trip_named, it) },
+                                            nextRouteId,
                                             plannedLine,
                                             publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
                                                 stringResource(R.string.translated_stop_name, it)
@@ -437,6 +443,12 @@ fun JourneyPlannerScreen(
                                             publishedPlatformLabel(stop.platformCode, scheduleCopy()),
                                             stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let {
                                                 stringResource(R.string.timezone_value, it)
+                                            },
+                                            stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                                stringResource(R.string.label_external_id_value, it)
+                                            },
+                                            stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                                stringResource(R.string.label_snapshot_value, it)
                                             },
                                             endpoint.note,
                                         ).joinToString(". ")
@@ -459,6 +471,20 @@ fun JourneyPlannerScreen(
                                         nextLine?.let { line ->
                                             Text(
                                                 line,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        nextTripId?.let { tripId ->
+                                            Text(
+                                                stringResource(R.string.trip_named, tripId),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        nextRouteId?.let { routeId ->
+                                            Text(
+                                                routeId,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -494,6 +520,20 @@ fun JourneyPlannerScreen(
                                         stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
                                             Text(
                                                 stringResource(R.string.timezone_value, zone),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                                            Text(
+                                                stringResource(R.string.label_external_id_value, externalId),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                                            Text(
+                                                stringResource(R.string.label_snapshot_value, snapshotId),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -633,10 +673,24 @@ private fun DisruptionBlock(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        alert.informedRoutes.mapNotNull { it.externalId?.trim()?.takeIf { id -> id.isNotEmpty() } }.distinct().forEach { externalId ->
+                            Text(
+                                stringResource(R.string.label_external_id_value, externalId),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         if (stopLabels.isNotEmpty()) {
                             Text(
                                 stringResource(R.string.stops_list, stopLabels.joinToString()),
                                 style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        alert.informedStops.mapNotNull { it.externalId?.trim()?.takeIf { id -> id.isNotEmpty() } }.distinct().forEach { externalId ->
+                            Text(
+                                stringResource(R.string.label_external_id_value, externalId),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         alert.informedRoutes.forEach { route ->
@@ -1022,6 +1076,55 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            leg.fromCanonicalStopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
+                Text(
+                    stopId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.toCanonicalStopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
+                Text(
+                    stopId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.canonicalRouteId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+                Text(
+                    routeId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.routeExternalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                Text(
+                    stringResource(R.string.label_external_id_value, externalId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let { providerId ->
+                Text(
+                    stringResource(R.string.label_provider_value, providerId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let { feedId ->
+                Text(
+                    stringResource(R.string.label_feed_value, feedId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.canonicalTripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+                Text(
+                    tripId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             leg.fromStopHeadsign?.trim()?.takeIf { it.isNotEmpty() }?.let { headsign ->
                 Text(
                     stringResource(R.string.plan_board_stop_headsign, headsign),
@@ -1093,6 +1196,13 @@ private fun ItineraryCard(
                 publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
                     Text(
                         code,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                stop.id.trim().takeIf { it.isNotEmpty() }?.let { stopId ->
+                    Text(
+                        stopId,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

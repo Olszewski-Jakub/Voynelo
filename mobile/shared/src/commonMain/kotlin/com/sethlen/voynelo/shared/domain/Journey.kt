@@ -141,6 +141,9 @@ data class JourneyLeg(
     val fromCanonicalStopId: String? = null,
     val toCanonicalStopId: String? = null,
     val canonicalRouteId: String? = null,
+    val routeExternalId: String? = null,
+    val providerId: String? = null,
+    val feedId: String? = null,
 )
 
 /** Published stop coordinates only when both values are finite and inside the geographic range. */

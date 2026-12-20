@@ -73,60 +73,11 @@ private struct PlannerStopPicker: View {
                 }
                 if !stops.isEmpty {
                     ForEach(stops) { stop in
-                        Button {
-                            onPick(stop)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(stop.name)
-                                if let nextLine = searchNextDepartureLine(pickerNext[stop.id]) {
-                                    Text(nextLine)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let planned = searchNextOvernightPlanned(pickerNext[stop.id]) {
-                                    Text(L10n.format("planned_named", planned))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
-                                    Text(translated)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let code = publishedStopCodeLabel(stop.stopCode) {
-                                    Text(code)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let platform = publishedPlatformLabel(stop.platformCode) {
-                                    Text(platform)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
-                                    Text(L10n.format("timezone_value", timeZone))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Text(stop.providerId)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .disabled(publishedStopCoordinate(stop.lat, stop.lon) == nil)
-                        .accessibilityLabel(
-                            [
-                                L10n.format("plan_use_stop_as", stop.name, role),
-                                searchNextDepartureLine(pickerNext[stop.id]),
-                                searchNextOvernightPlanned(pickerNext[stop.id]).map { L10n.format("planned_named", $0) },
-                                publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName),
-                                publishedStopCodeLabel(stop.stopCode),
-                                publishedPlatformLabel(stop.platformCode),
-                                stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
-                                stop.providerId,
-                            ]
-                            .compactMap { $0 }
-                            .joined(separator: ". ")
+                        PlannerStopPickerRow(
+                            stop: stop,
+                            role: role,
+                            next: pickerNext[stop.id],
+                            onPick: onPick
                         )
                     }
                 }
@@ -237,6 +188,90 @@ private struct PlannerStopPicker: View {
             } catch {
                 pickerNext[stop.id] = .unavailable
             }
+        }
+    }
+}
+
+private struct PlannerStopPickerRow: View {
+    let stop: SearchStopHit
+    let role: String
+    let next: SearchStopNext?
+    let onPick: (SearchStopHit) -> Void
+
+    var body: some View {
+        Button {
+            onPick(stop)
+        } label: {
+            PlannerStopPickerLabel(stop: stop, next: next)
+        }
+        .disabled(publishedStopCoordinate(stop.lat, stop.lon) == nil)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var accessibilityText: String {
+        var parts: [String] = [L10n.format("plan_use_stop_as", stop.name, role)]
+        if let nextLine = searchNextDepartureLine(next) { parts.append(nextLine) }
+        if let tripId = searchNextTripIdLabel(next) { parts.append(tripId) }
+        if let routeId = searchNextRouteIdLabel(next) { parts.append(routeId) }
+        if let planned = searchNextOvernightPlanned(next) {
+            parts.append(L10n.format("planned_named", planned))
+        }
+        if let translated = publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName) {
+            parts.append(translated)
+        }
+        if let code = publishedStopCodeLabel(stop.stopCode) { parts.append(code) }
+        if let platform = publishedPlatformLabel(stop.platformCode) { parts.append(platform) }
+        if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+            parts.append(L10n.format("timezone_value", timeZone))
+        }
+        if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+            parts.append(L10n.format("label_external_id_value", externalId))
+        }
+        if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+            parts.append(L10n.format("label_snapshot_value", snapshotId))
+        }
+        parts.append(stop.providerId)
+        return parts.joined(separator: ". ")
+    }
+}
+
+private struct PlannerStopPickerLabel: View {
+    let stop: SearchStopHit
+    let next: SearchStopNext?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(stop.name)
+            caption(searchNextDepartureLine(next))
+            caption(searchNextTripIdLabel(next))
+            caption(searchNextRouteIdLabel(next))
+            if let planned = searchNextOvernightPlanned(next) {
+                caption(L10n.format("planned_named", planned))
+            }
+            caption(publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName))
+            caption(publishedStopCodeLabel(stop.stopCode))
+            caption(publishedPlatformLabel(stop.platformCode))
+            if let timeZone = stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+                caption(L10n.format("timezone_value", timeZone))
+            }
+            if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                caption(L10n.format("label_external_id_value", externalId))
+            }
+            if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                caption(L10n.format("label_snapshot_value", snapshotId))
+            }
+            Text(stop.providerId)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func caption(_ text: String?) -> some View {
+        if let text {
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 }
@@ -507,8 +542,24 @@ struct JourneyPlannerScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                ForEach((alert.informedRoutes ?? []).compactMap { route -> String? in
+                                    let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                                    return externalId.isEmpty ? nil : externalId
+                                }, id: \.self) { externalId in
+                                    Text(L10n.format("label_external_id_value", externalId))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if !alert.stopDisplayLabels.isEmpty {
                                     Text(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                ForEach((alert.informedStops ?? []).compactMap { stop -> String? in
+                                    let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                                    return externalId.isEmpty ? nil : externalId
+                                }, id: \.self) { externalId in
+                                    Text(L10n.format("label_external_id_value", externalId))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -712,6 +763,41 @@ struct JourneyPlannerScreen: View {
                                     }
                                     if let code = publishedStopCodeLabel(leg.toStopCode) {
                                         Text(code)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let stopId = leg.fromCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                        Text(stopId)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let stopId = leg.toCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                        Text(stopId)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let routeId = leg.canonicalRouteId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+                                        Text(routeId)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let externalId = leg.routeExternalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                                        Text(L10n.format("label_external_id_value", externalId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let providerId = leg.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+                                        Text(L10n.format("label_provider_value", providerId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let feedId = leg.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+                                        Text(L10n.format("label_feed_value", feedId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let tripId = leg.canonicalTripId?.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+                                        Text(tripId)
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
@@ -966,6 +1052,11 @@ struct JourneyPlannerScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+        if !stop.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            Text(stop.id)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
         if let pickup = publishedPickupLabel(stop.pickupType) {
             Text(pickup)
                 .font(.caption)
@@ -1092,6 +1183,27 @@ struct JourneyPlannerScreen: View {
         }
         if let code = publishedStopCodeLabel(leg.fromStopCode) { parts.append(code) }
         if let code = publishedStopCodeLabel(leg.toStopCode) { parts.append(code) }
+        if let stopId = leg.fromCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+            parts.append(stopId)
+        }
+        if let stopId = leg.toCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+            parts.append(stopId)
+        }
+        if let routeId = leg.canonicalRouteId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+            parts.append(routeId)
+        }
+        if let externalId = leg.routeExternalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+            parts.append(L10n.format("label_external_id_value", externalId))
+        }
+        if let providerId = leg.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+            parts.append(L10n.format("label_provider_value", providerId))
+        }
+        if let feedId = leg.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+            parts.append(L10n.format("label_feed_value", feedId))
+        }
+        if let tripId = leg.canonicalTripId?.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+            parts.append(tripId)
+        }
         if let headsign = leg.fromStopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
             parts.append(L10n.format("plan_board_stop_headsign", headsign))
         }

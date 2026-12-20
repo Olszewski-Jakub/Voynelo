@@ -76,6 +76,7 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].platformCode") { value("CG1") }
                 jsonPath("$.stops[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.stops[0].translatedStopName") { value("Coláiste Aurora (SYNTHETIC)") }
+                jsonPath("$.stops[0].snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
             }
 
         val nearbyBody =
@@ -133,7 +134,9 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].platformCode") { value(org.hamcrest.Matchers.nullValue()) }
                 jsonPath("$.stops[0].stopCode") { value("SYN-HARBOUR") }
                 jsonPath("$.stops[0].timeZone") { value("Europe/Dublin") }
+                jsonPath("$.stops[0].snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
                 jsonPath("$.routes[0].shortName") { value("T1") }
+                jsonPath("$.routes[0].snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
                 jsonPath("$.routes[0].timeZone") { value("Europe/Dublin") }
                 jsonPath("$.stopsTruncated") { value(false) } // pragma: allowlist secret
                 jsonPath("$.routesTruncated") { value(false) } // pragma: allowlist secret
@@ -177,7 +180,9 @@ class GtfsScheduleIT {
                 jsonPath("$.stops[0].name") { value("Aurora College Green") }
                 jsonPath("$.stops[0].platformCode") { value("CG1") }
                 jsonPath("$.stops[0].stopCode") { value("SYN-CG") }
+                jsonPath("$.stops[0].externalId") { value("aurora:college-green") }
                 jsonPath("$.routes[0].shortName") { value("B1") }
+                jsonPath("$.routes[0].externalId") { value("aurora:bus1") }
                 jsonPath("$.routes[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.routes[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.routes[0].agencyLang") { value("en") }
@@ -407,8 +412,13 @@ class GtfsScheduleIT {
                 jsonPath("$.platformCode") { value("CG1") }
                 jsonPath("$.stopCode") { value("SYN-CG") }
                 jsonPath("$.translatedStopName") { value("Coláiste Aurora (SYNTHETIC)") }
+                jsonPath("$.externalId") { value("aurora:college-green") }
+                jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
                 jsonPath("$.routes.length()") { value(greaterThan(0)) }
                 jsonPath("$.routes[0].id") { value(org.hamcrest.Matchers.containsString("aurora:")) }
+                jsonPath("$.routes[0].externalId") { value("aurora:bus1") }
+                jsonPath("$.routes[0].providerId") { value("xx-aurora.transit") }
+                jsonPath("$.routes[0].feedId") { value("schedules") }
                 jsonPath("$.routes[0].shortName") { value("B1") }
                 jsonPath("$.routes[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.routes[0].agencyUrl") { value("https://example.invalid/aurora") }
@@ -467,6 +477,8 @@ class GtfsScheduleIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.id") { value("xx-aurora.transit/schedules/aurora:bus1:owl:out") }
+                jsonPath("$.routeId") { value("xx-aurora.transit/schedules/aurora:bus1") }
+                jsonPath("$.routeExternalId") { value("aurora:bus1") }
                 jsonPath("$.routeShortName") { value("B1") }
                 jsonPath("$.agencyId") { value("aurora") }
                 jsonPath("$.agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
@@ -687,7 +699,12 @@ class GtfsScheduleIT {
                 status { isOk() }
                 jsonPath("$.departures[0].departureTime") { value("23:45:00") }
                 jsonPath("$.stopCode") { value("SYN-CG") }
+                jsonPath("$.externalId") { value("aurora:college-green") }
+                jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
+                jsonPath("$.providerId") { value("xx-aurora.transit") }
+                jsonPath("$.feedId") { value("schedules") }
                 jsonPath("$.translatedStopName") { value("Coláiste Aurora (SYNTHETIC)") }
+                jsonPath("$.departures[0].stopId") { value("xx-aurora.transit/schedules/aurora:college-green") }
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].agencyUrl") { value("https://example.invalid/aurora") }

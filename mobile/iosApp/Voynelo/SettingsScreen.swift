@@ -186,20 +186,7 @@ struct SettingsScreen: View {
                         }
                     }
                     .accessibilityElement(children: .combine)
-                    .accessibilityLabel(
-                        [
-                            L10n.format("settings_capabilities_a11y", row.regionId),
-                            row.implemented.isEmpty ? nil : L10n.format("settings_implemented", row.implemented.map(capabilityCatalogLabel).joined(separator: ", ")),
-                            row.planned.isEmpty ? nil : L10n.format("settings_planned", row.planned.map(capabilityCatalogLabel).joined(separator: ", ")),
-                        ]
-                        .compactMap { $0 }
-                        + row.licenseStatuses.map { licence in
-                            let verified = licence.liveFeedsVerified ? L10n.t("value_yes") : L10n.t("value_no")
-                            return L10n.format("settings_licence_a11y", licence.providerId, licence.licenseStatus, verified)
-                        }
-                        + row.notes.map(localizedKnownCopy)
-                        .joined(separator: ". ")
-                    )
+                    .accessibilityLabel(capabilityAccessibilityLabel(row))
                 }
             } header: {
                 Text(L10n.t("settings_capabilities"))
@@ -280,6 +267,26 @@ struct SettingsScreen: View {
                 phase = .error(error.localizedDescription)
             }
         }
+    }
+
+    private func capabilityAccessibilityLabel(_ row: CoverageServiceBackend.CapabilityRow) -> String {
+        var parts: [String] = [L10n.format("settings_capabilities_a11y", row.regionId)]
+        if !row.implemented.isEmpty {
+            let labels = row.implemented.map(capabilityCatalogLabel).joined(separator: ", ")
+            parts.append(L10n.format("settings_implemented", labels))
+        }
+        if !row.planned.isEmpty {
+            let labels = row.planned.map(capabilityCatalogLabel).joined(separator: ", ")
+            parts.append(L10n.format("settings_planned", labels))
+        }
+        for licence in row.licenseStatuses {
+            let verified = licence.liveFeedsVerified ? L10n.t("value_yes") : L10n.t("value_no")
+            parts.append(L10n.format("settings_licence_a11y", licence.providerId, licence.licenseStatus, verified))
+        }
+        for note in row.notes {
+            parts.append(localizedKnownCopy(note))
+        }
+        return parts.joined(separator: ". ")
     }
 
     private func capabilityCatalogLabel(_ token: String) -> String {

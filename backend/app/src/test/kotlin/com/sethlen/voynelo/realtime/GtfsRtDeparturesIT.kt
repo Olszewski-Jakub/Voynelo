@@ -140,6 +140,9 @@ class GtfsRtDeparturesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.realtimeApplied") { value(true) }
+                jsonPath("$.providerId") { value("xx-aurora.transit") }
+                jsonPath("$.feedId") { value("schedules") }
+                jsonPath("$.departures[0].stopId") { value("xx-aurora.transit/schedules/aurora:trinity") }
                 jsonPath("$.departures[?(@.tripId=~/.*bus1:wd:out/)].delaySeconds") {
                     value(hasItem(180))
                 }
@@ -230,6 +233,10 @@ class GtfsRtDeparturesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.routeShortName") { value("B1") }
+                jsonPath("$.externalId") { value("aurora:bus1") }
+                jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
+                jsonPath("$.providerId") { value("xx-aurora.transit") }
+                jsonPath("$.feedId") { value("schedules") }
                 jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.departures[0].departureTime") { value("09:00:00") }
                 jsonPath("$.departures[0].freshness") { value("CANCELLED") }
@@ -272,6 +279,10 @@ class GtfsRtDeparturesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.departures.length()") { value(0) }
+                jsonPath("$.externalId") { value("aurora:bus1") }
+                jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
+                jsonPath("$.providerId") { value("xx-aurora.transit") }
+                jsonPath("$.feedId") { value("schedules") }
             }
 
         mockMvc
@@ -475,6 +486,8 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].effect") { value("STOP_MOVED") }
                 jsonPath("$.alerts[0].cause") { value("CONSTRUCTION") }
                 jsonPath("$.alerts[0].provenance") { value("gtfs-rt-service-alert") }
+                jsonPath("$.alerts[0].informedRoutes[0].externalId") { value("aurora:bus1") }
+                jsonPath("$.alerts[0].informedStops[0].externalId") { value("aurora:harbour") }
             }
     }
 
@@ -544,9 +557,11 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].informedRoutes[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.alerts[0].informedRoutes[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.alerts[0].informedRoutes[0].agencyLang") { value("en") }
+                jsonPath("$.alerts[0].informedRoutes[0].externalId") { value("aurora:bus1") }
                 jsonPath("$.alerts[0].informedStops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.alerts[0].informedStops[0].stopCode") { value("SYN-HARBOUR") }
                 jsonPath("$.alerts[0].informedStops[0].translatedStopName") { value("Críochfort Cuain Aurora (SYNTHETIC)") }
+                jsonPath("$.alerts[0].informedStops[0].externalId") { value("aurora:harbour") }
                 jsonPath("$.freshness") { value("LIVE_OPERATOR") }
             }
 

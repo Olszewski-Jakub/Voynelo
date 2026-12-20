@@ -24,6 +24,7 @@ data class NearbyStop(
     val stopCode: String? = null,
     val translatedStopName: String? = null,
     val timeZone: String? = null,
+    val snapshotId: String? = null,
     val nextDeparture: NearbyNextDeparture? = null,
 )
 
@@ -681,6 +682,7 @@ data class StopDetail(
     val feedId: String,
     val timeZone: String? = null,
     val translatedStopName: String? = null,
+    val snapshotId: String? = null,
     val routes: List<StopRouteHit> = emptyList(),
     val routesTruncated: Boolean = false, // pragma: allowlist secret
 )
@@ -688,6 +690,7 @@ data class StopDetail(
 @Serializable
 data class StopRouteHit(
     val id: String,
+    val externalId: String? = null,
     val shortName: String? = null,
     val longName: String? = null,
     val routeType: Int,
@@ -698,6 +701,8 @@ data class StopRouteHit(
     val agencyName: String? = null,
     val agencyUrl: String? = null,
     val agencyLang: String? = null,
+    val providerId: String? = null,
+    val feedId: String? = null,
 )
 
 @Serializable
@@ -732,10 +737,12 @@ data class SearchStopHit(
     val lon: Double? = null,
     val providerId: String,
     val feedId: String,
+    val externalId: String? = null,
     val platformCode: String? = null,
     val stopCode: String? = null,
     val timeZone: String? = null,
     val translatedStopName: String? = null,
+    val snapshotId: String? = null,
 )
 
 @Serializable
@@ -746,6 +753,7 @@ data class SearchRouteHit(
     val routeType: Int,
     val providerId: String,
     val feedId: String,
+    val externalId: String? = null,
     val mode: String? = null,
     val timeZone: String? = null,
     val color: String? = null,
@@ -753,6 +761,7 @@ data class SearchRouteHit(
     val agencyName: String? = null,
     val agencyUrl: String? = null,
     val agencyLang: String? = null,
+    val snapshotId: String? = null,
 )
 
 @Serializable
@@ -854,6 +863,7 @@ data class TripDetail(
     val removedServiceDates: List<String>? = null,
     val serviceExceptionsTruncated: Boolean? = null,
     val stopTimes: List<TripStopTime> = emptyList(),
+    val routeExternalId: String? = null,
     val stopTimesTruncated: Boolean = false, // pragma: allowlist secret
     val shape: List<RouteShapePoint> = emptyList(),
     val shapeTruncated: Boolean = false, // pragma: allowlist secret
@@ -954,6 +964,10 @@ data class StopDeparturesResponse(
     val platformCode: String? = null,
     val stopCode: String? = null,
     val translatedStopName: String? = null,
+    val externalId: String? = null,
+    val snapshotId: String? = null,
+    val providerId: String? = null,
+    val feedId: String? = null,
 )
 
 @Serializable
@@ -1022,6 +1036,12 @@ data class RouteDeparturesResponse(
     val departures: List<ScheduledDeparture> = emptyList(),
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    /** Published GTFS route_id. Blank or missing stays null. */
+    val externalId: String? = null,
+    /** Published snapshot that supplied this timetable. Missing stays null. */
+    val snapshotId: String? = null,
+    val providerId: String? = null,
+    val feedId: String? = null,
 )
 
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */

@@ -171,6 +171,9 @@ private fun StopDetailContent(
         stop.feedId.trim().takeIf { it.isNotEmpty() }?.let {
             Text(stringResource(R.string.label_feed_value, it), style = MaterialTheme.typography.bodySmall)
         }
+        stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_snapshot_value, it), style = MaterialTheme.typography.bodySmall)
+        }
         stop.stopCode?.takeIf { it.isNotBlank() }?.let {
             Text(stringResource(R.string.stop_code_value, it), modifier = Modifier.padding(top = 12.dp))
         }
@@ -238,6 +241,21 @@ private fun StopDetailContent(
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
+        val nextReady = (nextDeparture as? SearchStopNext.Ready)?.next
+        nextReady?.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+            Text(
+                stringResource(R.string.trip_named, tripId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        nextReady?.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+            Text(
+                routeId,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         searchNextOvernightPlanned(nextDeparture)?.let { planned ->
             Text(
                 stringResource(R.string.planned_named, planned),
@@ -281,6 +299,7 @@ private fun StopDetailContent(
                             serviceDate = serviceDate,
                             boardComplete = boardComplete,
                         ),
+                    nextTripId = routeDeparture?.tripId,
                     overnightPlanned = departureOvernightPlanned(routeDeparture),
                     onOpenRoute = onOpenRoute,
                 )
@@ -313,6 +332,7 @@ private fun StopDetailContent(
 private fun RouteRow(
     route: StopRouteHit,
     nextLine: String?,
+    nextTripId: String?,
     overnightPlanned: String?,
     onOpenRoute: (routeId: String) -> Unit,
 ) {
@@ -325,6 +345,7 @@ private fun RouteRow(
         listOfNotNull(
             routeA11y,
             nextLine,
+            nextTripId?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.trip_named, it) },
             overnightPlanned?.let { stringResource(R.string.planned_named, it) },
             publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown),
             publishedAgencyName(route.agencyName),
@@ -332,6 +353,15 @@ private fun RouteRow(
             publishedAgencyLang(route.agencyLang)?.let { stringResource(R.string.agency_lang_value, it) },
             route.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.timezone_value, it) },
             route.id,
+            route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_external_id_value, it)
+            },
+            route.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_provider_value, it)
+            },
+            route.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_feed_value, it)
+            },
         ).joinToString(". ")
     Column(
         modifier =
@@ -350,6 +380,13 @@ private fun RouteRow(
         nextLine?.let { line ->
             Text(
                 line,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        nextTripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+            Text(
+                stringResource(R.string.trip_named, tripId),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -399,6 +436,27 @@ private fun RouteRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+            Text(
+                stringResource(R.string.label_external_id_value, externalId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        route.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let { providerId ->
+            Text(
+                stringResource(R.string.label_provider_value, providerId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        route.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let { feedId ->
+            Text(
+                stringResource(R.string.label_feed_value, feedId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

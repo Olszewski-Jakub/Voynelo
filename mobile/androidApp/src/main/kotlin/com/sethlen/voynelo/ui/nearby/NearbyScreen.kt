@@ -705,6 +705,13 @@ private fun SelectedStopCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                Text(
+                    stringResource(R.string.label_snapshot_value, snapshotId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
                 style = MaterialTheme.typography.bodySmall,
@@ -748,6 +755,20 @@ private fun SelectedStopCard(
             nearbyTripShortNameLabel(stop)?.let { tripName ->
                 Text(
                     tripName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            stop.nextDeparture?.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+                Text(
+                    stringResource(R.string.trip_named, tripId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            stop.nextDeparture?.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+                Text(
+                    routeId,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -995,6 +1016,9 @@ private fun NearbyStopRow(
             stop.externalId.trim().takeIf { it.isNotEmpty() }?.let {
                 stringResource(R.string.label_external_id_value, it)
             },
+            stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_snapshot_value, it)
+            },
             metresAway,
             stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
             nearbyTimeZone?.let { stringResource(R.string.timezone_value, it) },
@@ -1004,6 +1028,8 @@ private fun NearbyStopRow(
             nearbyAgencyUrlLabel(stop)?.let { stringResource(R.string.agency_url_value, it) },
             nearbyAgencyLangLabel(stop)?.let { stringResource(R.string.agency_lang_value, it) },
             nearbyTripShortNameLabel(stop),
+            stop.nextDeparture?.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.trip_named, it) },
+            stop.nextDeparture?.routeId?.trim()?.takeIf { it.isNotEmpty() },
             nearbyBlockIdLabel(stop)?.let { publishedBlockIdLabel(it, scheduleCopy()) },
             nearbyApproximateTimepointLabel(stop, scheduleCopy()),
             nearbyWheelchairLabel(stop, scheduleCopy()),
@@ -1083,6 +1109,13 @@ private fun NearbyStopRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                Text(
+                    stringResource(R.string.label_snapshot_value, snapshotId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 stringResource(R.string.nearby_stop_meta, stop.distanceM.toInt(), "${stop.providerId}/${stop.feedId}"),
                 style = MaterialTheme.typography.bodySmall,
@@ -1126,6 +1159,20 @@ private fun NearbyStopRow(
             nearbyTripShortNameLabel(stop)?.let { tripName ->
                 Text(
                     tripName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            stop.nextDeparture?.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+                Text(
+                    stringResource(R.string.trip_named, tripId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            stop.nextDeparture?.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+                Text(
+                    routeId,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

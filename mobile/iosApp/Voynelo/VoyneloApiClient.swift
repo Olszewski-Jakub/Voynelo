@@ -74,7 +74,11 @@ actor VoyneloApiClient { // pragma: allowlist secret
             receivedAt: first.receivedAt,
             platformCode: first.platformCode,
             stopCode: first.stopCode,
-            translatedStopName: first.translatedStopName
+            translatedStopName: first.translatedStopName,
+            externalId: first.externalId,
+            snapshotId: first.snapshotId,
+            providerId: first.providerId,
+            feedId: first.feedId
         )
     }
 
@@ -164,7 +168,11 @@ actor VoyneloApiClient { // pragma: allowlist secret
             freshness: first.freshness,
             departures: Array(collected.prefix(2000)),
             sourceTimestamp: first.sourceTimestamp,
-            receivedAt: first.receivedAt
+            receivedAt: first.receivedAt,
+            externalId: first.externalId,
+            snapshotId: first.snapshotId,
+            providerId: first.providerId,
+            feedId: first.feedId
         )
     }
 

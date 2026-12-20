@@ -171,6 +171,26 @@ struct StopDeparturesScreen: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+            if let externalId = board.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                Text(L10n.format("label_external_id_value", externalId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let snapshotId = board.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                Text(L10n.format("label_snapshot_value", snapshotId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let providerId = board.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+                Text(L10n.format("label_provider_value", providerId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let feedId = board.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+                Text(L10n.format("label_feed_value", feedId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let translated = publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName) {
                 Text(translated)
                     .font(.caption)
@@ -191,19 +211,39 @@ struct StopDeparturesScreen: View {
         }
         .padding()
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(
-            [
-                L10n.format("departures_header_a11y", board.stopName, freshness.accessibilityLabel, board.serviceDate),
-                board.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
-                board.stopId,
-                publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName),
-                publishedPlatformLabel(board.platformCode),
-                publishedStopCodeLabel(board.stopCode),
-                board.sourceTimestamp.flatMap { $0.isEmpty ? nil : L10n.format("source_received", $0, board.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")) },
-            ]
-            .compactMap { $0 }
-            .joined(separator: ", ")
-        )
+        .accessibilityLabel(boardHeaderAccessibilityLabel(board, freshness: freshness))
+    }
+
+    private func boardHeaderAccessibilityLabel(_ board: StopDeparturesResponse, freshness: ObservationFreshness) -> String {
+        var parts: [String] = [
+            L10n.format("departures_header_a11y", board.stopName, freshness.accessibilityLabel, board.serviceDate),
+        ]
+        if let timeZone = board.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines), !timeZone.isEmpty {
+            parts.append(L10n.format("timezone_value", timeZone))
+        }
+        parts.append(board.stopId)
+        if let externalId = board.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+            parts.append(L10n.format("label_external_id_value", externalId))
+        }
+        if let snapshotId = board.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+            parts.append(L10n.format("label_snapshot_value", snapshotId))
+        }
+        if let providerId = board.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+            parts.append(L10n.format("label_provider_value", providerId))
+        }
+        if let feedId = board.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+            parts.append(L10n.format("label_feed_value", feedId))
+        }
+        if let translated = publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName) {
+            parts.append(translated)
+        }
+        if let platform = publishedPlatformLabel(board.platformCode) { parts.append(platform) }
+        if let code = publishedStopCodeLabel(board.stopCode) { parts.append(code) }
+        if let source = board.sourceTimestamp, !source.isEmpty {
+            let received = board.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")
+            parts.append(L10n.format("source_received", source, received))
+        }
+        return parts.joined(separator: ", ")
     }
 
     private func departureRow(_ row: ScheduledDeparture) -> some View {
@@ -252,6 +292,16 @@ struct StopDeparturesScreen: View {
                 }
                 if let tripName = publishedTripShortName(row.tripShortName) {
                     Text(tripName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if !row.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(L10n.format("trip_named", row.tripId))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if !row.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(row.routeId)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

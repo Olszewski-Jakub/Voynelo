@@ -175,6 +175,14 @@ struct TripDetailScreen: View {
                     if let shapeId = trip.shapeId?.trimmingCharacters(in: .whitespacesAndNewlines), !shapeId.isEmpty {
                         labeled(L10n.t("label_shape_id"), shapeId)
                     }
+                    if !trip.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        labeled(L10n.t("label_route"), trip.routeId)
+                    }
+                    if let routeExternalId = trip.routeExternalId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeExternalId.isEmpty {
+                        Text(L10n.format("label_external_id_value", routeExternalId))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     RouteBadge(label: trip.routeShortName ?? trip.routeId, color: trip.color, textColor: trip.textColor)
                     labeled(L10n.t("label_route"), trip.routeShortName ?? trip.routeId)
                     labeled(L10n.t("label_service"), "\(trip.serviceId) · \(trip.timeZone)")
@@ -254,6 +262,16 @@ struct TripDetailScreen: View {
                                     }
                                     if let platform = publishedPlatformLabel(stop.platformCode) {
                                         Text(platform)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if !stop.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        Text(stop.id)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if !stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        Text(L10n.format("label_external_id_value", stop.externalId))
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
