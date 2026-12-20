@@ -283,6 +283,8 @@ data class AlertInformedRoute(
     val agencyUrl: String? = null,
     /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
     val agencyLang: String? = null,
+    /** Published GTFS route_id. Blank or unmatched stays null. */
+    val externalId: String? = null,
 )
 
 /** Informed stop on a service alert. A published name stays null when the stop is unmatched. */

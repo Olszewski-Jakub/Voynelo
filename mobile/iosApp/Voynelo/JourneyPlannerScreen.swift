@@ -536,6 +536,14 @@ struct JourneyPlannerScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                ForEach((alert.informedRoutes ?? []).compactMap { route -> String? in
+                                    let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                                    return externalId.isEmpty ? nil : externalId
+                                }, id: \.self) { externalId in
+                                    Text(L10n.format("label_external_id_value", externalId))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if !alert.stopDisplayLabels.isEmpty {
                                     Text(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
                                         .font(.caption)

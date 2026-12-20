@@ -1338,7 +1338,7 @@ class ScheduleQueryService(
         val rows =
             jdbcTemplate.query(
                 """
-                SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type, r.route_color, r.route_text_color,
+                SELECT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_type, r.route_color, r.route_text_color,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
@@ -1365,6 +1365,7 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
+                        externalId = publishedPlatform(rs.getString("route_id")),
                     )
                 },
                 canonical.value,

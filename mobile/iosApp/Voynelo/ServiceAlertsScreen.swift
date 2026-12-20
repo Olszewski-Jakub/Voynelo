@@ -238,6 +238,14 @@ private struct AlertRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                ForEach(informedRoutes.compactMap { route -> String? in
+                    let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    return externalId.isEmpty ? nil : externalId
+                }, id: \.self) { externalId in
+                    Text(L10n.format("label_external_id_value", externalId))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             } else if !alert.routeDisplayLabels.isEmpty {
                 Text(L10n.format("routes_list", alert.routeDisplayLabels.joined(separator: ", ")))
                     .font(.caption)
@@ -318,6 +326,12 @@ private struct AlertRow: View {
         if let effect = publishedAlertEffectLabel(alert.effect) { parts.append(effect) }
         if !alert.routeDisplayLabels.isEmpty {
             parts.append(L10n.format("routes_list", alert.routeDisplayLabels.joined(separator: ", ")))
+        }
+        for route in alert.informedRoutes ?? [] {
+            let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !externalId.isEmpty {
+                parts.append(L10n.format("label_external_id_value", externalId))
+            }
         }
         if !alert.stopDisplayLabels.isEmpty {
             parts.append(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))

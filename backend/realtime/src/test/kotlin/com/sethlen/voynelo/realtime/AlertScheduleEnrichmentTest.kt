@@ -67,6 +67,7 @@ class AlertScheduleEnrichmentTest {
                 agencyName = "Aurora Transit (SYNTHETIC DEMO)",
                 agencyUrl = "https://example.invalid/aurora",
                 agencyLang = "en",
+                externalId = "aurora:bus1",
             )
         every { schedule.publishedStopIdentity("xx-aurora.transit/schedules/aurora:harbour") } returns
             PublishedStopIdentity(
@@ -93,6 +94,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.informedRoutes.single().agencyName).isEqualTo("Aurora Transit (SYNTHETIC DEMO)")
         assertThat(alert.informedRoutes.single().agencyUrl).isEqualTo("https://example.invalid/aurora")
         assertThat(alert.informedRoutes.single().agencyLang).isEqualTo("en")
+        assertThat(alert.informedRoutes.single().externalId).isEqualTo("aurora:bus1")
         assertThat(alert.informedStops.single().name).isEqualTo("Aurora Harbour Terminal")
         assertThat(alert.informedStops.single().stopCode).isEqualTo("SYN-HARBOUR")
         assertThat(alert.informedStops.single().translatedStopName).isEqualTo("Críochfort Cuain Aurora (SYNTHETIC)")
@@ -118,6 +120,7 @@ class AlertScheduleEnrichmentTest {
         assertThat(alert.informedRoutes.single().agencyName).isNull()
         assertThat(alert.informedRoutes.single().agencyUrl).isNull()
         assertThat(alert.informedRoutes.single().agencyLang).isNull()
+        assertThat(alert.informedRoutes.single().externalId).isNull()
         assertThat(alert.informedStops.single().name).isNull()
         assertThat(alert.informedStops.single().stopCode).isNull()
         assertThat(alert.informedStops.single().translatedStopName).isNull()

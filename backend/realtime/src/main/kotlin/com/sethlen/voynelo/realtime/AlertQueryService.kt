@@ -214,6 +214,7 @@ class AlertQueryService(
                 agencyName = published?.agencyName,
                 agencyUrl = published?.agencyUrl,
                 agencyLang = published?.agencyLang,
+                externalId = published?.externalId,
             )
         }
     }

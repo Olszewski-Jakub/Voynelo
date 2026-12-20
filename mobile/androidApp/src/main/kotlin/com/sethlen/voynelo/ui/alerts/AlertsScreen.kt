@@ -224,6 +224,11 @@ private fun AlertRow(
                 append(stringResource(R.string.routes_list, routeLabels.joinToString()))
                 append(".")
             }
+            alert.informedRoutes.mapNotNull { it.externalId?.trim()?.takeIf { id -> id.isNotEmpty() } }.distinct().forEach { externalId ->
+                append(" ")
+                append(stringResource(R.string.label_external_id_value, externalId))
+                append(".")
+            }
             if (stopLabels.isNotEmpty()) {
                 append(" ")
                 append(stringResource(R.string.stops_list, stopLabels.joinToString()))
@@ -323,6 +328,13 @@ private fun AlertRow(
             informedRoutes.mapNotNull { publishedAgencyLang(it.agencyLang) }.distinct().forEach { agencyLang ->
                 Text(
                     stringResource(R.string.agency_lang_value, agencyLang),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            informedRoutes.mapNotNull { it.externalId?.trim()?.takeIf { id -> id.isNotEmpty() } }.distinct().forEach { externalId ->
+                Text(
+                    stringResource(R.string.label_external_id_value, externalId),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

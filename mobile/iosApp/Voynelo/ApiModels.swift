@@ -1532,6 +1532,7 @@ struct AlertInformedRoute: Decodable, Sendable {
     var agencyName: String? = nil
     var agencyUrl: String? = nil
     var agencyLang: String? = nil
+    var externalId: String? = nil
 }
 
 struct AlertInformedStop: Decodable, Sendable {

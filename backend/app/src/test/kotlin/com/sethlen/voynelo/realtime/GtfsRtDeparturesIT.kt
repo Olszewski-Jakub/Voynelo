@@ -479,6 +479,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].effect") { value("STOP_MOVED") }
                 jsonPath("$.alerts[0].cause") { value("CONSTRUCTION") }
                 jsonPath("$.alerts[0].provenance") { value("gtfs-rt-service-alert") }
+                jsonPath("$.alerts[0].informedRoutes[0].externalId") { value("aurora:bus1") }
             }
     }
 
@@ -548,6 +549,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.alerts[0].informedRoutes[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.alerts[0].informedRoutes[0].agencyUrl") { value("https://example.invalid/aurora") }
                 jsonPath("$.alerts[0].informedRoutes[0].agencyLang") { value("en") }
+                jsonPath("$.alerts[0].informedRoutes[0].externalId") { value("aurora:bus1") }
                 jsonPath("$.alerts[0].informedStops[0].name") { value("Aurora Harbour Terminal") }
                 jsonPath("$.alerts[0].informedStops[0].stopCode") { value("SYN-HARBOUR") }
                 jsonPath("$.alerts[0].informedStops[0].translatedStopName") { value("Críochfort Cuain Aurora (SYNTHETIC)") }

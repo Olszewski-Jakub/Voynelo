@@ -607,6 +607,8 @@ data class PublishedRouteIdentity(
     val agencyUrl: String? = null,
     /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
     val agencyLang: String? = null,
+    /** Published GTFS route_id. Blank stays null. */
+    val externalId: String? = null,
 )
 
 /** Published stop identity for an informed alert stop. A missing name or stop code stays null. */

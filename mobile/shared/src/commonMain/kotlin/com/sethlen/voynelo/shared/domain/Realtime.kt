@@ -92,6 +92,7 @@ data class AlertInformedRoute(
     val agencyName: String? = null,
     val agencyUrl: String? = null,
     val agencyLang: String? = null,
+    val externalId: String? = null,
 )
 
 @Serializable
