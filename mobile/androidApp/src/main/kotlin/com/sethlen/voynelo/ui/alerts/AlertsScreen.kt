@@ -211,6 +211,11 @@ private fun AlertRow(
         buildString {
             append(stringResource(R.string.alert_a11y, header, freshness.catalogLabel()))
             alert.descriptionText?.takeIf { it.isNotBlank() }?.let { append(" $it") }
+            publishedAlertCauseLabel(alert.cause, scheduleCopy())?.let {
+                append(" ")
+                append(stringResource(R.string.cause_named, it))
+                append(".")
+            }
             publishedAlertEffectLabel(alert.effect, scheduleCopy())?.let { append(" "); append(stringResource(R.string.plan_effect, it)); append(".") }
             val routeLabels = alert.routeDisplayLabels()
             val stopLabels = alert.stopDisplayLabels()
@@ -224,7 +229,29 @@ private fun AlertRow(
                 append(stringResource(R.string.stops_list, stopLabels.joinToString()))
                 append(".")
             }
+            if (alert.activeStart != null || alert.activeEnd != null) {
+                append(" ")
+                append(
+                    stringResource(
+                        R.string.active_window,
+                        alert.activeStart ?: "?",
+                        alert.activeEnd ?: stringResource(R.string.open_window),
+                    ),
+                )
+            }
+            alert.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
+                append(" ")
+                append(
+                    stringResource(
+                        R.string.source_received,
+                        source,
+                        alert.receivedAt?.takeIf { it.isNotBlank() } ?: stringResource(R.string.freshness_unknown).lowercase(),
+                    ),
+                )
+            }
+            publishedProvenanceLabel(alert.provenance, scheduleCopy())?.let { append(" "); append(it) }
         }
+    Column(modifier = Modifier.fillMaxWidth()) {
     Column(
         modifier =
             Modifier
@@ -320,23 +347,6 @@ private fun AlertRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        alert.informedRoutes.forEach { route ->
-            val routeId = route.id.trim()
-            if (routeId.isNotEmpty()) {
-                TextButton(onClick = { onOpenRoute(routeId) }) {
-                    Text(stringResource(R.string.alert_open_route, route.shortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId))
-                }
-            }
-        }
-        alert.informedStops.forEach { stop ->
-            val stopId = stop.id.trim()
-            if (stopId.isNotEmpty()) {
-                val stopName = stop.name?.trim()?.takeIf { it.isNotEmpty() } ?: stopId
-                TextButton(onClick = { onOpenStop(stopId, stopName) }) {
-                    Text(stringResource(R.string.alert_open_stop, stopName))
-                }
-            }
-        }
         if (alert.activeStart != null || alert.activeEnd != null) {
             Text(
                 stringResource(
@@ -366,6 +376,24 @@ private fun AlertRow(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+        alert.informedRoutes.forEach { route ->
+            val routeId = route.id.trim()
+            if (routeId.isNotEmpty()) {
+                TextButton(onClick = { onOpenRoute(routeId) }) {
+                    Text(stringResource(R.string.alert_open_route, route.shortName?.trim()?.takeIf { it.isNotEmpty() } ?: routeId))
+                }
+            }
+        }
+        alert.informedStops.forEach { stop ->
+            val stopId = stop.id.trim()
+            if (stopId.isNotEmpty()) {
+                val stopName = stop.name?.trim()?.takeIf { it.isNotEmpty() } ?: stopId
+                TextButton(onClick = { onOpenStop(stopId, stopName) }) {
+                    Text(stringResource(R.string.alert_open_stop, stopName))
+                }
+            }
         }
     }
 }

@@ -442,9 +442,13 @@ private fun VehicleRow(
             vehicle.routeId?.let { append(", ")
                 append(stringResource(R.string.route_id_named, it)) }
             publishedVehicleStatusLabel(vehicle.currentStatus, scheduleCopy())?.let { append(", $it") }
+            vehicle.bearing?.let { append(", "); append(stringResource(R.string.bearing_named, it.toString())) }
             append(", ${freshness.catalogLabel()}. ")
             append(stringResource(R.string.vehicle_coords_feed_only))
+            publishedProvenanceLabel(vehicle.provenance, scheduleCopy())?.let { append(" "); append(it) }
+            vehicle.sourceTimestamp?.let { append(" "); append(stringResource(R.string.observed_at, it)) }
         }
+    Column(modifier = Modifier.fillMaxWidth()) {
     Column(
         modifier =
             Modifier
@@ -550,6 +554,7 @@ private fun VehicleRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
         vehicle.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
             TextButton(onClick = { onOpenTrip(tripId) }) {
                 Text(stringResource(R.string.plan_open_trip))

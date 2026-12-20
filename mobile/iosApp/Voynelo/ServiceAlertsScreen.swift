@@ -175,6 +175,7 @@ private struct AlertRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(alert.headerText ?? alert.entityId)
                     .font(.headline)
@@ -249,29 +250,6 @@ private struct AlertRow: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
-            ForEach(alert.informedRoutes ?? [], id: \.id) { route in
-                let routeId = route.id.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !routeId.isEmpty {
-                    let shortName = route.shortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                    NavigationLink {
-                        RouteDetailScreen(routeId: routeId, titleHint: route.shortName)
-                    } label: {
-                        Text(L10n.format("alert_open_route", shortName.isEmpty ? routeId : shortName))
-                    }
-                }
-            }
-            ForEach(alert.informedStops ?? [], id: \.id) { stop in
-                let stopId = stop.id.trimmingCharacters(in: .whitespacesAndNewlines)
-                if !stopId.isEmpty {
-                    let trimmedName = stop.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                    let stopName = trimmedName.isEmpty ? stopId : trimmedName
-                    NavigationLink {
-                        StopDetailScreen(stopId: stopId, stopName: stopName)
-                    } label: {
-                        Text(L10n.format("alert_open_stop", stopName))
-                    }
-                }
-            }
             if let start = alert.activeStart {
                 Text(activeWindow(start: start, end: alert.activeEnd))
                     .font(.caption2)
@@ -291,6 +269,30 @@ private struct AlertRow: View {
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilitySummary)
+        ForEach(alert.informedRoutes ?? [], id: \.id) { route in
+            let routeId = route.id.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !routeId.isEmpty {
+                let shortName = route.shortName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                NavigationLink {
+                    RouteDetailScreen(routeId: routeId, titleHint: route.shortName)
+                } label: {
+                    Text(L10n.format("alert_open_route", shortName.isEmpty ? routeId : shortName))
+                }
+            }
+        }
+        ForEach(alert.informedStops ?? [], id: \.id) { stop in
+            let stopId = stop.id.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !stopId.isEmpty {
+                let trimmedName = stop.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let stopName = trimmedName.isEmpty ? stopId : trimmedName
+                NavigationLink {
+                    StopDetailScreen(stopId: stopId, stopName: stopName)
+                } label: {
+                    Text(L10n.format("alert_open_stop", stopName))
+                }
+            }
+        }
+        }
     }
 
     private func metaChip(_ text: String) -> some View {
@@ -314,6 +316,21 @@ private struct AlertRow: View {
         if let description = alert.descriptionText { parts.append(description) }
         if let cause = publishedAlertCauseLabel(alert.cause) { parts.append(cause) }
         if let effect = publishedAlertEffectLabel(alert.effect) { parts.append(effect) }
+        if !alert.routeDisplayLabels.isEmpty {
+            parts.append(L10n.format("routes_list", alert.routeDisplayLabels.joined(separator: ", ")))
+        }
+        if !alert.stopDisplayLabels.isEmpty {
+            parts.append(L10n.format("stops_list", alert.stopDisplayLabels.joined(separator: ", ")))
+        }
+        if let start = alert.activeStart {
+            parts.append(activeWindow(start: start, end: alert.activeEnd))
+        }
+        if let source = alert.sourceTimestamp, !source.isEmpty {
+            parts.append(L10n.format("source_received", source, alert.receivedAt.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.t("freshness_unknown")))
+        }
+        if let provenance = publishedProvenanceLabel(alert.provenance) {
+            parts.append(provenance)
+        }
         parts.append(ObservationFreshness(raw: alert.freshness).accessibilityLabel)
         return parts.joined(separator: ", ")
     }

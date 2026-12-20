@@ -598,6 +598,10 @@ private struct VehicleRow: View {
         }
         if let routeId = vehicle.routeId { parts.append("route \(routeId)") }
         if let status = publishedVehicleStatusLabel(vehicle.currentStatus) { parts.append(status) }
+        if let provenance = publishedProvenanceLabel(vehicle.provenance) { parts.append(provenance) }
+        if let source = vehicle.sourceTimestamp, !source.isEmpty {
+            parts.append(L10n.format("observed_at", source))
+        }
         parts.append(ObservationFreshness(raw: vehicle.freshness).accessibilityLabel)
         return parts.joined(separator: ", ")
     }
