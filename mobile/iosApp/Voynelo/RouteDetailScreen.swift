@@ -538,7 +538,7 @@ struct RouteDetailScreen: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(Array((direction.stops ?? []).enumerated()), id: \.offset) { _, stop in
-                        let stopLine = [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedDistinctArrival(stop.arrivalTime, stop.departureTime).map { L10n.format("arrival_differs", $0) }, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
+                        let stopLine = [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedDistinctArrival(stop.arrivalTime, stop.departureTime).map { L10n.format("arrival_differs", $0) }, publishedPlatformLabel(stop.platformCode), stop.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : stop.id, stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_external_id_value", stop.externalId), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
                             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
                             .filter { !$0.isEmpty }
                             .joined(separator: " · ")

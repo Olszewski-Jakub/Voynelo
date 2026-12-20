@@ -520,6 +520,20 @@ private fun TripDetailContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                stop.id.trim().takeIf { it.isNotEmpty() }?.let { stopId ->
+                    Text(
+                        stopId,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                stop.externalId.trim().takeIf { it.isNotEmpty() }?.let { externalId ->
+                    Text(
+                        stringResource(R.string.label_external_id_value, externalId),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 publishedStopHeadsignLabel(stop.stopHeadsign, scheduleCopy())?.let { headsign ->
                     Text(
                         headsign,

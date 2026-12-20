@@ -257,6 +257,16 @@ struct TripDetailScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if !stop.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        Text(stop.id)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if !stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        Text(L10n.format("label_external_id_value", stop.externalId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let headsign = publishedStopHeadsignLabel(stop.stopHeadsign) {
                                         Text(headsign)
                                             .font(.caption)

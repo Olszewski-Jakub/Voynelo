@@ -914,6 +914,10 @@ private fun RouteDirectionBlock(
                 translatedLabel,
                 publishedStopCodeLabel(stop.stopCode, scheduleCopy()),
                 publishedPlatformLabel(stop.platformCode, scheduleCopy()),
+                stop.id.trim().takeIf { it.isNotEmpty() },
+                stop.externalId.trim().takeIf { it.isNotEmpty() }?.let {
+                    stringResource(R.string.label_external_id_value, it)
+                },
                 publishedStopHeadsignLabel(stop.stopHeadsign, scheduleCopy()),
                 publishedPickupLabel(stop.pickupType, scheduleCopy()),
                 publishedDropOffLabel(stop.dropOffType, scheduleCopy()),
