@@ -689,6 +689,7 @@ data class StopDetail(
 @Serializable
 data class StopRouteHit(
     val id: String,
+    val externalId: String? = null,
     val shortName: String? = null,
     val longName: String? = null,
     val routeType: Int,

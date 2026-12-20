@@ -134,6 +134,8 @@ data class StopDetailResponse(
 
 data class StopRouteHit(
     val id: String,
+    /** Published GTFS route_id. Blank stays null. */
+    val externalId: String? = null,
     val shortName: String?,
     val longName: String?,
     val routeType: Int,

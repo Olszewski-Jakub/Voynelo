@@ -220,6 +220,11 @@ struct StopDetailScreen: View {
                                     Text(route.id)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                    if let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                                        Text(L10n.format("label_external_id_value", externalId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                             .accessibilityLabel(
@@ -244,6 +249,7 @@ struct StopDetailScreen: View {
                                     publishedAgencyLang(route.agencyLang).map { L10n.format("agency_lang_value", $0) },
                                     route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
                                     route.id,
+                                    route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
                                 ]
                                 .compactMap { $0 }
                                 .joined(separator: ". ")

@@ -756,7 +756,7 @@ class ScheduleQueryService(
         val routes =
             jdbcTemplate.query(
                 """
-                SELECT DISTINCT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
+                SELECT DISTINCT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_type,
                        r.route_color, r.route_text_color,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
@@ -792,6 +792,7 @@ class ScheduleQueryService(
                 { rs, _ ->
                     StopRouteHit(
                         id = rs.getString("canonical_id"),
+                        externalId = publishedPlatform(rs.getString("route_id")),
                         shortName = rs.getString("route_short_name"),
                         longName = rs.getString("route_long_name"),
                         routeType = rs.getInt("route_type"),

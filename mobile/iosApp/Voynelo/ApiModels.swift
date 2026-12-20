@@ -50,6 +50,7 @@ struct StopDetailResponse: Decodable, Sendable {
 
 struct StopRouteHit: Decodable, Identifiable, Sendable {
     let id: String
+    var externalId: String? = nil
     let shortName: String?
     let longName: String?
     let routeType: Int

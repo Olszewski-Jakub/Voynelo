@@ -353,6 +353,9 @@ private fun RouteRow(
             publishedAgencyLang(route.agencyLang)?.let { stringResource(R.string.agency_lang_value, it) },
             route.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.timezone_value, it) },
             route.id,
+            route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_external_id_value, it)
+            },
         ).joinToString(". ")
     Column(
         modifier =
@@ -427,6 +430,13 @@ private fun RouteRow(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+            Text(
+                stringResource(R.string.label_external_id_value, externalId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
