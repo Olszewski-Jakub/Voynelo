@@ -352,6 +352,9 @@ private fun TripDetailContent(
         trip.feedId.trim().takeIf { it.isNotEmpty() }?.let {
             Text(stringResource(R.string.label_feed_value, it), style = MaterialTheme.typography.bodySmall)
         }
+        trip.snapshotId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_snapshot_value, it), style = MaterialTheme.typography.bodySmall)
+        }
         Text(stringResource(R.string.service_named, trip.serviceId, trip.timeZone), modifier = Modifier.padding(top = 12.dp))
         Text(
             publishedModeLabel(trip.mode, scheduleCopy())?.let { stringResource(R.string.mode_named, it) } ?: stringResource(R.string.mode_unknown),

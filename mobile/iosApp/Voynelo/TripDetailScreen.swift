@@ -169,6 +169,9 @@ struct TripDetailScreen: View {
                     if !trip.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         labeled(L10n.t("label_feed"), trip.feedId)
                     }
+                    if !trip.snapshotId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        labeled(L10n.t("label_snapshot"), trip.snapshotId)
+                    }
                     RouteBadge(label: trip.routeShortName ?? trip.routeId, color: trip.color, textColor: trip.textColor)
                     labeled(L10n.t("label_route"), trip.routeShortName ?? trip.routeId)
                     labeled(L10n.t("label_service"), "\(trip.serviceId) · \(trip.timeZone)")

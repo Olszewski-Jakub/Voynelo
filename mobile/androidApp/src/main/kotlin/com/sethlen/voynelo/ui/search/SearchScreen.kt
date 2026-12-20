@@ -259,6 +259,12 @@ fun SearchScreen(
                                             stringResource(R.string.timezone_value, it)
                                         },
                                         stop.id,
+                                        stop.providerId.trim().takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_provider_value, it)
+                                        },
+                                        stop.feedId.trim().takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_feed_value, it)
+                                        },
                                     ).joinToString(". ")
                                 Column(
                                     modifier =
@@ -325,6 +331,20 @@ fun SearchScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                    stop.providerId.trim().takeIf { it.isNotEmpty() }?.let { providerId ->
+                                        Text(
+                                            stringResource(R.string.label_provider_value, providerId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    stop.feedId.trim().takeIf { it.isNotEmpty() }?.let { feedId ->
+                                        Text(
+                                            stringResource(R.string.label_feed_value, feedId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -362,6 +382,12 @@ fun SearchScreen(
                                         publishedAgencyLang(route.agencyLang)?.let { stringResource(R.string.agency_lang_value, it) },
                                         route.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let {
                                             stringResource(R.string.timezone_value, it)
+                                        },
+                                        route.providerId.trim().takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_provider_value, it)
+                                        },
+                                        route.feedId.trim().takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_feed_value, it)
                                         },
                                     ).joinToString(". ")
                                 Column(
@@ -430,6 +456,20 @@ fun SearchScreen(
                                     route.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
                                         Text(
                                             stringResource(R.string.timezone_value, zone),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    route.providerId.trim().takeIf { it.isNotEmpty() }?.let { providerId ->
+                                        Text(
+                                            stringResource(R.string.label_provider_value, providerId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    route.feedId.trim().takeIf { it.isNotEmpty() }?.let { feedId ->
+                                        Text(
+                                            stringResource(R.string.label_feed_value, feedId),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )

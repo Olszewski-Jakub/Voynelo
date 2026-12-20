@@ -201,6 +201,16 @@ struct SearchScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
+                                    if !stop.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        Text(L10n.format("label_provider_value", stop.providerId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if !stop.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        Text(L10n.format("label_feed_value", stop.feedId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                             .accessibilityLabel(
@@ -220,6 +230,8 @@ struct SearchScreen: View {
                                     publishedPlatformLabel(stop.platformCode),
                                     stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
                                     stop.id,
+                                    stop.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_provider_value", stop.providerId),
+                                    stop.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_feed_value", stop.feedId),
                                 ]
                                 .compactMap { $0 }
                                 .joined(separator: ". ")
@@ -278,6 +290,16 @@ struct SearchScreen: View {
                                             .font(.caption2)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if !route.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        Text(L10n.format("label_provider_value", route.providerId))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if !route.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                        Text(L10n.format("label_feed_value", route.feedId))
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                             .accessibilityLabel(
@@ -297,6 +319,8 @@ struct SearchScreen: View {
                                     publishedAgencyUrl(route.agencyUrl).map { L10n.format("agency_url_value", $0) },
                                     publishedAgencyLang(route.agencyLang).map { L10n.format("agency_lang_value", $0) },
                                     route.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
+                                    route.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_provider_value", route.providerId),
+                                    route.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_feed_value", route.feedId),
                                 ]
                                 .compactMap { $0 }
                                 .joined(separator: ". ")
