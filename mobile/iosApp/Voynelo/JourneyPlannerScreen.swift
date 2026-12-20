@@ -715,6 +715,26 @@ struct JourneyPlannerScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let stopId = leg.fromCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                        Text(stopId)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let stopId = leg.toCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+                                        Text(stopId)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let routeId = leg.canonicalRouteId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+                                        Text(routeId)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let tripId = leg.canonicalTripId?.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+                                        Text(tripId)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let headsign = leg.fromStopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
                                         Text(L10n.format("plan_board_stop_headsign", headsign))
                                             .font(.caption)
@@ -966,6 +986,11 @@ struct JourneyPlannerScreen: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+        if !stop.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            Text(stop.id)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
         if let pickup = publishedPickupLabel(stop.pickupType) {
             Text(pickup)
                 .font(.caption)
@@ -1092,6 +1117,18 @@ struct JourneyPlannerScreen: View {
         }
         if let code = publishedStopCodeLabel(leg.fromStopCode) { parts.append(code) }
         if let code = publishedStopCodeLabel(leg.toStopCode) { parts.append(code) }
+        if let stopId = leg.fromCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+            parts.append(stopId)
+        }
+        if let stopId = leg.toCanonicalStopId?.trimmingCharacters(in: .whitespacesAndNewlines), !stopId.isEmpty {
+            parts.append(stopId)
+        }
+        if let routeId = leg.canonicalRouteId?.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+            parts.append(routeId)
+        }
+        if let tripId = leg.canonicalTripId?.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+            parts.append(tripId)
+        }
         if let headsign = leg.fromStopHeadsign?.trimmingCharacters(in: .whitespacesAndNewlines), !headsign.isEmpty {
             parts.append(L10n.format("plan_board_stop_headsign", headsign))
         }

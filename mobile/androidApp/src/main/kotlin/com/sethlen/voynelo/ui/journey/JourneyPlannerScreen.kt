@@ -1022,6 +1022,34 @@ private fun ItineraryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            leg.fromCanonicalStopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
+                Text(
+                    stopId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.toCanonicalStopId?.trim()?.takeIf { it.isNotEmpty() }?.let { stopId ->
+                Text(
+                    stopId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.canonicalRouteId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+                Text(
+                    routeId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            leg.canonicalTripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+                Text(
+                    tripId,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             leg.fromStopHeadsign?.trim()?.takeIf { it.isNotEmpty() }?.let { headsign ->
                 Text(
                     stringResource(R.string.plan_board_stop_headsign, headsign),
@@ -1093,6 +1121,13 @@ private fun ItineraryCard(
                 publishedStopCodeLabel(stop.stopCode, scheduleCopy())?.let { code ->
                     Text(
                         code,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                stop.id.trim().takeIf { it.isNotEmpty() }?.let { stopId ->
+                    Text(
+                        stopId,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
