@@ -260,6 +260,11 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if !row.routeId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(row.routeId)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let block = publishedBlockIdLabel(row.blockId) {
                     Text(block)
                         .font(.caption)

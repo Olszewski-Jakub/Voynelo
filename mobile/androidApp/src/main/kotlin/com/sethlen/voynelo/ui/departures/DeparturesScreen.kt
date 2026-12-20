@@ -472,6 +472,7 @@ private fun DepartureRow(
             publishedDropOffLabel(departure.dropOffType, scheduleCopy()),
             countdown,
             stringResource(R.string.trip_named, departure.tripId),
+            departure.routeId.trim().takeIf { it.isNotEmpty() },
             instantCaption,
             provenanceLabel,
             departure.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.timezone_value, it) },
@@ -655,6 +656,13 @@ private fun DepartureRow(
                 FreshnessBadge(freshness)
                 Text(
                     stringResource(R.string.trip_named, departure.tripId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            departure.routeId.trim().takeIf { it.isNotEmpty() }?.let { routeId ->
+                Text(
+                    routeId,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
