@@ -579,6 +579,10 @@ data class RouteDeparturesResponse(
     val departures: List<ScheduledDeparture>,
     val sourceTimestamp: Instant? = null,
     val receivedAt: Instant? = null,
+    /** Published GTFS route_id. Blank stays null. */
+    val externalId: String? = null,
+    /** Published snapshot that supplied this timetable. */
+    val snapshotId: String? = null,
     val realtimeApplied: Boolean = false, // pragma: allowlist secret
     val realtimeStaleRejected: Boolean = false, // pragma: allowlist secret
 )

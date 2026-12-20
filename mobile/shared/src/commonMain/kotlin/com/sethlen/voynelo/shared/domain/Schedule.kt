@@ -1028,6 +1028,10 @@ data class RouteDeparturesResponse(
     val departures: List<ScheduledDeparture> = emptyList(),
     val sourceTimestamp: String? = null,
     val receivedAt: String? = null,
+    /** Published GTFS route_id. Blank or missing stays null. */
+    val externalId: String? = null,
+    /** Published snapshot that supplied this timetable. Missing stays null. */
+    val snapshotId: String? = null,
 )
 
 /** Provenance for a schedule fetch (network vs last-fetched offline cache). */

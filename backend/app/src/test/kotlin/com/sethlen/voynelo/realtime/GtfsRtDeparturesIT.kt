@@ -230,6 +230,8 @@ class GtfsRtDeparturesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.routeShortName") { value("B1") }
+                jsonPath("$.externalId") { value("aurora:bus1") }
+                jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
                 jsonPath("$.serviceDate") { value("2026-12-19") }
                 jsonPath("$.departures[0].departureTime") { value("09:00:00") }
                 jsonPath("$.departures[0].freshness") { value("CANCELLED") }
@@ -272,6 +274,8 @@ class GtfsRtDeparturesIT {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.departures.length()") { value(0) }
+                jsonPath("$.externalId") { value("aurora:bus1") }
+                jsonPath("$.snapshotId") { value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.blankOrNullString())) }
             }
 
         mockMvc

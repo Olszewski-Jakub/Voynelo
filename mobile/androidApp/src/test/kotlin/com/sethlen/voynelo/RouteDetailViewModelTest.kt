@@ -136,6 +136,8 @@ class RouteDetailViewModelTest {
         assertEquals(1_700_000_000_000L, state.timetableFetchedAtEpochMs)
         assertEquals("B1", state.route.shortName)
         assertEquals("23:45:00", state.timetable?.departures?.single()?.departureTime)
+        assertEquals("aurora:bus1", state.timetable?.externalId)
+        assertEquals("aurora-snapshot", state.timetable?.snapshotId)
         assertEquals(true, state.timetableRemainingOnly)
     }
 
@@ -151,6 +153,8 @@ class RouteDetailViewModelTest {
             )
         val state = vm.state.value as RouteDetailUiState.Content
         assertEquals(listOf("23:45:00"), state.timetable?.departures?.map { it.departureTime })
+        assertEquals("aurora:bus1", state.timetable?.externalId)
+        assertEquals("aurora-snapshot", state.timetable?.snapshotId)
         assertEquals(true, state.timetableRemainingOnly)
     }
 }
@@ -230,6 +234,8 @@ private class FakeRouteSchedule(
                 serviceDate = date,
                 timeZone = "Europe/Dublin",
                 freshness = "SCHEDULED",
+                externalId = "aurora:bus1",
+                snapshotId = "aurora-snapshot",
                 departures =
                     if (date == "2026-12-18") {
                         listOf(

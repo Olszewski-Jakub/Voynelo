@@ -420,6 +420,8 @@ class ScheduleQueryService(
                 timeZone = zone.id,
                 freshness = "SCHEDULED",
                 departures = emptyList(),
+                externalId = publishedPlatform(route.externalId),
+                snapshotId = route.snapshotId.toString(),
             )
         }
         val placeholders = activeServices.joinToString(",") { "?" }
@@ -532,6 +534,8 @@ class ScheduleQueryService(
             timeZone = zone.id,
             freshness = "SCHEDULED",
             departures = withPublishedCalendar(route.snapshotId, departures),
+            externalId = publishedPlatform(route.externalId),
+            snapshotId = route.snapshotId.toString(),
         ).withDepartureInstants()
     }
 

@@ -182,6 +182,16 @@ struct RouteDetailScreen: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
+                if let externalId = timetable.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                    Text(L10n.format("label_external_id_value", externalId))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                if let snapshotId = timetable.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                    Text(L10n.format("label_snapshot_value", snapshotId))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
             if timetableFailed || timetable == nil {
                 Text(L10n.t("route_timetable_unavailable"))

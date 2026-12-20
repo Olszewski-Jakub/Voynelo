@@ -166,7 +166,9 @@ actor VoyneloApiClient { // pragma: allowlist secret
             freshness: first.freshness,
             departures: Array(collected.prefix(2000)),
             sourceTimestamp: first.sourceTimestamp,
-            receivedAt: first.receivedAt
+            receivedAt: first.receivedAt,
+            externalId: first.externalId,
+            snapshotId: first.snapshotId
         )
     }
 

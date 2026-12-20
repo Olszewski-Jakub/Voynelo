@@ -860,6 +860,8 @@ struct RouteDeparturesResponse: Decodable, Sendable {
     let departures: [ScheduledDeparture]
     var sourceTimestamp: String? = nil
     var receivedAt: String? = nil
+    var externalId: String? = nil
+    var snapshotId: String? = nil
 }
 
 // MARK: - Search

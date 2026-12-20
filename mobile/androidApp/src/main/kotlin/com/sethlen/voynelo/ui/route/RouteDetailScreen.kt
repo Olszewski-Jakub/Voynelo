@@ -353,6 +353,22 @@ private fun RouteTimetable(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        timetable.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+            Text(
+                stringResource(R.string.label_external_id_value, externalId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        timetable.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+            Text(
+                stringResource(R.string.label_snapshot_value, snapshotId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
     if (timetable == null) {
         Text(
