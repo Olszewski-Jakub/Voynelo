@@ -255,6 +255,11 @@ struct StopDeparturesScreen: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                if !row.tripId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(L10n.format("trip_named", row.tripId))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 if let block = publishedBlockIdLabel(row.blockId) {
                     Text(block)
                         .font(.caption)
