@@ -53,7 +53,10 @@ struct CoverageScreen: View {
                                 }
                                 .padding(.vertical, 4)
                                 .accessibilityElement(children: .combine)
-                                .accessibilityLabel("\(row.title), \(row.subtitle)")
+                                .accessibilityLabel(
+                                    ([row.title, row.subtitle] + row.providers)
+                                        .joined(separator: ". ")
+                                )
                             }
                             if !feeds.isEmpty {
                                 Section {

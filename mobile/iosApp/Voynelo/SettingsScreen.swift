@@ -49,7 +49,7 @@ struct SettingsScreen: View {
             Text(L10n.t("settings_independence")) // pragma: allowlist secret
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel(L10n.t("settings_independence_a11y"))
+            .accessibilityLabel(L10n.t("settings_independence")) // pragma: allowlist secret
             LabeledContent(L10n.t("settings_version"), value: appVersion)
         }
     }
@@ -61,7 +61,7 @@ struct SettingsScreen: View {
             Text(L10n.t("settings_demo_body")) // pragma: allowlist secret
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel(L10n.t("settings_demo_a11y"))
+            .accessibilityLabel(L10n.t("settings_demo_body")) // pragma: allowlist secret
             LabeledContent(L10n.t("settings_api_base"), value: ApiEnvironment.baseURL.absoluteString)
         }
     }
@@ -73,7 +73,7 @@ struct SettingsScreen: View {
             Text(L10n.t("settings_privacy_location"))
             .font(.footnote)
             .foregroundStyle(.secondary)
-            .accessibilityLabel(L10n.t("settings_privacy_a11y"))
+            .accessibilityLabel(L10n.t("settings_privacy_location"))
         }
     }
 
