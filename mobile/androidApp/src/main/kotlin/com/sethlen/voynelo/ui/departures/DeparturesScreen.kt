@@ -196,6 +196,14 @@ fun DeparturesScreen(
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
+                    ui.stopId?.trim()?.takeIf { it.isNotEmpty() }?.let { publishedStopId ->
+                        Text(
+                            publishedStopId,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     ui.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
                         Text(
                             stringResource(
@@ -284,6 +292,14 @@ stringResource(
                     publishedStopCodeLabel(ui.stopCode, scheduleCopy())?.let { code ->
                         Text(
                             code,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    ui.stopId?.trim()?.takeIf { it.isNotEmpty() }?.let { publishedStopId ->
+                        Text(
+                            publishedStopId,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp),

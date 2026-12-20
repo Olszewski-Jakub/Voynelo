@@ -42,6 +42,7 @@ sealed interface DeparturesUiState {
         val platformCode: String? = null,
         val stopCode: String? = null,
         val translatedStopName: String? = null,
+        val stopId: String? = null,
     ) : DeparturesUiState
 
     data class Error(
@@ -65,6 +66,7 @@ sealed interface DeparturesUiState {
         val platformCode: String? = null,
         val stopCode: String? = null,
         val translatedStopName: String? = null,
+        val stopId: String? = null,
     ) : DeparturesUiState
 }
 
@@ -171,6 +173,7 @@ class DeparturesViewModel(
                                 platformCode = response.platformCode,
                                 stopCode = response.stopCode,
                                 translatedStopName = response.translatedStopName,
+                                stopId = response.stopId,
                             )
                     } else {
                         _state.value =
@@ -191,6 +194,7 @@ class DeparturesViewModel(
                                 platformCode = response.platformCode,
                                 stopCode = response.stopCode,
                                 translatedStopName = response.translatedStopName,
+                                stopId = response.stopId,
                             )
                     }
                 },
