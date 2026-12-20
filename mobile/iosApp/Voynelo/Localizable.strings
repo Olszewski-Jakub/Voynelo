@@ -47,6 +47,7 @@
 "settings_map" = "Map";
 "settings_renderer" = "Renderer";
 "settings_renderer_apple" = "Apple Maps (MapKit)";
+"settings_renderer_google" = "Google Maps";
 "settings_basemap" = "Basemap";
 "settings_about_apple_maps" = "About Apple Maps";
 "settings_map_body" = "Map markers are published stop positions only — no invented vehicles or GPS. Transit attribution comes from the coverage API.";

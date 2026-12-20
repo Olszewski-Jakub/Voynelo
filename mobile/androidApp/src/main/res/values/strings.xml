@@ -526,6 +526,7 @@
     <string name="settings_map">Map</string>
     <string name="settings_renderer">Renderer</string>
     <string name="settings_renderer_apple">Apple Maps (MapKit)</string>
+    <string name="settings_renderer_google">Google Maps</string>
     <string name="settings_basemap">Basemap</string>
     <string name="settings_about_apple_maps">About Apple Maps</string>
     <string name="settings_map_body">Map markers are published stop positions only — no invented vehicles or GPS. Transit attribution comes from the coverage API.</string>

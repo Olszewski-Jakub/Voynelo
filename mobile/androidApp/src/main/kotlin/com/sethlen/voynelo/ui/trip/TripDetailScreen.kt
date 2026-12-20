@@ -343,6 +343,15 @@ private fun TripDetailContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
+        trip.externalId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_external_id_value, it), style = MaterialTheme.typography.bodySmall)
+        }
+        trip.providerId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_provider_value, it), style = MaterialTheme.typography.bodySmall)
+        }
+        trip.feedId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_feed_value, it), style = MaterialTheme.typography.bodySmall)
+        }
         Text(stringResource(R.string.service_named, trip.serviceId, trip.timeZone), modifier = Modifier.padding(top = 12.dp))
         Text(
             publishedModeLabel(trip.mode, scheduleCopy())?.let { stringResource(R.string.mode_named, it) } ?: stringResource(R.string.mode_unknown),

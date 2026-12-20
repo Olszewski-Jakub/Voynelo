@@ -162,6 +162,15 @@ private fun StopDetailContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
+        stop.externalId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_external_id_value, it), style = MaterialTheme.typography.bodySmall)
+        }
+        stop.providerId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_provider_value, it), style = MaterialTheme.typography.bodySmall)
+        }
+        stop.feedId.trim().takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_feed_value, it), style = MaterialTheme.typography.bodySmall)
+        }
         stop.stopCode?.takeIf { it.isNotBlank() }?.let {
             Text(stringResource(R.string.stop_code_value, it), modifier = Modifier.padding(top = 12.dp))
         }

@@ -29,6 +29,7 @@ import com.sethlen.voynelo.ui.components.ErrorView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.LoadingView // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.OfflineBanner // pragma: allowlist secret
 import com.sethlen.voynelo.BuildConfig // pragma: allowlist secret
+import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.R // pragma: allowlist secret
 import com.sethlen.voynelo.ui.localizedKnownCopy // pragma: allowlist secret
 import com.sethlen.voynelo.ui.toUserMessage // pragma: allowlist secret
@@ -119,6 +120,44 @@ private fun SettingsContent(
                 title = stringResource(R.string.settings_preferences),
                 body = stringResource(R.string.settings_preferences_body),
             )
+            Text(
+                stringResource(R.string.settings_units) + ": " + stringResource(R.string.settings_units_metric),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
+                stringResource(R.string.settings_appearance) + ": " + stringResource(R.string.settings_appearance_system),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        item {
+            val mapConfig = MapStyleConfig.fromBuildConfig()
+            SectionHeading(title = stringResource(R.string.settings_map), body = null)
+            Text(
+                stringResource(R.string.settings_renderer) + ": " + stringResource(R.string.settings_renderer_google),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            mapConfig?.attribution?.let { attribution ->
+                Text(
+                    attribution,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            if (mapConfig?.mapsApiKeyPresent != true) {
+                Text(
+                    stringResource(R.string.google_maps_key_required),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            Text(
+                stringResource(R.string.settings_map_body),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
         if (ui.offline) {
             item {
@@ -129,6 +168,21 @@ private fun SettingsContent(
             SectionHeading(
                 title = stringResource(R.string.settings_about_title),
                 body = stringResource(R.string.settings_about_body),
+            )
+            Text(
+                stringResource(R.string.settings_product) + ": " + stringResource(R.string.app_name),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Text(
+                stringResource(R.string.settings_developer) + ": Sethlen",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+            Text(
+                stringResource(R.string.settings_version) + ": " + BuildConfig.VERSION_NAME,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 4.dp),
             )
             Text(
                 stringResource(R.string.settings_tagline),
@@ -262,6 +316,11 @@ private fun PrivacySection(note: String) {
         Text(stringResource(R.string.settings_privacy), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text(
             stringResource(R.string.settings_privacy_no_account),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(
+            stringResource(R.string.settings_privacy_local),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 4.dp),
         )

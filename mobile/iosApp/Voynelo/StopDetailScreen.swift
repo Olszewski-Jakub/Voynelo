@@ -67,6 +67,15 @@ struct StopDetailScreen: View {
                             .font(.body)
                     }
                     labeled(L10n.t("label_canonical_id"), stop.id)
+                    if !stop.externalId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        labeled(L10n.t("label_external_id"), stop.externalId)
+                    }
+                    if !stop.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        labeled(L10n.t("label_provider"), stop.providerId)
+                    }
+                    if !stop.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        labeled(L10n.t("label_feed"), stop.feedId)
+                    }
                     if let code = stop.stopCode, !code.isEmpty {
                         labeled(L10n.t("label_stop_code"), code)
                     }
