@@ -761,7 +761,7 @@ class ScheduleQueryService(
             jdbcTemplate.query(
                 """
                 SELECT DISTINCT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_type,
-                       r.route_color, r.route_text_color,
+                       r.route_color, r.route_text_color, snap.provider_id, snap.feed_id,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
                          LIMIT 1) AS agency_name,
@@ -787,6 +787,7 @@ class ScheduleQueryService(
                 FROM gtfs_stop_times st
                 JOIN gtfs_trips t ON t.snapshot_id = st.snapshot_id AND t.trip_id = st.trip_id
                 JOIN gtfs_routes r ON r.snapshot_id = t.snapshot_id AND r.route_id = t.route_id
+                JOIN gtfs_snapshots snap ON snap.id = r.snapshot_id
                 WHERE st.snapshot_id = ?
                   AND st.stop_id = ?
                 ORDER BY r.route_short_name ASC NULLS LAST, r.canonical_id ASC
@@ -807,6 +808,8 @@ class ScheduleQueryService(
                         agencyName = publishedPlatform(rs.getString("agency_name")),
                         agencyUrl = publishedAgencyUrl(rs.getString("agency_url")),
                         agencyLang = publishedAgencyLang(rs.getString("agency_lang")),
+                        providerId = publishedPlatform(rs.getString("provider_id")),
+                        feedId = publishedPlatform(rs.getString("feed_id")),
                     )
                 },
                 snapshotId,

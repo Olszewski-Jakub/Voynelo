@@ -356,6 +356,12 @@ private fun RouteRow(
             route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
                 stringResource(R.string.label_external_id_value, it)
             },
+            route.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_provider_value, it)
+            },
+            route.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                stringResource(R.string.label_feed_value, it)
+            },
         ).joinToString(". ")
     Column(
         modifier =
@@ -433,6 +439,20 @@ private fun RouteRow(
         route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
             Text(
                 stringResource(R.string.label_external_id_value, externalId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        route.providerId?.trim()?.takeIf { it.isNotEmpty() }?.let { providerId ->
+            Text(
+                stringResource(R.string.label_provider_value, providerId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        route.feedId?.trim()?.takeIf { it.isNotEmpty() }?.let { feedId ->
+            Text(
+                stringResource(R.string.label_feed_value, feedId),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

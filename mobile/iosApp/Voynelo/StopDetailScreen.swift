@@ -225,6 +225,16 @@ struct StopDetailScreen: View {
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
+                                    if let providerId = route.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+                                        Text(L10n.format("label_provider_value", providerId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let feedId = route.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+                                        Text(L10n.format("label_feed_value", feedId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                             }
                             .accessibilityLabel(servingRouteAccessibilityLabel(route))
@@ -290,6 +300,12 @@ struct StopDetailScreen: View {
         parts.append(route.id)
         if let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
             parts.append(L10n.format("label_external_id_value", externalId))
+        }
+        if let providerId = route.providerId?.trimmingCharacters(in: .whitespacesAndNewlines), !providerId.isEmpty {
+            parts.append(L10n.format("label_provider_value", providerId))
+        }
+        if let feedId = route.feedId?.trimmingCharacters(in: .whitespacesAndNewlines), !feedId.isEmpty {
+            parts.append(L10n.format("label_feed_value", feedId))
         }
         return parts.joined(separator: ". ")
     }

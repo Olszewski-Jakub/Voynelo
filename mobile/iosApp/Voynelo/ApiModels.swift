@@ -61,6 +61,8 @@ struct StopRouteHit: Decodable, Identifiable, Sendable {
     var agencyName: String? = nil
     var agencyUrl: String? = nil
     var agencyLang: String? = nil
+    var providerId: String? = nil
+    var feedId: String? = nil
 }
 
 struct NearbyNextDeparture: Decodable, Sendable, Hashable {

@@ -700,6 +700,8 @@ data class StopRouteHit(
     val agencyName: String? = null,
     val agencyUrl: String? = null,
     val agencyLang: String? = null,
+    val providerId: String? = null,
+    val feedId: String? = null,
 )
 
 @Serializable

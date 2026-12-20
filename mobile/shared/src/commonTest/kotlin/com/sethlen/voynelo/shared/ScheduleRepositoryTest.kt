@@ -824,6 +824,8 @@ class ScheduleRepositoryTest {
             assertEquals("aurora-snapshot", stop.snapshotId)
             assertEquals(53.34440, stop.lat)
             assertEquals("aurora:bus1", stop.routes.first().externalId)
+            assertEquals("xx-aurora", stop.routes.first().providerId)
+            assertEquals("transit", stop.routes.first().feedId)
             assertEquals("B1", stop.routes.first().shortName)
             assertEquals("BUS", stop.routes.first().mode)
             assertEquals("Europe/Dublin", stop.routes.first().timeZone)
@@ -1541,6 +1543,8 @@ class ScheduleRepositoryTest {
                 {
                   "id": "xx-aurora/transit/aurora:bus1",
                   "externalId": "aurora:bus1",
+                  "providerId": "xx-aurora",
+                  "feedId": "transit",
                   "shortName": "B1",
                   "longName": "Harbour Loop",
                   "routeType": 3,

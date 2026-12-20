@@ -153,6 +153,10 @@ data class StopRouteHit(
     val agencyUrl: String? = null,
     /** Published GTFS agency_lang. Blank, missing, or a value with whitespace stays null. */
     val agencyLang: String? = null,
+    /** Published provider that supplied this serving route. Blank stays null. */
+    val providerId: String? = null,
+    /** Published feed that supplied this serving route. Blank stays null. */
+    val feedId: String? = null,
 )
 
 data class SearchResponse(
