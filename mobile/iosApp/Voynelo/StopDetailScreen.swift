@@ -128,6 +128,16 @@ struct StopDetailScreen: View {
                         Text(nextLine)
                             .font(.subheadline)
                     }
+                    if let tripId = searchNextTripIdLabel(nextDeparture) {
+                        Text(tripId)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let routeId = searchNextRouteIdLabel(nextDeparture) {
+                        Text(routeId)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let planned = searchNextOvernightPlanned(nextDeparture) {
                         Text(L10n.format("planned_named", planned))
                             .font(.caption)
@@ -171,6 +181,11 @@ struct StopDetailScreen: View {
                                         Text(nextLine)
                                             .font(.subheadline)
                                     }
+                                    if let tripId = routeDeparture?.tripId.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+                                        Text(L10n.format("trip_named", tripId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if let planned = publishedOvernightPlanned(routeDeparture?.departureTime, routeDeparture?.plannedDepartureAt) {
                                         Text(L10n.format("planned_named", planned))
                                             .font(.caption)
@@ -213,6 +228,10 @@ struct StopDetailScreen: View {
                                         serviceDate: nextDepartureDate,
                                         boardComplete: boardComplete
                                     ),
+                                    boardDepartures.first { $0.routeId == route.id }.flatMap { departure in
+                                        let tripId = departure.tripId.trimmingCharacters(in: .whitespacesAndNewlines)
+                                        return tripId.isEmpty ? nil : L10n.format("trip_named", tripId)
+                                    },
                                     publishedOvernightPlanned(
                                         boardDepartures.first { $0.routeId == route.id }?.departureTime,
                                         boardDepartures.first { $0.routeId == route.id }?.plannedDepartureAt

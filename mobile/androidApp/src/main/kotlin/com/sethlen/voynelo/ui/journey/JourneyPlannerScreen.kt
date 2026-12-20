@@ -45,6 +45,7 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import com.sethlen.voynelo.data.map.MapStyleConfig // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.SearchStopsMap // pragma: allowlist secret
+import com.sethlen.voynelo.ui.search.SearchStopNext // pragma: allowlist secret
 import com.sethlen.voynelo.ui.search.searchStopMarkers // pragma: allowlist secret
 import com.sethlen.voynelo.data.parseFreshness // pragma: allowlist secret
 import com.sethlen.voynelo.ui.components.FreshnessBadge // pragma: allowlist secret
@@ -421,6 +422,9 @@ fun JourneyPlannerScreen(
                                 if (endpoint != null) {
                                     val useStopA11y = stringResource(R.string.plan_use_stop_as, stop.name, target.name.lowercase())
                                     val nextLine = searchNextDepartureLine(result.nextDepartures[stop.id])
+                                    val nextReady = (result.nextDepartures[stop.id] as? SearchStopNext.Ready)?.next
+                                    val nextTripId = nextReady?.tripId?.trim()?.takeIf { it.isNotEmpty() }
+                                    val nextRouteId = nextReady?.routeId?.trim()?.takeIf { it.isNotEmpty() }
                                     val plannedLine =
                                         searchNextOvernightPlanned(result.nextDepartures[stop.id])?.let {
                                             stringResource(R.string.planned_named, it)
@@ -429,6 +433,8 @@ fun JourneyPlannerScreen(
                                         listOfNotNull(
                                             useStopA11y,
                                             nextLine,
+                                            nextTripId?.let { stringResource(R.string.trip_named, it) },
+                                            nextRouteId,
                                             plannedLine,
                                             publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
                                                 stringResource(R.string.translated_stop_name, it)
@@ -459,6 +465,20 @@ fun JourneyPlannerScreen(
                                         nextLine?.let { line ->
                                             Text(
                                                 line,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        nextTripId?.let { tripId ->
+                                            Text(
+                                                stringResource(R.string.trip_named, tripId),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        nextRouteId?.let { routeId ->
+                                            Text(
+                                                routeId,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )

@@ -83,6 +83,16 @@ private struct PlannerStopPicker: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                if let tripId = searchNextTripIdLabel(pickerNext[stop.id]) {
+                                    Text(tripId)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let routeId = searchNextRouteIdLabel(pickerNext[stop.id]) {
+                                    Text(routeId)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 if let planned = searchNextOvernightPlanned(pickerNext[stop.id]) {
                                     Text(L10n.format("planned_named", planned))
                                         .font(.caption)
@@ -118,6 +128,8 @@ private struct PlannerStopPicker: View {
                             [
                                 L10n.format("plan_use_stop_as", stop.name, role),
                                 searchNextDepartureLine(pickerNext[stop.id]),
+                                searchNextTripIdLabel(pickerNext[stop.id]),
+                                searchNextRouteIdLabel(pickerNext[stop.id]),
                                 searchNextOvernightPlanned(pickerNext[stop.id]).map { L10n.format("planned_named", $0) },
                                 publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName),
                                 publishedStopCodeLabel(stop.stopCode),

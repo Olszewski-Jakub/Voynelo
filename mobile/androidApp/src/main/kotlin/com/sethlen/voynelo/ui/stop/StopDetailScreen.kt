@@ -238,6 +238,21 @@ private fun StopDetailContent(
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
+        val nextReady = (nextDeparture as? SearchStopNext.Ready)?.next
+        nextReady?.tripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+            Text(
+                stringResource(R.string.trip_named, tripId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        nextReady?.routeId?.trim()?.takeIf { it.isNotEmpty() }?.let { routeId ->
+            Text(
+                routeId,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         searchNextOvernightPlanned(nextDeparture)?.let { planned ->
             Text(
                 stringResource(R.string.planned_named, planned),
@@ -281,6 +296,7 @@ private fun StopDetailContent(
                             serviceDate = serviceDate,
                             boardComplete = boardComplete,
                         ),
+                    nextTripId = routeDeparture?.tripId,
                     overnightPlanned = departureOvernightPlanned(routeDeparture),
                     onOpenRoute = onOpenRoute,
                 )
@@ -313,6 +329,7 @@ private fun StopDetailContent(
 private fun RouteRow(
     route: StopRouteHit,
     nextLine: String?,
+    nextTripId: String?,
     overnightPlanned: String?,
     onOpenRoute: (routeId: String) -> Unit,
 ) {
@@ -325,6 +342,7 @@ private fun RouteRow(
         listOfNotNull(
             routeA11y,
             nextLine,
+            nextTripId?.trim()?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.trip_named, it) },
             overnightPlanned?.let { stringResource(R.string.planned_named, it) },
             publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown),
             publishedAgencyName(route.agencyName),
@@ -350,6 +368,13 @@ private fun RouteRow(
         nextLine?.let { line ->
             Text(
                 line,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        nextTripId?.trim()?.takeIf { it.isNotEmpty() }?.let { tripId ->
+            Text(
+                stringResource(R.string.trip_named, tripId),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
