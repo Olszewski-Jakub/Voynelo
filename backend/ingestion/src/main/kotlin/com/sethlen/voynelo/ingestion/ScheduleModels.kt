@@ -530,7 +530,7 @@ data class ScheduledDeparture(
      * even when the board itself is labelled with the following local day.
      */
     val serviceDate: LocalDate? = null,
-    /** First or boarded stop canonical id. Null on older stop-board rows. */
+    /** First or boarded stop canonical id. Missing stays null. */
     val stopId: String? = null,
     val stopName: String? = null,
     /** Published platform code for the boarded stop. Blank or missing stays null. */

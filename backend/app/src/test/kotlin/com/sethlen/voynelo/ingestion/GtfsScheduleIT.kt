@@ -704,6 +704,7 @@ class GtfsScheduleIT {
                 jsonPath("$.providerId") { value("xx-aurora.transit") }
                 jsonPath("$.feedId") { value("schedules") }
                 jsonPath("$.translatedStopName") { value("Coláiste Aurora (SYNTHETIC)") }
+                jsonPath("$.departures[0].stopId") { value("xx-aurora.transit/schedules/aurora:college-green") }
                 jsonPath("$.departures[0].stopCode") { value("SYN-CG") }
                 jsonPath("$.departures[0].agencyName") { value("Aurora Transit (SYNTHETIC DEMO)") }
                 jsonPath("$.departures[0].agencyUrl") { value("https://example.invalid/aurora") }

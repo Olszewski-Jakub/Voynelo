@@ -1010,6 +1010,7 @@ class ScheduleQueryService(
                         freshness = "SCHEDULED",
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         serviceDate = date,
+                        stopId = canonical.value,
                         platformCode = stop.platformCode,
                         stopCode = stop.stopCode,
                         color = publishedRouteColor(rs.getString("route_color")),

@@ -1042,6 +1042,7 @@ class ScheduleRepositoryTest {
                     .getOrThrow()
             assertEquals(ScheduleDataSource.CACHE, cached.source)
             assertEquals("Aurora Harbour", cached.data.stopName)
+            assertEquals("xx-aurora/transit/aurora:harbour", cached.data.departures.single().stopId)
             assertEquals(seeded.fetchedAtEpochMs, cached.fetchedAtEpochMs)
 
             val missing =
@@ -1760,6 +1761,7 @@ class ScheduleRepositoryTest {
                   "serviceStartDate": "2026-01-01",
                   "serviceEndDate": "2026-12-31",
                   "removedServiceDates": ["2026-03-28"],
+                  "stopId": "xx-aurora/transit/aurora:harbour",
                   "tripShortName": "SYN-OWL",
                   "blockId": "SYN-BLOCK-B1",
                   "timepoint": 1,

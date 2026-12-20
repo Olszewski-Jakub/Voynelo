@@ -142,6 +142,7 @@ class GtfsRtDeparturesIT {
                 jsonPath("$.realtimeApplied") { value(true) }
                 jsonPath("$.providerId") { value("xx-aurora.transit") }
                 jsonPath("$.feedId") { value("schedules") }
+                jsonPath("$.departures[0].stopId") { value("xx-aurora.transit/schedules/aurora:trinity") }
                 jsonPath("$.departures[?(@.tripId=~/.*bus1:wd:out/)].delaySeconds") {
                     value(hasItem(180))
                 }
