@@ -441,6 +441,16 @@ struct NearbyStopsScreen: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    if let tripId = stop.nextDeparture?.tripId.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+                        Text(L10n.format("trip_named", tripId))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let routeId = stop.nextDeparture?.routeId.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+                        Text(routeId)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if let block = nearbyBlockIdLabel(stop) {
                         Text(block)
                             .font(.caption)
@@ -672,6 +682,16 @@ struct NearbyStopsScreen: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let tripId = stop.nextDeparture?.tripId.trimmingCharacters(in: .whitespacesAndNewlines), !tripId.isEmpty {
+                            Text(L10n.format("trip_named", tripId))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let routeId = stop.nextDeparture?.routeId.trimmingCharacters(in: .whitespacesAndNewlines), !routeId.isEmpty {
+                            Text(routeId)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                         if let block = nearbyBlockIdLabel(stop) {
                             Text(block)
                                 .font(.caption)
@@ -796,6 +816,14 @@ struct NearbyStopsScreen: View {
                     nearbyAgencyUrlLabel(stop).map { L10n.format("agency_url_value", $0) },
                     nearbyAgencyLangLabel(stop).map { L10n.format("agency_lang_value", $0) },
                     nearbyTripShortNameLabel(stop),
+                    stop.nextDeparture.flatMap { next in
+                        let tripId = next.tripId.trimmingCharacters(in: .whitespacesAndNewlines)
+                        return tripId.isEmpty ? nil : L10n.format("trip_named", tripId)
+                    },
+                    stop.nextDeparture.flatMap { next in
+                        let routeId = next.routeId.trimmingCharacters(in: .whitespacesAndNewlines)
+                        return routeId.isEmpty ? nil : routeId
+                    },
                     nearbyBlockIdLabel(stop),
                     nearbyApproximateTimepointLabel(stop),
                     nearbyWheelchairLabel(stop),
