@@ -877,7 +877,6 @@ private fun RouteDirectionBlock(
         )
     }
     direction.stops.forEach { stop ->
-        val stopA11y = stringResource(R.string.search_stop_a11y, stop.name)
         val publishedTime = stop.departureTime ?: stop.arrivalTime
         val translatedLabel =
             publishedTranslatedStopName(stop.name, stop.translatedStopName)?.let {
@@ -887,7 +886,7 @@ private fun RouteDirectionBlock(
             publishedDistinctArrival(stop.arrivalTime, stop.departureTime)?.let {
                 stringResource(R.string.arrival_differs, it)
             }
-        Text(
+        val stopLine =
             listOfNotNull(
                 "${stop.stopSequence}. ${stop.name}",
                 publishedTime?.takeIf { it.isNotBlank() },
@@ -899,7 +898,43 @@ private fun RouteDirectionBlock(
                 publishedPickupLabel(stop.pickupType, scheduleCopy()),
                 publishedDropOffLabel(stop.dropOffType, scheduleCopy()),
                 publishedApproximateTimepointLabel(stop.timepoint, scheduleCopy()),
-            ).joinToString(" · "),
+            ).joinToString(" · ")
+        val cancelled = stop.freshness == "CANCELLED" || direction.freshness == "CANCELLED"
+        val planned = (stop.plannedDepartureAt ?: stop.plannedArrivalAt)?.takeIf { it.isNotBlank() }
+        val countdown =
+            if (stop.freshness == "CANCELLED") {
+                null
+            } else {
+                departureCountdownLabel(
+                    departureCountdownMinutes(
+                        freshness = stop.freshness ?: "SCHEDULED",
+                        plannedDepartureAt = stop.plannedDepartureAt ?: stop.plannedArrivalAt,
+                        estimatedDepartureAt = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt,
+                        nowEpochMs = System.currentTimeMillis(),
+                    ),
+                    scheduleCopy(),
+                )
+            }
+        val freshnessLabel = stop.freshness?.trim()?.takeIf { it.isNotEmpty() }?.let { parseFreshness(it).catalogLabel() }
+        val estimated =
+            if (cancelled) {
+                null
+            } else {
+                (stop.estimatedDepartureAt ?: stop.estimatedArrivalAt)?.takeIf { it.isNotBlank() }?.let {
+                    stringResource(R.string.estimated_named, it)
+                }
+            }
+        val stopA11y =
+            listOfNotNull(
+                stringResource(R.string.search_stop_a11y, stop.name),
+                stopLine,
+                planned,
+                countdown,
+                freshnessLabel,
+                if (cancelled) stringResource(R.string.trip_stop_cancelled) else estimated,
+            ).joinToString(". ")
+        Text(
+            stopLine,
             style = MaterialTheme.typography.bodyMedium,
             modifier =
                 Modifier
@@ -959,17 +994,16 @@ private fun RouteDirectionBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val cancelled = stop.freshness == "CANCELLED" || direction.freshness == "CANCELLED"
-        val estimated = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt
+        val estimatedInstant = stop.estimatedDepartureAt ?: stop.estimatedArrivalAt
         if (cancelled) {
             Text(
                 stringResource(R.string.trip_stop_cancelled),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
-        } else if (!estimated.isNullOrBlank()) {
+        } else if (!estimatedInstant.isNullOrBlank()) {
             Text(
-                stringResource(R.string.estimated_named, estimated),
+                stringResource(R.string.estimated_named, estimatedInstant),
                 style = MaterialTheme.typography.bodySmall,
             )
             stop.delaySeconds?.let { delay ->

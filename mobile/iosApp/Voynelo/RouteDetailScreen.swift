@@ -359,12 +359,20 @@ struct RouteDetailScreen: View {
                         }
                     }
                     .accessibilityLabel(
-                        L10n.format(
-                            "route_timetable_row",
-                            departureBoardTimeLabel(row),
-                            row.headsign ?? row.routeShortName ?? row.tripId,
-                            row.stopName ?? row.stopId ?? ""
-                        )
+                        [
+                            L10n.format(
+                                "route_timetable_row",
+                                departureBoardTimeLabel(row),
+                                row.headsign ?? row.routeShortName ?? row.tripId,
+                                row.stopName ?? row.stopId ?? ""
+                            ),
+                            freshness.displayLabel,
+                            departureCountdownLabel(row),
+                            departureInstantCaption(plannedDepartureAt: row.plannedDepartureAt, estimatedDepartureAt: row.estimatedDepartureAt),
+                            publishedPlatformLabel(row.platformCode),
+                        ]
+                        .compactMap { $0 }
+                        .joined(separator: ". ")
                     )
                 }
                 }
@@ -500,16 +508,15 @@ struct RouteDetailScreen: View {
                             .foregroundStyle(.secondary)
                     }
                     ForEach(Array((direction.stops ?? []).enumerated()), id: \.offset) { _, stop in
+                        let stopLine = [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedDistinctArrival(stop.arrivalTime, stop.departureTime).map { L10n.format("arrival_differs", $0) }, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
+                            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                            .filter { !$0.isEmpty }
+                            .joined(separator: " · ")
                         NavigationLink {
                             StopDetailScreen(stopId: stop.id, stopName: stop.name, serviceDate: route.serviceDate)
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(
-                                    [ "\(stop.stopSequence). \(stop.name)", publishedTranslatedStopNameLabel(stop.name, stop.translatedStopName), publishedStopCodeLabel(stop.stopCode), stop.departureTime ?? stop.arrivalTime, publishedDistinctArrival(stop.arrivalTime, stop.departureTime).map { L10n.format("arrival_differs", $0) }, publishedPlatformLabel(stop.platformCode), publishedStopHeadsignLabel(stop.stopHeadsign), publishedPickupLabel(stop.pickupType), publishedDropOffLabel(stop.dropOffType), publishedApproximateTimepointLabel(stop.timepoint) ]
-                                        .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-                                        .filter { !$0.isEmpty }
-                                        .joined(separator: " · ")
-                                )
+                                Text(stopLine)
                                     .font(.body)
                                 if let planned = stop.plannedDepartureAt ?? stop.plannedArrivalAt, !planned.isEmpty {
                                     Text(planned)
@@ -554,7 +561,20 @@ struct RouteDetailScreen: View {
                                 }
                             }
                         }
-                        .accessibilityLabel(L10n.format("search_stop_a11y", stop.name))
+                        .accessibilityLabel(
+                            [
+                                L10n.format("search_stop_a11y", stop.name),
+                                stopLine,
+                                (stop.plannedDepartureAt ?? stop.plannedArrivalAt).flatMap { $0.isEmpty ? nil : $0 },
+                                departureCountdownLabel(stop),
+                                stop.freshness.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : ObservationFreshness(raw: $0).displayLabel },
+                                (stop.freshness == "CANCELLED" || direction.freshness == "CANCELLED")
+                                    ? L10n.t("trip_stop_cancelled")
+                                    : (stop.estimatedDepartureAt ?? stop.estimatedArrivalAt).flatMap { $0.isEmpty ? nil : L10n.format("estimated_named", $0) },
+                            ]
+                            .compactMap { $0 }
+                            .joined(separator: ". ")
+                        )
                     }
                     if direction.stopsTruncated == true {
                         Text(L10n.t("route_stops_truncated"))
