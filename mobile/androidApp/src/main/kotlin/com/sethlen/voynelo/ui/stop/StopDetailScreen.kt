@@ -171,6 +171,9 @@ private fun StopDetailContent(
         stop.feedId.trim().takeIf { it.isNotEmpty() }?.let {
             Text(stringResource(R.string.label_feed_value, it), style = MaterialTheme.typography.bodySmall)
         }
+        stop.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            Text(stringResource(R.string.label_snapshot_value, it), style = MaterialTheme.typography.bodySmall)
+        }
         stop.stopCode?.takeIf { it.isNotBlank() }?.let {
             Text(stringResource(R.string.stop_code_value, it), modifier = Modifier.padding(top = 12.dp))
         }

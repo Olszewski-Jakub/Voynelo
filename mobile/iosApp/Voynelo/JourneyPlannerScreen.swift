@@ -118,6 +118,11 @@ private struct PlannerStopPicker: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                                    Text(L10n.format("label_external_id_value", externalId))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 Text(stop.providerId)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -135,6 +140,7 @@ private struct PlannerStopPicker: View {
                                 publishedStopCodeLabel(stop.stopCode),
                                 publishedPlatformLabel(stop.platformCode),
                                 stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
+                                stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
                                 stop.providerId,
                             ]
                             .compactMap { $0 }

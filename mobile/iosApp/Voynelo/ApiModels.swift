@@ -43,6 +43,7 @@ struct StopDetailResponse: Decodable, Sendable {
     let feedId: String
     let timeZone: String?
     var translatedStopName: String? = nil
+    var snapshotId: String? = nil
     let routes: [StopRouteHit]
     let routesTruncated: Bool?
 }
@@ -871,6 +872,7 @@ struct SearchStopHit: Decodable, Identifiable, Sendable, Hashable {
     let lon: Double?
     let providerId: String
     let feedId: String
+    var externalId: String? = nil
     var platformCode: String? = nil
     var stopCode: String? = nil
     var timeZone: String? = nil
@@ -884,6 +886,7 @@ struct SearchRouteHit: Decodable, Identifiable, Sendable, Hashable {
     let routeType: Int
     let providerId: String
     let feedId: String
+    var externalId: String? = nil
     let mode: String?
     var timeZone: String? = nil
     var color: String? = nil

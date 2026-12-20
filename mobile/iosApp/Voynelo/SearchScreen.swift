@@ -213,6 +213,11 @@ struct SearchScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
+                                    if let externalId = stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                                        Text(L10n.format("label_external_id_value", externalId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if !stop.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                         Text(L10n.format("label_provider_value", stop.providerId))
                                             .font(.caption)
@@ -244,6 +249,7 @@ struct SearchScreen: View {
                                     publishedPlatformLabel(stop.platformCode),
                                     stop.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
                                     stop.id,
+                                    stop.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
                                     stop.providerId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_provider_value", stop.providerId),
                                     stop.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : L10n.format("label_feed_value", stop.feedId),
                                 ]
@@ -293,6 +299,11 @@ struct SearchScreen: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
+                                    if let externalId = route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                                        Text(L10n.format("label_external_id_value", externalId))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     Text(publishedModeLabel(route.mode) ?? L10n.t("mode_unknown"))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
@@ -343,6 +354,7 @@ struct SearchScreen: View {
                                         return nil
                                     }(),
                                     route.id,
+                                    route.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
                                     publishedAgencyName(route.agencyName),
                                     publishedAgencyUrl(route.agencyUrl).map { L10n.format("agency_url_value", $0) },
                                     publishedAgencyLang(route.agencyLang).map { L10n.format("agency_lang_value", $0) },

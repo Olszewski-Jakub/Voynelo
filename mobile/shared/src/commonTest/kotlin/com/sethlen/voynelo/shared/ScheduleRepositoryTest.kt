@@ -433,6 +433,8 @@ class ScheduleRepositoryTest {
             assertEquals("https://example.invalid/aurora", publishedAgencyUrl(search.routes.first().agencyUrl))
             assertEquals("en", search.routes.first().agencyLang)
             assertEquals("en", publishedAgencyLang(search.routes.first().agencyLang))
+            assertEquals("aurora:college-green", search.stops.first().externalId)
+            assertEquals("aurora:bus1", search.routes.first().externalId)
             assertEquals("Platform CG1", publishedPlatformLabel(search.stops.first().platformCode))
             assertEquals(false, search.stopsTruncated) // pragma: allowlist secret
             assertEquals(false, search.routesTruncated) // pragma: allowlist secret
@@ -819,6 +821,7 @@ class ScheduleRepositoryTest {
                 ).getOrThrow()
             assertEquals("Aurora College Green", stop.name)
             assertEquals("Europe/Dublin", stop.timeZone)
+            assertEquals("aurora-snapshot", stop.snapshotId)
             assertEquals(53.34440, stop.lat)
             assertEquals("B1", stop.routes.first().shortName)
             assertEquals("BUS", stop.routes.first().mode)
@@ -1393,6 +1396,7 @@ class ScheduleRepositoryTest {
                   "lon": -6.2597,
                   "providerId": "xx-aurora",
                   "feedId": "transit",
+                  "externalId": "aurora:college-green",
                   "platformCode": "CG1",
                   "stopCode": "SYN-CG",
                   "timeZone": "Europe/Dublin"
@@ -1406,6 +1410,7 @@ class ScheduleRepositoryTest {
                   "routeType": 3,
                   "providerId": "xx-aurora",
                   "feedId": "transit",
+                  "externalId": "aurora:bus1",
                   "mode": "BUS",
                   "timeZone": "Europe/Dublin",
                   "color": "1F6FEB",
@@ -1528,6 +1533,7 @@ class ScheduleRepositoryTest {
               "providerId": "xx-aurora",
               "feedId": "transit",
               "timeZone": "Europe/Dublin",
+              "snapshotId": "aurora-snapshot",
               "routes": [
                 {
                   "id": "xx-aurora/transit/aurora:bus1",

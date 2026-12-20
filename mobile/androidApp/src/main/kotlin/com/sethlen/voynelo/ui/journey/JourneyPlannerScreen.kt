@@ -444,6 +444,9 @@ fun JourneyPlannerScreen(
                                             stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let {
                                                 stringResource(R.string.timezone_value, it)
                                             },
+                                            stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                                stringResource(R.string.label_external_id_value, it)
+                                            },
                                             endpoint.note,
                                         ).joinToString(". ")
                                     Column(
@@ -514,6 +517,13 @@ fun JourneyPlannerScreen(
                                         stop.timeZone?.trim()?.takeIf { it.isNotEmpty() }?.let { zone ->
                                             Text(
                                                 stringResource(R.string.timezone_value, zone),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                                            Text(
+                                                stringResource(R.string.label_external_id_value, externalId),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )

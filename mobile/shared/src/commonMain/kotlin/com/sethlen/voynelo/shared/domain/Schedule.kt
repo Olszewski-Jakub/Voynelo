@@ -681,6 +681,7 @@ data class StopDetail(
     val feedId: String,
     val timeZone: String? = null,
     val translatedStopName: String? = null,
+    val snapshotId: String? = null,
     val routes: List<StopRouteHit> = emptyList(),
     val routesTruncated: Boolean = false, // pragma: allowlist secret
 )
@@ -732,6 +733,7 @@ data class SearchStopHit(
     val lon: Double? = null,
     val providerId: String,
     val feedId: String,
+    val externalId: String? = null,
     val platformCode: String? = null,
     val stopCode: String? = null,
     val timeZone: String? = null,
@@ -746,6 +748,7 @@ data class SearchRouteHit(
     val routeType: Int,
     val providerId: String,
     val feedId: String,
+    val externalId: String? = null,
     val mode: String? = null,
     val timeZone: String? = null,
     val color: String? = null,

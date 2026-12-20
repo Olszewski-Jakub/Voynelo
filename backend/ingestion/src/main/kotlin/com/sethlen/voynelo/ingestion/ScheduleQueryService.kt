@@ -183,7 +183,7 @@ class ScheduleQueryService(
         val stopRows =
             jdbcTemplate.query(
                 """
-                SELECT s.canonical_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code, s.stop_code,
+                SELECT s.canonical_id, s.stop_id, s.stop_name, s.stop_lat, s.stop_lon, s.platform_code, s.stop_code,
                        snap.provider_id, snap.feed_id,
                        ${translatedStopNameSql()} AS translated_stop_name,
                        coalesce(
@@ -233,6 +233,7 @@ class ScheduleQueryService(
                         lon = rs.getObject("stop_lon") as Double?,
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
+                        externalId = publishedPlatform(rs.getString("stop_id")),
                         platformCode = publishedPlatform(rs.getString("platform_code")),
                         stopCode = publishedPlatform(rs.getString("stop_code")),
                         timeZone = rs.getString("time_zone"),
@@ -250,7 +251,7 @@ class ScheduleQueryService(
         val routeRows =
             jdbcTemplate.query(
                 """
-                SELECT r.canonical_id, r.route_short_name, r.route_long_name, r.route_type,
+                SELECT r.canonical_id, r.route_id, r.route_short_name, r.route_long_name, r.route_type,
                        r.route_color, r.route_text_color,
                        (SELECT a.agency_name FROM gtfs_agencies a
                          WHERE a.snapshot_id = r.snapshot_id AND a.agency_id = r.agency_id
@@ -296,6 +297,7 @@ class ScheduleQueryService(
                         routeType = rs.getInt("route_type"),
                         providerId = rs.getString("provider_id"),
                         feedId = rs.getString("feed_id"),
+                        externalId = publishedPlatform(rs.getString("route_id")),
                         mode = GtfsRouteMode.of(rs.getInt("route_type")),
                         timeZone = rs.getString("time_zone"),
                         color = publishedRouteColor(rs.getString("route_color")),
@@ -741,6 +743,7 @@ class ScheduleQueryService(
                         feedId = rs.getString("feed_id"),
                         timeZone = rs.getString("time_zone"),
                         translatedStopName = publishedTranslatedStopName(rs.getString("stop_name"), rs.getString("translated_stop_name")),
+                        snapshotId = rs.getObject("snapshot_id", UUID::class.java)?.toString(),
                     ) to rs.getObject("snapshot_id", UUID::class.java)
                 },
                 canonical.value,

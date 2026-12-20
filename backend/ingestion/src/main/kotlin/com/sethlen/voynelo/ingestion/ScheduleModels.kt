@@ -125,6 +125,8 @@ data class StopDetailResponse(
     val timeZone: String?,
     /** Published Irish stop_name translation. Missing or identical to name stays null. */
     val translatedStopName: String? = null,
+    /** Published snapshot that supplied this stop. */
+    val snapshotId: String? = null,
     /** Published routes that call at this stop. Empty when none are published. */
     val routes: List<StopRouteHit> = emptyList(),
     val routesTruncated: Boolean = false, // pragma: allowlist secret
@@ -168,6 +170,8 @@ data class SearchStopHit(
     val lon: Double?,
     val providerId: String,
     val feedId: String,
+    /** Published GTFS stop_id. Blank stays null. */
+    val externalId: String? = null,
     /** Published platform code for this stop. Blank or missing stays null. */
     val platformCode: String? = null,
     /** Published GTFS stop_code. Null when the snapshot omits it. */
@@ -185,6 +189,8 @@ data class SearchRouteHit(
     val routeType: Int,
     val providerId: String,
     val feedId: String,
+    /** Published GTFS route_id. Blank stays null. */
+    val externalId: String? = null,
     /** Stable mode derived from published GTFS route_type. Null when the type is unknown. */
     val mode: String? = null,
     /** Agency timezone from the published snapshot. */

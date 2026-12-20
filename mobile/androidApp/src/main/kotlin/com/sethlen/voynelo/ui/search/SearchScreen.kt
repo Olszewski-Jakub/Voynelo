@@ -264,6 +264,9 @@ fun SearchScreen(
                                             stringResource(R.string.timezone_value, it)
                                         },
                                         stop.id,
+                                        stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_external_id_value, it)
+                                        },
                                         stop.providerId.trim().takeIf { it.isNotEmpty() }?.let {
                                             stringResource(R.string.label_provider_value, it)
                                         },
@@ -350,6 +353,13 @@ fun SearchScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                    stop.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                                        Text(
+                                            stringResource(R.string.label_external_id_value, externalId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                     stop.providerId.trim().takeIf { it.isNotEmpty() }?.let { providerId ->
                                         Text(
                                             stringResource(R.string.label_provider_value, providerId),
@@ -401,6 +411,9 @@ fun SearchScreen(
                                         plannedLine,
                                         routeCacheLine,
                                         "${publishedModeLabel(route.mode, scheduleCopy()) ?: stringResource(R.string.mode_unknown_lower)} · ${route.id}",
+                                        route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                                            stringResource(R.string.label_external_id_value, it)
+                                        },
                                         publishedAgencyName(route.agencyName),
                                         publishedAgencyUrl(route.agencyUrl)?.let { stringResource(R.string.agency_url_value, it) },
                                         publishedAgencyLang(route.agencyLang)?.let { stringResource(R.string.agency_lang_value, it) },
@@ -470,6 +483,13 @@ fun SearchScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                    route.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                                        Text(
+                                            stringResource(R.string.label_external_id_value, externalId),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
                                     publishedAgencyName(route.agencyName)?.let { agencyName ->
                                         Text(
                                             agencyName,

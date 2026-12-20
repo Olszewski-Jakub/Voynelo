@@ -76,6 +76,9 @@ struct StopDetailScreen: View {
                     if !stop.feedId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         labeled(L10n.t("label_feed"), stop.feedId)
                     }
+                    if let snapshotId = stop.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                        labeled(L10n.t("label_snapshot"), snapshotId)
+                    }
                     if let code = stop.stopCode, !code.isEmpty {
                         labeled(L10n.t("label_stop_code"), code)
                     }
@@ -385,6 +388,7 @@ struct StopDetailScreen: View {
                     feedId: current.feedId,
                     timeZone: current.timeZone,
                     translatedStopName: current.translatedStopName,
+                    snapshotId: current.snapshotId,
                     routes: merged,
                     routesTruncated: page.data.routesTruncated == true && merged.count < 10_000
                 )
