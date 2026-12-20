@@ -74,7 +74,9 @@ actor VoyneloApiClient { // pragma: allowlist secret
             receivedAt: first.receivedAt,
             platformCode: first.platformCode,
             stopCode: first.stopCode,
-            translatedStopName: first.translatedStopName
+            translatedStopName: first.translatedStopName,
+            externalId: first.externalId,
+            snapshotId: first.snapshotId
         )
     }
 

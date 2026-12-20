@@ -897,6 +897,8 @@ class ScheduleQueryService(
                 platformCode = stop.platformCode,
                 stopCode = stop.stopCode,
                 translatedStopName = stop.translatedStopName,
+                externalId = publishedPlatform(canonical.externalId),
+                snapshotId = stop.snapshotId.toString(),
             )
         }
 
@@ -1022,6 +1024,8 @@ class ScheduleQueryService(
             platformCode = stop.platformCode,
             stopCode = stop.stopCode,
             translatedStopName = stop.translatedStopName,
+            externalId = publishedPlatform(canonical.externalId),
+            snapshotId = stop.snapshotId.toString(),
         ).withDepartureInstants()
     }
 

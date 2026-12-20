@@ -171,6 +171,16 @@ struct StopDeparturesScreen: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+            if let externalId = board.externalId?.trimmingCharacters(in: .whitespacesAndNewlines), !externalId.isEmpty {
+                Text(L10n.format("label_external_id_value", externalId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let snapshotId = board.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines), !snapshotId.isEmpty {
+                Text(L10n.format("label_snapshot_value", snapshotId))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if let translated = publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName) {
                 Text(translated)
                     .font(.caption)
@@ -196,6 +206,8 @@ struct StopDeparturesScreen: View {
                 L10n.format("departures_header_a11y", board.stopName, freshness.accessibilityLabel, board.serviceDate),
                 board.timeZone?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("timezone_value", $0) },
                 board.stopId,
+                board.externalId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_external_id_value", $0) },
+                board.snapshotId?.trimmingCharacters(in: .whitespacesAndNewlines).flatMap { $0.isEmpty ? nil : L10n.format("label_snapshot_value", $0) },
                 publishedTranslatedStopNameLabel(board.stopName, board.translatedStopName),
                 publishedPlatformLabel(board.platformCode),
                 publishedStopCodeLabel(board.stopCode),

@@ -204,6 +204,22 @@ fun DeparturesScreen(
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
+                    ui.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                        Text(
+                            stringResource(R.string.label_external_id_value, externalId),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    ui.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                        Text(
+                            stringResource(R.string.label_snapshot_value, snapshotId),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     ui.sourceTimestamp?.takeIf { it.isNotBlank() }?.let { source ->
                         Text(
                             stringResource(
@@ -300,6 +316,22 @@ stringResource(
                     ui.stopId?.trim()?.takeIf { it.isNotEmpty() }?.let { publishedStopId ->
                         Text(
                             publishedStopId,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    ui.externalId?.trim()?.takeIf { it.isNotEmpty() }?.let { externalId ->
+                        Text(
+                            stringResource(R.string.label_external_id_value, externalId),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                    ui.snapshotId?.trim()?.takeIf { it.isNotEmpty() }?.let { snapshotId ->
+                        Text(
+                            stringResource(R.string.label_snapshot_value, snapshotId),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp),

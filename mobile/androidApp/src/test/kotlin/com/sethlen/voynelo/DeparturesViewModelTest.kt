@@ -80,6 +80,8 @@ class DeparturesViewModelTest {
         assertEquals(0L, state.fetchedAtEpochMs)
         assertEquals("CG1", state.platformCode)
         assertEquals("xx-aurora.transit/schedules/aurora:college-green", state.stopId)
+        assertEquals("aurora:college-green", state.externalId)
+        assertEquals("aurora-snapshot", state.snapshotId)
     }
 
     @Test
@@ -92,6 +94,8 @@ class DeparturesViewModelTest {
         assertEquals(1_700_000_000_000L, state.fetchedAtEpochMs)
         assertEquals("CG1", state.platformCode)
         assertEquals("xx-aurora.transit/schedules/aurora:college-green", state.stopId)
+        assertEquals("aurora:college-green", state.externalId)
+        assertEquals("aurora-snapshot", state.snapshotId)
     }
 
     @Test
@@ -331,6 +335,8 @@ private class FakeDeparturesSchedule(
                         freshness = "SCHEDULED",
                         departures = departures,
                         platformCode = "CG1",
+                        externalId = "aurora:college-green",
+                        snapshotId = "aurora-snapshot",
                     ),
                 source = source,
                 fetchedAtEpochMs = fetchedAtEpochMs,

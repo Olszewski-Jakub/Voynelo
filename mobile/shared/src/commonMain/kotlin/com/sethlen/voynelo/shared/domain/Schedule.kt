@@ -958,6 +958,8 @@ data class StopDeparturesResponse(
     val platformCode: String? = null,
     val stopCode: String? = null,
     val translatedStopName: String? = null,
+    val externalId: String? = null,
+    val snapshotId: String? = null,
 )
 
 @Serializable

@@ -664,7 +664,9 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
             receivedAt: board.receivedAt,
             platformCode: board.platformCode,
             stopCode: board.stopCode,
-            translatedStopName: board.translatedStopName
+            translatedStopName: board.translatedStopName,
+            externalId: board.externalId,
+            snapshotId: board.snapshotId
         )
     }
     let zone = TimeZone(identifier: boardZone) ?? TimeZone(secondsFromGMT: 0)!
@@ -710,7 +712,9 @@ func remainingDeparturesBoard(_ board: StopDeparturesResponse, now: Date = Date(
         receivedAt: board.receivedAt,
         platformCode: board.platformCode,
         stopCode: board.stopCode,
-        translatedStopName: board.translatedStopName
+        translatedStopName: board.translatedStopName,
+        externalId: board.externalId,
+        snapshotId: board.snapshotId
     )
 }
 
@@ -788,6 +792,8 @@ struct StopDeparturesResponse: Decodable, Sendable {
     var platformCode: String? = nil
     var stopCode: String? = nil
     var translatedStopName: String? = nil
+    var externalId: String? = nil
+    var snapshotId: String? = nil
 }
 
 struct ScheduledDeparture: Decodable, Identifiable, Sendable {

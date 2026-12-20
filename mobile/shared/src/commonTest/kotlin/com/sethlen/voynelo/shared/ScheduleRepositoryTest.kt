@@ -903,6 +903,8 @@ class ScheduleRepositoryTest {
             assertEquals(ScheduleDataSource.NETWORK, fetch.source)
             assertTrue(fetch.data.departures.any { it.departureTime == "25:15:00" })
             assertEquals("SCHEDULED", fetch.data.freshness)
+            assertEquals("aurora:harbour", fetch.data.externalId)
+            assertEquals("aurora-snapshot", fetch.data.snapshotId)
             assertEquals("Aurora Transit (SYNTHETIC DEMO)", fetch.data.departures.first().agencyName)
             assertEquals("https://example.invalid/aurora", fetch.data.departures.first().agencyUrl)
             assertEquals("en", fetch.data.departures.first().agencyLang)
@@ -1710,6 +1712,8 @@ class ScheduleRepositoryTest {
               "stopName": "Aurora Harbour",
               "serviceDate": "2026-03-16",
               "timeZone": "Europe/Dublin",
+              "externalId": "aurora:harbour",
+              "snapshotId": "aurora-snapshot",
               "freshness": "SCHEDULED",
               "departures": [
                 {

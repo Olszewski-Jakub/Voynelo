@@ -464,6 +464,10 @@ data class StopDeparturesResponse(
     val stopCode: String? = null,
     /** Published Irish stop_name translation. Missing or identical to the published name stays null. */
     val translatedStopName: String? = null,
+    /** Published GTFS stop_id. Blank stays null. */
+    val externalId: String? = null,
+    /** Published snapshot that supplied this board. */
+    val snapshotId: String? = null,
     /** GTFS-RT feed header timestamp when trip updates were applied; null for schedule-only. */
     val sourceTimestamp: Instant? = null,
     /** When the RT feed was read from disk / received. */
